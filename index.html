@@ -162,7 +162,7 @@
     .carousel-arrow .icon { font-size:14px; line-height:1; }
     .carousel-pause { width:25px; height:25px; border:0; border-radius:50%; background:var(--surface-soft); color:var(--ink); cursor:pointer; font-size:11px; }
     .brand-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-    .brand-card { box-shadow:var(--box-shadow); min-height:69px; display:flex; align-items:center; justify-content:center; gap:9px; border-radius:40px;corner-shape: superellipse(1.6); background:var(--surface); color:var(--ink); text-decoration:none; font-size:18px; font-weight:bold; letter-spacing:-.04em; }
+    .brand-card { box-shadow:var(--box-shadow); min-height:69px; display:flex; align-items:center; justify-content:center; gap:9px; border-radius:40px;corner-shape: superellipse(1.6); background:#fff; color:var(--ink); text-decoration:none; font-size:18px; font-weight:bold; letter-spacing:-.04em; }
     .brand-card img { height:25px; object-fit:contain; }
     .brand-card--nidele { background:#EF2000; }
     .brand-card--0f8 { background:#00ff88;padding-top:8px; }
@@ -170,11 +170,9 @@
     /* Shared card base: partner and about cards share the same card foundation. */
     .home-card { box-shadow:var(--box-shadow); padding:13px; border-radius:32px;corner-shape: superellipse(1.6);  }
     .home-card--partner { position:relative; display:flex; align-items:flex-end; min-height:142px; overflow:hidden; background:linear-gradient(135deg,#5790ff,#0751db); color:#fff; text-decoration:none; }
-    .home-card__art { position:absolute; inset:0; background: url("./imgs/261128_sk_logo.svg"),linear-gradient(122.976deg, #648EFF 0%, #0034CD 100%);background-size:cover;    background-position: center; }
+    .home-card__art { position:absolute; inset:0; background: url("./imgs/261128_sk_logo.svg"),linear-gradient(122.976deg, #648EFF 0%, #0034CD 100%);background-size:cover;    background-position: center; box-shadow: inset 0 -70px 33px -33px #0034cd77;}
     .home-card__label { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; }
     .home-card__label strong { font-size:19px; }
-    .home-card__label span { margin-left:auto; padding:7px 10px; border-radius:16px; corner-shape: superellipse(1.6); background:#fff; color:#111; font-size:9px; font-weight:500; white-space:nowrap; }
-
     .home-card--about { min-height:100px; background:var(--surface); }
     .home-card__logo { display:block; width:22px; height:22px; object-fit:contain; margin-bottom:4px; }
     .home-card__title { margin:0; font-size:14px; line-height:1.45; font-weight:bold; }
@@ -192,11 +190,13 @@
 
     .product-section { margin-bottom:0!important; }
     .product-marquee { position:relative; width:100%; margin:0; overflow:hidden; padding:5px 0 9px; -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.12) 4%,#000 15%,#000 85%,rgba(0,0,0,.12) 96%,transparent 100%); mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.12) 4%,#000 15%,#000 85%,rgba(0,0,0,.12) 96%,transparent 100%); }
-    .product-strip { display:flex; align-items:center; width:max-content; gap:0; will-change:transform; }
-    .product-set { display:flex; align-items:center; flex:0 0 auto; gap:13px; padding-right:13px; }
-    .product-icon-slot { flex:0 0 25px; width:25px; height:25px; border-radius:50%; background:var(--surface); box-shadow:0 2px 8px rgba(0,0,0,.1); display:grid; place-items:center; color:var(--deep-green); }
-    .product-icon-slot .icon { font-size:13px; line-height:1; }
-    .support-banner { display:flex; flex-direction:column; align-items:flex-start; gap:8px; width:min(calc(100% - 128px),calc(var(--content-width) - 128px)); min-height:0; margin:0 auto 28px; padding:20px; border-radius:40px; corner-shape: superellipse(1.6); color:#fff; background-color: rgb(25, 79, 50);
+.product-strip { display:flex; width:max-content; animation:marquee-scroll var(--marquee-duration,30s) linear infinite; will-change:transform; }
+.product-set { display:flex; align-items:center; flex:0 0 auto; gap:26px; padding-right:26px; }
+.product-item { flex:0 0 auto; display:block; width:70px; height:70px; }
+.product-item img { display:block; width:100%; height:100%; object-fit:contain; }
+@keyframes marquee-scroll { from { transform:translate3d(0,0,0); } to { transform:translate3d(-50%,0,0); } }
+@media (prefers-reduced-motion:reduce) { .product-strip { animation:none; } }
+.support-banner { display:flex; flex-direction:column; align-items:flex-start; gap:8px; width:min(calc(100% - 128px),calc(var(--content-width) - 128px)); min-height:0; margin:0 auto 28px; padding:20px; border-radius:40px; corner-shape: superellipse(1.6); color:#fff; background-color: rgb(25, 79, 50);
   background-image: conic-gradient(from 246deg, rgba(117, 251, 142, 0) 0deg, rgba(49, 255, 128, 0.715) 360deg), conic-gradient(from 66deg, rgba(117, 251, 142, 0) 0deg, rgba(117, 251, 142, 0.67) 360deg);}
     .support-banner h2 { margin:0; font-size:18px; line-height:1.4; font-weight:bold; }
     .support-banner p { margin:4px 0 0; font-size:12px; }
@@ -225,7 +225,7 @@
       .support-banner { width:calc(100% - var(--page-gutter) - var(--page-gutter)); padding:20px 18px; }
     }
     @media (prefers-color-scheme:dark) {
-      :root { --page-bg:#101512; --surface:#1c2420; --surface-soft:#2a332e; --ink:#f2f6f3; --muted:#a2aca6; --line:rgba(255,255,255,.09); }
+      :root { --page-bg:#0e0f0f; --surface:#000; --surface-soft:#2b2f2d; --ink:#f2f6f3; --muted:#a2aca6; --line:rgba(255,255,255,.09); }
       .carousel-dot[aria-current="true"] { background:#f2f6f3; }
       .carousel-arrow { color:#e5ece7; }
       .home-card--statement { color:#e7eee9; }
@@ -254,7 +254,6 @@
     .brand-card--0f8 { font-size:17px; }
     .brand-card--zhibox { font-size:21px; }
     .home-card__label strong { font-size:22px; line-height:1.3; }
-    .home-card__label span { font-size:var(--type-caption); }
     .partner-side-slot { font-size:var(--type-body); }
     .home-card__title { font-size:18px; line-height:1.4; }
     .home-card__description,.home-card--statement { font-size:var(--type-secondary); line-height:1.55; }
@@ -296,7 +295,7 @@
 
   <div class="home-content" id="homeContent">
     <section class="home-section" aria-labelledby="featuredHeading">
-      <div class="section-heading scroll-reveal"><div><h2 class="section-title" id="featuredHeading">利便性追求。</h2><p class="section-subtitle">常に進化しているSentaro系列</p></div></div>
+      <div class="section-heading scroll-reveal"><div><h2 class="section-title" id="featuredHeading">利便性追求。</h2><p class="section-subtitle">常に進化しているSentaroの系列</p></div></div>
       <div class="feature-carousel" aria-label="注目のプロダクト">
         <div class="feature-track" id="featureTrack">
   <article class="feature-card" data-image="imgs/20261128_top_saetab.svg"><div class="feature-image-slot" aria-hidden="true"></div><div class="feature-card-content"><h3>SaeTab7</h3><p>素早くアクセス</p></div></article>
@@ -320,7 +319,7 @@
     <section class="home-section partner-section" aria-labelledby="partnerHeading">
       <div class="section-heading scroll-reveal"><div><h2 class="section-title" id="partnerHeading">支えてくれる仲間たち</h2><p class="section-subtitle">ぜひご確認ください</p></div><a class="section-link" href="#">SKとの相互強化<span class="icon icon-continue" aria-hidden="true"></span></a></div>
       <div class="partner-layout split-grid">
-        <a class="home-card home-card--partner scroll-reveal" href="https://sk-hub.jp/"><div class="home-card__art" aria-hidden="true"></div><div class="home-card__label"><strong>SKさん</strong><span>SKについて ▶</span></div></a>
+        <a class="home-card home-card--partner scroll-reveal" href="https://sk-hub.jp/"><div class="home-card__art" aria-hidden="true"></div><div class="home-card__label"><strong>SKさん <span class="icon icon-continue" aria-hidden="true"></span></strong></div></a>
         <div class="partner-side" aria-label="協力プロジェクト"><a href="https://www.youtube.com/@kaikun22"><div class="partner-side-slot scroll-reveal" style='height:100%;background-image: url("./imgs/261020_kaikun.webp")'></div></a><a href="https://rei78.cc/blog/mutual-links/"><div style='background-image: url("./imgs/261001_rei78.webp")' class="partner-side-slot scroll-reveal"></div></a><a href="https://keitagame.github.io/"><div style='background-image: url("https://keitagame.github.io/banana.png")' class="partner-side-slot scroll-reveal"></div></a></div>
       </div>
     </section>
@@ -328,20 +327,28 @@
     <section class="home-section" aria-labelledby="aboutHeading">
       <div class="section-heading scroll-reveal"><h2 class="section-title" id="aboutHeading">私について</h2><a class="section-link" href="#">詳細を見る<span class="icon icon-continue" aria-hidden="true"></span></a></div>
       <div class="about-grid split-grid">
-        <article class="home-card home-card--about scroll-reveal"><img class="home-card__logo" src="https://search3958.github.io/project/logos/3958logo_main.svg" alt=""><h3 class="home-card__title">私はSentaro</h3><p class="home-card__description">年代は高校生<br>創業者および運営者</p></article>
-        <article class="home-card home-card--about home-card--statement scroll-reveal">全てのプロダクトは私の誇りです。<br>こだわりが詰まった高品質なソフトウェアだけを提供します。</article>
+        <article class="home-card home-card--about scroll-reveal"><img class="home-card__logo" src="https://search3958.github.io/project/logos/3958logo_main.svg" alt=""><h3 class="home-card__title">私はSentaroです</h3><p class="home-card__description">高等学校に在学中<br>創業者および運営者</p></article>
+        <article class="home-card home-card--about home-card--statement scroll-reveal">全てのプロダクトが私の誇りです。<br>こだわりが詰まった高品質なソフトウェアだけを提供します。</article>
       </div>
     </section>
 
     <section class="home-section product-section" aria-labelledby="productsHeading">
       <div class="section-heading scroll-reveal"><h2 class="section-title" id="productsHeading">まだまだ<br>たくさんあります</h2><a class="section-link" href="/i/products/">プロダクト一覧<span class="icon icon-continue" aria-hidden="true"></span></a></div>
       <div class="product-marquee scroll-reveal" aria-label="その他のプロダクト">
-        <div class="product-strip" id="productStrip">
-          <div class="product-set" id="productSet">
-            <span class="product-icon-slot"><i class="icon icon-apps" aria-hidden="true"></i></span><span class="product-icon-slot"><i class="icon icon-code" aria-hidden="true"></i></span><span class="product-icon-slot"><i class="icon icon-clock" aria-hidden="true"></i></span><span class="product-icon-slot"><i class="icon icon-image" aria-hidden="true"></i></span><span class="product-icon-slot"><i class="icon icon-tools" aria-hidden="true"></i></span><span class="product-icon-slot"><i class="icon icon-language" aria-hidden="true"></i></span><span class="product-icon-slot"><i class="icon icon-search" aria-hidden="true"></i></span><span class="product-icon-slot"><i class="icon icon-terminal" aria-hidden="true"></i></span><span class="product-icon-slot"><i class="icon icon-grid" aria-hidden="true"></i></span><span class="product-icon-slot"><i class="icon icon-timer" aria-hidden="true"></i></span><span class="product-icon-slot"><i class="icon icon-settings" aria-hidden="true"></i></span>
-          </div>
-        </div>
-      </div>
+  <div class="product-strip" id="productStrip">
+    <div class="product-set" id="productSet">
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/baram_code_main.svg" alt="Baram Code" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/counter_main.svg" alt="Counter" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/easy_flowchart_main.svg" alt="Easy Flowchart" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/girog_main.svg" alt="Girog" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/images_main.svg" alt="Images" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/saetab_main.svg" alt="SaeTab" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/timer_main.svg" alt="Timer" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/uiscript_main.svg" alt="UIScript" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/toolboard_main.svg" alt="ToolBoard" decoding="async"></div>
+    </div>
+  </div>
+</div>
     </section>
   </div>
   <section class="support-banner scroll-reveal" aria-label="サポート"><div><h2>サポートが必要ですか？</h2><p>ご遠慮なくお問い合わせください</p></div><a href="/support/">問い合わせる</a></section>
@@ -403,6 +410,59 @@
       // 画像の読み込み完了後に位置を再計算する
       window.dispatchEvent(new Event("resize"));
     });
+  })();
+</script>
+
+<script>
+  (() => {
+    "use strict";
+    const viewport = document.querySelector(".product-marquee");
+    const strip = document.getElementById("productStrip");
+    const sourceSet = document.getElementById("productSet");
+    if (!viewport || !strip || !sourceSet) {
+      console.error("[Home] プロダクト無限スクロールの要素が見つかりません。");
+      return;
+    }
+    const SPEED_PX_PER_SECOND = 34;
+
+    // 1セット分の幅が表示幅以上になるまで項目を複製し、その後セット全体を複製して2セットにする。
+    // 2セットは同一内容・同一幅なので、translateX(-50%) で継ぎ目なくループする。
+    const build = () => {
+      sourceSet.querySelectorAll("[data-clone]").forEach((node) => node.remove());
+      strip.querySelectorAll("[data-set-copy]").forEach((node) => node.remove());
+
+      const originals = Array.from(sourceSet.querySelectorAll(".product-item:not([data-clone])"));
+      if (!originals.length) return;
+
+      let i = 0;
+      while (sourceSet.getBoundingClientRect().width < viewport.clientWidth && i < 100) {
+        const clone = originals[i % originals.length].cloneNode(true);
+        clone.dataset.clone = "true";
+        clone.setAttribute("aria-hidden", "true");
+        sourceSet.appendChild(clone);
+        i++;
+      }
+
+      const copy = sourceSet.cloneNode(true);
+      copy.removeAttribute("id");
+      copy.dataset.setCopy = "true";
+      copy.setAttribute("aria-hidden", "true");
+      copy.querySelectorAll("img").forEach((img) => img.alt = "");
+      strip.appendChild(copy);
+
+      const setWidth = sourceSet.getBoundingClientRect().width;
+      strip.style.setProperty("--marquee-duration", `${setWidth / SPEED_PX_PER_SECOND}s`);
+    };
+
+    let frame = 0;
+    const schedule = () => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => { frame = 0; build(); });
+    };
+
+    if ("ResizeObserver" in window) new ResizeObserver(schedule).observe(viewport);
+    else window.addEventListener("resize", schedule, { passive: true });
+    build();
   })();
 </script>
 
