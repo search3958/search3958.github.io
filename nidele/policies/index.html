@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>個人情報処理政策 - Nidele</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+2:wght@100..900&display=swap" rel="stylesheet">
+<style>
+    *{
+        font-family: "M PLUS 2", sans-serif;
+        corner-shape: superellipse(1.5);
+    line-height: 1.8;
+    }
+    body{
+        background:#f6f6f6;
+        color:#111;
+    padding: 80px;
+    }
+  #md-container {
+    font-family: sans-serif;
+    background:#FFF;
+    padding:36px;
+    border-radius:64px;
+        box-shadow: 0px 0px 64px #0001;
+  }
+  svg {
+    margin-bottom: 24px;
+    position: relative;
+    right: 22px;
+    top: 11px;
+}
+  h1{
+    margin-top:8px;
+  }
+  h3 {
+    margin: 0px;
+    font-weight: 500;
+}
+p{
+  font-size:18px;
+}
+@media screen and (max-width: 770px) {
+  #md-container{
+    padding:24px;
+    border-radius:58px;
+  }
+  body{
+    padding:24px;
+  }
+}
+@media screen and (max-width: 480px) {
+  #md-container{
+    padding:0px;
+    border-radius:0px;
+    box-shadow:none;
+    background:#fff0;
+    padding-top:8px;
+  }
+  body{
+    padding:16px;
+    background:#f9f9f9;
+  }
+}
+button {
+    background-color: #c40000;
+    color: white;
+    border: none;
+    border-radius: 100px;
+    padding: 17px 26px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-top: 16px;
+}
+</style>
+</head>
+<body>
+<a href="https://nidele206.github.io">
+
+
+<img width="60" height="60" src="https://nidele206.github.io/nidele-logo-1.svg" />
+</a>
+
+<h3>Nidele by Sentaro</h3>
+<h1>
+  利用規約 および<br>個人情報処理政策
+</h1>
+<div id="md-container">読み込み中...</div>
+
+
+<button class="btn btn-primary" onclick="window.location.href='https://nidele206.github.io/usercheck/entry'">
+  この規約への同意を撤回
+</button>
+
+<script>
+async function loadMarkdown() {
+  const url = 'policies.md';
+  try {
+    const response = await fetch(url);
+    const text = await response.text();
+
+    // 1. Markdownのパースと表示
+    const lines = text.split('\n');
+    const htmlLines = lines.map(line => {
+      if (line.startsWith('## ')) return '<h2>' + line.slice(3).trim() + '</h2>';
+      if (line.startsWith('# ')) return '<h1>' + line.slice(2).trim() + '</h1>';
+      return '<p>' + line.trim() + '</p>';
+    });
+
+    const container = document.getElementById('md-container');
+    container.innerHTML = htmlLines.join('\n');
+
+    // 2. 比較用の「正解データ」を作成（記号や空白を除去）
+    const originalRef = text.replace(/[#\n\r\s]+/g, '').trim();
+
+    // 3. 定期監視ロジック (3秒ごとにチェック)
+    setInterval(() => {
+      const currentText = container.innerText.replace(/\s+/g, '').trim();
+      
+      // 内容が一致しない、またはコンテナ自体が消された場合の判定
+      if (currentText !== originalRef) {
+        console.warn("改ざんを検知しました。リダイレクトします。");
+        window.location.href = 'https://nidele206.github.io/usercheck/entry';
+      }
+    }, 3000); // 3000ms = 3秒間隔
+
+  } catch (err) {
+    document.getElementById('md-container').textContent = '読み込みに失敗しました';
+    console.error(err);
+  }
+}
+
+loadMarkdown();
+</script>
+
+</body> 
+</html>

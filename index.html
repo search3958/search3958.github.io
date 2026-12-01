@@ -168,13 +168,13 @@
     .brand-card--0f8 { background:#00ff88;padding-top:8px; }
     
     /* Shared card base: partner and about cards share the same card foundation. */
-    .home-card { box-shadow:var(--box-shadow); padding:13px; border-radius:32px;corner-shape: superellipse(1.6);  }
+    .home-card { box-shadow:var(--box-shadow); padding:18px; border-radius:41px;corner-shape: superellipse(1.6);  }
     .home-card--partner { position:relative; display:flex; align-items:flex-end; min-height:142px; overflow:hidden; background:linear-gradient(135deg,#5790ff,#0751db); color:#fff; text-decoration:none; }
     .home-card__art { position:absolute; inset:0; background: url("./imgs/261128_sk_logo.svg"),linear-gradient(122.976deg, #648EFF 0%, #0034CD 100%);background-size:cover;    background-position: center; box-shadow: inset 0 -70px 33px -33px #0034cd77;}
     .home-card__label { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; }
     .home-card__label strong { font-size:19px; }
     .home-card--about { min-height:100px; background:var(--surface); }
-    .home-card__logo { display:block; width:22px; height:22px; object-fit:contain; margin-bottom:4px; }
+    .home-card__logo { display:block; width:22px; height:22px; object-fit:contain; margin-bottom:8px; }
     .home-card__title { margin:0; font-size:14px; line-height:1.45; font-weight:bold; }
     .home-card__description { margin:0; color:var(--muted); font-size:9px; line-height:1.55; font-weight:500; }
     .home-card--statement { display:flex; align-items:center; font-size:10px; line-height:1.55; font-weight:500; }
@@ -196,11 +196,11 @@
 .product-item img { display:block; width:100%; height:100%; object-fit:contain; }
 @keyframes marquee-scroll { from { transform:translate3d(0,0,0); } to { transform:translate3d(-50%,0,0); } }
 @media (prefers-reduced-motion:reduce) { .product-strip { animation:none; } }
-.support-banner { display:flex; flex-direction:column; align-items:flex-start; gap:8px; width:min(calc(100% - 128px),calc(var(--content-width) - 128px)); min-height:0; margin:0 auto 28px; padding:20px; border-radius:40px; corner-shape: superellipse(1.6); color:#fff; background-color: rgb(25, 79, 50);
-  background-image: conic-gradient(from 246deg, rgba(117, 251, 142, 0) 0deg, rgba(49, 255, 128, 0.715) 360deg), conic-gradient(from 66deg, rgba(117, 251, 142, 0) 0deg, rgba(117, 251, 142, 0.67) 360deg);}
+.support-banner { display:flex; flex-direction:column; align-items:flex-start; gap:8px; width:min(calc(100% - 128px),calc(var(--content-width) - 128px)); min-height:0; margin:0 auto 28px; padding:32px; border-radius:52px; corner-shape: superellipse(1.6); color:#fff; background-color: color(display-p3 0 0.15 0.1);
+  background-image: conic-gradient(from 246deg, rgba(117, 251, 142, 0) 0deg, color(display-p3 0.13 0.79 0.46) 360deg), conic-gradient(from 66deg, rgba(117, 251, 142, 0) 0deg, color(display-p3 0.13 0.79 0.46) 360deg);}
     .support-banner h2 { margin:0; font-size:18px; line-height:1.4; font-weight:bold; }
     .support-banner p { margin:4px 0 0; font-size:12px; }
-    .support-banner a { display:inline-flex; align-items:center; justify-content:center; margin-top:5px; padding:8px 12px; border-radius:18px; corner-shape: superellipse(1.6); background:#fff; color:#101512; text-decoration:none; font-size:10px;}
+    .support-banner a { display:inline-flex; align-items:center; justify-content:center; margin-top:5px; padding:12px 18px; border-radius:18px; corner-shape: superellipse(1.6); background:#fff; color:#101512; text-decoration:none; font-size:10px;}
     .scroll-reveal { opacity:.5; transition:opacity .5s ease; }
     .scroll-reveal.is-scroll-visible { opacity:1; }
     @media (min-width:700px) {
@@ -327,7 +327,7 @@
     <section class="home-section" aria-labelledby="aboutHeading">
       <div class="section-heading scroll-reveal"><h2 class="section-title" id="aboutHeading">私について</h2><a class="section-link" href="#">詳細を見る<span class="icon icon-continue" aria-hidden="true"></span></a></div>
       <div class="about-grid split-grid">
-        <article class="home-card home-card--about scroll-reveal"><img class="home-card__logo" src="https://search3958.github.io/project/logos/3958logo_main.svg" alt=""><h3 class="home-card__title">私はSentaroです</h3><p class="home-card__description">高等学校に在学中<br>創業者および運営者</p></article>
+        <article class="home-card home-card--about scroll-reveal" style="display: flex;flex-direction: column;justify-content: flex-end;"><img class="home-card__logo" src="https://search3958.github.io/project/logos/3958logo_main.svg" alt=""><h3 class="home-card__title">私はSentaroです</h3><p class="home-card__description">高等学校に在学中<br>創業者および運営者</p></article>
         <article class="home-card home-card--about home-card--statement scroll-reveal">全てのプロダクトが私の誇りです。<br>こだわりが詰まった高品質なソフトウェアだけを提供します。</article>
       </div>
     </section>

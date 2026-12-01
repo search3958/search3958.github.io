@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=TikTok+Sans:opsz,wght@12..36,300..900&display=swap" rel="stylesheet">
+<title>Clock and Date</title>
+<style>
+
+    .widget-strip__pill {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    /* height: 100%; */
+    box-sizing: border-box;
+    padding:  8px 10px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--widget-strip-white);
+    box-shadow: 0 5px 16px #0001;
+    padding-right: 17px;
+}
+
+    .widget-strip__pill--clock,
+    .widget-strip__pill--calendar {
+      width: fit-content;
+    }
+
+    /*
+      Clock silhouette masks are monochrome SVG paths, not SVG artwork.
+      M / H / S monochrome masks stay fixed; only their conic color fields rotate.
+      The exact outer and inner contours come from the supplied path geometry.
+    */
+    .widget-strip__clock-emblem {
+      height: 48px;
+      aspect-ratio: 41.2 / 47;
+      isolation: isolate;
+      overflow: visible;
+      position:relative;
+    }
+
+    .widget-strip__clock-base,
+    .widget-strip__clock-mask {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      mask-position: center;
+      -webkit-mask-size: 100% 100%;
+      mask-size: 100% 100%;
+    }
+
+    .widget-strip__clock-base {
+      z-index: 0;
+      background: #00ba85;
+      -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjE1IDkgNDEuMiA0NyI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0yOC4zNDg0IDEzLjk4NzlDMjkuMzk3OSAxMi44MTM5IDI5LjkyMjYgMTIuMjI2OCAzMC40MjQ0IDExLjgxODlDMzMuNDA3NiA5LjM5MzY5IDM3LjY3OTQgOS4zOTM2OSA0MC42NjI2IDExLjgxODlDNDEuMTY0MyAxMi4yMjY4IDQxLjY4OTEgMTIuODEzOSA0Mi43Mzg1IDEzLjk4NzlWMTMuOTg3OUM0My4wNzA1IDE0LjM1OTMgNDMuMjM2NSAxNC41NDUgNDMuNDA5MyAxNC43MTY1QzQ0LjQwMzkgMTUuNzAzNCA0NS42MzY0IDE2LjQxNjEgNDYuOTg3IDE2Ljc4NTRDNDcuMjIxNyAxNi44NDk1IDQ3LjQ2NTMgMTYuOTAwNyA0Ny45NTI0IDE3LjAwMjlWMTcuMDAyOUM0OS40OTIzIDE3LjMyNjIgNTAuMjYyMiAxNy40ODc5IDUwLjg2NTggMTcuNzE5MUM1NC40NTQ0IDE5LjA5NDIgNTYuNTkwMiAyMi43OTk1IDU1Ljk4NDkgMjYuNTk5OEM1NS44ODMxIDI3LjIzOSA1NS42Mzc5IDI3Ljk4NzYgNTUuMTQ3NCAyOS40ODVWMjkuNDg1QzU0Ljk5MjMgMjkuOTU4NiA1NC45MTQ3IDMwLjE5NTUgNTQuODUyOSAzMC40MzExQzU0LjQ5NjggMzEuNzg3MyA1NC40OTY4IDMzLjIxMjcgNTQuODUyOSAzNC41Njg5QzU0LjkxNDcgMzQuODA0NSA1NC45OTIzIDM1LjA0MTQgNTUuMTQ3NCAzNS41MTVWMzUuNTE1QzU1LjYzNzkgMzcuMDEyNCA1NS44ODMxIDM3Ljc2MSA1NS45ODQ5IDM4LjQwMDJDNTYuNTkwMiA0Mi4yMDA1IDU0LjQ1NDQgNDUuOTA1OCA1MC44NjU4IDQ3LjI4MDlDNTAuMjYyMiA0Ny41MTIxIDQ5LjQ5MjMgNDcuNjczOCA0Ny45NTI0IDQ3Ljk5NzFWNDcuOTk3MUM0Ny40NjUzIDQ4LjA5OTMgNDcuMjIxNyA0OC4xNTA1IDQ2Ljk4NyA0OC4yMTQ2QzQ1LjYzNjQgNDguNTgzOSA0NC40MDM5IDQ5LjI5NjYgNDMuNDA5MyA1MC4yODM1QzQzLjIzNjUgNTAuNDU1IDQzLjA3MDUgNTAuNjQwNyA0Mi43Mzg1IDUxLjAxMjFWNTEuMDEyMUM0MS42ODkxIDUyLjE4NjEgNDEuMTY0MyA1Mi43NzMyIDQwLjY2MjYgNTMuMTgxMUMzNy42Nzk0IDU1LjYwNjMgMzMuNDA3NiA1NS42MDYzIDMwLjQyNDQgNTMuMTgxMUMyOS45MjI2IDUyLjc3MzIgMjkuMzk3OSA1Mi4xODYxIDI4LjM0ODQgNTEuMDEyMVY1MS4wMTIxQzI4LjAxNjQgNTAuNjQwNyAyNy44NTA1IDUwLjQ1NSAyNy42Nzc2IDUwLjI4MzVDMjYuNjgzIDQ5LjI5NjYgMjUuNDUwNiA0OC41ODM5IDI0LjA5OTkgNDguMjE0NkMyMy44NjUzIDQ4LjE1MDUgMjMuNjIxNyA0OC4wOTkzIDIzLjEzNDUgNDcuOTk3MVY0Ny45OTcxQzIxLjU5NDcgNDcuNjczOCAyMC44MjQ3IDQ3LjUxMjEgMjAuMjIxMiA0Ny4yODA5QzE2LjYzMjYgNDUuOTA1OCAxNC40OTY3IDQyLjIwMDUgMTUuMTAyMSAzOC40MDAyQzE1LjIwMzkgMzcuNzYxIDE1LjQ0OTEgMzcuMDEyNCAxNS45Mzk1IDM1LjUxNVYzNS41MTVDMTYuMDk0NyAzNS4wNDE0IDE2LjE3MjIgMzQuODA0NSAxNi4yMzQxIDM0LjU2ODlDMTYuNTkwMSAzMy4yMTI3IDE2LjU5MDEgMzEuNzg3MyAxNi4yMzQxIDMwLjQzMTFDMTYuMTcyMiAzMC4xOTU1IDE2LjA5NDcgMjkuOTU4NiAxNS45Mzk1IDI5LjQ4NVYyOS40ODVDMTUuNDQ5MSAyNy45ODc2IDE1LjIwMzkgMjcuMjM5IDE1LjEwMjEgMjYuNTk5OEMxNC40OTY3IDIyLjc5OTUgMTYuNjMyNiAxOS4wOTQyIDIwLjIyMTIgMTcuNzE5MUMyMC44MjQ3IDE3LjQ4NzkgMjEuNTk0NyAxNy4zMjYyIDIzLjEzNDUgMTcuMDAyOVYxNy4wMDI5QzIzLjYyMTcgMTYuOTAwNyAyMy44NjUzIDE2Ljg0OTUgMjQuMDk5OSAxNi43ODU0QzI1LjQ1MDYgMTYuNDE2MSAyNi42ODMgMTUuNzAzNCAyNy42Nzc2IDE0LjcxNjVDMjcuODUwNSAxNC41NDUgMjguMDE2NCAxNC4zNTkzIDI4LjM0ODQgMTMuOTg3OVYxMy45ODc5WiIvPjwvc3ZnPg==");
+      mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjE1IDkgNDEuMiA0NyI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0yOC4zNDg0IDEzLjk4NzlDMjkuMzk3OSAxMi44MTM5IDI5LjkyMjYgMTIuMjI2OCAzMC40MjQ0IDExLjgxODlDMzMuNDA3NiA5LjM5MzY5IDM3LjY3OTQgOS4zOTM2OSA0MC42NjI2IDExLjgxODlDNDEuMTY0MyAxMi4yMjY4IDQxLjY4OTEgMTIuODEzOSA0Mi43Mzg1IDEzLjk4NzlWMTMuOTg3OUM0My4wNzA1IDE0LjM1OTMgNDMuMjM2NSAxNC41NDUgNDMuNDA5MyAxNC43MTY1QzQ0LjQwMzkgMTUuNzAzNCA0NS42MzY0IDE2LjQxNjEgNDYuOTg3IDE2Ljc4NTRDNDcuMjIxNyAxNi44NDk1IDQ3LjQ2NTMgMTYuOTAwNyA0Ny45NTI0IDE3LjAwMjlWMTcuMDAyOUM0OS40OTIzIDE3LjMyNjIgNTAuMjYyMiAxNy40ODc5IDUwLjg2NTggMTcuNzE5MUM1NC40NTQ0IDE5LjA5NDIgNTYuNTkwMiAyMi43OTk1IDU1Ljk4NDkgMjYuNTk5OEM1NS44ODMxIDI3LjIzOSA1NS42Mzc5IDI3Ljk4NzYgNTUuMTQ3NCAyOS40ODVWMjkuNDg1QzU0Ljk5MjMgMjkuOTU4NiA1NC45MTQ3IDMwLjE5NTUgNTQuODUyOSAzMC40MzExQzU0LjQ5NjggMzEuNzg3MyA1NC40OTY4IDMzLjIxMjcgNTQuODUyOSAzNC41Njg5QzU0LjkxNDcgMzQuODA0NSA1NC45OTIzIDM1LjA0MTQgNTUuMTQ3NCAzNS41MTVWMzUuNTE1QzU1LjYzNzkgMzcuMDEyNCA1NS44ODMxIDM3Ljc2MSA1NS45ODQ5IDM4LjQwMDJDNTYuNTkwMiA0Mi4yMDA1IDU0LjQ1NDQgNDUuOTA1OCA1MC44NjU4IDQ3LjI4MDlDNTAuMjYyMiA0Ny41MTIxIDQ5LjQ5MjMgNDcuNjczOCA0Ny45NTI0IDQ3Ljk5NzFWNDcuOTk3MUM0Ny40NjUzIDQ4LjA5OTMgNDcuMjIxNyA0OC4xNTA1IDQ2Ljk4NyA0OC4yMTQ2QzQ1LjYzNjQgNDguNTgzOSA0NC40MDM5IDQ5LjI5NjYgNDMuNDA5MyA1MC4yODM1QzQzLjIzNjUgNTAuNDU1IDQzLjA3MDUgNTAuNjQwNyA0Mi43Mzg1IDUxLjAxMjFWNTEuMDEyMUM0MS42ODkxIDUyLjE4NjEgNDEuMTY0MyA1Mi43NzMyIDQwLjY2MjYgNTMuMTgxMUMzNy42Nzk0IDU1LjYwNjMgMzMuNDA3NiA1NS42MDYzIDMwLjQyNDQgNTMuMTgxMUMyOS45MjI2IDUyLjc3MzIgMjkuMzk3OSA1Mi4xODYxIDI4LjM0ODQgNTEuMDEyMVY1MS4wMTIxQzI4LjAxNjQgNTAuNjQwNyAyNy44NTA1IDUwLjQ1NSAyNy42Nzc2IDUwLjI4MzVDMjYuNjgzIDQ5LjI5NjYgMjUuNDUwNiA0OC41ODM5IDI0LjA5OTkgNDguMjE0NkMyMy44NjUzIDQ4LjE1MDUgMjMuNjIxNyA0OC4wOTkzIDIzLjEzNDUgNDcuOTk3MVY0Ny45OTcxQzIxLjU5NDcgNDcuNjczOCAyMC44MjQ3IDQ3LjUxMjEgMjAuMjIxMiA0Ny4yODA5QzE2LjYzMjYgNDUuOTA1OCAxNC40OTY3IDQyLjIwMDUgMTUuMTAyMSAzOC40MDAyQzE1LjIwMzkgMzcuNzYxIDE1LjQ0OTEgMzcuMDEyNCAxNS45Mzk1IDM1LjUxNVYzNS41MTVDMTYuMDk0NyAzNS4wNDE0IDE2LjE3MjIgMzQuODA0NSAxNi4yMzQxIDM0LjU2ODlDMTYuNTkwMSAzMy4yMTI3IDE2LjU5MDEgMzEuNzg3MyAxNi4yMzQxIDMwLjQzMTFDMTYuMTcyMiAzMC4xOTU1IDE2LjA5NDcgMjkuOTU4NiAxNS45Mzk1IDI5LjQ4NVYyOS40ODVDMTUuNDQ5MSAyNy45ODc2IDE1LjIwMzkgMjcuMjM5IDE1LjEwMjEgMjYuNTk5OEMxNC40OTY3IDIyLjc5OTUgMTYuNjMyNiAxOS4wOTQyIDIwLjIyMTIgMTcuNzE5MUMyMC44MjQ3IDE3LjQ4NzkgMjEuNTk0NyAxNy4zMjYyIDIzLjEzNDUgMTcuMDAyOVYxNy4wMDI5QzIzLjYyMTcgMTYuOTAwNyAyMy44NjUzIDE2Ljg0OTUgMjQuMDk5OSAxNi43ODU0QzI1LjQ1MDYgMTYuNDE2MSAyNi42ODMgMTUuNzAzNCAyNy42Nzc2IDE0LjcxNjVDMjcuODUwNSAxNC41NDUgMjguMDE2NCAxNC4zNTkzIDI4LjM0ODQgMTMuOTg3OVYxMy45ODc5WiIvPjwvc3ZnPg==");
+    }
+
+    .widget-strip__clock-mask {
+      -webkit-mask-size: 100% 100%;
+      mask-size: 100% 100%;
+    }
+
+    .widget-strip__clock-paint {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 100%;
+      height: 100%;
+      transform-origin: 50% 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    /* M: Minute — bottom layer. The silhouette stays fixed; only its color field rotates. */
+    .widget-strip__clock-mask--minute {
+      z-index: 1;
+      mix-blend-mode:plus-lighter;
+      -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjE1IDkgNDEuMiA0NyI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0yOC4zNDg0IDEzLjk4NzlDMjkuMzk3OSAxMi44MTM5IDI5LjkyMjYgMTIuMjI2OCAzMC40MjQ0IDExLjgxODlDMzMuNDA3NiA5LjM5MzY5IDM3LjY3OTQgOS4zOTM2OSA0MC42NjI2IDExLjgxODlDNDEuMTY0MyAxMi4yMjY4IDQxLjY4OTEgMTIuODEzOSA0Mi43Mzg1IDEzLjk4NzlWMTMuOTg3OUM0My4wNzA1IDE0LjM1OTMgNDMuMjM2NSAxNC41NDUgNDMuNDA5MyAxNC43MTY1QzQ0LjQwMzkgMTUuNzAzNCA0NS42MzY0IDE2LjQxNjEgNDYuOTg3IDE2Ljc4NTRDNDcuMjIxNyAxNi44NDk1IDQ3LjQ2NTMgMTYuOTAwNyA0Ny45NTI0IDE3LjAwMjlWMTcuMDAyOUM0OS40OTIzIDE3LjMyNjIgNTAuMjYyMiAxNy40ODc5IDUwLjg2NTggMTcuNzE5MUM1NC40NTQ0IDE5LjA5NDIgNTYuNTkwMiAyMi43OTk1IDU1Ljk4NDkgMjYuNTk5OEM1NS44ODMxIDI3LjIzOSA1NS42Mzc5IDI3Ljk4NzYgNTUuMTQ3NCAyOS40ODVWMjkuNDg1QzU0Ljk5MjMgMjkuOTU4NiA1NC45MTQ3IDMwLjE5NTUgNTQuODUyOSAzMC40MzExQzU0LjQ5NjggMzEuNzg3MyA1NC40OTY4IDMzLjIxMjcgNTQuODUyOSAzNC41Njg5QzU0LjkxNDcgMzQuODA0NSA1NC45OTIzIDM1LjA0MTQgNTUuMTQ3NCAzNS41MTVWMzUuNTE1QzU1LjYzNzkgMzcuMDEyNCA1NS44ODMxIDM3Ljc2MSA1NS45ODQ5IDM4LjQwMDJDNTYuNTkwMiA0Mi4yMDA1IDU0LjQ1NDQgNDUuOTA1OCA1MC44NjU4IDQ3LjI4MDlDNTAuMjYyMiA0Ny41MTIxIDQ5LjQ5MjMgNDcuNjczOCA0Ny45NTI0IDQ3Ljk5NzFWNDcuOTk3MUM0Ny40NjUzIDQ4LjA5OTMgNDcuMjIxNyA0OC4xNTA1IDQ2Ljk4NyA0OC4yMTQ2QzQ1LjYzNjQgNDguNTgzOSA0NC40MDM5IDQ5LjI5NjYgNDMuNDA5MyA1MC4yODM1QzQzLjIzNjUgNTAuNDU1IDQzLjA3MDUgNTAuNjQwNyA0Mi43Mzg1IDUxLjAxMjFWNTEuMDEyMUM0MS42ODkxIDUyLjE4NjEgNDEuMTY0MyA1Mi43NzMyIDQwLjY2MjYgNTMuMTgxMUMzNy42Nzk0IDU1LjYwNjMgMzMuNDA3NiA1NS42MDYzIDMwLjQyNDQgNTMuMTgxMUMyOS45MjI2IDUyLjc3MzIgMjkuMzk3OSA1Mi4xODYxIDI4LjM0ODQgNTEuMDEyMVY1MS4wMTIxQzI4LjAxNjQgNTAuNjQwNyAyNy44NTA1IDUwLjQ1NSAyNy42Nzc2IDUwLjI4MzVDMjYuNjgzIDQ5LjI5NjYgMjUuNDUwNiA0OC41ODM5IDI0LjA5OTkgNDguMjE0NkMyMy44NjUzIDQ4LjE1MDUgMjMuNjIxNyA0OC4wOTkzIDIzLjEzNDUgNDcuOTk3MVY0Ny45OTcxQzIxLjU5NDcgNDcuNjczOCAyMC44MjQ3IDQ3LjUxMjEgMjAuMjIxMiA0Ny4yODA5QzE2LjYzMjYgNDUuOTA1OCAxNC40OTY3IDQyLjIwMDUgMTUuMTAyMSAzOC40MDAyQzE1LjIwMzkgMzcuNzYxIDE1LjQ0OTEgMzcuMDEyNCAxNS45Mzk1IDM1LjUxNVYzNS41MTVDMTYuMDk0NyAzNS4wNDE0IDE2LjE3MjIgMzQuODA0NSAxNi4yMzQxIDM0LjU2ODlDMTYuNTkwMSAzMy4yMTI3IDE2LjU5MDEgMzEuNzg3MyAxNi4yMzQxIDMwLjQzMTFDMTYuMTcyMiAzMC4xOTU1IDE2LjA5NDcgMjkuOTU4NiAxNS45Mzk1IDI5LjQ4NVYyOS40ODVDMTUuNDQ5MSAyNy45ODc2IDE1LjIwMzkgMjcuMjM5IDE1LjEwMjEgMjYuNTk5OEMxNC40OTY3IDIyLjc5OTUgMTYuNjMyNiAxOS4wOTQyIDIwLjIyMTIgMTcuNzE5MUMyMC44MjQ3IDE3LjQ4NzkgMjEuNTk0NyAxNy4zMjYyIDIzLjEzNDUgMTcuMDAyOVYxNy4wMDI5QzIzLjYyMTcgMTYuOTAwNyAyMy44NjUzIDE2Ljg0OTUgMjQuMDk5OSAxNi43ODU0QzI1LjQ1MDYgMTYuNDE2MSAyNi42ODMgMTUuNzAzNCAyNy42Nzc2IDE0LjcxNjVDMjcuODUwNSAxNC41NDUgMjguMDE2NCAxNC4zNTkzIDI4LjM0ODQgMTMuOTg3OVYxMy45ODc5WiIvPjwvc3ZnPg==");
+      mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjE1IDkgNDEuMiA0NyI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0yOC4zNDg0IDEzLjk4NzlDMjkuMzk3OSAxMi44MTM5IDI5LjkyMjYgMTIuMjI2OCAzMC40MjQ0IDExLjgxODlDMzMuNDA3NiA5LjM5MzY5IDM3LjY3OTQgOS4zOTM2OSA0MC42NjI2IDExLjgxODlDNDEuMTY0MyAxMi4yMjY4IDQxLjY4OTEgMTIuODEzOSA0Mi43Mzg1IDEzLjk4NzlWMTMuOTg3OUM0My4wNzA1IDE0LjM1OTMgNDMuMjM2NSAxNC41NDUgNDMuNDA5MyAxNC43MTY1QzQ0LjQwMzkgMTUuNzAzNCA0NS42MzY0IDE2LjQxNjEgNDYuOTg3IDE2Ljc4NTRDNDcuMjIxNyAxNi44NDk1IDQ3LjQ2NTMgMTYuOTAwNyA0Ny45NTI0IDE3LjAwMjlWMTcuMDAyOUM0OS40OTIzIDE3LjMyNjIgNTAuMjYyMiAxNy40ODc5IDUwLjg2NTggMTcuNzE5MUM1NC40NTQ0IDE5LjA5NDIgNTYuNTkwMiAyMi43OTk1IDU1Ljk4NDkgMjYuNTk5OEM1NS44ODMxIDI3LjIzOSA1NS42Mzc5IDI3Ljk4NzYgNTUuMTQ3NCAyOS40ODVWMjkuNDg1QzU0Ljk5MjMgMjkuOTU4NiA1NC45MTQ3IDMwLjE5NTUgNTQuODUyOSAzMC40MzExQzU0LjQ5NjggMzEuNzg3MyA1NC40OTY4IDMzLjIxMjcgNTQuODUyOSAzNC41Njg5QzU0LjkxNDcgMzQuODA0NSA1NC45OTIzIDM1LjA0MTQgNTUuMTQ3NCAzNS41MTVWMzUuNTE1QzU1LjYzNzkgMzcuMDEyNCA1NS44ODMxIDM3Ljc2MSA1NS45ODQ5IDM4LjQwMDJDNTYuNTkwMiA0Mi4yMDA1IDU0LjQ1NDQgNDUuOTA1OCA1MC44NjU4IDQ3LjI4MDlDNTAuMjYyMiA0Ny41MTIxIDQ5LjQ5MjMgNDcuNjczOCA0Ny45NTI0IDQ3Ljk5NzFWNDcuOTk3MUM0Ny40NjUzIDQ4LjA5OTMgNDcuMjIxNyA0OC4xNTA1IDQ2Ljk4NyA0OC4yMTQ2QzQ1LjYzNjQgNDguNTgzOSA0NC40MDM5IDQ5LjI5NjYgNDMuNDA5MyA1MC4yODM1QzQzLjIzNjUgNTAuNDU1IDQzLjA3MDUgNTAuNjQwNyA0Mi43Mzg1IDUxLjAxMjFWNTEuMDEyMUM0MS42ODkxIDUyLjE4NjEgNDEuMTY0MyA1Mi43NzMyIDQwLjY2MjYgNTMuMTgxMUMzNy42Nzk0IDU1LjYwNjMgMzMuNDA3NiA1NS42MDYzIDMwLjQyNDQgNTMuMTgxMUMyOS45MjI2IDUyLjc3MzIgMjkuMzk3OSA1Mi4xODYxIDI4LjM0ODQgNTEuMDEyMVY1MS4wMTIxQzI4LjAxNjQgNTAuNjQwNyAyNy44NTA1IDUwLjQ1NSAyNy42Nzc2IDUwLjI4MzVDMjYuNjgzIDQ5LjI5NjYgMjUuNDUwNiA0OC41ODM5IDI0LjA5OTkgNDguMjE0NkMyMy44NjUzIDQ4LjE1MDUgMjMuNjIxNyA0OC4wOTkzIDIzLjEzNDUgNDcuOTk3MVY0Ny45OTcxQzIxLjU5NDcgNDcuNjczOCAyMC44MjQ3IDQ3LjUxMjEgMjAuMjIxMiA0Ny4yODA5QzE2LjYzMjYgNDUuOTA1OCAxNC40OTY3IDQyLjIwMDUgMTUuMTAyMSAzOC40MDAyQzE1LjIwMzkgMzcuNzYxIDE1LjQ0OTEgMzcuMDEyNCAxNS45Mzk1IDM1LjUxNVYzNS41MTVDMTYuMDk0NyAzNS4wNDE0IDE2LjE3MjIgMzQuODA0NSAxNi4yMzQxIDM0LjU2ODlDMTYuNTkwMSAzMy4yMTI3IDE2LjU5MDEgMzEuNzg3MyAxNi4yMzQxIDMwLjQzMTFDMTYuMTcyMiAzMC4xOTU1IDE2LjA5NDcgMjkuOTU4NiAxNS45Mzk1IDI5LjQ4NVYyOS40ODVDMTUuNDQ5MSAyNy45ODc2IDE1LjIwMzkgMjcuMjM5IDE1LjEwMjEgMjYuNTk5OEMxNC40OTY3IDIyLjc5OTUgMTYuNjMyNiAxOS4wOTQyIDIwLjIyMTIgMTcuNzE5MUMyMC44MjQ3IDE3LjQ4NzkgMjEuNTk0NyAxNy4zMjYyIDIzLjEzNDUgMTcuMDAyOVYxNy4wMDI5QzIzLjYyMTcgMTYuOTAwNyAyMy44NjUzIDE2Ljg0OTUgMjQuMDk5OSAxNi43ODU0QzI1LjQ1MDYgMTYuNDE2MSAyNi42ODMgMTUuNzAzNCAyNy42Nzc2IDE0LjcxNjVDMjcuODUwNSAxNC41NDUgMjguMDE2NCAxNC4zNTkzIDI4LjM0ODQgMTMuOTg3OVYxMy45ODc5WiIvPjwvc3ZnPg==");
+    }
+
+    .widget-strip__clock-mask--minute .widget-strip__clock-paint {
+      background: conic-gradient(
+        from 57.4825deg,
+        rgba(111, 255, 255, 0) 0deg,
+        rgba(111, 255, 255, 0) 200deg,
+        rgb(135, 147, 149) 360deg
+      );
+      width: 154.1%;
+      height: 135.1%;
+      transform: translate(-50%, -50%) rotate(0deg);
+    }
+
+    /* H: Hour — middle layer; fixed smaller silhouette, rotating color field. */
+    .widget-strip__clock-mask--hour {
+      z-index: 2;
+      scale:0.9;
+      -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjE1IDkgNDEuMiA0NyI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0yOS43MTkgMTcuNjA5OEMzMC41Njg1IDE2LjY2NTUgMzAuOTkzMyAxNi4xOTMzIDMxLjM5OTUgMTUuODY1MkMzMy44MTQ1IDEzLjkxNDUgMzcuMjcyNiAxMy45MTQ1IDM5LjY4NzYgMTUuODY1MkM0MC4wOTM3IDE2LjE5MzMgNDAuNTE4NSAxNi42NjU1IDQxLjM2ODEgMTcuNjA5OFYxNy42MDk4QzQxLjYzNjggMTcuOTA4NiA0MS43NzEyIDE4LjA1NzkgNDEuOTExMSAxOC4xOTU5QzQyLjcxNjMgMTguOTg5NyA0My43MTQgMTkuNTYyOSA0NC44MDc0IDE5Ljg2QzQ0Ljk5NzMgMTkuOTExNiA0NS4xOTQ1IDE5Ljk1MjcgNDUuNTg4OCAyMC4wMzVWMjAuMDM1QzQ2LjgzNTQgMjAuMjk1IDQ3LjQ1ODcgMjAuNDI1IDQ3Ljk0NzMgMjAuNjExQzUwLjg1MjMgMjEuNzE3IDUyLjU4MTQgMjQuNjk3NCA1Mi4wOTEzIDI3Ljc1NDJDNTIuMDA4OSAyOC4yNjgzIDUxLjgxMDQgMjguODcwNSA1MS40MTM0IDMwLjA3NDhWMzAuMDc0OEM1MS4yODc4IDMwLjQ1NTggNTEuMjI1IDMwLjY0NjMgNTEuMTc0OSAzMC44MzU5QzUwLjg4NjcgMzEuOTI2NyA1MC44ODY3IDMzLjA3MzIgNTEuMTc0OSAzNC4xNjQxQzUxLjIyNSAzNC4zNTM2IDUxLjI4NzggMzQuNTQ0MSA1MS40MTM0IDM0LjkyNTFWMzQuOTI1MUM1MS44MTA0IDM2LjEyOTUgNTIuMDA4OSAzNi43MzE3IDUyLjA5MTMgMzcuMjQ1OEM1Mi41ODE0IDQwLjMwMjUgNTAuODUyMyA0My4yODI5IDQ3Ljk0NzMgNDQuMzg5QzQ3LjQ1ODcgNDQuNTc1IDQ2LjgzNTQgNDQuNzA1IDQ1LjU4ODggNDQuOTY1VjQ0Ljk2NUM0NS4xOTQ1IDQ1LjA0NzMgNDQuOTk3MyA0NS4wODg0IDQ0LjgwNzQgNDUuMTRDNDMuNzE0IDQ1LjQzNyA0Mi43MTYzIDQ2LjAxMDMgNDEuOTExMSA0Ni44MDQxQzQxLjc3MTIgNDYuOTQyIDQxLjYzNjggNDcuMDkxNCA0MS4zNjgxIDQ3LjM5MDFWNDcuMzkwMUM0MC41MTg1IDQ4LjMzNDUgNDAuMDkzNyA0OC44MDY3IDM5LjY4NzYgNDkuMTM0OEMzNy4yNzI2IDUxLjA4NTUgMzMuODE0NSA1MS4wODU1IDMxLjM5OTUgNDkuMTM0OEMzMC45OTMzIDQ4LjgwNjcgMzAuNTY4NSA0OC4zMzQ1IDI5LjcxOSA0Ny4zOTAxVjQ3LjM5MDFDMjkuNDUwMiA0Ny4wOTE0IDI5LjMxNTggNDYuOTQyIDI5LjE3NTkgNDYuODA0MUMyOC4zNzA4IDQ2LjAxMDMgMjcuMzczMSA0NS40MzcgMjYuMjc5NyA0NS4xNEMyNi4wODk3IDQ1LjA4ODQgMjUuODkyNSA0NS4wNDczIDI1LjQ5ODIgNDQuOTY1VjQ0Ljk2NUMyNC4yNTE2IDQ0LjcwNSAyMy42Mjg0IDQ0LjU3NSAyMy4xMzk4IDQ0LjM4OUMyMC4yMzQ3IDQzLjI4MjkgMTguNTA1NyA0MC4zMDI1IDE4Ljk5NTcgMzcuMjQ1OEMxOS4wNzgxIDM2LjczMTcgMTkuMjc2NiAzNi4xMjk1IDE5LjY3MzYgMzQuOTI1MVYzNC45MjUxQzE5Ljc5OTIgMzQuNTQ0MSAxOS44NjIgMzQuMzUzNiAxOS45MTIxIDM0LjE2NDFDMjAuMjAwMyAzMy4wNzMyIDIwLjIwMDMgMzEuOTI2NyAxOS45MTIxIDMwLjgzNTlDMTkuODYyIDMwLjY0NjMgMTkuNzk5MiAzMC40NTU4IDE5LjY3MzYgMzAuMDc0OFYzMC4wNzQ4QzE5LjI3NjYgMjguODcwNSAxOS4wNzgxIDI4LjI2ODMgMTguOTk1NyAyNy43NTQyQzE4LjUwNTcgMjQuNjk3NCAyMC4yMzQ3IDIxLjcxNyAyMy4xMzk4IDIwLjYxMUMyMy42Mjg0IDIwLjQyNSAyNC4yNTE2IDIwLjI5NSAyNS40OTgyIDIwLjAzNVYyMC4wMzVDMjUuODkyNSAxOS45NTI3IDI2LjA4OTcgMTkuOTExNiAyNi4yNzk3IDE5Ljg2QzI3LjM3MzEgMTkuNTYyOSAyOC4zNzA4IDE4Ljk4OTcgMjkuMTc1OSAxOC4xOTU5QzI5LjMxNTggMTguMDU3OSAyOS40NTAyIDE3LjkwODYgMjkuNzE5IDE3LjYwOThWMTcuNjA5OFoiLz48L3N2Zz4=");
+      mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjE1IDkgNDEuMiA0NyI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0yOS43MTkgMTcuNjA5OEMzMC41Njg1IDE2LjY2NTUgMzAuOTkzMyAxNi4xOTMzIDMxLjM5OTUgMTUuODY1MkMzMy44MTQ1IDEzLjkxNDUgMzcuMjcyNiAxMy45MTQ1IDM5LjY4NzYgMTUuODY1MkM0MC4wOTM3IDE2LjE5MzMgNDAuNTE4NSAxNi42NjU1IDQxLjM2ODEgMTcuNjA5OFYxNy42MDk4QzQxLjYzNjggMTcuOTA4NiA0MS43NzEyIDE4LjA1NzkgNDEuOTExMSAxOC4xOTU5QzQyLjcxNjMgMTguOTg5NyA0My43MTQgMTkuNTYyOSA0NC44MDc0IDE5Ljg2QzQ0Ljk5NzMgMTkuOTExNiA0NS4xOTQ1IDE5Ljk1MjcgNDUuNTg4OCAyMC4wMzVWMjAuMDM1QzQ2LjgzNTQgMjAuMjk1IDQ3LjQ1ODcgMjAuNDI1IDQ3Ljk0NzMgMjAuNjExQzUwLjg1MjMgMjEuNzE3IDUyLjU4MTQgMjQuNjk3NCA1Mi4wOTEzIDI3Ljc1NDJDNTIuMDA4OSAyOC4yNjgzIDUxLjgxMDQgMjguODcwNSA1MS40MTM0IDMwLjA3NDhWMzAuMDc0OEM1MS4yODc4IDMwLjQ1NTggNTEuMjI1IDMwLjY0NjMgNTEuMTc0OSAzMC44MzU5QzUwLjg4NjcgMzEuOTI2NyA1MC44ODY3IDMzLjA3MzIgNTEuMTc0OSAzNC4xNjQxQzUxLjIyNSAzNC4zNTM2IDUxLjI4NzggMzQuNTQ0MSA1MS40MTM0IDM0LjkyNTFWMzQuOTI1MUM1MS44MTA0IDM2LjEyOTUgNTIuMDA4OSAzNi43MzE3IDUyLjA5MTMgMzcuMjQ1OEM1Mi41ODE0IDQwLjMwMjUgNTAuODUyMyA0My4yODI5IDQ3Ljk0NzMgNDQuMzg5QzQ3LjQ1ODcgNDQuNTc1IDQ2LjgzNTQgNDQuNzA1IDQ1LjU4ODggNDQuOTY1VjQ0Ljk2NUM0NS4xOTQ1IDQ1LjA0NzMgNDQuOTk3MyA0NS4wODg0IDQ0LjgwNzQgNDUuMTRDNDMuNzE0IDQ1LjQzNyA0Mi43MTYzIDQ2LjAxMDMgNDEuOTExMSA0Ni44MDQxQzQxLjc3MTIgNDYuOTQyIDQxLjYzNjggNDcuMDkxNCA0MS4zNjgxIDQ3LjM5MDFWNDcuMzkwMUM0MC41MTg1IDQ4LjMzNDUgNDAuMDkzNyA0OC44MDY3IDM5LjY4NzYgNDkuMTM0OEMzNy4yNzI2IDUxLjA4NTUgMzMuODE0NSA1MS4wODU1IDMxLjM5OTUgNDkuMTM0OEMzMC45OTMzIDQ4LjgwNjcgMzAuNTY4NSA0OC4zMzQ1IDI5LjcxOSA0Ny4zOTAxVjQ3LjM5MDFDMjkuNDUwMiA0Ny4wOTE0IDI5LjMxNTggNDYuOTQyIDI5LjE3NTkgNDYuODA0MUMyOC4zNzA4IDQ2LjAxMDMgMjcuMzczMSA0NS40MzcgMjYuMjc5NyA0NS4xNEMyNi4wODk3IDQ1LjA4ODQgMjUuODkyNSA0NS4wNDczIDI1LjQ5ODIgNDQuOTY1VjQ0Ljk2NUMyNC4yNTE2IDQ0LjcwNSAyMy42Mjg0IDQ0LjU3NSAyMy4xMzk4IDQ0LjM4OUMyMC4yMzQ3IDQzLjI4MjkgMTguNTA1NyA0MC4zMDI1IDE4Ljk5NTcgMzcuMjQ1OEMxOS4wNzgxIDM2LjczMTcgMTkuMjc2NiAzNi4xMjk1IDE5LjY3MzYgMzQuOTI1MVYzNC45MjUxQzE5Ljc5OTIgMzQuNTQ0MSAxOS44NjIgMzQuMzUzNiAxOS45MTIxIDM0LjE2NDFDMjAuMjAwMyAzMy4wNzMyIDIwLjIwMDMgMzEuOTI2NyAxOS45MTIxIDMwLjgzNTlDMTkuODYyIDMwLjY0NjMgMTkuNzk5MiAzMC40NTU4IDE5LjY3MzYgMzAuMDc0OFYzMC4wNzQ4QzE5LjI3NjYgMjguODcwNSAxOS4wNzgxIDI4LjI2ODMgMTguOTk1NyAyNy43NTQyQzE4LjUwNTcgMjQuNjk3NCAyMC4yMzQ3IDIxLjcxNyAyMy4xMzk4IDIwLjYxMUMyMy42Mjg0IDIwLjQyNSAyNC4yNTE2IDIwLjI5NSAyNS40OTgyIDIwLjAzNVYyMC4wMzVDMjUuODkyNSAxOS45NTI3IDI2LjA4OTcgMTkuOTExNiAyNi4yNzk3IDE5Ljg2QzI3LjM3MzEgMTkuNTYyOSAyOC4zNzA4IDE4Ljk4OTcgMjkuMTc1OSAxOC4xOTU5QzI5LjMxNTggMTguMDU3OSAyOS40NTAyIDE3LjkwODYgMjkuNzE5IDE3LjYwOThWMTcuNjA5OFoiLz48L3N2Zz4=");
+    }
+
+    .widget-strip__clock-mask--hour .widget-strip__clock-paint {
+      background: conic-gradient(
+        from 304.8823deg,
+        rgba(0, 255, 255, 0) 0deg,
+        rgba(0, 255, 255, .5) 180deg,
+        rgba(255, 255, 255, 1) 360deg
+      );
+      width: 126.7%;
+      height: 111.1%;
+      transform: translate(-50%, -50%) rotate(0deg);
+    }
+
+    /* S: Second — top layer. The silhouette stays fixed; only its color field rotates. */
+    .widget-strip__clock-mask--second {
+      z-index: 3;
+      -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjE1IDkgNDEuMiA0NyI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0yOC4zNDg0IDEzLjk4NzlDMjkuMzk3OSAxMi44MTM5IDI5LjkyMjYgMTIuMjI2OCAzMC40MjQ0IDExLjgxODlDMzMuNDA3NiA5LjM5MzY5IDM3LjY3OTQgOS4zOTM2OSA0MC42NjI2IDExLjgxODlDNDEuMTY0MyAxMi4yMjY4IDQxLjY4OTEgMTIuODEzOSA0Mi43Mzg1IDEzLjk4NzlWMTMuOTg3OUM0My4wNzA1IDE0LjM1OTMgNDMuMjM2NSAxNC41NDUgNDMuNDA5MyAxNC43MTY1QzQ0LjQwMzkgMTUuNzAzNCA0NS42MzY0IDE2LjQxNjEgNDYuOTg3IDE2Ljc4NTRDNDcuMjIxNyAxNi44NDk1IDQ3LjQ2NTMgMTYuOTAwNyA0Ny45NTI0IDE3LjAwMjlWMTcuMDAyOUM0OS40OTIzIDE3LjMyNjIgNTAuMjYyMiAxNy40ODc5IDUwLjg2NTggMTcuNzE5MUM1NC40NTQ0IDE5LjA5NDIgNTYuNTkwMiAyMi43OTk1IDU1Ljk4NDkgMjYuNTk5OEM1NS44ODMxIDI3LjIzOSA1NS42Mzc5IDI3Ljk4NzYgNTUuMTQ3NCAyOS40ODVWMjkuNDg1QzU0Ljk5MjMgMjkuOTU4NiA1NC45MTQ3IDMwLjE5NTUgNTQuODUyOSAzMC40MzExQzU0LjQ5NjggMzEuNzg3MyA1NC40OTY4IDMzLjIxMjcgNTQuODUyOSAzNC41Njg5QzU0LjkxNDcgMzQuODA0NSA1NC45OTIzIDM1LjA0MTQgNTUuMTQ3NCAzNS41MTVWMzUuNTE1QzU1LjYzNzkgMzcuMDEyNCA1NS44ODMxIDM3Ljc2MSA1NS45ODQ5IDM4LjQwMDJDNTYuNTkwMiA0Mi4yMDA1IDU0LjQ1NDQgNDUuOTA1OCA1MC44NjU4IDQ3LjI4MDlDNTAuMjYyMiA0Ny41MTIxIDQ5LjQ5MjMgNDcuNjczOCA0Ny45NTI0IDQ3Ljk5NzFWNDcuOTk3MUM0Ny40NjUzIDQ4LjA5OTMgNDcuMjIxNyA0OC4xNTA1IDQ2Ljk4NyA0OC4yMTQ2QzQ1LjYzNjQgNDguNTgzOSA0NC40MDM5IDQ5LjI5NjYgNDMuNDA5MyA1MC4yODM1QzQzLjIzNjUgNTAuNDU1IDQzLjA3MDUgNTAuNjQwNyA0Mi43Mzg1IDUxLjAxMjFWNTEuMDEyMUM0MS42ODkxIDUyLjE4NjEgNDEuMTY0MyA1Mi43NzMyIDQwLjY2MjYgNTMuMTgxMUMzNy42Nzk0IDU1LjYwNjMgMzMuNDA3NiA1NS42MDYzIDMwLjQyNDQgNTMuMTgxMUMyOS45MjI2IDUyLjc3MzIgMjkuMzk3OSA1Mi4xODYxIDI4LjM0ODQgNTEuMDEyMVY1MS4wMTIxQzI4LjAxNjQgNTAuNjQwNyAyNy44NTA1IDUwLjQ1NSAyNy42Nzc2IDUwLjI4MzVDMjYuNjgzIDQ5LjI5NjYgMjUuNDUwNiA0OC41ODM5IDI0LjA5OTkgNDguMjE0NkMyMy44NjUzIDQ4LjE1MDUgMjMuNjIxNyA0OC4wOTkzIDIzLjEzNDUgNDcuOTk3MVY0Ny45OTcxQzIxLjU5NDcgNDcuNjczOCAyMC44MjQ3IDQ3LjUxMjEgMjAuMjIxMiA0Ny4yODA5QzE2LjYzMjYgNDUuOTA1OCAxNC40OTY3IDQyLjIwMDUgMTUuMTAyMSAzOC40MDAyQzE1LjIwMzkgMzcuNzYxIDE1LjQ0OTEgMzcuMDEyNCAxNS45Mzk1IDM1LjUxNVYzNS41MTVDMTYuMDk0NyAzNS4wNDE0IDE2LjE3MjIgMzQuODA0NSAxNi4yMzQxIDM0LjU2ODlDMTYuNTkwMSAzMy4yMTI3IDE2LjU5MDEgMzEuNzg3MyAxNi4yMzQxIDMwLjQzMTFDMTYuMTcyMiAzMC4xOTU1IDE2LjA5NDcgMjkuOTU4NiAxNS45Mzk1IDI5LjQ4NVYyOS40ODVDMTUuNDQ5MSAyNy45ODc2IDE1LjIwMzkgMjcuMjM5IDE1LjEwMjEgMjYuNTk5OEMxNC40OTY3IDIyLjc5OTUgMTYuNjMyNiAxOS4wOTQyIDIwLjIyMTIgMTcuNzE5MUMyMC44MjQ3IDE3LjQ4NzkgMjEuNTk0NyAxNy4zMjYyIDIzLjEzNDUgMTcuMDAyOVYxNy4wMDI5QzIzLjYyMTcgMTYuOTAwNyAyMy44NjUzIDE2Ljg0OTUgMjQuMDk5OSAxNi43ODU0QzI1LjQ1MDYgMTYuNDE2MSAyNi42ODMgMTUuNzAzNCAyNy42Nzc2IDE0LjcxNjVDMjcuODUwNSAxNC41NDUgMjguMDE2NCAxNC4zNTkzIDI4LjM0ODQgMTMuOTg3OVYxMy45ODc5WiIvPjwvc3ZnPg==");
+      mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjE1IDkgNDEuMiA0NyI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0yOC4zNDg0IDEzLjk4NzlDMjkuMzk3OSAxMi44MTM5IDI5LjkyMjYgMTIuMjI2OCAzMC40MjQ0IDExLjgxODlDMzMuNDA3NiA5LjM5MzY5IDM3LjY3OTQgOS4zOTM2OSA0MC42NjI2IDExLjgxODlDNDEuMTY0MyAxMi4yMjY4IDQxLjY4OTEgMTIuODEzOSA0Mi43Mzg1IDEzLjk4NzlWMTMuOTg3OUM0My4wNzA1IDE0LjM1OTMgNDMuMjM2NSAxNC41NDUgNDMuNDA5MyAxNC43MTY1QzQ0LjQwMzkgMTUuNzAzNCA0NS42MzY0IDE2LjQxNjEgNDYuOTg3IDE2Ljc4NTRDNDcuMjIxNyAxNi44NDk1IDQ3LjQ2NTMgMTYuOTAwNyA0Ny45NTI0IDE3LjAwMjlWMTcuMDAyOUM0OS40OTIzIDE3LjMyNjIgNTAuMjYyMiAxNy40ODc5IDUwLjg2NTggMTcuNzE5MUM1NC40NTQ0IDE5LjA5NDIgNTYuNTkwMiAyMi43OTk1IDU1Ljk4NDkgMjYuNTk5OEM1NS44ODMxIDI3LjIzOSA1NS42Mzc5IDI3Ljk4NzYgNTUuMTQ3NCAyOS40ODVWMjkuNDg1QzU0Ljk5MjMgMjkuOTU4NiA1NC45MTQ3IDMwLjE5NTUgNTQuODUyOSAzMC40MzExQzU0LjQ5NjggMzEuNzg3MyA1NC40OTY4IDMzLjIxMjcgNTQuODUyOSAzNC41Njg5QzU0LjkxNDcgMzQuODA0NSA1NC45OTIzIDM1LjA0MTQgNTUuMTQ3NCAzNS41MTVWMzUuNTE1QzU1LjYzNzkgMzcuMDEyNCA1NS44ODMxIDM3Ljc2MSA1NS45ODQ5IDM4LjQwMDJDNTYuNTkwMiA0Mi4yMDA1IDU0LjQ1NDQgNDUuOTA1OCA1MC44NjU4IDQ3LjI4MDlDNTAuMjYyMiA0Ny41MTIxIDQ5LjQ5MjMgNDcuNjczOCA0Ny45NTI0IDQ3Ljk5NzFWNDcuOTk3MUM0Ny40NjUzIDQ4LjA5OTMgNDcuMjIxNyA0OC4xNTA1IDQ2Ljk4NyA0OC4yMTQ2QzQ1LjYzNjQgNDguNTgzOSA0NC40MDM5IDQ5LjI5NjYgNDMuNDA5MyA1MC4yODM1QzQzLjIzNjUgNTAuNDU1IDQzLjA3MDUgNTAuNjQwNyA0Mi43Mzg1IDUxLjAxMjFWNTEuMDEyMUM0MS42ODkxIDUyLjE4NjEgNDEuMTY0MyA1Mi43NzMyIDQwLjY2MjYgNTMuMTgxMUMzNy42Nzk0IDU1LjYwNjMgMzMuNDA3NiA1NS42MDYzIDMwLjQyNDQgNTMuMTgxMUMyOS45MjI2IDUyLjc3MzIgMjkuMzk3OSA1Mi4xODYxIDI4LjM0ODQgNTEuMDEyMVY1MS4wMTIxQzI4LjAxNjQgNTAuNjQwNyAyNy44NTA1IDUwLjQ1NSAyNy42Nzc2IDUwLjI4MzVDMjYuNjgzIDQ5LjI5NjYgMjUuNDUwNiA0OC41ODM5IDI0LjA5OTkgNDguMjE0NkMyMy44NjUzIDQ4LjE1MDUgMjMuNjIxNyA0OC4wOTkzIDIzLjEzNDUgNDcuOTk3MVY0Ny45OTcxQzIxLjU5NDcgNDcuNjczOCAyMC44MjQ3IDQ3LjUxMjEgMjAuMjIxMiA0Ny4yODA5QzE2LjYzMjYgNDUuOTA1OCAxNC40OTY3IDQyLjIwMDUgMTUuMTAyMSAzOC40MDAyQzE1LjIwMzkgMzcuNzYxIDE1LjQ0OTEgMzcuMDEyNCAxNS45Mzk1IDM1LjUxNVYzNS41MTVDMTYuMDk0NyAzNS4wNDE0IDE2LjE3MjIgMzQuODA0NSAxNi4yMzQxIDM0LjU2ODlDMTYuNTkwMSAzMy4yMTI3IDE2LjU5MDEgMzEuNzg3MyAxNi4yMzQxIDMwLjQzMTFDMTYuMTcyMiAzMC4xOTU1IDE2LjA5NDcgMjkuOTU4NiAxNS45Mzk1IDI5LjQ4NVYyOS40ODVDMTUuNDQ5MSAyNy45ODc2IDE1LjIwMzkgMjcuMjM5IDE1LjEwMjEgMjYuNTk5OEMxNC40OTY3IDIyLjc5OTUgMTYuNjMyNiAxOS4wOTQyIDIwLjIyMTIgMTcuNzE5MUMyMC44MjQ3IDE3LjQ4NzkgMjEuNTk0NyAxNy4zMjYyIDIzLjEzNDUgMTcuMDAyOVYxNy4wMDI5QzIzLjYyMTcgMTYuOTAwNyAyMy44NjUzIDE2Ljg0OTUgMjQuMDk5OSAxNi43ODU0QzI1LjQ1MDYgMTYuNDE2MSAyNi42ODMgMTUuNzAzNCAyNy42Nzc2IDE0LjcxNjVDMjcuODUwNSAxNC41NDUgMjguMDE2NCAxNC4zNTkzIDI4LjM0ODQgMTMuOTg3OVYxMy45ODc5WiIvPjwvc3ZnPg==");
+    }
+
+    .widget-strip__clock-mask--second .widget-strip__clock-paint {
+      background: conic-gradient(
+        from 180deg,
+        rgba(255, 239, 60, 0) 0deg,
+        rgba(255, 239, 60, 0) 231.309deg,
+        rgba(255, 238, 60, .22) 270.177deg,
+        rgba(255, 249, 189, 1) 360deg
+      );
+      width: 114.8%;
+      height: 100.6%;
+      transform: translate(-50%, -50%) rotate(0deg);
+    }
+
+    .widget-strip__clock-text,
+    .widget-strip__calendar-text {
+      display: block;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      color: var(--widget-strip-ink);
+      font-family: Arial, Helvetica, sans-serif;
+      font-weight: 400;
+      line-height: 1;
+      white-space: nowrap;
+      font-size: 2em;
+      letter-spacing: -6%;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+
+    .widget-strip__clock-minute,
+    .widget-strip__calendar-day {
+      font-weight: 700;
+    }
+
+    .widget-strip__calendar-emblem {
+      position: relative;
+      height: 48px;
+      aspect-ratio: 1 / 1;
+      display: block;
+      isolation: isolate;
+      background: #d70000;
+      -webkit-mask-image:
+        radial-gradient(ellipse 34% 34% at 50% 50%, #000 98%, transparent 100%),
+        radial-gradient(ellipse 16% 16% at 50% 16%, #000 98%, transparent 100%),
+        radial-gradient(ellipse 16% 16% at 67% 21%, #000 98%, transparent 100%),
+        radial-gradient(ellipse 16% 16% at 79% 33%, #000 98%, transparent 100%),
+        radial-gradient(ellipse 16% 16% at 84% 50%, #000 98%, transparent 100%),
+        radial-gradient(ellipse 16% 16% at 79% 67%, #000 98%, transparent 100%),
+        radial-gradient(ellipse 16% 16% at 67% 79%, #000 98%, transparent 100%),
+        radial-gradient(ellipse 16% 16% at 50% 84%, #000 98%, transparent 100%),
+        radial-gradient(ellipse 16% 16% at 33% 79%, #000 98%, transparent 100%),
+        radial-gradient(ellipse 16% 16% at 21% 67%, #000 98%, transparent 100%),
+        radial-gradient(ellipse 16% 16% at 16% 50%, #000 98%, transparent 100%),
+        radial-gradient(ellipse 16% 16% at 21% 33%, #000 98%, transparent 100%),
+        radial-gradient(ellipse 16% 16% at 33% 21%, #000 98%, transparent 100%);
+      mask-image:
+        radial-gradient(ellipse 34% 34% at 50% 50%, #000 98%, transparent 100%),
+        radial-gradient(ellipse 16% 16% at 50% 16%, #000 98%, transparent 100%),
+        radial-gradient(ellipse 16% 16% at 67% 21%, #000 98%, transparent 100%),
+        radial-gradient(ellipse 16% 16% at 79% 33%, #000 98%, transparent 100%),
+        radial-gradient(ellipse 16% 16% at 84% 50%, #000 98%, transparent 100%),
+        radial-gradient(ellipse 16% 16% at 79% 67%, #000 98%, transparent 100%),
+        radial-gradient(ellipse 16% 16% at 67% 79%, #000 98%, transparent 100%),
+        radial-gradient(ellipse 16% 16% at 50% 84%, #000 98%, transparent 100%),
+        radial-gradient(ellipse 16% 16% at 33% 79%, #000 98%, transparent 100%),
+        radial-gradient(ellipse 16% 16% at 21% 67%, #000 98%, transparent 100%),
+        radial-gradient(ellipse 16% 16% at 16% 50%, #000 98%, transparent 100%),
+        radial-gradient(ellipse 16% 16% at 21% 33%, #000 98%, transparent 100%),
+        radial-gradient(ellipse 16% 16% at 33% 21%, #000 98%, transparent 100%);
+      -webkit-mask-composite: source-over;
+      mask-composite: add;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-size: 100% 100%;
+      mask-size: 100% 100%;
+    }
+
+    .widget-strip__calendar-glow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: conic-gradient(
+        from 0deg,
+        rgba(255, 239, 60, 0) 0deg,
+        rgba(255, 238, 60, .22) 152.308deg,
+        rgba(255, 249, 189, 1) 360deg
+      );
+    }
+
+
+    :root { --widget-strip-white: #ffffff; --widget-strip-ink: #080808; }
+    html, body { margin: 0; min-width: 320px; min-height: 100%; }
+    body {
+      overflow: hidden;
+      background: #f1f1f3;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .widget-strip {
+    display:flex;
+      width: fit-content;
+      gap:16px;
+      will-change: transform, opacity, filter;
+      animation: widget-dock-arrive .72s cubic-bezier(.22, 1, .36, 1) .18s both;
+      transition: opacity .3s ease, transform .52s cubic-bezier(.22, 1, .36, 1), filter .38s ease;
+    }
+    .widget-strip__clock-text,
+    .widget-strip__calendar-text {
+      font-family: "TikTok Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    }
+    @keyframes widget-dock-arrive {
+      from { opacity: 0; transform:scale(.96); filter: blur(7px); }
+      to { opacity: 1; transform:scale(1); filter: blur(0); }
+    }
+
+</style>
+</head>
+<body>
+
+<div class="widget-strip" id="widget-strip" role="group" aria-label="時計、日付">
+  <section class="widget-strip__pill widget-strip__pill--clock" aria-label="現在時刻">
+    <div class="widget-strip__clock-emblem" aria-hidden="true">
+      <span class="widget-strip__clock-base"></span>
+      <span class="widget-strip__clock-mask widget-strip__clock-mask--minute"><span class="widget-strip__clock-paint"></span></span>
+      <span class="widget-strip__clock-mask widget-strip__clock-mask--hour"><span class="widget-strip__clock-paint"></span></span>
+      <span class="widget-strip__clock-mask widget-strip__clock-mask--second"><span class="widget-strip__clock-paint"></span></span>
+    </div>
+    <time class="widget-strip__clock-text" id="widgetStripClockText">
+      <span id="widgetStripHours">--</span> <span class="widget-strip__clock-minute" id="widgetStripMinutes">--</span>
+    </time>
+  </section>
+  <section class="widget-strip__pill widget-strip__pill--calendar" aria-label="今日の日付">
+    <div class="widget-strip__calendar-emblem" aria-hidden="true"><span class="widget-strip__calendar-glow"></span></div>
+    <time class="widget-strip__calendar-text" id="widgetStripCalendarText">
+      <span id="widgetStripWeekday">---</span><span class="widget-strip__calendar-day" id="widgetStripDay">--</span>
+    </time>
+  </section>
+</div>
+
+
+<script>
+(() => {
+  "use strict";
+  const widgetStrip = document.getElementById("widget-strip");
+  const clockText = document.getElementById("widgetStripClockText");
+  const hoursText = document.getElementById("widgetStripHours");
+  const minutesText = document.getElementById("widgetStripMinutes");
+  const calendarText = document.getElementById("widgetStripCalendarText");
+  const weekdayText = document.getElementById("widgetStripWeekday");
+  const dayText = document.getElementById("widgetStripDay");
+  const minutePaint = widgetStrip?.querySelector(".widget-strip__clock-mask--minute .widget-strip__clock-paint");
+  const hourPaint = widgetStrip?.querySelector(".widget-strip__clock-mask--hour .widget-strip__clock-paint");
+  const secondPaint = widgetStrip?.querySelector(".widget-strip__clock-mask--second .widget-strip__clock-paint");
+  const calendarGlow = widgetStrip?.querySelector(".widget-strip__calendar-glow");
+  const requiredElements = [widgetStrip, clockText, hoursText, minutesText, calendarText, weekdayText, dayText, minutePaint, hourPaint, secondPaint, calendarGlow];
+  if (requiredElements.some((element) => !element)) {
+    console.error("[WidgetStrip] 必要な要素が見つかりません。");
+    return;
+  }
+  widgetStrip.addEventListener("animationend", (event) => {
+    if (event.animationName === "widget-dock-arrive") widgetStrip.classList.add("is-arrived");
+  }, { once: true });
+  const weekdayFormatter = new Intl.DateTimeFormat("en-US", { weekday: "short" });
+  let intervalId = 0;
+  let lastCalendarKey = "";
+  const pad2 = (value) => String(value).padStart(2, "0");
+  function updateWidgetStrip() {
+    const now = new Date();
+    const hour = now.getHours();
+    const minute = now.getMinutes();
+    const second = now.getSeconds() + now.getMilliseconds() / 1000;
+    const hourAngle = ((hour % 12) + minute / 60 + second / 3600) * 30;
+    const minuteAngle = (minute + second / 60) * 6;
+    const secondAngle = second * 6;
+    hourPaint.style.transform = `translate(-50%, -50%) rotate(${hourAngle}deg)`;
+    minutePaint.style.transform = `translate(-50%, -50%) rotate(${minuteAngle}deg)`;
+    secondPaint.style.transform = `translate(-50%, -50%) rotate(${secondAngle}deg)`;
+    const hoursValue = `${pad2(hour)}:`;
+    const minutesValue = pad2(minute);
+    hoursText.textContent = hoursValue;
+    minutesText.textContent = minutesValue;
+    clockText.dateTime = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}T${hoursValue}:${minutesValue}:${pad2(now.getSeconds())}`;
+    const calendarKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+    if (calendarKey !== lastCalendarKey) {
+      const monthAngle = now.getMonth() * 30;
+      calendarGlow.style.backgroundImage = `conic-gradient(from ${monthAngle}deg, rgba(255, 239, 60, 0) 0deg, rgba(255, 238, 60, .22) 152.308deg, rgba(255, 249, 189, 1) 360deg)`;
+      weekdayText.textContent = weekdayFormatter.format(now);
+      dayText.textContent = String(now.getDate());
+      calendarText.dateTime = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+      lastCalendarKey = calendarKey;
+    }
+  }
+  function startClock() {
+    if (intervalId) window.clearInterval(intervalId);
+    updateWidgetStrip();
+    intervalId = window.setInterval(updateWidgetStrip, 100);
+    console.info("[WidgetStrip] 時計・日付の更新を開始しました。");
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      if (intervalId) window.clearInterval(intervalId);
+      intervalId = 0;
+      console.info("[WidgetStrip] 非表示のため更新を停止しました。");
+    } else {
+      startClock();
+    }
+  });
+  startClock();
+})();
+</script>
+
+</body>
+</html>
