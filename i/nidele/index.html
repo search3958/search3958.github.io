@@ -95,7 +95,7 @@
     
     .intro-stage {
       position: relative; width: calc(100% - var(--page-gutter)*2); height: 300px; height: var(--intro-height); min-height: 0;
-      overflow: hidden; isolation: isolate; background: #EF2000;   margin: 24px var(--page-gutter); border-radius:64px;corner-shape: superellipse(1.6)
+      overflow: hidden; isolation: isolate; background: color(display-p3 0.94 0.13 0);   margin: 24px var(--page-gutter); border-radius:64px;corner-shape: superellipse(1.6)
     }
     .intro-logo {
       position: absolute; z-index: 3; top: 50%; left: 50%; display: block;
@@ -115,7 +115,7 @@
     html,body { font-family:"M PLUS 3",sans-serif; color:var(--ink); background:var(--page-bg); }
     body { min-height:100vh; }
     .home-content { width:min(100%,var(--content-width)); margin:0 auto; padding:26px 0 34px; }
-    .home-section { margin:0 0 28px; padding-inline:var(--page-gutter); }
+    .home-section { margin:0 0 28px; padding-inline:var(--page-gutter);}
     .section-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin:0 0 12px; }
     .section-title { margin:0; font-size:15px; line-height:1.55; font-weight:bold; letter-spacing:-.025em; }
     .section-subtitle { margin:0; color:var(--muted); font-size:13px; line-height:1.5; font-weight:500; }
@@ -124,19 +124,24 @@
     .carousel-dots { display:flex; align-items:center; gap:5px; padding:7px 10px; border-radius:32px; background:var(--surface-soft); }
     .carousel-dot { width:6px; height:6px; border:0; padding:0; border-radius:50%; background:#b9c0bc; cursor:pointer; }
     .carousel-dot[aria-current="true"] { background:#202722; }
-    .carousel-arrow { display:grid; place-items:center; width:20px; height:20px; padding:0; border:0; background:transparent; color:#404943; font-size:12px; cursor:pointer; }
+    .carousel-arrow {
+    width: 25px;
+    height: 25px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--surface-soft);
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 11px;
+    border:none;
+}
     .carousel-arrow .icon { font-size:14px; line-height:1; }
     .carousel-pause { width:25px; height:25px; border:0; border-radius:50%; background:var(--surface-soft); color:var(--ink); cursor:pointer; font-size:11px; }
-    .brand-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-    .brand-card { box-shadow:var(--box-shadow); min-height:69px; display:flex; align-items:center; justify-content:center; gap:9px; border-radius:40px;corner-shape: superellipse(1.6); background:#fff; color:var(--ink); text-decoration:none; font-size:18px; font-weight:bold; letter-spacing:-.04em; }
-    .brand-card img { height:25px; object-fit:contain; }
-    .brand-card--nidele { background:#EF2000; }
-    .brand-card--0f8 { background:#00ff88;padding-top:8px; }
     
     /* Shared card base: partner and about cards share the same card foundation. */
     .home-card { box-shadow:var(--box-shadow); padding:18px; border-radius:41px;corner-shape: superellipse(1.6);  }
     .home-card--about { min-height:100px; background:var(--surface); }
-    .home-card__logo { display:block; width:22px; height:22px; object-fit:contain; margin-bottom:8px; }
+    .home-card__logo { display:block; width:40px; height:40px; object-fit:contain; margin-bottom:8px; }
     .home-card__title { margin:0; font-size:14px; line-height:1.45; font-weight:bold; }
     .home-card__description { margin:0; color:var(--muted); font-size:9px; line-height:1.55; font-weight:500; }
     
@@ -165,7 +170,7 @@
       .brand-card { min-height:92px; }
       .home-card--about { min-height:140px; padding:20px; }
       .home-card__title { font-size:17px; }
-      .home-card__description,.home-card--statement { font-size:12px; }
+      .home-card__description{ font-size:12px; }
       .support-banner { min-height:110px; margin-top:20px; }
     }
     @media (max-width:699px) {
@@ -181,7 +186,6 @@
       :root { --page-bg:#0e0f0f; --surface:#000; --surface-soft:#2b2f2d; --ink:#f2f6f3; --muted:#a2aca6; --line:rgba(255,255,255,.09); }
       .carousel-dot[aria-current="true"] { background:#f2f6f3; }
       .carousel-arrow { color:#e5ece7; }
-      .home-card--statement { color:#e7eee9; }
       .support-banner a { background:#f3f6f4; color:#111; }
     }
     @media (prefers-reduced-motion:reduce) { .feature-track { transition-duration:1ms; } .feature-card,.scroll-reveal { transition-duration:1ms; } }
@@ -202,14 +206,11 @@
     .section-link { font-size:var(--type-caption); line-height:1.4; font-weight:600; }
     .feature-card h3 { font-size:clamp(20px,2.2vw,24px); line-height:1.25; font-weight:500; }
     .feature-card p { font-size:var(--type-secondary); line-height:1.45; }
-    .brand-card { font-size:20px; }
-    .brand-card--nidele { font-size:27px; }
-    .brand-card--0f8 { font-size:17px; }
-    .brand-card--zhibox { font-size:21px; }
+
     .home-card__label strong { font-size:22px; line-height:1.3; }
     .partner-side-slot { font-size:var(--type-body); }
     .home-card__title { font-size:18px; line-height:1.4; }
-    .home-card__description,.home-card--statement { font-size:var(--type-secondary); line-height:1.55; }
+    .home-card__description { font-size:var(--type-secondary); line-height:1.55; }
     .product-icon-slot .icon { font-size:14px; }
     .support-banner h2 { font-size:24px; line-height:1.3; }
     .support-banner p { font-size:var(--type-secondary); line-height:1.5; }
@@ -234,6 +235,60 @@
       text-decoration:none;
       color:var(--ink)
     }
+    
+
+    /* Text carousel */
+.text-carousel { margin:24px 0 0; }
+.text-carousel__track {
+  display:flex; gap:16px; overflow-x:auto;
+  scroll-snap-type:x mandatory; scroll-behavior:smooth;
+  padding:4px 0px;
+  scrollbar-width:none; -ms-overflow-style:none;
+  -webkit-overflow-scrolling:touch;
+}
+.text-carousel__track::-webkit-scrollbar { display:none; }
+.text-carousel__nav { display:flex; align-items:center; gap:6px; flex:none; }
+.text-carousel__nav .carousel-arrow { width:28px; height:28px;}
+.text-card {
+  flex:0 0 min(78%, 340px); scroll-snap-align:start;
+  min-height:220px; padding:28px;
+  display:flex; flex-direction:column; justify-content:space-between; gap:24px;
+  border-radius:41px; corner-shape:superellipse(1.6);
+  background:var(--surface); box-shadow:var(--box-shadow);
+}
+.carousel-arrow:focus-visible, .text-carousel__track:focus-visible {
+  outline:2px solid #EF2000; outline-offset:3px;
+}
+@media (max-width:699px) {
+  .text-card { flex-basis:82%; min-height:200px; padding:22px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .text-carousel__track { scroll-behavior:auto; }
+}
+/* 上部〜プロダクト一覧とサポートバナーの幅を統一 */
+:root {
+  --unified-width: min(calc(100% - 128px), calc(var(--content-width) - 128px));
+}
+@media (max-width:699px) {
+  :root {
+    --unified-width: calc(100% - var(--page-gutter) * 2);
+  }
+}
+
+.top-title,
+.intro-stage,
+.home-section,
+.support-banner {
+  width: var(--unified-width);
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+}
+
+/* セクション内の左右余白を外し、バナーの端に揃える */
+.home-section {
+  padding-inline: 0;
+}
   </style>
 
 <body>
@@ -245,22 +300,65 @@
     <img class="intro-logo" id="introLogo" src="../../imgs/20261128_nidele.svg" alt="Nidele Logo" decoding="async">
   </main>
 
+<section class="home-section" aria-labelledby="seriesHeading">
+  <div class="section-heading scroll-reveal">
+    <h2 class="section-title" id="seriesHeading">Nideleで千万里。<p class="section-subtitle">より良い生活と<br>終わりなく創造を続けるために。</p></h2>
+    <div class="text-carousel__nav">
+      <button class="carousel-arrow" type="button" data-dir="-1" aria-label="前のカードへ"><span aria-hidden="true"><span class="icon icon-back" aria-hidden="true"></span></span></button>
+      <button class="carousel-arrow" type="button" data-dir="1" aria-label="次のカードへ"><span aria-hidden="true"><span class="icon icon-continue" aria-hidden="true"></span></span></button>
+    </div>
+  </div>
 
-    <section class="home-section" aria-labelledby="seriesHeading">
-      <div class="section-heading scroll-reveal"><h2 class="section-title" id="seriesHeading">多彩な系列で生まれ続ける<br>Sentaroのプロダクト</h2></div>
-      <div class="brand-grid">
-        <a class="brand-card scroll-reveal" href="#"><img src="./imgs/20261128_cehtapo.svg" alt="Cehtapo"></a>
-        <a class="brand-card brand-card--nidele scroll-reveal" href="https://nidele206.github.io/"><img src="./imgs/20261128_nidele.svg" alt="Nidele"></a>
-        <a class="brand-card brand-card--0f8 scroll-reveal" href="https://search3958.github.io/0f8/"><span><img src="./imgs/20261128_0f8.svg" alt="0F8 Developer"></span></a>
-        <a class="brand-card brand-card--zhibox scroll-reveal" href="#"><img src="./imgs/20261128_zhibox.svg" alt="Zhibox"></a>
-      </div>
+  <div class="text-carousel scroll-reveal" role="region" aria-roledescription="carousel" aria-label="Nideleの考え方">
+    <div class="text-carousel__track" id="textCarouselTrack">
+      <a href="https://nidele206.github.io/product/ja/oneul-launcher" class="text-card" aria-roledescription="slide" aria-label="1 / 4">
+        <img class="home-card__logo" src="https://nidele206.github.io/imgs/oneul-launcher.svg">
+        <p class="section-title" id="seriesHeading">
+          <small>Oneul launcher</small><br>
+          いつものリンクに素早くアクセス</p>  
+      </a>
+      <a href="https://nidele206.github.io/product/ja/wo-checker" class="text-card" aria-roledescription="slide" aria-label="2 / 4">
+        <img class="home-card__logo" src="https://nidele206.github.io/imgs/wo-checker.svg">
+        <p class="section-title" id="seriesHeading">
+          <small>Wo checker</small><br>
+          忘れないためのチェッカー</p>  
+      </a>
+      <a href="https://nidele206.github.io/product/ja/easy-flowchart" class="text-card" aria-roledescription="slide" aria-label="3 / 4">
+        <img class="home-card__logo" src="https://nidele206.github.io/imgs/easy-flowchart.svg">
+        <p class="section-title" id="seriesHeading">
+          <small>Easy flowchart</small><br>
+          簡単にフローチャートを作成</p>  
+      </a>
+      <a href="https://nidele206.github.io/product/ja/files-taco" class="text-card" aria-roledescription="slide" aria-label="4 / 4">
+        <img class="home-card__logo" src="https://nidele206.github.io/imgs/files-taco.svg">
+        <p class="section-title" id="seriesHeading">
+          <small>Files taco</small><br>
+          タコスのようにまとめて共有</p>  
+      </a>
+    </div>
     </section>
 
     <section class="home-section" aria-labelledby="aboutHeading">
       <div class="section-heading scroll-reveal"><div><h2 class="section-title" id="partnerHeading">思想と信念</h2><p class="section-subtitle">Nideleの第一目標</p></div></div>
       <div class="about-grid split-grid">
-        <article class="home-card home-card--about scroll-reveal" style="display: flex;flex-direction: column;justify-content: flex-end;"><img class="home-card__logo" src="https://search3958.github.io/project/logos/3958logo_main.svg" alt=""><h3 class="home-card__title">私はSentaroです</h3><p class="home-card__description">高等学校に在学中<br>創業者および運営者</p></article>
-        <article class="home-card home-card--about home-card--statement scroll-reveal">全てのプロダクトが私の誇りです。<br>こだわりが詰まった高品質なソフトウェアだけを提供します。</article>
+        <article class="home-card home-card--about scroll-reveal">
+          <img class="home-card__logo" src="redflag.svg">
+          <h3 class="home-card__title">全員のために</h3>
+          <p class="home-card__description">サービスを全ての人に提供します。<br>すべてにおいて基礎機能は無料で利用可能です。</p>
+        </article>
+      
+        <article class="home-card home-card--about scroll-reveal">
+          <img class="home-card__logo" src="redflag.svg">
+          <h3 class="home-card__title">利便性重視</h3>
+          <p class="home-card__description">洗練されたサービスをお届けします。<br>日常生活の面倒をなくし効率化することを重要とします。</p>
+        </article>
+      
+        <article class="home-card home-card--about scroll-reveal">
+          <img class="home-card__logo" src="redflag.svg">
+          <h3 class="home-card__title">安全の確保</h3>
+          <p class="home-card__description">必ずお客様の情報を保護します。<br>Nidele含むSentaro系列全体で個人情報処理政策に従いデータを処理します。</p>
+        </article>
+      
       </div>
     </section>
 
@@ -284,60 +382,87 @@
     </section>
   </div>
   <section class="support-banner scroll-reveal" aria-label="サポート"><div><h2>サポートが必要ですか？</h2><p>ご遠慮なくお問い合わせください</p></div><a href="/support/">問い合わせる</a></section>
-
 <script>
   (() => {
     "use strict";
-    const viewport = document.querySelector(".product-marquee");
-    const strip = document.getElementById("productStrip");
-    const sourceSet = document.getElementById("productSet");
-    if (!viewport || !strip || !sourceSet) {
-      console.error("[Home] プロダクト無限スクロールの要素が見つかりません。");
+    const root = document.querySelector(".text-carousel");
+    const nav = document.querySelector(".text-carousel__nav");
+    if (!root || !nav) {
+      console.error("[TextCarousel] カルーセルまたは矢印ボタンが見つかりません。");
       return;
     }
-    const SPEED_PX_PER_SECOND = 34;
+    const track = root.querySelector("#textCarouselTrack");
+    const cards = Array.from(track.querySelectorAll(".text-card"));
+    const prevBtn = nav.querySelector('[data-dir="-1"]');
+    const nextBtn = nav.querySelector('[data-dir="1"]');
+    const INTERVAL = 4000;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-    // 1セット分の幅が表示幅以上になるまで項目を複製し、その後セット全体を複製して2セットにする。
-    // 2セットは同一内容・同一幅なので、translateX(-50%) で継ぎ目なくループする。
-    const build = () => {
-      sourceSet.querySelectorAll("[data-clone]").forEach((node) => node.remove());
-      strip.querySelectorAll("[data-set-copy]").forEach((node) => node.remove());
+    let index = 0;
+    let timer = null;
+    let hovering = false;
+    let rafId = 0;
 
-      const originals = Array.from(sourceSet.querySelectorAll(".product-item:not([data-clone])"));
-      if (!originals.length) return;
+    const paddingLeft = () => parseFloat(getComputedStyle(track).paddingLeft) || 0;
 
-      let i = 0;
-      while (sourceSet.getBoundingClientRect().width < viewport.clientWidth && i < 100) {
-        const clone = originals[i % originals.length].cloneNode(true);
-        clone.dataset.clone = "true";
-        clone.setAttribute("aria-hidden", "true");
-        sourceSet.appendChild(clone);
-        i++;
-      }
-
-      const copy = sourceSet.cloneNode(true);
-      copy.removeAttribute("id");
-      copy.dataset.setCopy = "true";
-      copy.setAttribute("aria-hidden", "true");
-      copy.querySelectorAll("img").forEach((img) => img.alt = "");
-      strip.appendChild(copy);
-
-      const setWidth = sourceSet.getBoundingClientRect().width;
-      strip.style.setProperty("--marquee-duration", `${setWidth / SPEED_PX_PER_SECOND}s`);
+    const setActive = (i) => {
+      index = (i + cards.length) % cards.length;
     };
 
-    let frame = 0;
-    const schedule = () => {
-      if (frame) cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => { frame = 0; build(); });
+    const goTo = (i) => {
+      setActive(i);
+      const left = cards[index].offsetLeft - track.offsetLeft - paddingLeft();
+      track.scrollTo({ left, behavior: reducedMotion.matches ? "auto" : "smooth" });
     };
 
-    if ("ResizeObserver" in window) new ResizeObserver(schedule).observe(viewport);
-    else window.addEventListener("resize", schedule, { passive: true });
-    build();
+    const stopAutoplay = () => {
+      clearInterval(timer);
+      timer = null;
+    };
+
+    const startAutoplay = () => {
+      stopAutoplay();
+      if (reducedMotion.matches || hovering || document.hidden) return;
+      timer = setInterval(() => goTo(index + 1), INTERVAL);
+    };
+
+    // 手動スワイプ時に現在のカードを同期
+    track.addEventListener("scroll", () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        const x = track.scrollLeft + paddingLeft();
+        let best = 0;
+        let min = Infinity;
+        cards.forEach((card, i) => {
+          const d = Math.abs(card.offsetLeft - track.offsetLeft - x);
+          if (d < min) { min = d; best = i; }
+        });
+        if (best !== index) setActive(best);
+      });
+    }, { passive: true });
+
+    prevBtn.addEventListener("click", () => { goTo(index - 1); startAutoplay(); });
+    nextBtn.addEventListener("click", () => { goTo(index + 1); startAutoplay(); });
+
+    root.addEventListener("pointerenter", () => { hovering = true; stopAutoplay(); });
+    root.addEventListener("pointerleave", () => { hovering = false; startAutoplay(); });
+    root.addEventListener("focusin", () => { hovering = true; stopAutoplay(); });
+    root.addEventListener("focusout", () => { hovering = false; startAutoplay(); });
+
+    track.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { e.preventDefault(); goTo(index + 1); startAutoplay(); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); goTo(index - 1); startAutoplay(); }
+    });
+
+    document.addEventListener("visibilitychange", startAutoplay);
+    reducedMotion.addEventListener?.("change", startAutoplay);
+
+    setActive(0);
+    startAutoplay();
+    console.info(`[TextCarousel] ${cards.length}枚のカードを初期化しました。`);
   })();
 </script>
-
   <script>
     (() => {
       "use strict";
