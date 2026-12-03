@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ja" id="html-lang">
+  <meta charset="UTF-8">
+  <title>Sentaro - 便利なプロダクトとツールを提供 | NewTab, Baram Code など</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="https://search3958.github.io/project/logos/3958logo_main.svg">
+  <meta name="description" content="Sentaroは、日常のデジタル体験を豊かで効率的にする信頼できるプロダクトを提供します。NewTab、Baram Code、アナログ時計、デジタル時計、タイマー、ストップウォッチなど無料ツールを多数展開。">
+  <meta name="keywords" content="Sentaro, NewTab, 新しいタブ, Baram Code, Chrome拡張機能, 無料ツール, アナログ時計, デジタル時計, タイマー, ストップウォッチ, WebP変換, 文字カウンター, プロダクト, 開発者">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="https://search3958.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Sentaro - 便利なプロダクトとツールを提供">
+  <meta property="og:description" content="日常のデジタル体験を豊かで効率的にする信頼できるプロダクト。NewTab、Baram Code、無料ツールを多数展開しています。">
+  <meta property="og:url" content="https://search3958.github.io/">
+  <meta property="og:site_name" content="Sentaro">
+  <meta property="og:image" content="https://search3958.github.io/project/logos/3958logo_main.svg">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:locale:alternate" content="zh_TW">
+  <meta property="og:locale:alternate" content="ko_KR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sentaro - 便利なプロダクトとツールを提供">
+  <meta name="twitter:description" content="日常のデジタル体験を豊かで効率的にする信頼できるプロダクト。NewTab、Baram Code、無料ツールを多数展開しています。">
+  <meta name="twitter:image" content="https://search3958.github.io/project/logos/3958logo_main.svg">
+  <link rel="alternate" hreflang="ja" href="https://search3958.github.io/">
+  <link rel="alternate" hreflang="en" href="https://search3958.github.io/">
+  <link rel="alternate" hreflang="zh-CN" href="https://search3958.github.io/">
+  <link rel="alternate" hreflang="zh-TW" href="https://search3958.github.io/">
+  <link rel="alternate" hreflang="ko" href="https://search3958.github.io/">
+  <link rel="alternate" hreflang="x-default" href="https://search3958.github.io/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Sentaro",
+    "url": "https://search3958.github.io",
+    "logo": "https://search3958.github.io/project/logos/3958logo_main.svg",
+    "description": "日常のデジタル体験を豊かで効率的にする信頼できるプロダクトを提供する組織",
+    "sameAs": ["https://github.com/search3958"],
+    "contactPoint": {
+      "@type": "ContactPoint",
+      "contactType": "customer service",
+      "availableLanguage": ["Japanese", "English", "Chinese", "Korean", "Korean (North)"]
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Sentaro",
+    "url": "https://search3958.github.io",
+    "description": "便利なプロダクトとツールを提供するウェブサイト",
+    "inLanguage": ["ja", "en", "zh-CN", "zh-TW", "ko", "ko-KP"],
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": "https://search3958.github.io/i/products/?q={search_term_string}",
+      "query-input": "required name=search_term_string"
+    }
+  }
+  </script>
+
+  <link rel="stylesheet" href="https://search3958.github.io/frameworks/icons/icons.css">
+  <style>
+    :root { --intro-green: #449966; --intro-height: 300px; --box-shadow:0 3px 16px #00000005; }
+    @font-face {
+    font-family: "M PLUS 3";
+    src: url(../../frameworks/fonts/MPLUS3.woff2) format("WOFF2");
+    font-style: normal;
+    font-display: swap;
+}@font-face {
+    font-family: "Inter";
+    src: url(../../frameworks/fonts/Inter.woff2) format("WOFF2");
+    font-style: normal;
+    font-display: swap;
+}
+    * { box-sizing: border-box; font-family: "M PLUS 3", sans-serif;}
+    html, body { width: 100%; min-height: 100%; margin: 0; overflow-x: hidden; overflow-y: auto; background: #f4f6f5; }
+    
+    .top-title{
+      margin: 0 var(--page-gutter);
+      margin-top:80px;
+      display: flex;
+    justify-content: space-between;
+    align-items: center;
+    }
+    h1{
+      font-family:'Inter';
+      margin:0;
+      font-size:40px;
+      letter-spacing: -2%;
+    }
+    
+    
+    .intro-stage {
+      position: relative; width: calc(100% - var(--page-gutter)*2); height: 300px; height: var(--intro-height); min-height: 0;
+      overflow: hidden; isolation: isolate; background: #2422EC;   margin: 24px var(--page-gutter); border-radius:64px;corner-shape: superellipse(1.6)
+    }
+    .intro-logo {
+      position: absolute; z-index: 3; top: 50%; left: 50%; display: block;
+      width: clamp(113px, 30vw, 600px); height: auto; opacity: 1;
+      transform: translate(-50%, -50%); transform-origin: center;
+      will-change: transform;
+    }
+    .headline-path { transform-origin: center; }
+    @media (prefers-reduced-motion: reduce) {
+      .intro-logo, .shape-piece, .headline-path, .intro-message { animation-duration: 1ms !important; animation-delay: 0ms !important; }
+      .shape-piece, .headline-path { opacity: 1; transform: none; }
+      .intro-message { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+
+    /* Home page layout */
+    :root { color-scheme: light dark; --page-bg:#f4f6f5; --surface:#fff; --surface-soft:#e7ece9; --ink:#101512; --muted:#858b88; --line:rgba(20,40,30,.08); --green:#00df83; --deep-green:#008d55; --content-width:1080px; --page-gutter:64px; --split-columns:1.35fr 1fr; --layout-gap:10px; }
+    html,body { font-family:"M PLUS 3",sans-serif; color:var(--ink); background:var(--page-bg); }
+    body { min-height:100vh; }
+    .home-content { width:min(100%,var(--content-width)); margin:0 auto; padding:26px 0 34px; }
+    .home-section { margin:0 0 28px; padding-inline:var(--page-gutter);}
+    .section-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin:0 0 12px; }
+    .section-title { margin:0; font-size:15px; line-height:1.55; font-weight:bold; letter-spacing:-.025em; }
+    .section-subtitle { margin:0; color:var(--muted); font-size:13px; line-height:1.5; font-weight:500; }
+    .section-link { display:inline-flex; align-items:center; gap:8px; flex:none; color:var(--ink); text-decoration:none; font-size:10px; font-weight:500; white-space:nowrap; }
+    .carousel-controls { display:flex; align-items:center; justify-content:space-between; width:min(calc(100vw - var(--page-gutter) - var(--page-gutter)), calc(var(--content-width) - var(--page-gutter) - var(--page-gutter))); margin:14px auto 0; }
+    .carousel-dots { display:flex; align-items:center; gap:5px; padding:7px 10px; border-radius:32px; background:var(--surface-soft); }
+    .carousel-dot { width:6px; height:6px; border:0; padding:0; border-radius:50%; background:#b9c0bc; cursor:pointer; }
+    .carousel-dot[aria-current="true"] { background:#202722; }
+    .carousel-arrow {
+    width: 25px;
+    height: 25px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--surface-soft);
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 11px;
+    border:none;
+}
+    .carousel-arrow .icon { font-size:14px; line-height:1; }
+    .carousel-pause { width:25px; height:25px; border:0; border-radius:50%; background:var(--surface-soft); color:var(--ink); cursor:pointer; font-size:11px; }
+    
+    /* Shared card base: partner and about cards share the same card foundation. */
+    .home-card { box-shadow:var(--box-shadow); padding:18px; border-radius:41px;corner-shape: superellipse(1.6);  }
+    .home-card--about { min-height:100px; background:var(--surface); }
+    .home-card__logo { display:block; width:40px; height:40px; object-fit:contain; margin-bottom:8px; }
+    .text-card .home-card__logo { background:#fff;border-radius:100%; }
+    .home-card__title { margin:0; font-size:14px; line-height:1.45; font-weight:bold; }
+    .home-card__description { margin:0; color:var(--muted); font-size:9px; line-height:1.55; font-weight:500; }
+    
+    .partner-section { margin-top:2px; }
+    .split-grid { display:grid; gap:var(--layout-gap); min-width:0; }
+    
+    .product-section { margin-bottom:0!important; }
+    .product-marquee { position:relative; width:100%; margin:0; overflow:hidden; padding:5px 0 9px; -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.12) 4%,#000 15%,#000 85%,rgba(0,0,0,.12) 96%,transparent 100%); mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.12) 4%,#000 15%,#000 85%,rgba(0,0,0,.12) 96%,transparent 100%); }
+.product-strip { display:flex; width:max-content; animation:marquee-scroll var(--marquee-duration,30s) linear infinite; will-change:transform; }
+.product-set { display:flex; align-items:center; flex:0 0 auto; gap:26px; padding-right:26px; }
+.product-item { flex:0 0 auto; display:block; width:70px; height:70px; }
+.product-item img { display:block; width:100%; height:100%; object-fit:contain; }
+@keyframes marquee-scroll { from { transform:translate3d(0,0,0); } to { transform:translate3d(-50%,0,0); } }
+@media (prefers-reduced-motion:reduce) { .product-strip { animation:none; } }
+.support-banner { display:flex; flex-direction:column; align-items:flex-start; gap:8px; width:min(calc(100% - 128px),calc(var(--content-width) - 128px)); min-height:0; margin:0 auto 28px; padding:32px; border-radius:52px; corner-shape: superellipse(1.6); color:#fff; background-color: color(display-p3 0 0.15 0.1);
+  background-image: conic-gradient(from 246deg, rgba(117, 251, 142, 0) 0deg, color(display-p3 0.13 0.79 0.46) 360deg), conic-gradient(from 66deg, rgba(117, 251, 142, 0) 0deg, color(display-p3 0.13 0.79 0.46) 360deg);}
+    .support-banner h2 { margin:0; font-size:18px; line-height:1.4; font-weight:bold; }
+    .support-banner p { margin:4px 0 0; font-size:12px; }
+    .support-banner a { display:inline-flex; align-items:center; justify-content:center; margin-top:5px; padding:12px 18px; border-radius:18px; corner-shape: superellipse(1.6); background:#fff; color:#101512; text-decoration:none; font-size:10px;}
+    .scroll-reveal { opacity:.5; transition:opacity .5s ease; }
+    .scroll-reveal.is-scroll-visible { opacity:1; }
+    @media (min-width:700px) {
+      .home-content { padding-top:42px; }
+      .home-section { margin-bottom:62px; }
+      .brand-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+      .brand-card { min-height:92px; }
+      .home-card--about { min-height:140px; padding:20px; }
+      .home-card__title { font-size:17px; }
+      .home-card__description{ font-size:12px; }
+      .support-banner { min-height:110px; margin-top:20px; }
+    }
+    @media (max-width:699px) {
+      .home-content { padding-top:23px; }
+      :root { --page-gutter:32px; }
+      .home-section { padding-inline:var(--page-gutter); margin-bottom:62px; }
+      .feature-card { min-height:135px; }
+      .brand-card { min-height:69px; }
+      .home-card--about { min-height:101px; }
+      .support-banner { width:calc(100% - var(--page-gutter) - var(--page-gutter)); padding:20px 18px; }
+    }
+    @media (prefers-color-scheme:dark) {
+      :root { --page-bg:#0e0f0f; --surface:#000; --surface-soft:#2b2f2d; --ink:#f2f6f3; --muted:#a2aca6; --line:rgba(255,255,255,.09); }
+      .carousel-dot[aria-current="true"] { background:#f2f6f3; }
+      .carousel-arrow { color:#e5ece7; }
+      .support-banner a { background:#f3f6f4; color:#111; }
+    }
+    @media (prefers-reduced-motion:reduce) { .feature-track { transition-duration:1ms; } .feature-card,.scroll-reveal { transition-duration:1ms; } }
+
+    /* Typography system: consistent Apple-inspired hierarchy, tuned for M PLUS 3. */
+    :root {
+      --type-display:clamp(30px,4vw,44px);
+      --type-title:clamp(22px,2.4vw,28px);
+      --type-section:26px;
+      --type-card-title:18px;
+      --type-body:16px;
+      --type-secondary:14px;
+      --type-caption:13px;
+      --type-line:1.55;
+    }
+    .section-title { font-size:var(--type-section); line-height:1.35; letter-spacing:-.02em; font-weight:500; }
+    .section-subtitle { font-size:var(--type-section); line-height:1.45; font-weight:500; }
+    .section-link { font-size:var(--type-caption); line-height:1.4; font-weight:600; }
+    .feature-card h3 { font-size:clamp(20px,2.2vw,24px); line-height:1.25; font-weight:500; }
+    .feature-card p { font-size:var(--type-secondary); line-height:1.45; }
+
+    .home-card__label strong { font-size:22px; line-height:1.3; }
+    .partner-side-slot { font-size:var(--type-body); }
+    .home-card__title { font-size:18px; line-height:1.4; }
+    .home-card__description { font-size:var(--type-secondary); line-height:1.55; }
+    .product-icon-slot .icon { font-size:14px; }
+    .support-banner h2 { font-size:24px; line-height:1.3; }
+    .support-banner p { font-size:var(--type-secondary); line-height:1.5; }
+    .support-banner a { font-size:var(--type-secondary); }
+    .scroll-reveal { opacity:.5; transition:opacity .5s ease; }
+    .scroll-reveal.is-scroll-visible { opacity:1; }
+    @media (max-width:699px) {
+      :root {
+        --type-section:19px;
+        --type-card-title:18px;
+        --type-body:16px;
+        --type-secondary:14px;
+        --type-caption:13px;
+      }
+      .section-heading { gap:10px; }
+      .section-link { font-size:12px; }
+      .feature-card h3 { font-size:20px; }
+      .home-card__label strong { font-size:20px; }
+      .support-banner h2 { font-size:22px; }
+    }
+    a{
+      text-decoration:none;
+      color:var(--ink)
+    }
+    
+
+    /* Text carousel */
+.text-carousel { margin:24px 0 0; }
+.text-carousel__track {
+  display:flex; gap:16px; overflow-x:auto;
+  scroll-snap-type:x mandatory; scroll-behavior:smooth;
+  padding:4px 0px;
+  scrollbar-width:none; -ms-overflow-style:none;
+  -webkit-overflow-scrolling:touch;
+}
+.text-carousel__track::-webkit-scrollbar { display:none; }
+.text-carousel__nav { display:flex; align-items:center; gap:6px; flex:none; }
+.text-carousel__nav .carousel-arrow { width:28px; height:28px;}
+.text-card {
+  flex:0 0 min(78%, 340px); scroll-snap-align:start;
+  min-height:220px; padding:28px;
+  display:flex; flex-direction:column; justify-content:space-between; gap:24px;
+  border-radius:41px; corner-shape:superellipse(1.6);
+  background:var(--surface); box-shadow:var(--box-shadow);
+}
+.carousel-arrow:focus-visible, .text-carousel__track:focus-visible {
+  outline:2px solid #EF2000; outline-offset:3px;
+}
+@media (max-width:699px) {
+  .text-card { flex-basis:82%; min-height:200px; padding:22px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .text-carousel__track { scroll-behavior:auto; }
+}
+/* 上部〜プロダクト一覧とサポートバナーの幅を統一 */
+:root {
+  --unified-width: min(calc(100% - 128px), calc(var(--content-width) - 128px));
+}
+@media (max-width:699px) {
+  :root {
+    --unified-width: calc(100% - var(--page-gutter) * 2);
+  }
+}
+
+.top-title,
+.intro-stage,
+.home-section,
+.support-banner {
+  width: var(--unified-width);
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+}
+
+/* セクション内の左右余白を外し、バナーの端に揃える */
+.home-section {
+  padding-inline: 0;
+}
+  </style>
+
+<body>
+  <div class="top-title">
+    <h1>Zhibox</h1>
+    <p>いつでも使える<br>知能の宝箱</p>
+  </div>
+  <main class="intro-stage" id="introStage" aria-label="Sentaro introduction">
+    <img class="intro-logo" id="introLogo" src="logo-top.svg" alt="Zhibox Logo" decoding="async">
+  </main>
+
+<section class="home-section" aria-labelledby="seriesHeading">
+  <div class="section-heading scroll-reveal">
+    <h2 class="section-title" id="seriesHeading">効率化も、分析も。<p class="section-subtitle">いつもの作業をもっと賢く</p></h2>
+    <div class="text-carousel__nav">
+      <button class="carousel-arrow" type="button" data-dir="-1" aria-label="前のカードへ"><span aria-hidden="true"><span class="icon icon-back" aria-hidden="true"></span></span></button>
+      <button class="carousel-arrow" type="button" data-dir="1" aria-label="次のカードへ"><span aria-hidden="true"><span class="icon icon-continue" aria-hidden="true"></span></span></button>
+    </div>
+  </div>
+
+  <div class="text-carousel scroll-reveal" role="region" aria-roledescription="carousel" aria-label="Nideleの考え方">
+    <div class="text-carousel__track" id="textCarouselTrack">
+      <a href="https://nidele206.github.io/product/ja/oneul-launcher" class="text-card" aria-roledescription="slide" aria-label="1 / 4">
+        <img class="home-card__logo" src="https://search3958.github.io/i/products/imgs/zhisight.svg">
+        <p class="section-title" id="seriesHeading">
+          <small>ZhiSight 統計 (Beta)</small><br>
+          いつものリンクに素早くアクセス</p>  
+      </a>
+      <a href="https://nidele206.github.io/product/ja/wo-checker" class="text-card" aria-roledescription="slide" aria-label="2 / 4">
+        <img class="home-card__logo" src="https://search3958.github.io/i/products/imgs/zhibox-summary.svg">
+        <p class="section-title" id="seriesHeading">
+          <small>Zhibox 要約 (Beta)</small><br>
+          忘れないためのチェッカー</p>  
+      </a>
+    </div>
+    </section>
+
+    <section class="home-section" aria-labelledby="aboutHeading">
+      <div class="section-heading scroll-reveal"><div><h2 class="section-title" id="partnerHeading">思想と信念</h2><p class="section-subtitle">Zhiboxのコンセプト</p></div></div>
+      <div class="about-grid split-grid">
+        <article class="home-card home-card--about scroll-reveal">
+          <img class="home-card__logo" src="redflag.svg">
+          <h3 class="home-card__title">知能を身近に</h3>
+          <p class="home-card__description">高度な分析や整理を誰でも扱える形にします。<br>専門知識がなくても直感的に使える設計を追求します。</p>
+        </article>
+      
+        <article class="home-card home-card--about scroll-reveal">
+          <img class="home-card__logo" src="redflag.svg">
+          <h3 class="home-card__title">思考の余白を</h3>
+          <p class="home-card__description">ちょっとした作業にかかる手間を最小限に抑えます。<br>判断や創造に集中できる環境を支えます。</p>
+        </article>
+      
+        <article class="home-card home-card--about scroll-reveal">
+          <img class="home-card__logo" src="redflag.svg">
+          <h3 class="home-card__title">進化し続けるZhibox</h3>
+          <p class="home-card__description">現在Beta版として実験的な機能も積極的に公開しています。<br>使いやすさと精度を高めながら、正式版へ向けて磨き上げます。</p>
+        </article>
+      
+      </div>
+    </section>
+
+    <section class="home-section product-section" aria-labelledby="productsHeading">
+      <div class="section-heading scroll-reveal"><h2 class="section-title" id="productsHeading">他のプロダクトも<br>ご確認ください</h2><a class="section-link" href="/i/products/">プロダクト一覧<span class="icon icon-continue" aria-hidden="true"></span></a></div>
+      <div class="product-marquee scroll-reveal" aria-label="その他のプロダクト">
+  <div class="product-strip" id="productStrip">
+    <div class="product-set" id="productSet">
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/baram_code_main.svg" alt="Baram Code" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/counter_main.svg" alt="Counter" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/easy_flowchart_main.svg" alt="Easy Flowchart" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/girog_main.svg" alt="Girog" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/images_main.svg" alt="Images" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/saetab_main.svg" alt="SaeTab" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/timer_main.svg" alt="Timer" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/uiscript_main.svg" alt="UIScript" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/toolboard_main.svg" alt="ToolBoard" decoding="async"></div>
+    </div>
+  </div>
+</div>
+    </section>
+  </div>
+  <section class="support-banner scroll-reveal" aria-label="サポート"><div><h2>サポートが必要ですか？</h2><p>ご遠慮なくお問い合わせください</p></div><a href="/support/">問い合わせる</a></section>
+<script>
+  (() => {
+    "use strict";
+    const root = document.querySelector(".text-carousel");
+    const nav = document.querySelector(".text-carousel__nav");
+    if (!root || !nav) {
+      console.error("[TextCarousel] カルーセルまたは矢印ボタンが見つかりません。");
+      return;
+    }
+    const track = root.querySelector("#textCarouselTrack");
+    const cards = Array.from(track.querySelectorAll(".text-card"));
+    const prevBtn = nav.querySelector('[data-dir="-1"]');
+    const nextBtn = nav.querySelector('[data-dir="1"]');
+    const INTERVAL = 4000;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    let index = 0;
+    let timer = null;
+    let hovering = false;
+    let rafId = 0;
+
+    const paddingLeft = () => parseFloat(getComputedStyle(track).paddingLeft) || 0;
+
+    const setActive = (i) => {
+      index = (i + cards.length) % cards.length;
+    };
+
+    const goTo = (i) => {
+      setActive(i);
+      const left = cards[index].offsetLeft - track.offsetLeft - paddingLeft();
+      track.scrollTo({ left, behavior: reducedMotion.matches ? "auto" : "smooth" });
+    };
+
+    const stopAutoplay = () => {
+      clearInterval(timer);
+      timer = null;
+    };
+
+    const startAutoplay = () => {
+      stopAutoplay();
+      if (reducedMotion.matches || hovering || document.hidden) return;
+      timer = setInterval(() => goTo(index + 1), INTERVAL);
+    };
+
+    // 手動スワイプ時に現在のカードを同期
+    track.addEventListener("scroll", () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        const x = track.scrollLeft + paddingLeft();
+        let best = 0;
+        let min = Infinity;
+        cards.forEach((card, i) => {
+          const d = Math.abs(card.offsetLeft - track.offsetLeft - x);
+          if (d < min) { min = d; best = i; }
+        });
+        if (best !== index) setActive(best);
+      });
+    }, { passive: true });
+
+    prevBtn.addEventListener("click", () => { goTo(index - 1); startAutoplay(); });
+    nextBtn.addEventListener("click", () => { goTo(index + 1); startAutoplay(); });
+
+    root.addEventListener("pointerenter", () => { hovering = true; stopAutoplay(); });
+    root.addEventListener("pointerleave", () => { hovering = false; startAutoplay(); });
+    root.addEventListener("focusin", () => { hovering = true; stopAutoplay(); });
+    root.addEventListener("focusout", () => { hovering = false; startAutoplay(); });
+
+    track.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { e.preventDefault(); goTo(index + 1); startAutoplay(); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); goTo(index - 1); startAutoplay(); }
+    });
+
+    document.addEventListener("visibilitychange", startAutoplay);
+    reducedMotion.addEventListener?.("change", startAutoplay);
+
+    setActive(0);
+    startAutoplay();
+    console.info(`[TextCarousel] ${cards.length}枚のカードを初期化しました。`);
+  })();
+</script>
+  <script>
+    (() => {
+      "use strict";
+      const targets = Array.from(document.querySelectorAll(".scroll-reveal"));
+      if (!targets.length) {
+        console.error("[Home] スクロール表示対象 .scroll-reveal が見つかりません。");
+        return;
+      }
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const REVEAL_LINE_RATIO = 0.78;
+      let frameId = 0;
+      let resizeObserver = null;
+      const updateReveal = () => {
+        frameId = 0;
+        if (reducedMotion.matches) {
+          targets.forEach((element) => element.classList.add("is-scroll-visible"));
+          return;
+        }
+        const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+        const revealLine = viewportHeight * REVEAL_LINE_RATIO;
+        let changedCount = 0;
+        targets.forEach((element) => {
+          const rect = element.getBoundingClientRect();
+          // 上端が画面下寄りの判定線を通過したら表示。上へ戻れば半透明へ戻す。
+          const shouldReveal = rect.top <= revealLine;
+          const isRevealed = element.classList.contains("is-scroll-visible");
+          if (shouldReveal !== isRevealed) {
+            element.classList.toggle("is-scroll-visible", shouldReveal);
+            changedCount++;
+          }
+        });
+        if (changedCount) {
+          console.info(`[Home] スクロール表示状態を更新しました（${changedCount}要素、判定位置 ${Math.round(REVEAL_LINE_RATIO * 100)}%）。`);
+        }
+      };
+      const scheduleReveal = () => {
+        if (frameId) return;
+        frameId = window.requestAnimationFrame(updateReveal);
+      };
+      window.addEventListener("scroll", scheduleReveal, { passive:true });
+      window.addEventListener("resize", scheduleReveal, { passive:true });
+      if ("ResizeObserver" in window) {
+        resizeObserver = new ResizeObserver(scheduleReveal);
+        const content = document.getElementById("homeContent");
+        if (content) resizeObserver.observe(content);
+        else console.error("[Home] #homeContent が見つからないため、コンテンツサイズ監視を省略しました。");
+      }
+      reducedMotion.addEventListener?.("change", scheduleReveal);
+      window.addEventListener("load", scheduleReveal, { once:true });
+      if (document.fonts?.ready) document.fonts.ready.then(scheduleReveal).catch((error) => console.error("[Home] フォント読み込み後の表示再計算に失敗しました。", error));
+      scheduleReveal();
+      console.info(`[Home] ${targets.length}要素に可逆スクロール表示を設定しました（初期透明度0.5、判定位置78%、遷移0.5秒）。`);
+    })();
+  </script>
+
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-7N56NHPY3C');
+  </script>
+  <script src="../../frameworks/lang.js" data-xml="../../xml/index.xml"></script>
+  <script src="../../check.js?check=none"></script>
+  <script src="../../frameworks/headerv2.js"></script>
+  <script src="https://zs1.takesen2278.workers.dev/s.js" data-app="a8698bd4-ce41-4a83-ab24-44985ae31b58" defer></script>
+</body>
+</html>
