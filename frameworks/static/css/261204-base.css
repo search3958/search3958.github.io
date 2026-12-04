@@ -76,7 +76,7 @@ color:var(--ink)
 
 .text-carousel { margin:24px 0 0; }
 .text-carousel__track {
-display:flex; gap:16px; overflow-x:auto;
+display:flex; gap:16px; overflow-x:auto; overflow-y:hidden;
 scroll-snap-type:x mandatory; scroll-behavior:smooth;
 padding:4px 0px;
 scrollbar-width:none; -ms-overflow-style:none;
