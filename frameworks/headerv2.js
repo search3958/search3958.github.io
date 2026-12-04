@@ -533,7 +533,7 @@ width: 100vw;
 display: flex;
 justify-content: center;
 align-items: center;
-backdrop-filter: blur(24px);
+backdrop-filter: blur(16px);
 padding: 0;
 font-size: 13px;
 height: 52px;
