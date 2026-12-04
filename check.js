@@ -127,9 +127,10 @@ if (normalized === "ja" || normalized.startsWith("ja-")) return "ja";
 return null;
 }
 function getSelectedLanguage() {
+let stored = null;
 try {
-const selected = normalizeLanguage(localStorage.getItem("selectedLang"));
-if (selected && SUPPORTED_LANGUAGES.includes(selected)) return selected;
+stored = normalizeLanguage(localStorage.getItem("selectedLang"));
+if (stored && SUPPORTED_LANGUAGES.includes(stored)) return stored;
 } catch (error) {
 debugError("Could not read selectedLang", error);
 }
@@ -151,7 +152,10 @@ ENTRY_URL: "https://search3958.github.io/usercheck/entry.html",
 ABOUT_URL: "https://search3958.github.io/",
 POLICIES_URL: "https://search3958.github.io/policies/",
 FETCH_TIMEOUT: 8000,
-TERMS_NOTICE_SHOWN_KEY: "RedCheck_terms_notice_shown"
+TERMS_NOTICE_SHOWN_KEY: "RedCheck_terms_notice_shown",
+ANALYTICS_ENABLED: true,
+ANALYTICS_SRC: "https://zs1.takesen2278.workers.dev/s.js",
+ANALYTICS_APP_ID: "a8698bd4-ce41-4a83-ab24-44985ae31b58"
 },
 STATE: {
 scriptSource: SCRIPT_SOURCE,
@@ -160,7 +164,8 @@ uuid: null,
 termsState: null,
 serverStatus: null,
 adStatus: null,
-language: "ja",
+analyticsLoaded: false,
+language: "en",
 initialized: false,
 specialDataHandled: false
 },
@@ -250,6 +255,7 @@ return;
 debugLog("[RedCheck] Ad-block redirect exemption applied");
 }
 if (termsPending) this.finalizeInitialAgreement();
+if (adResult === "normal") this.loadAnalytics();
 this.verifyObjectPresence();
 this.STATE.initialized = true;
 debugLog("[RedCheck] Initialization complete");
@@ -262,6 +268,26 @@ this.STATE.termsState = "true";
 console.error("[RedCheck] Could not save termsAccepted.", error);
 }
 },
+loadAnalytics() {
+if (!this.CONFIG.ANALYTICS_ENABLED) return;
+if (this.STATE.analyticsLoaded) return;
+if (this.STATE.termsState !== "true") return;
+if (!document.head && !document.documentElement) return;
+if (document.querySelector('script[data-RedCheck-analytics="true"]')) {
+this.STATE.analyticsLoaded = true;
+return;
+}
+const script = document.createElement("script");
+script.src = this.CONFIG.ANALYTICS_SRC;
+script.async = true;
+script.setAttribute("data-app", this.CONFIG.ANALYTICS_APP_ID);
+script.setAttribute("data-RedCheck-analytics", "true");
+script.addEventListener("error", () => {
+debugError("Analytics script failed to load", null);
+});
+(document.head || document.documentElement).appendChild(script);
+this.STATE.analyticsLoaded = true;
+},
 injectConsentCard() {
 if (!document.body || !document.head) {
 console.error("[RedCheck] Consent card could not be mounted: document is not ready.");
@@ -269,7 +295,7 @@ return;
 }
 if (document.querySelector('[data-RedCheck-consent-card="true"]')) return;
 this.removeInfoWidget();
-const t = translations[this.STATE.language] || translations.ja;
+const t = translations[this.STATE.language] || translations.en;
 const style = document.createElement("style");
 style.setAttribute("data-RedCheck-style", "consent-card");
 style.textContent = `
@@ -517,7 +543,7 @@ if (!element || element.getAttribute("data-RedCheck-logo-diagnostic") === "true"
 element.setAttribute("data-RedCheck-logo-diagnostic", "true");
 element.setAttribute("tabindex", "0");
 element.setAttribute("role", "button");
-element.setAttribute("aria-label", (translations[this.STATE.language] || translations.ja).debugLabel);
+element.setAttribute("aria-label", (translations[this.STATE.language] || translations.en).debugLabel);
 element.style.cursor = "pointer";
 let clicks = 0;
 let resetTimer = null;
@@ -600,7 +626,7 @@ if (existingWidget) {
 this.setupLogoDiagnostic();
 return;
 }
-const t = translations[this.STATE.language] || translations.ja;
+const t = translations[this.STATE.language] || translations.en;
 const style = document.createElement("style");
 style.setAttribute("data-RedCheck-style", "info-widget");
 style.textContent = `
