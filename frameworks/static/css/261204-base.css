@@ -89,9 +89,9 @@ scrollbar-width:none; -ms-overflow-style:none;
 .intro-stage,
 .home-section,
 .support-banner {
-/*width: var(--unified-width);*/
-margin-left: auto;
-margin-right: auto;
+width: var(--unified-width)!important;
+margin-left: auto!important;
+margin-right: auto!important;
 box-sizing: border-box;
 }
 

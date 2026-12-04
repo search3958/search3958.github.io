@@ -169,7 +169,7 @@
     /* 上段は下段と同じ5:1の高さを最低条件とし、残りの高さもすべて受け取る */
     .partner-side-slot:first-child { min-height:calc(20cqi + 1px); }
     .partner-side-slot:nth-child(2), .partner-side-slot:nth-child(3) { width:100%; aspect-ratio:5 / 1; min-height:0; background-size: cover;    box-shadow: inset 0 0 0 1px #0001;}
-
+    .support-banner { width: min(calc(100% - 128px), calc(var(--content-width) - 128px))!important;}
     @media (min-width:700px) {
       .home-content { padding-top:42px; }
       .home-section { margin-bottom:62px; }
@@ -189,7 +189,7 @@
       .brand-card { min-height:69px; }
       .home-card--partner { min-height:141px; }
       .home-card--about { min-height:101px; }
-      .support-banner { width:calc(100% - var(--page-gutter) - var(--page-gutter)); padding:20px 18px; }
+      .support-banner { width:calc(100% - var(--page-gutter) - var(--page-gutter))!important; padding:20px 18px; }
     }
     .brand-card { font-size:20px; }
     .brand-card--nidele { font-size:27px; }
