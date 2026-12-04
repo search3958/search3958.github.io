@@ -13,9 +13,9 @@ const MOBILE_BREAKPOINT = 680;
 const I18N = {
 ja: {
 header: {
-products: "プロダクト",
-saetab: "SaeTab 7",
-belief: "信念",
+products: "Sentaroについて",
+saetab: "Cehtapo系列",
+belief: "系列全体",
 support: "サポートと情報",
 menu: "メニュー",
 close: "閉じる",
@@ -30,40 +30,40 @@ notice: "信頼されるサービスを目指しておりますが、高校生�
 },
 menus: {
 red: {
-title: "信念",
+title: "系列全体",
 items: [
-"第一目標",
-"相互強化に関する同意内容",
-"SKについて"
+"Nidele系列",
+"Zhibox系列",
+"0F8 Developer系列",
+"アカウントの管理"
 ]
 },
 saetab: {
-title: "SaeTab 7",
+title: "Cehtapo系列",
 items: [
-"SaeTab 7について知る",
-"設定方法",
-"今すぐ試す"
+"Cehtapo系列の概要",
+"SaeTab 7",
+"Google Playで見る"
 ]
 },
 products: {
-title: "プロダクト",
+title: "Sentaroについて",
 items: [
-"プロダクト一覧",
-"ツール",
-"BaramOS",
-"私のGoogle Play",
-"ロゴ",
-"Nidele Series"
+"全てのプロダクトを見る",
+"事業概要",
+"Newsroom",
+"第一目標",
+"私について"
 ]
 },
 support: {
 title: "サポートと情報",
 items: [
 "サポート",
-"私のGitHub",
-"問い合わせ",
-"アカウント",
 "利用規約および個人情報処理政策",
+"問い合わせる",
+"相互強化に関する同意内容",
+"ブランドロゴ",
 "Language"
 ]
 }
@@ -71,9 +71,9 @@ items: [
 },
 en: {
 header: {
-products: "Products",
-saetab: "SaeTab 7",
-belief: "Beliefs",
+products: "About Sentaro",
+saetab: "Cehtapo Series",
+belief: "All Series",
 support: "Support & Info",
 menu: "Menu",
 close: "Close",
@@ -88,50 +88,28 @@ notice: "We aim to provide a service you can trust, but as a high school student
 },
 menus: {
 red: {
-title: "Beliefs",
-items: [
-"First Goal",
-"Agreement on Mutual Reinforcement",
-"About SK"
-]
+title: "All Series",
+items: ["Nidele Series", "Zhibox Series", "0F8 Developer Series", "Manage Account"]
 },
 saetab: {
-title: "SaeTab 7",
-items: [
-"About SaeTab 7",
-"Setup Guide",
-"Try It Now"
-]
+title: "Cehtapo Series",
+items: ["About the Cehtapo Series", "SaeTab 7", "View on Google Play"]
 },
 products: {
-title: "Products",
-items: [
-"All Products",
-"Tools",
-"BaramOS",
-"My Google Play",
-"Logos",
-"Nidele Series"
-]
+title: "About Sentaro",
+items: ["View All Products", "Business Overview", "Newsroom", "First Goal", "About Me"]
 },
 support: {
 title: "Support & Info",
-items: [
-"Support",
-"My GitHub",
-"Contact",
-"Accounts",
-"Terms & Privacy Policy",
-"Language"
-]
+items: ["Support", "Terms & Privacy Policy", "Contact", "Agreement on Mutual Reinforcement", "Brand Logos", "Language"]
 }
 }
 },
 ko: {
 header: {
-products: "프로덕트",
-saetab: "SaeTab 7",
-belief: "신념",
+products: "Sentaro 소개",
+saetab: "Cehtapo 계렬",
+belief: "전체 계렬",
 support: "지원 및 정보",
 menu: "메뉴",
 close: "닫기",
@@ -146,50 +124,28 @@ notice: "신뢰받는 서비스를 만들기 위해 노력하고 있지만, 고�
 },
 menus: {
 red: {
-title: "신념",
-items: [
-"첫 번째 목표",
-"상호 강화에 관한 합의 내용",
-"SK 소개"
-]
+title: "전체 계렬",
+items: ["니들레 계렬", "지복스 계렬", "0F8 Developer 계렬", "계정 관리"]
 },
 saetab: {
-title: "SaeTab 7",
-items: [
-"SaeTab 7 알아보기",
-"설정 방법",
-"지금 사용해 보기"
-]
+title: "Cehtapo 계렬",
+items: ["Cehtapo 계렬 소개", "SaeTab 7", "Google Play에서 보기"]
 },
 products: {
-title: "프로덕트",
-items: [
-"프로덕트 목록",
-"도구",
-"BaramOS",
-"내 Google Play",
-"로고",
-"니들레 시리즈"
-]
+title: "Sentaro 소개",
+items: ["모든 프로덕트 보기", "사업 개요", "뉴스룸", "첫 번째 목표", "나에 대하여"]
 },
 support: {
 title: "지원 및 정보",
-items: [
-"지원",
-"봉사자용 원시 프로그람",
-"문의",
-"계정",
-"이용약관 및 개인정보 정책",
-"언어"
-]
+items: ["지원", "이용약관 및 개인정보 정책", "문의하기", "상호 강화에 관한 합의 내용", "브랜드 로고", "언어"]
 }
 }
 },
 "ko-kp": {
 header: {
-products: "제품",
-saetab: "앞길7",
-belief: "신념",
+products: "Sentaro에 대하여",
+saetab: "Cehtapo 계렬",
+belief: "전체 계렬",
 support: "지원과 정보",
 menu: "메뉴",
 close: "닫기",
@@ -204,50 +160,28 @@ notice: "신뢰받는 봉사를 지향하지만 고등학생이기에 미흡한 
 },
 menus: {
 red: {
-title: "신념",
-items: [
-"첫째 목표",
-"호상강화에 관한 합의내용",
-"SK에 대하여"
-]
+title: "전체 계렬",
+items: ["니들레 계렬", "지복스 계렬", "0F8 Developer 계렬", "계정 관리"]
 },
 saetab: {
-title: "앞길",
-items: [
-"앞길7에 대하여",
-"설정방법",
-"지금 써보기"
-]
+title: "Cehtapo 계렬",
+items: ["Cehtapo 계렬에 대하여", "SaeTab 7", "Google Play에서 보기"]
 },
 products: {
-title: "제품",
-items: [
-"제품목록",
-"도구",
-"바람조작체계",
-"나의 길 동무 페지 (Google)",
-"등록상표",
-"니들레 계렬"
-]
+title: "Sentaro에 대하여",
+items: ["모든 제품 보기", "사업 개요", "Newsroom", "첫째 목표", "나에 대하여"]
 },
 support: {
 title: "지원과 정보",
-items: [
-"지원",
-"내 GitHub",
-"문의",
-"계정",
-"리용약관 및 개인정보정책",
-"언어"
-]
+items: ["지원", "리용약관 및 개인정보정책", "문의하기", "호상강화에 관한 합의내용", "상표", "언어"]
 }
 }
 },
 zh: {
 header: {
-products: "产品",
-saetab: "SaeTab 7",
-belief: "信念",
+products: "关于 Sentaro",
+saetab: "Cehtapo 系列",
+belief: "全部系列",
 support: "支持与信息",
 menu: "菜单",
 close: "关闭",
@@ -262,50 +196,28 @@ notice: "我们致力于成为值得信赖的服务，但由于我还是一名�
 },
 menus: {
 red: {
-title: "信念",
-items: [
-"第一目标",
-"关于相互强化的协议内容",
-"关于 SK"
-]
+title: "全部系列",
+items: ["Nidele 系列", "Zhibox 系列", "0F8 Developer 系列", "账户管理"]
 },
 saetab: {
-title: "SaeTab 7",
-items: [
-"了解 SaeTab 7",
-"设置方法",
-"立即试用"
-]
+title: "Cehtapo 系列",
+items: ["Cehtapo 系列概览", "SaeTab 7", "在 Google Play 中查看"]
 },
 products: {
-title: "产品",
-items: [
-"产品列表",
-"工具",
-"BaramOS",
-"我的 Google Play",
-"标志",
-"你的乐系列"
-]
+title: "关于 Sentaro",
+items: ["查看所有产品", "业务概要", "Newsroom", "第一目标", "关于我"]
 },
 support: {
 title: "支持与信息",
-items: [
-"支持",
-"我的 GitHub",
-"联系我",
-"账户",
-"使用条款和隐私政策",
-"语言"
-]
+items: ["支持", "使用条款和隐私政策", "联系我们", "相互强化协议内容", "品牌标志", "语言"]
 }
 }
 },
 "zh-tw": {
 header: {
-products: "產品",
-saetab: "SaeTab 7",
-belief: "信念",
+products: "關於 Sentaro",
+saetab: "Cehtapo 系列",
+belief: "所有系列",
 support: "支援與資訊",
 menu: "選單",
 close: "關閉",
@@ -320,50 +232,28 @@ notice: "我們致力於成為值得信賴的服務，但由於我還是一名�
 },
 menus: {
 red: {
-title: "信念",
-items: [
-"第一目標",
-"關於相互強化的協議內容",
-"關於 SK"
-]
+title: "所有系列",
+items: ["Nidele 系列", "Zhibox 系列", "0F8 Developer 系列", "管理帳號"]
 },
 saetab: {
-title: "SaeTab 7",
-items: [
-"了解 SaeTab 7",
-"設定方法",
-"立即試用"
-]
+title: "Cehtapo 系列",
+items: ["Cehtapo 系列概要", "SaeTab 7", "在 Google Play 中查看"]
 },
 products: {
-title: "產品",
-items: [
-"產品列表",
-"工具",
-"BaramOS",
-"我的 Google Play",
-"標誌",
-"你的楽系列"
-]
+title: "關於 Sentaro",
+items: ["查看所有產品", "事業概要", "Newsroom", "第一目標", "關於我"]
 },
 support: {
 title: "支援與資訊",
-items: [
-"支援",
-"聯絡我",
-"聯絡我",
-"帳號",
-"使用條款與隱私權政策",
-"語言"
-]
+items: ["支援", "使用條款與隱私權政策", "聯絡我們", "相互強化協議內容", "品牌標誌", "語言"]
 }
 }
 },
 ru: {
 header: {
-products: "Продукты",
-saetab: "SaeTab 7",
-belief: "Убеждения",
+products: "О Sentaro",
+saetab: "Серия Cehtapo",
+belief: "Все серии",
 support: "Поддержка и информация",
 menu: "Меню",
 close: "Закрыть",
@@ -378,42 +268,20 @@ notice: "Мы стремимся предоставлять сервис, кот
 },
 menus: {
 red: {
-title: "Убеждения",
-items: [
-"Первая цель",
-"Содержание соглашения о взаимном укреплении",
-"О SK"
-]
+title: "Все серии",
+items: ["Серия Nidele", "Серия Zhibox", "Серия 0F8 Developer", "Управление аккаунтом"]
 },
 saetab: {
-title: "SaeTab 7",
-items: [
-"О SaeTab 7",
-"Как настроить",
-"Попробовать сейчас"
-]
+title: "Серия Cehtapo",
+items: ["О серии Cehtapo", "SaeTab 7", "Открыть в Google Play"]
 },
 products: {
-title: "Продукты",
-items: [
-"Все продукты",
-"Инструменты",
-"BaramOS",
-"Мой Google Play",
-"Логотипы",
-"Серия Nidele"
-]
+title: "О Sentaro",
+items: ["Все продукты", "Обзор деятельности", "Newsroom", "Первая цель", "Обо мне"]
 },
 support: {
 title: "Поддержка и информация",
-items: [
-"Поддержка",
-"Мой GitHub",
-"Связаться",
-"Аккаунты",
-"Условия и политика конфиденциальности",
-"Язык"
-]
+items: ["Поддержка", "Условия и политика конфиденциальности", "Связаться", "Соглашение о взаимном укреплении", "Логотипы бренда", "Язык"]
 }
 }
 }
@@ -508,7 +376,7 @@ href="https://search3958.github.io/"
 <a href="https://search3958.github.io/i/products/" data-headerv2-menu="products">
 <span data-headerv2-i18n="header.products">プロダクト</span>
 </a>
-<a href="https://search3958.github.io/i/saetab/" data-headerv2-menu="saetab">
+<a href="https://search3958.github.io/i/cehtapo/" data-headerv2-menu="saetab">
 <span data-headerv2-i18n="header.saetab">SaeTab 7</span>
 </a>
 <a
@@ -516,7 +384,7 @@ href="javascript:void(0)"
 data-headerv2-menu="red"
 data-headerv2-no-navigation="true"
 >
-<span data-headerv2-i18n="header.belief">信念</span>
+<span data-headerv2-i18n="header.belief">系列全体</span>
 </a>
 <a
 href="javascript:void(0)"
@@ -569,13 +437,13 @@ saetab: {
 titleKey: "saetab",
 items: [
 {
+href: "https://search3958.github.io/i/cehtapo/"
+},
+{
 href: "https://search3958.github.io/i/saetab/"
 },
 {
-href: "https://search3958.github.io/support/docs/ja/newtab_setup.html"
-},
-{
-href: "https://search3958.github.io/newtab/?value=head-try"
+href: "https://play.google.com/store/apps/dev?id=5714216887541621486"
 }
 ]
 },
@@ -586,19 +454,16 @@ items: [
 href: "https://search3958.github.io/i/products/"
 },
 {
-href: "https://search3958.github.io/i/tools/"
+href: "https://search3958.github.io/i/sentaro/profile/"
 },
 {
-href: "https://search3958.github.io/i/baram-os/"
+href: "https://search3958.github.io/i/sentaro/newsroom/"
 },
 {
-href: "https://play.google.com/store/apps/dev?id=5714216887541621486"
+href: "https://search3958.github.io/i/red/"
 },
 {
-href: "https://search3958.github.io/project/logos"
-},
-{
-href: "https://nidele206.github.io/"
+href: "https://search3958.github.io/i/sentaro/profile/sentaro.html"
 }
 ]
 },
@@ -606,13 +471,16 @@ red: {
 titleKey: "red",
 items: [
 {
-href: "https://search3958.github.io/i/red/"
+href: "https://search3958.github.io/i/nidele/"
 },
 {
-href: "https://search3958.github.io/i/red/ganghoa"
+href: "https://search3958.github.io/i/zhibox/"
 },
 {
-href: "https://sk-hub.jp/"
+href: "https://search3958.github.io/0f8/"
+},
+{
+href: "https://search3958.github.io/accounts/index.html"
 }
 ]
 },
@@ -623,16 +491,16 @@ items: [
 href: "https://search3958.github.io/support/"
 },
 {
-href: "https://github.com/search3958/"
+href: "https://search3958.github.io/policies/"
 },
 {
 href: "https://docs.google.com/forms/d/e/1FAIpQLSegCKF2UdLdEA7cQ6y3PS3vlZ8fT29KnEyo26RDl15ocIM1Ig/viewform"
 },
 {
-href: "https://search3958.github.io/accounts/index.html"
+href: "https://search3958.github.io/i/red/ganghoa"
 },
 {
-href: "https://search3958.github.io/policies/"
+href: "https://search3958.github.io/project/logos"
 },
 {
 href: "https://search3958.github.io/accounts/lang"
@@ -640,6 +508,7 @@ href: "https://search3958.github.io/accounts/lang"
 ]
 }
 };
+
 function injectStyle() {
 if (!document.head) {
 console.error(`[${NS}] document.head not found.`);
@@ -805,7 +674,7 @@ color: #111;
 text-decoration: none;
 font-size: 20px;
 line-height: 1.5;
-font-weight: 500;
+font-weight: 450;
 }
 @media (max-width: 680px) {
 header {
