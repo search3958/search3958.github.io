@@ -140,7 +140,7 @@
     @media (max-width:699px) {
       .home-content { padding-top:23px; }
       :root { --page-gutter:32px; }
-      .home-section { padding-inline:var(--page-gutter); margin-bottom:62px; }
+      .home-section { margin-bottom:62px; }
       .feature-card { min-height:135px; }
       .brand-card { min-height:69px; }
       .support-banner { width:calc(100% - var(--page-gutter) - var(--page-gutter)); padding:20px 18px; }
@@ -166,7 +166,7 @@
   outline:2px solid #EF2000; outline-offset:3px;
 }
 @media (max-width:699px) {
-  .text-card { flex-basis:82%; min-height:200px; padding:22px; }
+  .text-card { flex-basis:82%; min-height:200px; }
 }
 @media (prefers-reduced-motion:reduce) {
   .text-carousel__track { scroll-behavior:auto; }
@@ -279,7 +279,7 @@
           <img src="./preview/sentaro-type-4.svg" loading="lazy">
         </div>
         <div class="text-card__caption">
-          <small>アイコンと文字</small>
+          <small>背景色付きアイコンと文字</small>
           <p class="text-card__title">大きいバナー<span class="icon icon-download" aria-hidden="true"></span></p>
         </div>
       </a>
@@ -289,7 +289,7 @@
           <img src="./preview/sentaro-type-5.svg" loading="lazy">
         </div>
         <div class="text-card__caption">
-          <small>アイコン</small>
+          <small>背景色付きアイコン</small>
           <p class="text-card__title">大きいカード<span class="icon icon-download" aria-hidden="true"></span></p>
         </div>
       </a>
@@ -299,7 +299,7 @@
           <img src="./preview/sentaro-type-1.svg" loading="lazy">
         </div>
         <div class="text-card__caption">
-          <small>アイコンと文字</small>
+          <small>白背景のアイコンと文字</small>
           <p class="text-card__title">バナー<span class="icon icon-download" aria-hidden="true"></span></p>
         </div>
       </a>
@@ -309,7 +309,7 @@
           <img src="./preview/sentaro-type-2.svg" loading="lazy">
         </div>
         <div class="text-card__caption">
-          <small>アイコン</small>
+          <small>背景なしアイコン</small>
           <p class="text-card__title">小さいアイコン<span class="icon icon-download" aria-hidden="true"></span></p>
         </div>
       </a>
@@ -319,7 +319,7 @@
           <img src="./preview/sentaro-type-3.svg" loading="lazy">
         </div>
         <div class="text-card__caption">
-          <small>アイコンと文字</small>
+          <small>白背景のアイコンと文字</small>
           <p class="text-card__title">カード<span class="icon icon-download" aria-hidden="true"></span></p>
         </div>
       </a>
@@ -329,6 +329,24 @@
   </div>
 </section>
 
+    <section class="home-section product-section" aria-labelledby="productsHeading">
+      <div class="section-heading scroll-reveal"><h2 class="section-title" id="productsHeading">他のプロダクトも<br>ご確認ください</h2><a class="section-link" href="/i/products/">プロダクト一覧<span class="icon icon-continue" aria-hidden="true"></span></a></div>
+      <div class="product-marquee scroll-reveal" aria-label="その他のプロダクト">
+  <div class="product-strip" id="productStrip">
+    <div class="product-set" id="productSet">
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/baram_code_main.svg" alt="Baram Code" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/counter_main.svg" alt="Counter" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/easy_flowchart_main.svg" alt="Easy Flowchart" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/girog_main.svg" alt="Girog" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/images_main.svg" alt="Images" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/saetab_main.svg" alt="SaeTab" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/timer_main.svg" alt="Timer" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/uiscript_main.svg" alt="UIScript" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/toolboard_main.svg" alt="ToolBoard" decoding="async"></div>
+    </div>
+  </div>
+</div>
+    </section>
   </div>
   <section class="support-banner scroll-reveal" aria-label="サポート"><div><h2>サポートが必要ですか？</h2><p>ご遠慮なくお問い合わせください</p></div><a href="/support/">問い合わせる</a></section>
 <script src="../../..//frameworks/static/js/261204-text-carousel.js"></script>

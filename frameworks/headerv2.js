@@ -406,6 +406,13 @@ aria-label="メニュー"
 `;
 const footerHTML = `
 <footer>
+<img
+width="130"
+height="130"
+src="https://search3958.github.io/project/logos/sentaro_logo_text.svg"
+alt=""
+>
+<br>
 <span>
 <a href="https://search3958.github.io/policies/">
 <span data-headerv2-i18n="footer.policies">利用規約と個人情報処理政策</span>
@@ -420,12 +427,6 @@ const footerHTML = `
 </a>
 </span>
 <br>
-<img
-width="40"
-height="60"
-src="https://search3958.github.io/project/logos/3958logo_main.svg"
-alt=""
->
 <div class="headerv2-footer-note" data-headerv2-i18n="footer.notice">
 信頼されるサービスを目指しておりますが、高校生ゆえ不手際があるかもしれません
 その際はお問い合わせフォームよりご指摘いただけますと幸いです

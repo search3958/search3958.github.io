@@ -154,7 +154,7 @@
     .home-card--partner { position:relative; display:flex; align-items:flex-end; min-height:142px; overflow:hidden; background:linear-gradient(135deg,#5790ff,#0751db); color:#fff; text-decoration:none; }
     .home-card__art { position:absolute; inset:0; background: url("./imgs/261128_sk_logo.svg"),linear-gradient(122.976deg, #648EFF 0%, #0034CD 100%);background-size:cover;    background-position: center; box-shadow: inset 0 -70px 33px -33px #0034cd77;}
     .home-card__label { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; }
-    .home-card__label strong { font-size:19px; }
+    .home-card__label strong { font-size:19px; font-weight:500; filter:drop-shadow(0 5px 16px #000)}
     .home-card--about { min-height:100px; background:var(--surface); }
     .home-card__logo { display:block; width:22px; height:22px; object-fit:contain; margin-bottom:8px; }
     .home-card__title { margin:0; font-size:14px; line-height:1.45; font-weight:bold; }
@@ -163,11 +163,21 @@
 
     .partner-section { margin-top:2px; }
     .split-grid { display:grid; grid-template-columns:var(--split-columns); gap:var(--layout-gap); min-width:0; }
-    .partner-side { display:grid; grid-template-rows:minmax(min-content,1fr) auto auto; gap:8px; min-width:0; min-height:100%; container-type:inline-size; }
+    .partner-side {     display: flex;
+    min-width: 0;
+    min-height: 100%;
+    container-type: inline-size;
+    flex-direction: column;
+    gap: 8px;
+}
+.partner-side a{
+  height:100%;
+}
     .partner-side-slot { display:grid; place-items:center; min-width:0; background-size: cover; min-height:0; border-radius:24px; corner-shape: superellipse(1.6);box-shadow: inset 0 0 0 1px #0001;
-    background-position: center; color:#fff; font-size:15px; font-weight:bold; text-shadow:0 1px 4px #27618b; }
+    background-position: center; color:#fff; font-size:15px; font-weight:bold;    align-content: end;
+    padding: 22px;}
     /* 上段は下段と同じ5:1の高さを最低条件とし、残りの高さもすべて受け取る */
-    .partner-side-slot:first-child { min-height:calc(20cqi + 1px); }
+    .partner-side-slot:first-child { min-height:100%; }
     .partner-side-slot:nth-child(2), .partner-side-slot:nth-child(3) { width:100%; aspect-ratio:5 / 1; min-height:0; background-size: cover;    box-shadow: inset 0 0 0 1px #0001;}
     .support-banner { width: min(calc(100% - 128px), calc(var(--content-width) - 128px))!important;}
     @media (min-width:700px) {
@@ -190,6 +200,8 @@
       .home-card--partner { min-height:141px; }
       .home-card--about { min-height:101px; }
       .support-banner { width:calc(100% - var(--page-gutter) - var(--page-gutter))!important; padding:20px 18px; }
+      .split-grid{grid-template-columns:unset;}
+      .partner-side{height:200px;}
     }
     .brand-card { font-size:20px; }
     .brand-card--nidele { font-size:27px; }
@@ -249,7 +261,7 @@
       <div class="section-heading scroll-reveal"><div><h2 class="section-title" id="partnerHeading">支えてくれる仲間たち</h2><p class="section-subtitle">ぜひご確認ください</p></div><a class="section-link" href="#">SKとの相互強化<span class="icon icon-continue" aria-hidden="true"></span></a></div>
       <div class="partner-layout split-grid">
         <a class="home-card home-card--partner scroll-reveal" href="https://sk-hub.jp/"><div class="home-card__art" aria-hidden="true"></div><div class="home-card__label"><strong>SKさん <span class="icon icon-continue" aria-hidden="true"></span></strong></div></a>
-        <div class="partner-side" aria-label="協力プロジェクト"><a href="https://www.youtube.com/@kaikun22"><div class="partner-side-slot scroll-reveal" style='height:100%;background-image: url("./imgs/261020_kaikun.webp")'></div></a><a href="https://rei78.cc/blog/mutual-links/"><div style='background-image: url("./imgs/261001_rei78.webp")' class="partner-side-slot scroll-reveal"></div></a><a href="https://keitagame.github.io/"><div style='background-image: url("https://keitagame.github.io/banana.png")' class="partner-side-slot scroll-reveal"></div></a></div>
+        <div class="partner-side" aria-label="協力プロジェクト"><a href="https://www.youtube.com/@kaikun22"><div class="partner-side-slot scroll-reveal" style='height:100%;background-image: url("./imgs/261020_kaikun.webp")'></div></a><a href="./i/sentaro/links"><div style='background-image: url("./imgs/20261204_links.svg")' class="partner-side-slot scroll-reveal"><div class="home-card__label"><strong>相互リンク <span class="icon icon-continue" aria-hidden="true"></span></strong></div></div></a></div>
       </div>
     </section>
 
