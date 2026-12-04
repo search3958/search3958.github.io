@@ -1,4 +1,4 @@
-:root { --intro-green: #449966; --intro-height: 300px; --box-shadow:0 3px 16px #00000005; }
+:root { --intro-green:color(display-p3 0.19 0.52 0.32); --intro-height: 300px; --box-shadow:0 3px 16px #00000005; }
 
 * { box-sizing: border-box; font-family: "M PLUS 3", sans-serif;}
 html, body { width: 100%; min-height: 100%; margin: 0; overflow-x: hidden; overflow-y: auto; background: #f4f6f5; }

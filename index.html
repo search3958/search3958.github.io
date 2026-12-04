@@ -132,6 +132,7 @@
     .feature-carousel { position:relative; width:100vw; margin-left:calc(50% - 50vw); overflow:hidden; }
     .feature-track { position:relative; display:flex; align-items:stretch; gap:14px; width:max-content; padding:2px 0; overflow:visible; transition:transform 520ms cubic-bezier(.22,.68,0,1); will-change:transform; touch-action:pan-y; }
     .feature-card { position:relative; flex:0 0 min(calc(100vw - var(--page-gutter) - var(--page-gutter)), calc(var(--content-width) - var(--page-gutter) - var(--page-gutter))); width:min(calc(100vw - var(--page-gutter) - var(--page-gutter)), calc(var(--content-width) - var(--page-gutter) - var(--page-gutter))); min-width:0; aspect-ratio:2.42/1; min-height:128px; overflow:hidden; border-radius:40px;corner-shape: superellipse(1.6); background:#2a332e; box-shadow:0 5px 16px rgba(30,50,40,.08); isolation:isolate; opacity:.5; transition:opacity .5s ease; }
+    a.feature-card { display:block; color:#fff; text-decoration:none; }
     .feature-image-slot { position:absolute; inset:0; z-index:-2; background-size:cover; background-position:center; background-repeat:no-repeat; }
     .feature-card::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(0deg,rgba(0,0,0,.3),transparent 65%); }
     .feature-card-content { position:absolute; left:24px; right:24px; bottom:24px; color:#fff; }
@@ -239,26 +240,26 @@
       <div class="section-heading scroll-reveal"><div><h2 class="section-title" id="featuredHeading">利便性追求。</h2><p class="section-subtitle">常に進化しているSentaroの系列</p></div></div>
       <div class="feature-carousel" aria-label="注目のプロダクト">
         <div class="feature-track" id="featureTrack">
-  <article class="feature-card" data-image="imgs/20261128_top_saetab.svg"><div class="feature-image-slot" aria-hidden="true"></div><div class="feature-card-content"><h3>SaeTab7</h3><p>素早くアクセス</p></div></article>
-  <article class="feature-card" data-image="imgs/20261128_top_ganghoa.webp"><div class="feature-image-slot" aria-hidden="true"></div><div class="feature-card-content"><h3>互いに強化</h3><p>SKとの相互強化同意内容</p></div></article>
-  <article class="feature-card" data-image="imgs/20261128_top_baramcode.svg"><div class="feature-image-slot" aria-hidden="true"></div><div class="feature-card-content"><h3>Baram Code</h3><p>自由な開発体験</p></div></article>
+  <a class="feature-card" href="./i/saetab/" data-image="imgs/20261128_top_saetab.svg"><div class="feature-image-slot" aria-hidden="true"></div><div class="feature-card-content"><h3>SaeTab7</h3><p>理想の新しいタブ</p></div></a>
+  <a class="feature-card" href="./i/red/ganghoa" data-image="imgs/20261128_top_ganghoa.webp"><div class="feature-image-slot" aria-hidden="true"></div><div class="feature-card-content"><h3>互いに強化</h3><p>SKとの相互強化同意内容</p></div></a>
+  <a class="feature-card" href="https://play.google.com/store/apps/details?id=com.sentaro.yanlang" data-image="imgs/20261204_top_yanlang.svg"><div class="feature-image-slot" aria-hidden="true"></div><div class="feature-card-content"><h3>YanLang</h3><p>興味で導く言語学習</p></div></a>
+  <a class="feature-card" href="https://search3958.github.io/baram/" data-image="imgs/20261128_top_baramcode.svg"><div class="feature-image-slot" aria-hidden="true"></div><div class="feature-card-content"><h3>Baram Code</h3><p>自由な開発体験</p></div></a>
 </div>
-        <div class="carousel-controls"><div class="carousel-dots" aria-label="スライド操作"><button class="carousel-arrow" type="button" data-slide="prev" aria-label="前へ"><span class="icon icon-back" aria-hidden="true"></span></button><button class="carousel-dot" type="button" data-index="0" aria-label="1枚目" aria-current="true"></button><button class="carousel-dot" type="button" data-index="1" aria-label="2枚目"></button><button class="carousel-dot" type="button" data-index="2" aria-label="3枚目"></button><button class="carousel-arrow" type="button" data-slide="next" aria-label="次へ"><span class="icon icon-continue" aria-hidden="true"></span></button></div><button class="carousel-pause" id="carouselPause" type="button" aria-label="自動再生を一時停止"><span class="icon icon-pause" aria-hidden="true"></span></button></div>
-      </div>
+        <div class="carousel-controls"><div class="carousel-dots" aria-label="スライド操作"><button class="carousel-arrow" type="button" data-slide="prev" aria-label="前へ"><span class="icon icon-back" aria-hidden="true"></span></button><button class="carousel-dot" type="button" data-index="0" aria-label="1枚目" aria-current="true"></button><button class="carousel-dot" type="button" data-index="1" aria-label="2枚目"></button><button class="carousel-dot" type="button" data-index="2" aria-label="3枚目"></button><button class="carousel-dot" type="button" data-index="3" aria-label="4枚目"></button><button class="carousel-arrow" type="button" data-slide="next" aria-label="次へ"><span class="icon icon-continue" aria-hidden="true"></span></button></div><button class="carousel-pause" id="carouselPause" type="button" aria-label="自動再生を一時停止"><span class="icon icon-pause" aria-hidden="true"></span></button></div></div>
     </section>
 
     <section class="home-section" aria-labelledby="seriesHeading">
       <div class="section-heading scroll-reveal"><h2 class="section-title" id="seriesHeading">多彩な系列で生まれ続ける<br>Sentaroのプロダクト</h2></div>
       <div class="brand-grid">
-        <a class="brand-card scroll-reveal" href="#"><img src="./imgs/20261128_cehtapo.svg" alt="Cehtapo"></a>
-        <a class="brand-card brand-card--nidele scroll-reveal" href="https://nidele206.github.io/"><img src="./imgs/20261128_nidele.svg" alt="Nidele"></a>
-        <a class="brand-card brand-card--0f8 scroll-reveal" href="https://search3958.github.io/0f8/"><span><img src="./imgs/20261128_0f8.svg" alt="0F8 Developer"></span></a>
-        <a class="brand-card brand-card--zhibox scroll-reveal" href="#"><img src="./imgs/20261128_zhibox.svg" alt="Zhibox"></a>
+        <a class="brand-card scroll-reveal" href="./i/cehtapo/"><img src="./imgs/20261128_cehtapo.svg" alt="Cehtapo"></a>
+        <a class="brand-card brand-card--nidele scroll-reveal" href="./i/nidele/"><img src="./imgs/20261128_nidele.svg" alt="Nidele"></a>
+        <a class="brand-card brand-card--0f8 scroll-reveal" href="./0f8/"><span><img src="./imgs/20261128_0f8.svg" alt="0F8 Developer"></span></a>
+        <a class="brand-card brand-card--zhibox scroll-reveal" href="./i/zhibox/"><img src="./imgs/20261128_zhibox.svg" alt="Zhibox"></a>
       </div>
     </section>
 
     <section class="home-section partner-section" aria-labelledby="partnerHeading">
-      <div class="section-heading scroll-reveal"><div><h2 class="section-title" id="partnerHeading">支えてくれる仲間たち</h2><p class="section-subtitle">ぜひご確認ください</p></div><a class="section-link" href="#">SKとの相互強化<span class="icon icon-continue" aria-hidden="true"></span></a></div>
+      <div class="section-heading scroll-reveal"><div><h2 class="section-title" id="partnerHeading">支えてくれる仲間たち</h2><p class="section-subtitle">ぜひご確認ください</p></div><a class="section-link" href="https://search3958.github.io/i/red/ganghoa">SKとの相互強化<span class="icon icon-continue" aria-hidden="true"></span></a></div>
       <div class="partner-layout split-grid">
         <a class="home-card home-card--partner scroll-reveal" href="https://sk-hub.jp/"><div class="home-card__art" aria-hidden="true"></div><div class="home-card__label"><strong>SKさん <span class="icon icon-continue" aria-hidden="true"></span></strong></div></a>
         <div class="partner-side" aria-label="協力プロジェクト"><a href="https://www.youtube.com/@kaikun22"><div class="partner-side-slot scroll-reveal" style='height:100%;background-image: url("./imgs/261020_kaikun.webp")'></div></a><a href="./i/sentaro/links"><div style='background-image: url("./imgs/20261204_links.svg")' class="partner-side-slot scroll-reveal"><div class="home-card__label"><strong>相互リンク <span class="icon icon-continue" aria-hidden="true"></span></strong></div></div></a></div>
@@ -266,7 +267,7 @@
     </section>
 
     <section class="home-section" aria-labelledby="aboutHeading">
-      <div class="section-heading scroll-reveal"><h2 class="section-title" id="aboutHeading">私について</h2><a class="section-link" href="#">詳細を見る<span class="icon icon-continue" aria-hidden="true"></span></a></div>
+      <div class="section-heading scroll-reveal"><h2 class="section-title" id="aboutHeading">私について</h2><a class="section-link" href="/i/sentaro/profile/">詳細を見る<span class="icon icon-continue" aria-hidden="true"></span></a></div>
       <div class="about-grid split-grid">
         <article class="home-card home-card--about scroll-reveal" style="display: flex;flex-direction: column;justify-content: flex-end;"><img class="home-card__logo" src="https://search3958.github.io/project/logos/3958logo_main.svg" alt=""><h3 class="home-card__title">私はSentaroです</h3><p class="home-card__description">高等学校に在学中<br>創業者および運営者</p></article>
         <article class="home-card home-card--about home-card--statement scroll-reveal">全てのプロダクトが私の誇りです。<br>こだわりが詰まった高品質なソフトウェアだけを提供します。</article>
@@ -292,7 +293,7 @@
 </div>
     </section>
   </div>
-  <section class="support-banner scroll-reveal" aria-label="サポート"><div><h2>サポートが必要ですか？</h2><p>ご遠慮なくお問い合わせください</p></div><a href="/support/">問い合わせる</a></section>
+  <section class="support-banner scroll-reveal" aria-label="サポート"><div><h2>サポートが必要ですか？</h2><p>ご遠慮なくお問い合わせください</p></div><a href="https://docs.google.com/forms/d/e/1FAIpQLSegCKF2UdLdEA7cQ6y3PS3vlZ8fT29KnEyo26RDl15ocIM1Ig/viewform?usp=sharing&ouid=116246090197695118669">問い合わせる</a></section>
 
   <script>
     (() => {
@@ -457,9 +458,16 @@
         track.style.transform = `translate3d(${getAnchorOffset() - trackIndex * cardStep()}px,0,0)`;
       };
       const setDots = () => {
-        dots.forEach((dot, index) => dot.setAttribute("aria-current", String(index === current)));
-        originals.forEach((card, index) => card.classList.toggle("is-active", index === current));
-      };
+  dots.forEach((dot, index) => dot.setAttribute("aria-current", String(index === current)));
+  // 複製を含むトラック上の全カードを対象にする
+  // 並び順: [before複製, 元1, 元2, ..., 元N, after複製]
+  const trackCards = Array.from(track.querySelectorAll(":scope > .feature-card"));
+  const total = originals.length;
+  trackCards.forEach((card, trackIndex) => {
+    const logicalIndex = trackIndex === 0 ? total - 1 : trackIndex === total + 1 ? 0 : trackIndex - 1;
+    card.classList.toggle("is-active", logicalIndex === current);
+  });
+};
       const finishLoop = () => {
         if (pendingLoopTarget === null) return;
         const target = pendingLoopTarget;
