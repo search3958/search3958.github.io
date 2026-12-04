@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dictionary>
+<lang id="ja">
+<text key="i1">相互リンク</text>
+<text key="i2">相互リンクの仲間たち</text>
+<text key="i3">ぜひご確認ください</text>
+<text key="i4">相互リンクを歓迎します</text>
+<text key="i5">問い合わせフォームよりご連絡ください</text>
+<text key="i6">背景色付きアイコンと文字</text>
+<text key="i7">大きいバナー</text>
+<text key="i8">背景色付きアイコン</text>
+<text key="i9">大きいカード</text>
+<text key="i10">白背景のアイコンと文字</text>
+<text key="i11">バナー</text>
+<text key="i12">背景なしアイコン</text>
+<text key="i13">小さいアイコン</text>
+<text key="i14">白背景のアイコンと文字</text>
+<text key="i15">カード</text>
+<text key="i16_1">他のプロダクトも</text>
+<text key="i16_2">ご確認ください</text>
+<text key="i17">プロダクト一覧</text>
+<text key="i18">サポートが必要ですか？</text>
+<text key="i19">ご遠慮なくお問い合わせください</text>
+<text key="i20">問い合わせる</text>
+</lang>
+
+<lang id="en">
+<text key="i1">Mutual Links</text>
+<text key="i2">Mutual Link Partners</text>
+<text key="i3">Please take a look</text>
+<text key="i4">Mutual links are welcome</text>
+<text key="i5">Please contact us via the inquiry form</text>
+<text key="i6">Icon with colored background and text</text>
+<text key="i7">Large Banner</text>
+<text key="i8">Icon with colored background</text>
+<text key="i9">Large Card</text>
+<text key="i10">Icon with white background and text</text>
+<text key="i11">Banner</text>
+<text key="i12">Icon without background</text>
+<text key="i13">Small Icon</text>
+<text key="i14">Icon with white background and text</text>
+<text key="i15">Card</text>
+<text key="i16_1">Check out</text>
+<text key="i16_2">other products too</text>
+<text key="i17">All Products</text>
+<text key="i18">Need support?</text>
+<text key="i19">Please feel free to contact us</text>
+<text key="i20">Contact Us</text>
+</lang>
+
+<lang id="zh-CN">
+<text key="i1">友情链接</text>
+<text key="i2">友情链接的伙伴们</text>
+<text key="i3">欢迎查看</text>
+<text key="i4">欢迎交换友情链接</text>
+<text key="i5">请通过联系表单与我们联系</text>
+<text key="i6">带背景色的图标和文字</text>
+<text key="i7">大横幅</text>
+<text key="i8">带背景色的图标</text>
+<text key="i9">大卡片</text>
+<text key="i10">白底图标和文字</text>
+<text key="i11">横幅</text>
+<text key="i12">无背景图标</text>
+<text key="i13">小图标</text>
+<text key="i14">白底图标和文字</text>
+<text key="i15">卡片</text>
+<text key="i16_1">其他产品也</text>
+<text key="i16_2">欢迎查看</text>
+<text key="i17">产品列表</text>
+<text key="i18">需要支持吗？</text>
+<text key="i19">欢迎随时与我们联系</text>
+<text key="i20">联系我们</text>
+</lang>
+
+<lang id="zh-TW">
+<text key="i1">互惠連結</text>
+<text key="i2">互惠連結的夥伴們</text>
+<text key="i3">歡迎查看</text>
+<text key="i4">歡迎交換互惠連結</text>
+<text key="i5">請透過聯絡表單與我們聯繫</text>
+<text key="i6">附底色圖示與文字</text>
+<text key="i7">大型橫幅</text>
+<text key="i8">附底色圖示</text>
+<text key="i9">大型卡片</text>
+<text key="i10">白底圖示與文字</text>
+<text key="i11">橫幅</text>
+<text key="i12">無背景圖示</text>
+<text key="i13">小型圖示</text>
+<text key="i14">白底圖示與文字</text>
+<text key="i15">卡片</text>
+<text key="i16_1">其他產品也</text>
+<text key="i16_2">歡迎查看</text>
+<text key="i17">產品列表</text>
+<text key="i18">需要支援嗎？</text>
+<text key="i19">歡迎隨時與我們聯絡</text>
+<text key="i20">聯絡我們</text>
+</lang>
+
+<lang id="ko">
+<text key="i1">상호 링크</text>
+<text key="i2">상호 링크 동료들</text>
+<text key="i3">꼭 확인해 주세요</text>
+<text key="i4">상호 링크를 환영합니다</text>
+<text key="i5">문의 양식을 통해 연락해 주세요</text>
+<text key="i6">배경색이 있는 아이콘과 텍스트</text>
+<text key="i7">큰 배너</text>
+<text key="i8">배경색이 있는 아이콘</text>
+<text key="i9">큰 카드</text>
+<text key="i10">흰 배경의 아이콘과 텍스트</text>
+<text key="i11">배너</text>
+<text key="i12">배경 없는 아이콘</text>
+<text key="i13">작은 아이콘</text>
+<text key="i14">흰 배경의 아이콘과 텍스트</text>
+<text key="i15">카드</text>
+<text key="i16_1">다른 제품도</text>
+<text key="i16_2">확인해 주세요</text>
+<text key="i17">제품 목록</text>
+<text key="i18">지원이 필요하신가요?</text>
+<text key="i19">편하게 문의해 주세요</text>
+<text key="i20">문의하기</text>
+</lang>
+
+<lang id="ko-KP">
+<text key="i1">호상련계</text>
+<text key="i2">호상련계 동료들</text>
+<text key="i3">꼭 확인하십시오</text>
+<text key="i4">호상련계를 환영합니다</text>
+<text key="i5">문의서식을 통하여 련락하십시오</text>
+<text key="i6">배경색이 있는 아이콘과 글자</text>
+<text key="i7">큰 배너</text>
+<text key="i8">배경색이 있는 아이콘</text>
+<text key="i9">큰 카드</text>
+<text key="i10">흰배경의 아이콘과 글자</text>
+<text key="i11">배너</text>
+<text key="i12">배경없는 아이콘</text>
+<text key="i13">작은 아이콘</text>
+<text key="i14">흰배경의 아이콘과 글자</text>
+<text key="i15">카드</text>
+<text key="i16_1">다른 제품도</text>
+<text key="i16_2">확인하십시오</text>
+<text key="i17">제품목록</text>
+<text key="i18">지원이 필요합니까?</text>
+<text key="i19">편하게 문의하십시오</text>
+<text key="i20">문의하기</text>
+</lang>
+</dictionary>

@@ -1,6 +1,6 @@
 (function () {
 "use strict";
-const SAFE_CHECK_VERSION = "3.3";
+const SAFE_CHECK_VERSION = "3.31";
 console.log(`AnJeon Checker ${SAFE_CHECK_VERSION}`);
 const DEBUG = false;
 const SUPPORTED_LANGUAGES = ["ja", "en", "zh", "ko-kp", "ko", "zh-tw"];
@@ -134,7 +134,13 @@ if (selected && SUPPORTED_LANGUAGES.includes(selected)) return selected;
 debugError("Could not read selectedLang", error);
 }
 const browserLanguage = normalizeLanguage(navigator.language || "");
-return browserLanguage && SUPPORTED_LANGUAGES.includes(browserLanguage) ? browserLanguage : "ja";
+const language = browserLanguage && SUPPORTED_LANGUAGES.includes(browserLanguage) ? browserLanguage : "en";
+try {
+localStorage.setItem("selectedLang", language);
+} catch (error) {
+debugError("Could not save selectedLang", error);
+}
+return language;
 }
 const RedCheck = {
 CONFIG: {
