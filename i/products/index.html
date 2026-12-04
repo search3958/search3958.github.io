@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" id="html-lang">
   <meta charset="UTF-8">
   <title>全プロダクト一覧 - 無料ツール多数 | Sentaro</title>
    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -81,144 +81,131 @@
       ]
     }
     </script>
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wdth,wght,ROND@6..144,25..151,1..1000,0..100&display=swap');
-    *{
-        font-family: "Google Sans Flex", "Noto Sans KR",sans-serif;
-            line-height: 1.5 !important;
-    }
-    body{
-        padding:0;
-        margin:0;
-        background:#f6f6f7;
 
-    }
-.first{
-    background:#69ffb4;
-    background-image: 
-    conic-gradient(from 45deg, #000000 0deg, #00FF8200 45deg), conic-gradient(from -45deg, #a8ffeb 0deg, #C3FF0000 45deg), conic-gradient(from 135deg, #e7fff9 0deg, #00FF4400 45deg), conic-gradient(from -135deg, #f8ffa7 0deg, #00FF4400 45deg);
-    padding:48px;
-    text-align:center;
-    font-weight:bold;
-    font-size:40px;
-    position:relative;
-    height: 144px;
-    overflow:hidden;
-    padding-top:80px;
-
+  <link rel="stylesheet" href="../..//frameworks/static/css/261204-base.css">
+  <link rel="stylesheet" href="https://search3958.github.io/frameworks/icons/icons.css">
+  <style>
+    @font-face {
+    font-family: "M PLUS 3";
+    src: url(../../frameworks/fonts/MPLUS3.woff2) format("WOFF2");
+    font-style: normal;
+    font-display: swap;
 }
-.first:before{
-    content:"";
-    position:absolute;
-    width:100%;
-    height:100%;
-    top:0;
-    left:0;
-    background-image: conic-gradient(from 180deg, #00C464 0deg, #00FF8200 45deg), conic-gradient(from 0deg, #9AFF8C 0deg, #C3FF0000 45deg), conic-gradient(from 90deg, #ACEAFF 0deg, #00FF4400 45deg), conic-gradient(from -90deg, #51FCFF 0deg, #00FF4400 45deg);
-    mix-blend-mode: overlay;
+@font-face {
+    font-family: "Inter";
+    src: url(../../frameworks/fonts/Inter.woff2) format("WOFF2");
+    font-style: normal;
+    font-display: swap;
+}
+
+    .top-title{
+          margin: 0 var(--page-gutter);
+    margin-top: 80px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-direction: column;
+    }
+    .top-title img{
+      height:40px;
+    }
+    h1{
+      margin:0;
+      margin-top:16px;
+      font-size:48px;
+      font-weight:550;
+      letter-spacing: -2%;
+    }
+    .home-section { margin:16px 0;}
+    
+    .carousel-controls { display:flex; align-items:center; justify-content:space-between; width:min(calc(100vw - var(--page-gutter) - var(--page-gutter)), calc(var(--content-width) - var(--page-gutter) - var(--page-gutter))); margin:14px auto 0; }
+    
+    .carousel-arrow {
+    width: 25px;
+    height: 25px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--surface-soft);
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 11px;
+    border:none;
+}
+    .carousel-arrow .icon { font-size:14px; line-height:1; }
+    .carousel-pause { width:25px; height:25px; border:0; border-radius:50%; background:var(--surface-soft); color:var(--ink); cursor:pointer; font-size:11px; }
+    
+    /* Shared card base: partner and about cards share the same card foundation. */
+    .home-card { box-shadow:var(--box-shadow); padding:18px; border-radius:41px;corner-shape: superellipse(1.6);  }
+    .home-card--about { background:var(--surface); }
+    .home-card--about .home-card__title{ margin:0; }
+    .home-card__logo { display:block; width:40px; height:40px; object-fit:contain; margin-bottom:8px; }
+    .home-card__title { font-weight: 450!important; margin:0; font-size:24px; line-height:1; margin-top:12px; font-weight:bold; }
+    .home-card__description { margin:0; color:var(--muted); font-size:10px; line-height:1.55; font-weight:450; }
+    
+    .partner-section { margin-top:2px; }
+    .split-grid { display:grid; gap:var(--layout-gap); min-width:0; }
+    
+    @media (min-width:700px) {
+      .home-content { padding-top:42px; }
+      .home-section { margin-bottom:62px; }
+      .brand-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+      .brand-card { min-height:92px; }
+      .home-card--about { padding:20px; }
+      .home-card__description{ font-size:12px; }
+      .support-banner { min-height:110px; margin-top:20px; }
+    }
+    @media (max-width:699px) {
+      .home-content { padding-top:23px; }
+      :root { --page-gutter:32px; }
+      .home-section { margin-bottom:62px; }
+      .feature-card { min-height:135px; }
+      .brand-card { min-height:69px; }
+      .support-banner { width:calc(100% - var(--page-gutter) - var(--page-gutter)); padding:20px 18px; }
+    }
     
 
-}
-.small{
-    font-size:16px;
-    opacity:0.7;
-    transition: 1.5s all cubic-bezier(1,0,.18,1);
-    padding-top:0px;
-    font-weight:400;
-    font-variation-settings:
-    "slnt" 0,
-    "wdth" 100,
-    "GRAD" 0,
-    "ROND" 0;
-
-}
-.small.before{
-    font-size:48px;
-    opacity:1;
-    padding-top:48px;
-    font-weight:bold;
-    font-variation-settings:
-    "slnt" 0,
-    "wdth" 160,
-    "GRAD" 0,
-    "ROND" 40;
-
-}
-.message{
-    transition: 2s all cubic-bezier(.06,.37,0,1),1s filter cubic-bezier(.19,.08,0,1);
-    opacity:1;
-    filter:blur(0px);
-    display:block;
-    transform:translateY(0px);
-    transition-delay:0.7s
-}
-.message.before{
-    opacity:0;
-    filter:blur(16px);
-    transform:translateY(120px);
-}
-
-
-
-.xincard{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    padding-top:24px;
-    gap:4px;
-    flex-direction: column;
-    font-weight:bold;
-    text-align:center;
-    font-size:32px;
-    background:#fff;
-}
-
-.goodcard,.xincard{
-  margin:12px auto;
-  border-radius:32px;
-  width:calc(100% - 24px);
-  corner-shape: superellipse(1.6);
-  max-width:1200px;
-}
-.app-icon{
-    border-radius:100px;
-    height:52px;
-    width:52px;
-    border-radius:100px;
-    background:#fff;
-}
-.app-image{
-    width:70vw;
-}
-.app-name{
-    display:inline-block;
-}
-    .primary-btn{
-      padding:8px 16px;
-      border-radius:100px;
-      font-weight:bold;
-      border:none;
+    @media (max-width:699px) {
+      :root {
+        --type-section:19px;
+        --type-card-title:18px;
+        --type-body:16px;
+        --type-secondary:14px;
+        --type-caption:13px;
+      }
+      .section-heading { gap:10px; }
+      .section-link { font-size:12px; }
+      h3 { font-size:20px; }
+      .home-card__label strong { font-size:20px; }
+      .support-banner h2 { font-size:22px; }
     }
-    a{
-          text-decoration: none;
-        color:#000;
-    }
-    .product-section{
-      padding:80px 20px;
-      text-align:left;
-    }
-    .product-title{
-      max-width:1040px;
-      margin:0 auto;
-      font-size:40px;
-      font-weight:700;
-      font-variation-settings:
-      "slnt" 0,
-      "wdth" 120,
-      "GRAD" 0,
-      "ROND" 24;
-    }
-    h3.product-title{font-size:24px;margin-top:16px;}
+
+    
+.text-card {
+  flex:0 0 min(78%, 340px); scroll-snap-align:start;
+  min-height:220px; padding:28px;
+  display:flex; flex-direction:column; justify-content:space-between; gap:24px;
+  border-radius:41px; corner-shape:superellipse(1.6);
+  background:var(--surface); box-shadow:var(--box-shadow);
+}
+.carousel-arrow:focus-visible, .text-carousel__track:focus-visible {
+  outline:2px solid #EF2000; outline-offset:3px;
+}
+@media (max-width:699px) {
+  .text-card { flex-basis:82%; min-height:200px; padding:22px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .text-carousel__track { scroll-behavior:auto; }
+}
+/* 上部〜プロダクト一覧とサポートバナーの幅を統一 */
+:root {
+  --unified-width: min(calc(100% - 128px), calc(var(--content-width) - 128px));
+}
+@media (max-width:699px) {
+  :root {
+    --unified-width: calc(100% - var(--page-gutter) * 2);
+  }
+}
+
     .product-grid{
       max-width:1040px;
       margin:8px auto 0;
@@ -246,33 +233,23 @@
     .product-label{
       font-size:17px;
       font-weight:700;
-      color:#12201d;
+      color:var(--ink);
       text-align:left;
       line-height:1.3;
     }
-    @media (max-width:720px){
-      .product-title{
-        font-size:32px;
-      }
-      h3.product-title{font-size:24px;}
-      .product-grid{
-        grid-template-columns:1fr;
-      }
-    }
-    footer{
-      padding:48px 0px;
-      text-align:center;
-      font-size:20px;
 
-    }
-</style>
-  <body>
+  </style>
 
-    <section class="product-section">
-      <h2 class="product-title">すべてのプロダクト</h2>
+<body>
+  <div class="top-title">
+    <img src="https://search3958.github.io/project/logos/3958logo_main.svg">
+    <h1>プロダクト一覧</h1>
+  </div>
 
-      <h3 class="product-title">Sentaro</h3>
-      <div class="product-grid">
+
+    <section class="home-section" aria-labelledby="aboutHeading">
+    <h3 class="home-card__title">Sentaro系列</h3>
+         <div class="product-grid">
         <a class="product-link" href="https://search3958.github.io/accounts/">
           <img src="imgs/0f8.svg" alt="0F8 Account">
           <span class="product-label">0F8 Account</span>
@@ -354,9 +331,11 @@
           <span class="product-label">UI Script</span>
         </a>
       </div>
+    </section>
 
-      <h3 class="product-title">0F8 Developer</h3>
-      <div class="product-grid">
+    <section class="home-section" aria-labelledby="aboutHeading">
+    <h3 class="home-card__title">0F8 Developer</h3>
+         <div class="product-grid">
         <a class="product-link" href="../../0f8/header/v2/">
           <img src="../../0f8/header/icon.svg" alt="Header">
           <span class="product-label">Header</span>
@@ -365,11 +344,15 @@
           <img src="../../0f8/symbols/icon.svg" alt="Symbols">
           <span class="product-label">Symbols</span>
         </a>
+        <a class="product-link" href="https://search3958.github.io/dictionary/html/">
+          <img src="./imgs/html-dictionary.svg" alt="HTML要素辞書">
+          <span class="product-label">HTML要素辞書</span>
+        </a>
       </div>
-
-
-      <h3 class="product-title">Nidele</h3>
-      <div class="product-grid">
+    </section>
+    <section class="home-section" aria-labelledby="aboutHeading">
+    <h3 class="home-card__title">Nidele系列</h3>
+         <div class="product-grid">
         <a class="product-link" href="https://nidele206.github.io/product/ja/oneul-launcher">
           <img src="https://nidele206.github.io/imgs/oneul-launcher.svg" alt="Oneul Launcher">
           <span class="product-label">Oneul Launcher</span>
@@ -387,11 +370,10 @@
           <span class="product-label">Files Taco</span>
         </a>
       </div>
-
-
-      
-      <h3 class="product-title">Android</h3>
-      <div class="product-grid">
+    </section>
+    <section class="home-section" aria-labelledby="aboutHeading">
+    <h3 class="home-card__title">Android</h3>
+         <div class="product-grid">
         <a class="product-link" href="https://play.google.com/store/apps/details?id=com.sentaro.listlauncher">
           <img src="imgs/listlauncher.webp" alt="List Launcher">
           <span class="product-label">List Launcher</span>
@@ -433,10 +415,10 @@
           <span class="product-label">簡単電話</span>
         </a>
       </div>
-
-
-      <h3 class="product-title">SK</h3>
-      <div class="product-grid">
+    </section>
+    <section class="home-section" aria-labelledby="aboutHeading">
+    <h3 class="home-card__title">SK Hub</h3>
+         <div class="product-grid">
         <a class="product-link" href="https://sk-hub.jp/products/malu/">
           <img src="https://sk-hub.jp/dictionary/ico/icon-192.png" alt="MALU">
           <span class="product-label">MALU</span>
@@ -458,47 +440,12 @@
           <span class="product-label">スマートダッシュボード</span>
         </a>
       </div>
-
-
     </section>
-    
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6151036058675874"
-     crossorigin="anonymous"></script>
-<ins class="adsbygoogle"
-     style="display:block"
-     data-ad-format="autorelaxed"
-     data-ad-client="ca-pub-6151036058675874"
-     data-ad-slot="4460274705"></ins>
-<script>
-     (adsbygoogle = window.adsbygoogle || []).push({});
-</script>
 
-    <div class="xincard" style="padding:48px 0; background-image: conic-gradient(from 247deg, rgba(58, 255, 160, 1) 0deg, rgba(0, 255, 246, 1) 0deg, rgba(58, 255, 160, 1) 180deg, rgba(255, 255, 255, 1) 180deg, rgba(88, 255, 239, 1) 227deg, rgba(0, 242, 105, 1) 360deg);">
-        
-        <span class="app-name " style="--xin-delay:0.16s;font-size:40px;">お客様の声が<br>大切なんです</span>
-        
-        
-        <div class="small " style="--xin-delay:0.08s;font-size:24px;">
-            何かございましたらご遠慮なく
-        </div>
+  <section class="support-banner" aria-label="サポート"><div><h2>サポートが必要ですか？</h2><p>ご遠慮なくお問い合わせください</p></div><a href="https://docs.google.com/forms/d/e/1FAIpQLSegCKF2UdLdEA7cQ6y3PS3vlZ8fT29KnEyo26RDl15ocIM1Ig/viewform?usp=sharing&ouid=116246090197695118669">問い合わせる</a></section>
 
-
-        <button class="primary-btn " style="--xin-delay:0.24s;background:#fff;color:#000;" onclick="window.location.href='https://docs.google.com/forms/d/e/1FAIpQLSegCKF2UdLdEA7cQ6y3PS3vlZ8fT29KnEyo26RDl15ocIM1Ig/viewform?usp=sharing&ouid=116246090197695118669'">お問い合わせフォーム</button>
-
-    </div>
-
+  <script src="../../frameworks/lang.js" data-xml="index.xml"></script>
+  <script src="../../check.js?check=none"></script>
   <script src="../../frameworks/headerv2.js"></script>
-</body>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-7N56NHPY3C"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-7N56NHPY3C');
-</script>
-<script src="/frameworks/lang.js" data-xml="/xml/products.xml"></script>
-<script src="https://search3958.github.io/check.js?check=none"></script>
-</body>
+  </body>
 </html>

@@ -1,896 +1,323 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" id="html-lang">
   <meta charset="UTF-8">
-  <title>SaeTab 7 - 無料の新しいタブ | Sentaro | Chrome用カスタム新規タブ</title>
-   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" href="https://search3958.github.io/project/logos/3958logo_main.svg">
-    <meta name="description" content="SaeTab 7は完全無料・登録不要のChrome用新しいタブです。3ステップで簡単設定、キーボード入力からも高速アクセス。スピードテスト100%、最速0.09秒。カスタム壁紙、時計モード、ショートカット機能を搭載。">
-    <meta name="keywords" content="SaeTab, 新しいタブ, Chrome拡張機能, 無料, カスタムタブ, ニュータブ, Chrome New Tab, speed, 軽量, 0.09秒, ショートカット, 壁紙, 時計, Sentaro">
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-    <link rel="canonical" href="https://search3958.github.io/i/SaeTab/">
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="SaeTab 7 - 無料の新しいタブ | Sentaro">
-    <meta property="og:description" content="完全無料・登録不要のChrome用新しいタブ。スピードテスト100%、最速0.09秒。カスタム壁紙・時計・ショートカットを搭載。">
-    <meta property="og:url" content="https://search3958.github.io/i/SaeTab/">
-    <meta property="og:site_name" content="Sentaro - SaeTab">
-    <meta property="og:image" content="https://search3958.github.io/i/SaeTab/screenshot.png">
-    <meta property="og:locale" content="ja_JP">
-    <meta property="og:locale:alternate" content="en_US">
-    <meta property="og:locale:alternate" content="zh_CN">
-    <meta property="og:locale:alternate" content="zh_TW">
-    <meta property="og:locale:alternate" content="ko_KR">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="SaeTab 7 - 無料の新しいタブ | Sentaro">
-    <meta name="twitter:description" content="完全無料・登録不要のChrome用新しいタブ。スピードテスト100%、最速0.09秒。">
-    <meta name="twitter:image" content="https://search3958.github.io/i/SaeTab/screenshot.png">
-    <link rel="alternate" hreflang="ja" href="https://search3958.github.io/i/SaeTab/">
-    <link rel="alternate" hreflang="en" href="https://search3958.github.io/i/SaeTab/">
-    <link rel="alternate" hreflang="zh-CN" href="https://search3958.github.io/i/SaeTab/">
-    <link rel="alternate" hreflang="zh-TW" href="https://search3958.github.io/i/SaeTab/">
-    <link rel="alternate" hreflang="ko" href="https://search3958.github.io/i/SaeTab/">
-    <link rel="alternate" hreflang="x-default" href="https://search3958.github.io/i/SaeTab/">
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      "name": "SaeTab 7",
-      "operatingSystem": "Chrome Browser",
-      "applicationCategory": "BrowserApplication",
-      "description": "完全無料・登録不要のChrome用新しいタブ。スピードテスト100%、最速0.09秒。カスタム壁紙、時計モード、ショートカット機能を搭載。",
-      "url": "https://search3958.github.io/i/SaeTab/",
-      "screenshot": "https://search3958.github.io/i/SaeTab/screenshot.png",
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "JPY"
-      },
-      "author": {
-        "@type": "Person",
-        "name": "Sentaro"
-      },
-      "softwareVersion": "6.4",
-      "aggregateRating": {
-        "@type": "AggregateRating",
-        "ratingValue": "5",
-        "ratingCount": "1"
-      }
-    }
-    </script>
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "ホーム",
-          "item": "https://search3958.github.io/"
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "name": "SaeTab",
-          "item": "https://search3958.github.io/i/SaeTab/"
-        }
-      ]
-    }
-    </script>
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wdth,wght,ROND@6..144,25..151,1..1000,0..100&display=swap');
-    *{
-        font-family: "Google Sans Flex", "Noto Sans KR",sans-serif;
-            line-height: 1.5 !important;
-    }
-    body{
-        padding:0;
-        margin:0;
-        background:#f6f6f7;
-    }
-.first{
-    color:#000000;
-    background-image:
-     radial-gradient(circle farthest-side at 100% 50%, rgba(255, 255, 255, 0) 17%, rgba(255, 255, 255, 0.12) 25%, rgba(255, 255, 255, 0.21) 34%, rgba(255, 255, 255, 0.65) 49.9%, rgba(255, 255, 255, 0) 50.1%), 
-     
-     radial-gradient(circle farthest-side at 0% 50%, rgba(255, 255, 255, 0) 17%, rgba(255, 255, 255, 0.12) 25%, rgba(255, 255, 255, 0.21) 34%, rgba(255, 255, 255, 0.5) 49.9%, rgba(255, 255, 255, 0) 50.1%), 
-     linear-gradient(0deg, rgba(3, 7, 46, 1), rgba(28, 160, 255, 1));
-    padding:48px;
-    font-weight:bold;
-    font-size:40px;
-    position:relative;
-    height: 160px;
-    overflow:hidden;
-    padding-top:200px;
-    text-align: center;
-        padding-top: 100px;
+  <title>SaeTab 7 - 素早くアクセス・千万里 先へ走ろう | Sentaro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" href="https://search3958.github.io/project/logos/3958logo_main.svg">
+<meta name="description" content="SaeTab 7は、素早いアクセスや検索、プライバシー保護、高速読み込み、高いカスタマイズ性を備えた新しいタブです。3ステップの簡単設定方法や特徴を紹介します。">
+<meta name="keywords" content="SaeTab 7, SaeTab, 新しいタブ, 素早くアクセス, 素早く検索, プライバシー, 高速読み込み, CSSカスタマイズ, New Tab Redirect, Sentaro, Nidele">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<link rel="canonical" href="https://search3958.github.io/i/saetab/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SaeTab 7 - 素早くアクセス・千万里 先へ走ろう">
+<meta property="og:description" content="素早くアクセス・素早く検索・プライバシー・高速読み込み・高い自由度を備えた新しいタブ、SaeTab 7の特長と3ステップ設定方法を紹介。">
+<meta property="og:url" content="https://search3958.github.io/i/saetab/">
+<meta property="og:site_name" content="Sentaro">
+<meta property="og:image" content="https://search3958.github.io/project/logos/3958logo_main.svg">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SaeTab 7 - 素早くアクセス・千万里 先へ走ろう">
+<meta name="twitter:description" content="素早くアクセス・素早く検索・プライバシー・高速読み込み・高い自由度を備えた新しいタブ、SaeTab 7の特長と3ステップ設定方法を紹介。">
+<meta name="twitter:image" content="https://search3958.github.io/project/logos/3958logo_main.svg">
+<link rel="alternate" hreflang="ja" href="https://search3958.github.io/i/saetab/">
+<link rel="alternate" hreflang="en" href="https://search3958.github.io/i/saetab/">
+<link rel="alternate" hreflang="zh-CN" href="https://search3958.github.io/i/saetab/">
+<link rel="alternate" hreflang="zh-TW" href="https://search3958.github.io/i/saetab/">
+<link rel="alternate" hreflang="ko" href="https://search3958.github.io/i/saetab/">
+<link rel="alternate" hreflang="x-default" href="https://search3958.github.io/i/saetab/">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "Sentaro",
+  "url": "https://search3958.github.io",
+  "logo": "https://search3958.github.io/project/logos/3958logo_main.svg",
+  "description": "素早いアクセスと高い自由度を実現する新しいタブSaeTab 7などを提供する組織",
+  "sameAs": [
+    "https://github.com/search3958",
+    "https://search3958.github.io/newtab/"
+  ],
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "customer support",
+    "availableLanguage": ["Japanese", "English", "Chinese", "Korean", "Korean (North)"]
+  }
 }
-.small{
-    font-size:16px;
-    opacity:0.7;
-    transition: 0.75s all cubic-bezier(1,0,.18,1);
-    padding-top:0px;
-    font-weight:400;
-    font-variation-settings:
-    "slnt" 0,
-    "wdth" 100,
-    "GRAD" 0,
-    "ROND" 0;
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "SaeTab 7 - Sentaro",
+  "url": "https://search3958.github.io/i/saetab/",
+  "description": "新しいタブSaeTab 7の特徴と3ステップ設定方法を紹介するウェブサイト",
+  "inLanguage": ["ja", "en", "zh-CN", "zh-TW", "ko", "ko-KP"],
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": "https://search3958.github.io/i/products/?q={search_term_string}",
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
 
-}
-.small.before{
-    font-size:48px;
-    opacity:1;
-    padding-top:48px;
-    font-weight:bold;
-    font-variation-settings:
-    "slnt" 0,
-    "wdth" 160,
-    "GRAD" 0,
-    "ROND" 40;
-
-}
-.message{
-    transition: 1s all cubic-bezier(.06,.37,0,1),0.5s filter cubic-bezier(.19,.08,0,1);
-    opacity:1;
-    filter:blur(0px);
-    display:block;
-    transform:translateY(0px);
-    transition-delay:0.3s;
-    display:block;
-}
-.message.before{
-    opacity:0;
-    filter:blur(16px);
-    transform:translateY(120px);
+  <link rel="stylesheet" href="../..//frameworks/static/css/261204-base.css">
+  <link rel="stylesheet" href="https://search3958.github.io/frameworks/icons/icons.css">
+  <style>
+    @font-face {
+    font-family: "M PLUS 3";
+    src: url(../../frameworks/fonts/MPLUS3.woff2) format("WOFF2");
+    font-style: normal;
+    font-display: swap;
+}@font-face {
+    font-family: "Inter";
+    src: url(../../frameworks/fonts/Inter.woff2) format("WOFF2");
+    font-style: normal;
+    font-display: swap;
 }
 
-
-.xincard{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    padding-top:24px;
-    gap:4px;
-    flex-direction: column;
-    font-weight:bold;
-    text-align:center;
-    font-size:32px;
-    background:#fff;
-}
-
-.goodcard,.xincard{
-  margin:12px auto;
-  border-radius:32px;
-  width:calc(100% - 24px);
-  corner-shape: superellipse(1.6);
-  max-width:1200px;
-}
-.app-icon{
-    border-radius:100px;
-    height:52px;
-    width:52px;
-    border-radius:100px;
-    background:#fff;
-}
-.app-image{
-    width:70vw;
-}
-.app-name{
-    display:inline-block;
-}
-    .primary-btn{
-      padding:8px 16px;
-      border-radius:100px;
-      font-weight:bold;
-      border:none;
-      corner-shape: superellipse(1.4);
+    .top-title{
+      margin: 0 var(--page-gutter);
+      margin-top:80px;
+      display: flex;
+    justify-content: space-between;
+    align-items: center;
     }
-    a{
-          text-decoration: none;
-        color:#000;
-    }
-    .product-section{
-      padding:64px 20px;
-      text-align:left;
-    }
-    .product-title{
-      max-width:1040px;
-      margin:0 auto;
+    h1{
+      font-family:'Inter';
+      margin:0;
       font-size:40px;
-      font-weight:700;
-      font-variation-settings:
-      "slnt" 0,
-      "wdth" 120,
-      "GRAD" 0,
-      "ROND" 24;
+      letter-spacing: -2%;
     }
-    .product-grid{
-      max-width:1040px;
-      margin:28px auto 0;
-      display:grid;
-      grid-template-columns:repeat(auto-fit, minmax(250px, 1fr));
-      gap:12px;
-    }
-    .product-link{
-      background:#fff;
-      border-radius:100px;
-      padding:12px 14px;
-      display:grid;
-      grid-template-columns:56px 1fr;
-      align-items:center;
-      gap:12px;
-      transition:transform .25s ease, box-shadow .25s ease;
-    }
-    .product-link:hover{
-      transform:translateY(-2px);
-      box-shadow:0 10px 24px #00000005;
-    }
-    .product-link img{
-      width:56px;
-      height:56px;
-      border-radius:100px;
-      object-fit:cover;
-      background:#fff
-    }
-    .product-label{
-      font-size:17px;
-      font-weight:700;
-      color:#12201d;
-      text-align:left;
-      line-height:1.3;
-    }
-    .feature-section{
-      max-width:1040px;
-      margin:32px auto;
-      padding:30px;
-      border-radius:20px;
-      display:grid;
-      grid-template-columns:1fr 1fr;
-      gap:24px;
-      align-items:center;
-    }
-    .feature-section.plain{
-        background:#f6f6f7;
-      color:#111;
-    }
-    .feature-section.searchbox-hero {
-    margin: 0 auto;
-    padding: 0;
-    border-radius: 20px;
-    gap: 0;
-    display: flex;
-    flex-direction: column;
-    text-align: center;
-    padding-top: 24px;
-}
-    .feature-section.searchbox-hero > :first-child{
-      width:100%;
-      margin:0;
-      padding:0;
-      box-sizing:border-box;
-    }
-    .feature-section.searchbox-hero .feature-image{
-      width:100%;
-      margin:0;
-      padding:0;
-      position:relative;
-      overflow:hidden;
-      box-sizing:border-box;
-    }
-    .feature-section.searchbox-hero .feature-image img{
-      width:unset;
-      height:50vh;
-      margin:auto;
-    }
-    .feature-section.gradient{
-      background:linear-gradient(to top left, #98eaff 0%, #5fffdc 58%, #60ff90 100%);
-      color:#000000;
-      border-radius:0;
-      max-width:none;
-      margin:0;
-      grid-template-columns:1fr;
-      padding:56px 0 0;    text-align: center;
-    }
-    .feature-section.gradient > :not(.feature-image){
-      width:min(1040px, 100%);
-      margin:0 auto;
-      padding:0 clamp(22px, 4vw, 36px);
-      box-sizing:border-box;
-    }
-    .feature-headline{
-      margin:0;
-      font-size:42px;
-      line-height:1.15;
-      font-weight:700;
-      font-variation-settings:
-      "slnt" 0,
-      "wdth" 120,
-      "GRAD" 0,
-      "ROND" 26;
-    }
-    .feature-description{
-      margin-top:14px;
-      font-size:21px;
-      opacity:0.92;
-    }
-    .feature-image{
-      width:100%;
-      justify-self:end;
-      align-self:end;
-    }
-    .feature-image img{
-      width:100%;
-      display:block;
-    }
-    .feature-section.gradient .feature-image{
-      justify-self:stretch;
-      width:min(1040px, 100%);
-      margin:8px auto 0;
-      padding:0 clamp(22px, 4vw, 36px);
-      box-sizing:border-box;
-    }
-    .feature-section.gradient .feature-image img{
-      width:min(1260px, 100%);
-      margin:0;
-    }
-    .feature-section.steps-section{
-      grid-template-columns:1fr;
-    }
-    .steps-wrap{
-      display:grid;
-      gap:10px;
-    }
-    .step-item{
-      background:#fff;
-      border-radius:32px;
-      padding:24px;
-      color:#111;
-      text-align:left;
-      line-height:1.45;
-    }
-    .step-item strong{
-      display:block;
-      margin-bottom:4px;
-      font-size:24px;
-    }
-    .history-grid{
-      max-width:1040px;
-      margin:32px auto 48px;
-      padding:0 30px;
-      display:grid;
-      grid-template-columns:repeat(2, minmax(0, 1fr));
-      gap:14px;
-    }
-    .history-card{
-      background:#fff;
-      border-radius:32px;
-      padding:24px;
-      color:#111;
-      text-align:left;
-      line-height:1.5;
-      min-height:100%;
-      box-sizing:border-box;
-    }
-    .history-card a{
-      display:block;
-      height:100%;
-      color:inherit;
-      text-decoration:none;
-    }
-    .history-card h3{
-      margin:0 0 8px;
-      font-size:24px;
-      line-height:1.2;
-    }
-    .history-card p{
-      margin:0;
-      font-size:16px;
-      opacity:0.92;
-    }
-    @media (max-width:720px){
-      .feature-section{
-        grid-template-columns:1fr;
-        padding:22px;
-      }
-      .feature-section.searchbox-hero{
-        margin:24px 0;
-        padding:22px;
-        border-radius:20px;
-      }
-      .feature-section.searchbox-hero > :first-child{
-        width:100%;
-        padding:0;
-      }
-      .feature-section.searchbox-hero .feature-image{
-        width:100%;
-        margin:0;
-        padding:0;
-      }
-      .feature-headline{
-        font-size:34px;
-      }
-      .feature-description{
-        font-size:18px;
-      }
-      .feature-section.gradient{
-        padding:40px 0 0;
-      }
-      .product-title{
-        font-size:32px;
-      }
-      .product-grid{
-        grid-template-columns:1fr;
-      }
-      .history-grid{
-        grid-template-columns:1fr;
-        margin:24px auto;
-        padding:0 22px 40px;
-      }
-      .history-card{
-        border-radius:24px;
-        padding:20px;
-      }
-      .history-card h3{
-        font-size:22px;
-      }
-    }
-    footer{
-      padding:48px 0px;
-      text-align:center;
-      font-size:20px;
-
-    }
-  .xin-reveal{
-    opacity:0;
-    transform:translateY(50px) scale(0.4,0.6);
-    filter:blur(10px) brightness(1.3);
-    transition: opacity 0.5s cubic-bezier(.16,1,.3,1),filter 1s cubic-bezier(.16,1,.3,1), transform 1.3s cubic-bezier(.1,1,.3,1);
-    transition-delay: var(--xin-delay, 0s);
-    will-change: opacity, transform;
-}
-.xin-reveal.is-visible{
-    opacity:1;
-    transform:translateY(0px) scale(1);
-    filter:blur(0px) brightness(1);
-}
-    .scroll-scale{
-        opacity:0;
-        transform:translateY(20px) scale(0.97);
-        transition: opacity 0.5s cubic-bezier(.16,1,.3,1), transform 0.5s cubic-bezier(.16,1,.3,1);
-        transition-delay: var(--scroll-delay, 0s);
-        will-change: opacity, transform;
-    }
-    .scroll-scale.is-visible{
-        opacity:1;
-        transform:translateY(0) scale(1);
-    }
-    .stat-card{
-        opacity:0;
-        transform:translateY(20px) scale(0.97);
-        transition: opacity 0.45s cubic-bezier(.16,1,.3,1), transform 0.45s cubic-bezier(.16,1,.3,1);
-        transition-delay: var(--stat-delay, 0s);
-        will-change: opacity, transform;
-    }
-    .stat-card.is-visible{
-        opacity:1;
-        transform:translateY(0) scale(1);
-    }
-    .section-reveal{
-        opacity:0;
-        transform:translateY(24px);
-        transition: opacity 0.6s cubic-bezier(.16,1,.3,1), transform 0.6s cubic-bezier(.16,1,.3,1);
-        transition-delay: var(--section-delay, 0s);
-    }
-    .section-reveal.is-visible{
-        opacity:1;
-        transform:translateY(0);
-    }
-    .history-card{
-        transition: transform 0.4s cubic-bezier(.16,1,.3,1);
-    }
-    @media (prefers-reduced-motion: reduce){
-        .xin-reveal,.scroll-scale,.stat-card,.section-reveal{
-            opacity:1!important;
-            transform:none!important;
-            transition:none!important;
-        }
-    }
-
-.goodcard{ 
-
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    padding-top:24px;
-    text-align:center;
-    gap:4px;
-    font-size:32px;
-    flex-direction: column;
-    background-image: radial-gradient(circle at 50% 190%, rgba(0, 13, 25, 1), rgb(0 122 82) 66%, rgb(0 128 82) 73%, rgb(0 117 79) 80%, rgb(0 92 71) 87%, rgba(0, 13, 25, 1));
-    color:#fff;
-    padding-bottom:24px;
-    }
-    .goodxiao{
-      padding:24px 32px;
-      border-radius:100px;
-      background-color:#0f8;
-      font-weight:bold;
-      color:#000;
-    }
-    .goodxiao.white{
-      background-color:#fff;
-      border-radius:12px;
-      padding:24px;
-    }
-    .goodxiao.black{
-      background-color:#000000;
-      color:#fff;
-    }
-</style>
-  <body>
-
-
-    <div class="first">
-        <div class="small before">
-            SaeTab 7
-        </div>
-        <span class="message before">素早くアクセス
-        <br><button class="primary-btn xin-reveal" style="--xin-delay:0.1s;background:#000;color:#fff;" onclick="window.location.href='https://search3958.github.io/newtab/?value=try-about-saetab'">今すぐ試す</button><button class="primary-btn xin-reveal" style="--xin-delay:0.1s;background:#000;color:#fff;margin-left:4px;" onclick="window.location.href='https://search3958.github.io/support/docs/ja/newtab_setup.html'">設定開始</button>
-</span>
-    </div>
     
-    <section class="feature-section plain searchbox-hero section-reveal">
-            <div>
-        <h2 class="feature-headline">キーからも<br>マウスからも</h2>
-        <p class="feature-description">日常でよく使うアプリを<br>すぐに使用できます</p>
-      </div>
-      <div class="feature-image xin-reveal" style="--xin-delay:0.1s">
-        <img src="screenshot.png" alt="screenshot">
-      </div>
-    </section>
+    
+    .intro-stage {
+      position: relative; width: calc(100% - var(--page-gutter)*2); height: 300px; height: var(--intro-height); min-height: 0;
+      overflow: hidden; isolation: isolate; background:conic-gradient(from 90deg,rgba(204, 255, 0, 1) 0deg,rgba(0, 255, 55, 1) 114.231deg,rgba(29, 206, 255, 1) 228.462deg,rgba(204, 255, 0, 1) 360deg);  margin: 24px var(--page-gutter); border-radius:64px;corner-shape: superellipse(1.6)
+    }
+    .intro-logo {
+      position: absolute; z-index: 3; top: 50%; left: 50%; display: block;
+      width: clamp(113px, 15vw, 226px); height: auto; opacity: 1;
+      transform: translate(-50%, -50%); transform-origin: center;
+      will-change: transform;
+    }
 
-    <section class="feature-section gradient section-reveal" style="--section-delay:0.1s">
+    
+    
+    .carousel-controls { display:flex; align-items:center; justify-content:space-between; width:min(calc(100vw - var(--page-gutter) - var(--page-gutter)), calc(var(--content-width) - var(--page-gutter) - var(--page-gutter))); margin:14px auto 0; }
+    
+    .carousel-arrow {
+    width: 25px;
+    height: 25px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--surface-soft);
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 11px;
+    border:none;
+}
+    .carousel-arrow .icon { font-size:14px; line-height:1; }
+    .carousel-pause { width:25px; height:25px; border:0; border-radius:50%; background:var(--surface-soft); color:var(--ink); cursor:pointer; font-size:11px; }
+    
+    /* Shared card base: partner and about cards share the same card foundation. */
+    .home-card { box-shadow:var(--box-shadow); padding:18px; border-radius:41px;corner-shape: superellipse(1.6);  }
+    .home-card--about { min-height:100px; background:var(--surface); }
+    .home-card__logo { display:block; width:40px; height:40px; object-fit:contain; margin-bottom:8px; }
+    .home-card__title { margin:0; font-size:14px; line-height:1.45; font-weight:bold; }
+    .home-card__description { margin:0; color:var(--muted); font-size:9px; line-height:1.55; font-weight:500; }
+    
+    .partner-section { margin-top:2px; }
+    .split-grid { display:grid; gap:var(--layout-gap); min-width:0; }
+    
+    @media (min-width:700px) {
+      .home-content { padding-top:42px; }
+      .home-section { margin-bottom:62px; }
+      .brand-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+      .brand-card { min-height:92px; }
+      .home-card--about { min-height:140px; padding:20px; }
+      .home-card__title { font-size:17px; }
+      .home-card__description{ font-size:12px; }
+      .support-banner { min-height:110px; margin-top:20px; }
+    }
+    @media (max-width:699px) {
+      .home-content { padding-top:23px; }
+      :root { --page-gutter:32px; }
+      .home-section { margin-bottom:62px; }
+      .feature-card { min-height:135px; }
+      .brand-card { min-height:69px; }
+      .home-card--about { min-height:101px; }
+      .support-banner { width:calc(100% - var(--page-gutter) - var(--page-gutter)); padding:20px 18px; }
+    }
+    
 
-      <div>
-        <h2 class="feature-headline">貴重な時間の<br>無駄を減らす</h2>
-        <p class="feature-description">素早くキーボード入力からアクセス</p>
-      </div>
-      <div class="feature-image xin-reveal" style="--xin-delay:0.1s">
-        <img src="searchbox.png" alt="searchbox">
-      </div>
-    </section>
+    @media (max-width:699px) {
+      :root {
+        --type-section:19px;
+        --type-card-title:18px;
+        --type-body:16px;
+        --type-secondary:14px;
+        --type-caption:13px;
+      }
+      .section-heading { gap:10px; }
+      .section-link { font-size:12px; }
+      .feature-card h3 { font-size:20px; }
+      .home-card__label strong { font-size:20px; }
+      .support-banner h2 { font-size:22px; }
+    }
 
-    <section class="feature-section plain steps-section section-reveal" style="--section-delay:0.15s">
-      <div>
-        <h2 class="feature-headline">設定はたったの<br>3ステップ。</h2>        <div class="steps-wrap">
-          <div class="step-item stat-card" style="--stat-delay:0s">
-            <strong>1 導入</strong>
-            SaeTabを新しいタブとして設定するために、New Tab Redirect拡張機能をChromeウェブストアからインストールします。
-          </div>
-          <div class="step-item stat-card" style="--stat-delay:0.12s">
-            <strong>2 入力</strong>
-            インストール完了後、拡張機能のアイコンをクリックし、メニューからSet Optionsを選択します。
-          </div>
-          <div class="step-item stat-card" style="--stat-delay:0.24s">
-            <strong>3 保存</strong>
-            オプションページのテキストボックスにSaeTabのURL（https://search3958.github.io/newtab/）を入力し、Saveをクリックすれば設定完了です。
-          </div>
-        <button class="primary-btn xin-reveal" style="--xin-delay:0.1s;background:#000;color:#fff;margin-left:4px;" onclick="window.location.href='https://search3958.github.io/support/docs/ja/newtab_setup.html'">詳しい設定方法を閲覧 (推奨)</button>
-
-        </div>
-      </div>
-    </section>
-
-
-    <div class="goodcard">
-      <span class="xin-reveal" style="--xin-delay:0s;">
-        <span style="color:#0f8;">信頼できる</span>実績を<br>ご確認ください</span>
-        <div class="xin-reveal" style="--xin-delay:0.12s;display:flex;gap:4px">
-          <div class="goodxiao"><div class="small">イベント数</div>83K+</div>
-          <div class="goodxiao white"><div class="small">アクセス回数</div>27K+</div>
-        </div>
-        <div class="xin-reveal" style="--xin-delay:0.24s;display:flex;gap:4px">
-          <div class="goodxiao white"><div class="small">新規使用者</div>2,856</div>
-          <div class="goodxiao"><div class="small">持続率</div>94%</div>
-        </div>
+    
+.text-card {
+  flex:0 0 min(78%, 340px); scroll-snap-align:start;
+  min-height:220px; padding:28px;
+  display:flex; flex-direction:column; justify-content:space-between; gap:24px;
+  border-radius:41px; corner-shape:superellipse(1.6);
+  background:var(--surface); box-shadow:var(--box-shadow);
+}
+.carousel-arrow:focus-visible, .text-carousel__track:focus-visible {
+  outline:2px solid #EF2000; outline-offset:3px;
+}
+@media (max-width:699px) {
+  .text-card { flex-basis:82%; min-height:200px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .text-carousel__track { scroll-behavior:auto; }
+}
+/* 上部〜プロダクト一覧とサポートバナーの幅を統一 */
+:root {
+  --unified-width: min(calc(100% - 128px), calc(var(--content-width) - 128px));
+}
+@media (max-width:699px) {
+  :root {
+    --unified-width: calc(100% - var(--page-gutter) * 2);
+  }
+}
 
 
+.text-card .icon {
+    font-size: 42px;
+    color:var(--intro-green);
+}
+.home-card .icon {
+    font-size: 32px;
+    color:var(--intro-green);
+}
+.home-card a {
+    color:var(--intro-green);
+}
+.section-title small {
+    opacity: 0.5;
+}
+  </style>
+
+<body>
+  <div class="top-title">
+    <h1>SaeTab 7</h1>
+    <p>素早くアクセス<br>千万里 先へ走ろう</p>
+  </div>
+  <main class="intro-stage" id="introStage" aria-label="Sentaro introduction">
+    <img class="intro-logo" id="introLogo" src="saetab-top.svg" alt="Nidele Logo" decoding="async">
+  </main>
+
+<section class="home-section" aria-labelledby="seriesHeading">
+  <div class="section-heading scroll-reveal">
+    <h2 class="section-title" id="seriesHeading">見どころたくさん。<p class="section-subtitle">まさに最高の新しいタブ</p></h2>
+    <div class="text-carousel__nav">
+      <button class="carousel-arrow" type="button" data-dir="-1" aria-label="前のカードへ"><span aria-hidden="true"><span class="icon icon-back" aria-hidden="true"></span></span></button>
+      <button class="carousel-arrow" type="button" data-dir="1" aria-label="次のカードへ"><span aria-hidden="true"><span class="icon icon-continue" aria-hidden="true"></span></span></button>
     </div>
+  </div>
 
-    <div class="history-grid" style="display:none">
-                              <div class="history-card scroll-scale">
-    <a href="https://search3958.github.io/newtab/" style="text-decoration: none; color: inherit;">
-        <h3>v7</h3>
-        <p>速度を大幅に高速化し，各サービスの検索機能を追加しました。また，分かりやすくするためにNewtabからSaeTabに改名しています。</p>
-    </a>
-</div> 
-        
-                              <div class="history-card scroll-scale">
-    <a href="https://search3958.github.io/newtab/v6.4" style="text-decoration: none; color: inherit;">
-        <h3>v6.4</h3>
-        <p>AIが追加され，ページを移動する手間すら省かれました。最近は暑いのでUIが少し軽い印象にしています。</p>
-    </a>
-</div> 
-                 <div class="history-card scroll-scale">
-    <a href="https://search3958.github.io/newtab/v6.3" style="text-decoration: none; color: inherit;">
-        <h3>v6.3</h3>
-        <p>時計モードが追加されています。壁紙にはブラーが施されましたので視認性が向上しました。その他バグ修正も含まれます。</p>
-    </a>
-</div>
-                              <div class="history-card scroll-scale">
-    <a href="https://search3958.github.io/newtab/v6.2" style="text-decoration: none; color: inherit;">
-        <h3>v6.2</h3>
-        <p>V5時代を思い出させるグリッドレイアウトです。角には丸みが与えられ、柔らかい印象になりました。</p>
-    </a>
-</div>
-                              <div class="history-card scroll-scale">
-    <a href="https://search3958.github.io/newtab/v6.1" style="text-decoration: none; color: inherit;">
-        <h3>v6.1</h3>
-        <p>軽いです。早いです。シンプルです。多言語対応しました。Windows11みたいです。でもiOSのように柔らかい印象です。以上です。</p>
-    </a>
-</div>
-              <div class="history-card scroll-scale">
-    <a href="https://search3958.github.io/newtab/v6" style="text-decoration: none; color: inherit;">
-        <h3>v6</h3>
-        <p>不要な機能を削りとにかく軽量にしました。そのおかげでスピードテストでは100%のスコアを獲得し，最速アクセス速度は0.09秒を記録しました。それでも美しく，便利な機能は維持しています。</p>
-    </a>
-</div>
-              <div class="history-card scroll-scale">
-    <a href="https://search3958.github.io/newtab/v5.3" style="text-decoration: none; color: inherit;">
-        <h3>v5.3</h3>
-        <p>v5.2でパフォーマンスの問題が発生したのでそれの修正版です。v5.1をベースに，デザインだけv5.2を使用しました。ただ，同期機能はなくなっています。</p>
-    </a>
-</div>
-<div class="history-card scroll-scale">
-    <a href="https://search3958.github.io/newtab/v5.2" style="text-decoration: none; color: inherit;">
-        <h3>v5.2</h3>
-        <p>とにかく洗練されたデザインになりました。ログインできるようになり，履歴の同期が可能になりました。アニメーションも滑らかで美しいものに変更されました。</p>
-    </a>
-</div>
-
-                <div class="history-card scroll-scale">
-    <a href="https://search3958.github.io/newtab/v5.1" style="text-decoration: none; color: inherit;">
-        <h3>v5.1</h3>
-        <p>検索ボックスはメタボールになり美しいアニメーションが再生されます。他にもカード機能が追加され、大幅に見た目、機能面でアップデートされました。</p>
-    </a>
-</div>
-<div class="history-card scroll-scale">
-    <a href="https://search3958.github.io/newtab/v5" style="text-decoration: none; color: inherit;">
-        <h3>v5</h3>
-        <p>デザイン面で大幅に進化しました。よりシンプルで直感的な操作が可能になっています。グリッドレイアウトが大幅に改善され、もっと使いやすくなっています。</p>
-    </a>
-</div>
-<div class="history-card scroll-scale">
-    <a href="https://search3958.github.io/newtab/v4.1" style="text-decoration: none; color: inherit;">
-        <h3>v4.1</h3>
-        <p>7.27アップデート。読み込み速度が向上しました。新たにグリッドレイアウト、拡張機能が追加されました。直接URLにアクセスする機能も復活しました。</p>
-    </a>
-</div>
-<div class="history-card scroll-scale">
-    <a href="https://search3958.github.io/newtab/v4" style="text-decoration: none; color: inherit;">
-        <h3>v4</h3>
-        <p>Liquid Glassデザインを採用しながら、独自デザインも採用しています。また、シュートカットは正方形になり、小さい画面でも表示できる量が増えました。</p>
-    </a>
-</div>
-<div class="history-card scroll-scale">
-    <a href="https://search3958.github.io/newtab/v3.6" style="text-decoration: none; color: inherit;">
-        <h3>v3.6</h3>
-        <p>WinUI3のようなデザインを採用して、よりモダンなデザインになりました。特にWindows 11標準アプリにとてもよく馴染むデザインです。</p>
-    </a>
-</div>
-<div class="history-card scroll-scale">
-    <a href="https://search3958.github.io/newtab/v2.1/index2" style="text-decoration: none; color: inherit;">
-        <h3>Lite</h3>
-        <p>v2.1の新しいタブをベースに高速化しています。Chromeデフォルトのタブのようにショートカットは右上のボタンで表示できるようにしました。</p>
-    </a>
-</div>
-<div class="history-card scroll-scale">
-    <a href="https://search3958.github.io/newtab/v3.5" style="text-decoration: none; color: inherit;">
-        <h3>v3.5</h3>
-        <p>OneUI 7らしいデザインを採用しました。また、ウィジェット・AI検索機能も追加され、機能面でも大幅にアップグレードし使いやすくなりました。</p>
-    </a>
-</div>
-<div class="history-card scroll-scale">
-    <a href="https://search3958.github.io/newtab/v3" style="text-decoration: none; color: inherit;">
-        <h3>v3</h3>
-        <p>今回のデザインはかなりiPadOS 18やtvOSの影響を受けています。大きな変更点は、Material3ライクなデザインではなくなったことです。</p>
-    </a>
-</div>
-<div class="history-card scroll-scale">
-    <a href="https://search3958.github.io/newtab/v2.1/index2" style="text-decoration: none; color: inherit;">
-        <h3>Elemental</h3>
-        <p>v2.1の新しいタブをベースに再デザインしています。Elementalはthinkingグループのデザインで、この特別版ではそのデザインになっています。</p>
-    </a>
-</div>
-<div class="history-card scroll-scale">
-    <a href="https://search3958.github.io/newtab/v2.1/index2" style="text-decoration: none; color: inherit;">
-        <h3>v2.1</h3>
-        <p>背景に画像を設定できる機能、検索エンジン機能が追加されました。そして、今回新たにスクロールしてショートカットを表示する形式になりました。</p>
-    </a>
-</div>
-<div class="history-card scroll-scale">
-    <a href="https://search3958.github.io/newtab/v2" style="text-decoration: none; color: inherit;">
-        <h3>v2</h3>
-        <p>サイト全体を再構築し、コードを簡素化し読み込み速度が大幅向上しました。履歴機能追加、UI改善、アニメーション強化、一部デザイン変更なども含まれます。</p>
-    </a>
-</div>
-<div class="history-card scroll-scale">
-    <a href="https://search3958.github.io/newtab/old/" style="text-decoration: none; color: inherit;">
-        <h3>v1</h3>
-        <p>この時から、周りの人が使い始めました。SaeTabを多くの人に使ってもらいたいため、無料で公開しています。これがSaeTabの始まりです！</p>
-    </a>
-</div>
-<div class="history-card scroll-scale">
-    <a href="https://search3958.github.io/newtab/old/first" style="text-decoration: none; color: inherit;">
-        <h3>First</h3>
-        <p>よく使うサイトへすぐアクセスするために作られました。この時はまだ自分しか使っていません。これがSaeTabの本当に0の状態からの最初のバージョンです。</p>
-    </a>
-</div>
-<div class="history-card scroll-scale">
-    <a href="https://codepen.io/sentaroTakenaka/pen/MWdRQgY" style="text-decoration: none; color: inherit;">
-        <h3>Portal</h3>
-        <p>授業のあまり時間に短時間で作ったものです。まだ何もなく、結局このコードは使わなかったですが、このアイデアをもとにSaeTabの開発を始めました。</p>
-    </a>
-</div>
-<div class="history-card scroll-scale">
-    <a href="https://sites.google.com/view/c-portal-takesen/%E3%81%93%E3%82%93%E3%81%AB%E3%81%A1%E3%81%AF?authuser=0" style="text-decoration: none; color: inherit;">
-        <h3>C Portal</h3>
-        <p>本当にSaeTabの考えが始まった一番最初です。まだ私が小学生の時に作ったものです。ただ、SaeTabの開始はこの3年後ほどです。</p>
-    </a>
-</div>
-            </div>
-
-            <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6151036058675874"
-     crossorigin="anonymous"></script>
-<ins class="adsbygoogle"
-     style="display:block"
-     data-ad-format="autorelaxed"
-     data-ad-client="ca-pub-6151036058675874"
-     data-ad-slot="4460274705"></ins>
-<script>
-     (adsbygoogle = window.adsbygoogle || []).push({});
-</script>
-
-
-    <div class="xincard section-reveal" style="--section-delay:0.1s;padding:48px 0; background-image: conic-gradient(from 247deg, rgba(58, 255, 160, 1) 0deg, rgba(0, 255, 246, 1) 0deg, rgba(58, 255, 160, 1) 180deg, rgba(255, 255, 255, 1) 180deg, rgba(88, 255, 239, 1) 227deg, rgba(0, 242, 105, 1) 360deg);">
-        
-        <span class="app-name xin-reveal" style="--xin-delay:0.16s;font-size:40px;">問い合わせは<br>こちらから</span>
-        
-        
-        <div class="small xin-reveal" style="--xin-delay:0.08s;font-size:24px;">
-            何かございましたらご遠慮なく
-        </div>
-
-
-        <button class="primary-btn xin-reveal" style="--xin-delay:0.24s;background:#fff;color:#000;" onclick="window.location.href='https://docs.google.com/forms/d/e/1FAIpQLSegCKF2UdLdEA7cQ6y3PS3vlZ8fT29KnEyo26RDl15ocIM1Ig/viewform?usp=sharing&ouid=116246090197695118669'">お問い合わせフォーム</button>
-
+  <div class="text-carousel scroll-reveal" role="region" aria-roledescription="carousel" aria-label="Nideleの考え方">
+    <div class="text-carousel__track" id="textCarouselTrack">
+      <a href="https://nidele206.github.io/product/ja/oneul-launcher" class="text-card" aria-roledescription="slide" aria-label="1 / 5">
+        <span class="icon icon-pointer" aria-hidden="true"></span>
+        <p class="section-title" id="seriesHeading">
+          素早くアクセス<br>
+          <small>すぐにYoutubeやドキュメントにアクセスできます</small></p>
+      </a>
+      <a href="https://nidele206.github.io/product/ja/oneul-launcher" class="text-card" aria-roledescription="slide" aria-label="2 / 5">
+        <span class="icon icon-search" aria-hidden="true"></span>
+        <p class="section-title" id="seriesHeading">
+          素早く検索<br>
+          <small>Google以外にも直接Gmailを検索できます</small></p>
+      </a>
+      <a href="https://nidele206.github.io/product/ja/easy-flowchart" class="text-card" aria-roledescription="slide" aria-label="3 / 5">
+        <span class="icon icon-lock" aria-hidden="true"></span>
+        <p class="section-title" id="seriesHeading">
+          プライバシー<br>
+          <small>Saetabでは許可なく検索履歴を取得しません</small></p>
+      </a>
+      <a href="https://nidele206.github.io/product/ja/easy-flowchart" class="text-card" aria-roledescription="slide" aria-label="4 / 5">
+        <span class="icon icon-volt" aria-hidden="true"></span>
+        <p class="section-title" id="seriesHeading">
+          高速な読み込み<br>
+          <small>少しでも早く読み込めるよう最適化しています</small></p>
+      </a>
+      <a href="https://nidele206.github.io/product/ja/easy-flowchart" class="text-card" aria-roledescription="slide" aria-label="5 / 5">
+        <span class="icon icon-settings" aria-hidden="true"></span>
+        <p class="section-title" id="seriesHeading">
+          高い自由度<br>
+          <small>ショートカットを追加したり，CSSの改変もできます</small></p>
+      </a>
     </div>
+    </section>
 
+    <section class="home-section" aria-labelledby="aboutHeading">
+      <div class="section-heading scroll-reveal"><div><h2 class="section-title" id="partnerHeading">設定はたったの<br>3ステップ</h2></div><a class="section-link" href="https://search3958.github.io/support/docs/ja/newtab_setup.html">詳しい設定方法<span class="icon icon-continue" aria-hidden="true"></span></a></div>
+      
+      <div class="about-grid split-grid">
+        <article class="home-card home-card--about scroll-reveal">
+          <span class="icon icon-download" aria-hidden="true"></span>
+          <h3 class="home-card__title">設置</h3>
+          <p class="home-card__description">SaeTabを新しいタブとして設定するために、<a href="https://chromewebstore.google.com/detail/new-tab-redirect/icpgjfneehieebagbmdbhnlpiopdcmna?hl=ja&pli=1">New Tab Redirect拡張機能</a>をChromeウェブストアからインストールします。</p>
+        </article>
+      
+        <article class="home-card home-card--about scroll-reveal">
+          <span class="icon icon-build" aria-hidden="true"></span>
+          <h3 class="home-card__title">準備</h3>
+          <p class="home-card__description">インストール完了後、拡張機能のアイコンをクリックし、メニューからSet Optionsを選択します。</p>
+        </article>
+      
+        <article class="home-card home-card--about scroll-reveal">
+          <span class="icon icon-done" aria-hidden="true"></span>
+          <h3 class="home-card__title">保存</h3>
+          <p class="home-card__description">オプションページのテキストボックスにSaeTabのURL（https://search3958.github.io/newtab/）を入力し、Saveをクリックすれば設定完了です。</p>
+        </article>
+      
+      </div>
+    </section>
+
+    <section class="home-section product-section" aria-labelledby="productsHeading">
+      <div class="section-heading scroll-reveal"><h2 class="section-title" id="productsHeading">他のプロダクトも<br>ご確認ください</h2><a class="section-link" href="/i/products/">プロダクト一覧<span class="icon icon-continue" aria-hidden="true"></span></a></div>
+      <div class="product-marquee scroll-reveal" aria-label="その他のプロダクト">
+  <div class="product-strip" id="productStrip">
+    <div class="product-set" id="productSet">
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/baram_code_main.svg" alt="Baram Code" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/counter_main.svg" alt="Counter" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/easy_flowchart_main.svg" alt="Easy Flowchart" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/girog_main.svg" alt="Girog" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/images_main.svg" alt="Images" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/saetab_main.svg" alt="SaeTab" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/timer_main.svg" alt="Timer" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/uiscript_main.svg" alt="UIScript" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/toolboard_main.svg" alt="ToolBoard" decoding="async"></div>
+    </div>
+  </div>
+</div>
+    </section>
+  </div>
+  <section class="support-banner scroll-reveal" aria-label="サポート"><div><h2>サポートが必要ですか？</h2><p>ご遠慮なくお問い合わせください</p></div><a href="https://docs.google.com/forms/d/e/1FAIpQLSegCKF2UdLdEA7cQ6y3PS3vlZ8fT29KnEyo26RDl15ocIM1Ig/viewform?usp=sharing&ouid=116246090197695118669">問い合わせる</a></section>
+<script src="../..//frameworks/static/js/261204-text-carousel.js"></script>
+
+  <script src="../..//frameworks/static/js/261204-scroll-animation.js"></script>
+
+
+  <script src="../../frameworks/lang.js" data-xml="index.xml"></script>
+  <script src="../../check.js?check=none"></script>
   <script src="../../frameworks/headerv2.js"></script>
-<script>
-(() => {
-  "use strict";
-
-  const NS = "SaeTabBeamAnim";
-  const target = document.querySelector(".first");
-
-  if (!target) return;
-
-  const styleId = `${NS}-style`;
-  document.getElementById(styleId)?.remove();
-
-  const style = document.createElement("style");
-  style.id = styleId;
-
-  style.textContent = `
-@property --${NS}-s1 {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 17%;
-}
-@property --${NS}-s2 {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 25%;
-}
-@property --${NS}-s3 {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 34%;
-}
-@property --${NS}-s4 {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 60%;
-}
-@property --${NS}-s5 {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 60%;
-}
-
-.first {
-  --${NS}-s1: 0%;
-  --${NS}-s2: 0%;
-  --${NS}-s3: 0%;
-  --${NS}-s4: 0%;
-  --${NS}-s5: 0%;
-  background-image:
-    radial-gradient(circle farthest-side at 100% 50%, rgba(255,255,255,0) var(--${NS}-s1), rgba(255,255,255,0.12) var(--${NS}-s2), rgba(255,255,255,0.21) var(--${NS}-s3), rgba(255,255,255,0.65) var(--${NS}-s4), rgba(255,255,255,0) var(--${NS}-s5)),
-    radial-gradient(circle farthest-side at 0% 50%, rgba(255,255,255,0) var(--${NS}-s1), rgba(255,255,255,0.12) var(--${NS}-s2), rgba(255,255,255,0.21) var(--${NS}-s3), rgba(255,255,255,0.5) var(--${NS}-s4), rgba(255,255,255,0) var(--${NS}-s5)),
-    linear-gradient(0deg, rgb(0 255 242), rgb(0 255 128));
-  animation: ${NS}-beam 3s cubic-bezier(.16,1,.3,1) forwards;
-}
-
-@keyframes ${NS}-beam {
-  0% {
-    --${NS}-s1: 0%;
-    --${NS}-s2: 0%;
-    --${NS}-s3: 0%;
-    --${NS}-s4: 0%;
-    --${NS}-s5: 0%;
-  }
-  100% {
-    --${NS}-s1: 17%;
-    --${NS}-s2: 25%;
-    --${NS}-s3: 34%;
-    --${NS}-s4: 60%;
-    --${NS}-s5: 60%;
-  }
-}
-`;
-
-  document.head.appendChild(style);
-})();
-</script>
-
-<script>
-  window.addEventListener('load', () => {
-    setTimeout(() => {
-        const elements = document.querySelectorAll('.first .small, .first .message');
-        elements.forEach(el => {
-            el.classList.remove('before');
-        });
-    }, 200);
-});
-</script>
-
-<script>
-(() => {
-  const reveals = document.querySelectorAll('.xin-reveal, .scroll-scale, .stat-card, .section-reveal');
-  if (!reveals.length) return;
-
-  const show = el => el.classList.add('is-visible');
-
-  if (!('IntersectionObserver' in window)) {
-    reveals.forEach(show);
-    return;
-  }
-
-  const observer = new IntersectionObserver((entries, obs) => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      show(entry.target);
-      obs.unobserve(entry.target);
-    });
-  }, {
-    threshold: 0.1,
-    rootMargin: "0px 0px -20px 0px"
-  });
-
-  reveals.forEach(el => observer.observe(el));
-})();
-</script>
-    <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-7N56NHPY3C"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-7N56NHPY3C');
-</script>
-<script src="/frameworks/lang.js" data-xml="/xml/SaeTab.xml"></script>
-<script src="https://search3958.github.io/check.js?check=none"></script>
-</body>
+  </body>
 </html>

@@ -1,1796 +1,207 @@
-(() => {
-"use strict";
-const NS = "headerv2";
-const scriptTag = document.currentScript;
-if (!scriptTag) {
-console.error(`[${NS}] script tag not found.`);
-return;
-}
-const STYLE_ID = "headerv2-style";
-const MENU_ID = "headerv2-menu";
-const BACKDROP_ID = "headerv2-backdrop";
-const MOBILE_BREAKPOINT = 680;
-const I18N = {
-ja: {
-header: {
-products: "プロダクト",
-saetab: "SaeTab 7",
-belief: "信念",
-support: "サポートと情報",
-menu: "メニュー",
-close: "閉じる",
-back: "戻る",
-home: "ホーム"
-},
-footer: {
-policies: "利用規約と個人情報処理政策",
-language: "言語",
-support: "サポート",
-notice: "信頼されるサービスを目指しておりますが、高校生ゆえ不手際があるかもしれません\nその際はお問い合わせフォームよりご指摘いただけますと幸いです"
-},
-menus: {
-red: {
-title: "信念",
-items: [
-"第一目標",
-"相互強化に関する同意内容",
-"SKについて"
-]
-},
-saetab: {
-title: "SaeTab 7",
-items: [
-"SaeTab 7について知る",
-"設定方法",
-"今すぐ試す"
-]
-},
-products: {
-title: "プロダクト",
-items: [
-"プロダクト一覧",
-"ツール",
-"BaramOS",
-"私のGoogle Play",
-"ロゴ",
-"Nidele Series"
-]
-},
-support: {
-title: "サポートと情報",
-items: [
-"サポート",
-"私のGitHub",
-"問い合わせ",
-"アカウント",
-"利用規約および個人情報処理政策",
-"Language"
-]
-}
-}
-},
-en: {
-header: {
-products: "Products",
-saetab: "SaeTab 7",
-belief: "Beliefs",
-support: "Support & Info",
-menu: "Menu",
-close: "Close",
-back: "Back",
-home: "Home"
-},
-footer: {
-policies: "Terms & Privacy Policy",
-language: "Language",
-support: "Support",
-notice: "We aim to provide a service you can trust, but as a high school student, I may make mistakes or oversights.\nIf you notice any issues, I would appreciate it if you could let me know through the contact form."
-},
-menus: {
-red: {
-title: "Beliefs",
-items: [
-"First Goal",
-"Agreement on Mutual Reinforcement",
-"About SK"
-]
-},
-saetab: {
-title: "SaeTab 7",
-items: [
-"About SaeTab 7",
-"Setup Guide",
-"Try It Now"
-]
-},
-products: {
-title: "Products",
-items: [
-"All Products",
-"Tools",
-"BaramOS",
-"My Google Play",
-"Logos",
-"Nidele Series"
-]
-},
-support: {
-title: "Support & Info",
-items: [
-"Support",
-"My GitHub",
-"Contact",
-"Accounts",
-"Terms & Privacy Policy",
-"Language"
-]
-}
-}
-},
-ko: {
-header: {
-products: "프로덕트",
-saetab: "SaeTab 7",
-belief: "신념",
-support: "지원 및 정보",
-menu: "메뉴",
-close: "닫기",
-back: "뒤로",
-home: "홈"
-},
-footer: {
-policies: "이용약관 및 개인정보 정책",
-language: "언어",
-support: "지원",
-notice: "신뢰받는 서비스를 만들기 위해 노력하고 있지만, 고등학생인 만큼 미흡한 점이 있을 수 있습니다.\n그러한 경우 문의 양식을 통해 지적해 주시면 감사하겠습니다."
-},
-menus: {
-red: {
-title: "신념",
-items: [
-"첫 번째 목표",
-"상호 강화에 관한 합의 내용",
-"SK 소개"
-]
-},
-saetab: {
-title: "SaeTab 7",
-items: [
-"SaeTab 7 알아보기",
-"설정 방법",
-"지금 사용해 보기"
-]
-},
-products: {
-title: "프로덕트",
-items: [
-"프로덕트 목록",
-"도구",
-"BaramOS",
-"내 Google Play",
-"로고",
-"니들레 시리즈"
-]
-},
-support: {
-title: "지원 및 정보",
-items: [
-"지원",
-"봉사자용 원시 프로그람",
-"문의",
-"계정",
-"이용약관 및 개인정보 정책",
-"언어"
-]
-}
-}
-},
-"ko-kp": {
-header: {
-products: "제품",
-saetab: "앞길7",
-belief: "신념",
-support: "지원과 정보",
-menu: "메뉴",
-close: "닫기",
-back: "뒤로",
-home: "홈"
-},
-footer: {
-policies: "리용약관과 개인정보정책",
-language: "언어",
-support: "지원",
-notice: "신뢰받는 봉사를 지향하지만 고등학생이기에 미흡한 점이 있을수 있습니다.\n그러한 경우 문의양식을 통해 지적해주시면 고맙겠습니다."
-},
-menus: {
-red: {
-title: "신념",
-items: [
-"첫째 목표",
-"호상강화에 관한 합의내용",
-"SK에 대하여"
-]
-},
-saetab: {
-title: "앞길",
-items: [
-"앞길7에 대하여",
-"설정방법",
-"지금 써보기"
-]
-},
-products: {
-title: "제품",
-items: [
-"제품목록",
-"도구",
-"바람조작체계",
-"나의 길 동무 페지 (Google)",
-"등록상표",
-"니들레 계렬"
-]
-},
-support: {
-title: "지원과 정보",
-items: [
-"지원",
-"내 GitHub",
-"문의",
-"계정",
-"리용약관 및 개인정보정책",
-"언어"
-]
-}
-}
-},
-zh: {
-header: {
-products: "产品",
-saetab: "SaeTab 7",
-belief: "信念",
-support: "支持与信息",
-menu: "菜单",
-close: "关闭",
-back: "返回",
-home: "主页"
-},
-footer: {
-policies: "使用条款和隐私政策",
-language: "语言",
-support: "支持",
-notice: "我们致力于成为值得信赖的服务，但由于我还是一名高中生，可能会有做得不够周全的地方。\n如有不周之处，敬请通过联系表单指出，非常感谢。"
-},
-menus: {
-red: {
-title: "信念",
-items: [
-"第一目标",
-"关于相互强化的协议内容",
-"关于 SK"
-]
-},
-saetab: {
-title: "SaeTab 7",
-items: [
-"了解 SaeTab 7",
-"设置方法",
-"立即试用"
-]
-},
-products: {
-title: "产品",
-items: [
-"产品列表",
-"工具",
-"BaramOS",
-"我的 Google Play",
-"标志",
-"你的乐系列"
-]
-},
-support: {
-title: "支持与信息",
-items: [
-"支持",
-"我的 GitHub",
-"联系我",
-"账户",
-"使用条款和隐私政策",
-"语言"
-]
-}
-}
-},
-"zh-tw": {
-header: {
-products: "產品",
-saetab: "SaeTab 7",
-belief: "信念",
-support: "支援與資訊",
-menu: "選單",
-close: "關閉",
-back: "返回",
-home: "首頁"
-},
-footer: {
-policies: "使用條款與隱私權政策",
-language: "語言",
-support: "支援",
-notice: "我們致力於成為值得信賴的服務，但由於我還是一名高中生，可能會有做得不夠周全的地方。\n如有不周之處，敬請透過聯絡表單指正，十分感謝。"
-},
-menus: {
-red: {
-title: "信念",
-items: [
-"第一目標",
-"關於相互強化的協議內容",
-"關於 SK"
-]
-},
-saetab: {
-title: "SaeTab 7",
-items: [
-"了解 SaeTab 7",
-"設定方法",
-"立即試用"
-]
-},
-products: {
-title: "產品",
-items: [
-"產品列表",
-"工具",
-"BaramOS",
-"我的 Google Play",
-"標誌",
-"你的楽系列"
-]
-},
-support: {
-title: "支援與資訊",
-items: [
-"支援",
-"聯絡我",
-"聯絡我",
-"帳號",
-"使用條款與隱私權政策",
-"語言"
-]
-}
-}
-},
-ru: {
-header: {
-products: "Продукты",
-saetab: "SaeTab 7",
-belief: "Убеждения",
-support: "Поддержка и информация",
-menu: "Меню",
-close: "Закрыть",
-back: "Назад",
-home: "Главная"
-},
-footer: {
-policies: "Условия использования и политика конфиденциальности",
-language: "Язык",
-support: "Поддержка",
-notice: "Мы стремимся предоставлять сервис, которому можно доверять, но, поскольку я ещё учусь в старшей школе, я могу допустить недочёты.\nЕсли вы заметите что-либо подобное, буду благодарен, если сообщите об этом через форму обратной связи."
-},
-menus: {
-red: {
-title: "Убеждения",
-items: [
-"Первая цель",
-"Содержание соглашения о взаимном укреплении",
-"О SK"
-]
-},
-saetab: {
-title: "SaeTab 7",
-items: [
-"О SaeTab 7",
-"Как настроить",
-"Попробовать сейчас"
-]
-},
-products: {
-title: "Продукты",
-items: [
-"Все продукты",
-"Инструменты",
-"BaramOS",
-"Мой Google Play",
-"Логотипы",
-"Серия Nidele"
-]
-},
-support: {
-title: "Поддержка и информация",
-items: [
-"Поддержка",
-"Мой GitHub",
-"Связаться",
-"Аккаунты",
-"Условия и политика конфиденциальности",
-"Язык"
-]
-}
-}
-}
-};
-function getSelectedLang() {
-let rawLang = "ja";
-try {
-rawLang = window.localStorage.getItem("selectedLang") || "ja";
-} catch (error) {
-console.error(`[${NS}] failed to read selectedLang from localStorage.`, error);
-return "ja";
-}
-if (typeof rawLang !== "string") {
-console.error(`[${NS}] selectedLang is not a string.`, rawLang);
-return "ja";
-}
-const normalizedLang = rawLang.trim().toLowerCase().replace(/_/g, "-");
-if (I18N[normalizedLang]) {
-return normalizedLang;
-}
-if (normalizedLang.startsWith("ko-kp")) return "ko-kp";
-if (normalizedLang.startsWith("ko")) return "ko";
-if (
-normalizedLang.startsWith("zh-tw") ||
-normalizedLang.startsWith("zh-hant")
-) {
-return "zh-tw";
-}
-if (normalizedLang.startsWith("zh")) return "zh";
-if (normalizedLang.startsWith("en")) return "en";
-if (normalizedLang.startsWith("ru")) return "ru";
-return "ja";
-}
-function getI18n() {
-const lang = getSelectedLang();
-const dictionary = I18N[lang];
-if (!dictionary) {
-console.error(`[${NS}] translation dictionary not found: ${lang}`);
-return I18N.ja;
-}
-return dictionary;
-}
-const headerHTML = `
-<header style="z-index:999999!important">
-<a
-class="headerv2-logo"
-data-headerv2-logo="true"
-href="https://search3958.github.io/"
->
-<span class="headerv2-logo-image" aria-hidden="true">
-<svg width="38" height="38" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M7 7H19V19L7 14V7Z" fill="url(#paint0_linear_57_48)"/>
-<path d="M31 31H19V19L31 24V31Z" fill="url(#paint1_linear_57_48)"/>
-<path d="M19 7L31 12V19H19V7Z" fill="url(#paint2_linear_57_48)"/>
-<path d="M19 14L31 19H19V14Z" fill="url(#paint3_linear_57_48)"/>
-<path d="M19 31L7 26V19H19V31Z" fill="url(#paint4_linear_57_48)"/>
-<path d="M19 24L7 19H19V24Z" fill="url(#paint5_linear_57_48)"/>
-<defs>
-<linearGradient id="paint0_linear_57_48" x1="7" y1="13" x2="19" y2="13" gradientUnits="userSpaceOnUse">
- <stop stop-opacity="0.43" style="stop-color:black;stop-opacity:0.43;"/>
- <stop offset="1" stop-opacity="0.95" style="stop-color:black;stop-opacity:0.95;"/>
-</linearGradient>
-<linearGradient id="paint1_linear_57_48" x1="31" y1="25" x2="19" y2="25" gradientUnits="userSpaceOnUse">
- <stop stop-opacity="0.43" style="stop-color:black;stop-opacity:0.43;"/>
- <stop offset="1" stop-opacity="0.95" style="stop-color:black;stop-opacity:0.95;"/>
-</linearGradient>
-<linearGradient id="paint2_linear_57_48" x1="19" y1="13" x2="31" y2="13" gradientUnits="userSpaceOnUse">
- <stop stop-opacity="0.43" style="stop-color:black;stop-opacity:0.43;"/>
- <stop offset="1" stop-opacity="0.95" style="stop-color:black;stop-opacity:0.95;"/>
-</linearGradient>
-<linearGradient id="paint3_linear_57_48" x1="19" y1="16.5" x2="31" y2="16.5" gradientUnits="userSpaceOnUse">
- <stop stop-opacity="0.43" style="stop-color:black;stop-opacity:0.43;"/>
- <stop offset="1" stop-opacity="0.95" style="stop-color:black;stop-opacity:0.95;"/>
-</linearGradient>
-<linearGradient id="paint4_linear_57_48" x1="19" y1="25" x2="7" y2="25" gradientUnits="userSpaceOnUse">
- <stop stop-opacity="0.43" style="stop-color:black;stop-opacity:0.43;"/>
- <stop offset="1" stop-opacity="0.95" style="stop-color:black;stop-opacity:0.95;"/>
-</linearGradient>
-<linearGradient id="paint5_linear_57_48" x1="19" y1="21.5" x2="7" y2="21.5" gradientUnits="userSpaceOnUse">
- <stop stop-opacity="0.43" style="stop-color:black;stop-opacity:0.43;"/>
- <stop offset="1" stop-opacity="0.95" style="stop-color:black;stop-opacity:0.95;"/>
-</linearGradient>
-</defs>
-</svg>
-</span>
-<span class="headerv2-logo-back" aria-hidden="true">
-<svg width="27" height="27" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M19 12H5M5 12L11 6M5 12L11 18" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-</span>
-</a>
-<a href="https://search3958.github.io/i/products/" data-headerv2-menu="products">
-<span data-headerv2-i18n="header.products">プロダクト</span>
-</a>
-<a href="https://search3958.github.io/i/saetab/" data-headerv2-menu="saetab">
-<span data-headerv2-i18n="header.saetab">SaeTab 7</span>
-</a>
-<a
-href="javascript:void(0)"
-data-headerv2-menu="red"
-data-headerv2-no-navigation="true"
->
-<span data-headerv2-i18n="header.belief">信念</span>
-</a>
-<a
-href="javascript:void(0)"
-data-headerv2-menu="support"
-data-headerv2-no-navigation="true"
->
-<span data-headerv2-i18n="header.support">サポートと情報</span>
-</a>
-<button
-class="headerv2-menu-button"
-type="button"
-aria-expanded="false"
-aria-label="メニュー"
->
-<span class="headerv2-menu-button-line"></span>
-<span class="headerv2-menu-button-line"></span>
-</button>
-</header>
-`;
-const footerHTML = `
-<footer>
-<span>
-<a href="https://search3958.github.io/policies/">
-<span data-headerv2-i18n="footer.policies">利用規約と個人情報処理政策</span>
-</a>
-・
-<a href="https://search3958.github.io/accounts/lang">
-<span data-headerv2-i18n="footer.language">言語</span>
-</a>
-・
-<a href="https://search3958.github.io/support/">
-<span data-headerv2-i18n="footer.support">サポート</span>
-</a>
-</span>
-<br>
-<img
-width="40"
-height="60"
-src="https://search3958.github.io/project/logos/3958logo_main.svg"
-alt=""
->
-<div class="headerv2-footer-note" data-headerv2-i18n="footer.notice">
-信頼されるサービスを目指しておりますが、高校生ゆえ不手際があるかもしれません
-その際はお問い合わせフォームよりご指摘いただけますと幸いです
-</div>
-</footer>
-`;
-const menuData = {
-saetab: {
-titleKey: "saetab",
-items: [
-{
-href: "https://search3958.github.io/i/saetab/"
-},
-{
-href: "https://search3958.github.io/support/docs/ja/newtab_setup.html"
-},
-{
-href: "https://search3958.github.io/newtab/?value=head-try"
-}
-]
-},
-products: {
-titleKey: "products",
-items: [
-{
-href: "https://search3958.github.io/i/products/"
-},
-{
-href: "https://search3958.github.io/i/tools/"
-},
-{
-href: "https://search3958.github.io/i/baram-os/"
-},
-{
-href: "https://play.google.com/store/apps/dev?id=5714216887541621486"
-},
-{
-href: "https://search3958.github.io/project/logos"
-},
-{
-href: "https://nidele206.github.io/"
-}
-]
-},
-red: {
-titleKey: "red",
-items: [
-{
-href: "https://search3958.github.io/i/red/"
-},
-{
-href: "https://search3958.github.io/i/red/ganghoa"
-},
-{
-href: "https://sk-hub.jp/"
-}
-]
-},
-support: {
-titleKey: "support",
-items: [
-{
-href: "https://search3958.github.io/support/"
-},
-{
-href: "https://github.com/search3958/"
-},
-{
-href: "https://docs.google.com/forms/d/e/1FAIpQLSegCKF2UdLdEA7cQ6y3PS3vlZ8fT29KnEyo26RDl15ocIM1Ig/viewform"
-},
-{
-href: "https://search3958.github.io/accounts/index.html"
-},
-{
-href: "https://search3958.github.io/policies/"
-},
-{
-href: "https://search3958.github.io/accounts/lang"
-}
-]
-}
-};
-function injectStyle() {
-if (!document.head) {
-console.error(`[${NS}] document.head not found.`);
-return false;
-}
-const oldStyle = document.getElementById(STYLE_ID);
-if (oldStyle) oldStyle.remove();
-const style = document.createElement("style");
-if (!style) {
-console.error(`[${NS}] failed to create style element.`);
-return false;
-}
-style.id = STYLE_ID;
-style.textContent = `
-header {
-position: fixed;
-background: #fffb;
-color: #000;
-top: -1px;
-left: 0;
-width: 100vw;
-display: flex;
-justify-content: center;
-align-items: center;
-backdrop-filter: blur(24px);
-padding: 0;
-font-size: 13px;
-height: 52px;
-}
-header > a {
-text-decoration: none;
-color: #000;
-padding: 20px 12px;
-}
-header > a > svg,
-.headerv2-logo-image > svg {
-padding-top: 4px;
-}
-.headerv2-logo-image,
-.headerv2-logo-back {
-display: inline-flex;
-align-items: center;
-justify-content: center;
-}
-.headerv2-logo-back,
-.headerv2-menu-button {
-display: none;
-}
-footer .headerv2-footer-note {
-margin-top: 8px;
-font-size: 14px;
-line-height: 1.6;
-font-weight: 400;
-color: rgba(0, 0, 0, 0.55);
-text-align: center;
-white-space: pre-line;
-}
-#${BACKDROP_ID} {
-position: fixed;
-top: var(--headerv2-header-bottom, 0px);
-left: 0;
-right: 0;
-bottom: 0;
-z-index: 999997;
-background: rgba(232, 232, 232, 0.28);
-backdrop-filter: blur(14px) saturate(0.9);
--webkit-backdrop-filter: blur(14px) saturate(0.9);
-opacity: 0;
-visibility: hidden;
-pointer-events: none;
-transition:
-opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
-visibility 0s linear 320ms;
-}
-#${BACKDROP_ID}.is-open {
-opacity: 1;
-visibility: visible;
-pointer-events: auto;
-transition:
-opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
-visibility 0s linear 0s;
-}
-#${MENU_ID} {
-position: fixed;
-top: 0;
-left: 0;
-right: 0;
-z-index: 999998;
-overflow: hidden;
-box-sizing: border-box;
-height: 0;
-background: #fff;
-opacity: 0;
-visibility: hidden;
-pointer-events: none;
-transition:
-height 380ms cubic-bezier(0.22, 1, 0.36, 1),
-opacity 220ms ease,
-visibility 0s linear 380ms;
-padding-top: 52px;
-}
-#${MENU_ID}.is-open {
-opacity: 1;
-visibility: visible;
-pointer-events: auto;
-transition:
-height 300ms cubic-bezier(0.5, 0.22, 0, 1),
-opacity 220ms ease,
-visibility 0s linear 0s;
-}
-#${MENU_ID} .headerv2-menu-inner {
-width: min(1180px, calc(100% - 48px));
-margin: 0 auto;
-padding: 30px 0 34px;
-box-sizing: border-box;
-}
-#${MENU_ID} .headerv2-menu-content {
-opacity: 1;
-transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-#${MENU_ID} .headerv2-menu-content.is-fading {
-opacity: 0;
-}
-#${MENU_ID} .headerv2-menu-title {
-margin: 0 0 15px;
-font-size: 13px;
-line-height: 1.4;
-font-weight: 600;
-letter-spacing: 0.01em;
-color: rgba(0, 0, 0, 0.48);
-}
-#${MENU_ID} .headerv2-menu-list {
-display: flex;
-flex-direction: column;
-margin: 0;
-padding: 0;
-list-style: none;
-}
-#${MENU_ID} .headerv2-menu-list li {
-margin: 0;
-padding: 0;
-opacity: 0;
-transform: translateY(-8px);
-}
-#${MENU_ID}.is-open .headerv2-menu-list li {
-animation: headerv2-menu-item-in 0.4s cubic-bezier(0.1, 0.8, 0.36, 1) forwards;
-animation-delay: calc(var(--headerv2-item-index, 0) * 40ms);
-}
-@keyframes headerv2-menu-item-in {
-from {
-opacity: 0;
-transform: translateY(-8px);
-}
-to {
-opacity: 1;
-transform: translateY(0);
-}
-}
-#${MENU_ID} .headerv2-menu-link {
-display: block;
-padding: 8px 0;
-color: #111;
-text-decoration: none;
-font-size: 20px;
-line-height: 1.5;
-font-weight: 500;
-}
-@media (max-width: 680px) {
-header {
-justify-content: space-between;
-box-sizing: border-box;
-padding: 0 12px;
-}
-header > a:not(.headerv2-logo) {
-display: none;
-}
-header > .headerv2-logo {
-width: 44px;
-height: 52px;
-padding: 0;
-box-sizing: border-box;
-display: inline-flex;
-align-items: center;
-justify-content: center;
-flex: 0 0 44px;
-}
-header > .headerv2-logo > svg,
-.headerv2-logo-image > svg {
-padding-top: 0;
-}
-.headerv2-logo-image {
-display: inline-flex;
-}
-.headerv2-logo-back {
-display: none;
-}
-.headerv2-logo.is-back .headerv2-logo-image {
-display: none;
-}
-.headerv2-logo.is-back .headerv2-logo-back {
-display: inline-flex;
-}
-.headerv2-menu-button {
-position: relative;
-display: inline-flex;
-width: 44px;
-height: 44px;
-padding: 0;
-margin: 0;
-border: 0;
-background: transparent;
-color: #000;
-appearance: none;
--webkit-appearance: none;
-align-items: center;
-justify-content: center;
-flex: 0 0 44px;
-cursor: pointer;
-}
-.headerv2-menu-button-line {
-position: absolute;
-left: 12px;
-width: 20px;
-height: 1.5px;
-background: currentColor;
-border-radius: 999px;
-transform-origin: center;
-transition:
-transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
-opacity 120ms ease;
-}
-.headerv2-menu-button-line:first-child {
-transform: translateY(-3px);
-}
-.headerv2-menu-button-line:last-child {
-transform: translateY(3px);
-}
-.headerv2-menu-button.is-open .headerv2-menu-button-line:first-child {
-transform: rotate(45deg);
-}
-.headerv2-menu-button.is-open .headerv2-menu-button-line:last-child {
-transform: rotate(-45deg);
-}
-#${MENU_ID} .headerv2-menu-inner {
-width: calc(100% - 40px);
-padding: 25px 0 30px;
-}
-#${MENU_ID} .headerv2-menu-link {
-font-size: 18px;
-padding: 8px 0;
-}
-}
-footer{
-padding:48px 0px;
-padding-top:15px;
-text-align:center;
-font-size:20px;
-text-decoration: none;
-}
-@media (prefers-reduced-motion: reduce) {
-#${MENU_ID},
-#${MENU_ID} .headerv2-menu-content,
-#${MENU_ID} .headerv2-menu-list li,
-#${BACKDROP_ID},
-.headerv2-menu-button-line {
-transition-duration: 1ms !important;
-}
-#${MENU_ID} .headerv2-menu-list li {
-animation: none !important;
-opacity: 1 !important;
-transform: none !important;
-}
-}
-`;
-document.head.appendChild(style);
-return true;
-}
-function insertHeader() {
-if (!document.body) {
-console.error(`[${NS}] document.body not found.`);
-return null;
-}
-const existingHeader = document.querySelector("header");
-if (existingHeader) existingHeader.remove();
-const temp = document.createElement("div");
-if (!temp) {
-console.error(`[${NS}] failed to create header temp.`);
-return null;
-}
-temp.innerHTML = headerHTML.trim();
-const headerElement = temp.firstElementChild;
-if (!headerElement) {
-console.error(`[${NS}] generated header not found.`);
-return null;
-}
-document.body.insertBefore(headerElement, document.body.firstChild);
-return headerElement;
-}
-function insertFooter() {
-if (!document.body) {
-console.error(`[${NS}] document.body not found.`);
-return null;
-}
-const existingFooter = document.querySelector("footer");
-if (existingFooter) existingFooter.remove();
-const temp = document.createElement("div");
-if (!temp) {
-console.error(`[${NS}] failed to create footer temp.`);
-return null;
-}
-temp.innerHTML = footerHTML.trim();
-const footerElement = temp.firstElementChild;
-if (!footerElement) {
-console.error(`[${NS}] generated footer not found.`);
-return null;
-}
-document.body.appendChild(footerElement);
-return footerElement;
-}
-function createMenu() {
-if (!document.body) {
-console.error(`[${NS}] document.body not found.`);
-return null;
-}
-const oldMenu = document.getElementById(MENU_ID);
-if (oldMenu) oldMenu.remove();
-const oldBackdrop = document.getElementById(BACKDROP_ID);
-if (oldBackdrop) oldBackdrop.remove();
-const menu = document.createElement("div");
-if (!menu) {
-console.error(`[${NS}] failed to create menu.`);
-return null;
-}
-menu.id = MENU_ID;
-const inner = document.createElement("div");
-if (!inner) {
-console.error(`[${NS}] failed to create menu inner.`);
-return null;
-}
-inner.className = "headerv2-menu-inner";
-const content = document.createElement("div");
-if (!content) {
-console.error(`[${NS}] failed to create menu content.`);
-return null;
-}
-content.className = "headerv2-menu-content";
-inner.appendChild(content);
-menu.appendChild(inner);
-const backdrop = document.createElement("div");
-if (!backdrop) {
-console.error(`[${NS}] failed to create backdrop.`);
-return null;
-}
-backdrop.id = BACKDROP_ID;
-document.body.appendChild(backdrop);
-document.body.appendChild(menu);
-return { menu, content, backdrop };
-}
-function updateHeaderPosition(headerElement) {
-if (!headerElement) {
-console.error(`[${NS}] headerElement not found.`);
-return;
-}
-const rect = headerElement.getBoundingClientRect();
-if (!rect) {
-console.error(`[${NS}] failed to get header rect.`);
-return;
-}
-document.documentElement.style.setProperty(
-"--headerv2-header-bottom",
-`${Math.round(rect.bottom)}px`
-);
-}
-function applyStaticTranslations(headerElement, footerElement) {
-const dictionary = getI18n();
-function applyTranslations(element, scope) {
-if (!element) {
-console.error(`[${NS}] ${scope} element not found while applying translations.`);
-return;
-}
-const nodes = element.querySelectorAll("[data-headerv2-i18n]");
-if (!nodes) {
-console.error(`[${NS}] ${scope} translation nodes not found.`);
-return;
-}
-for (const node of nodes) {
-if (!node) {
-console.error(`[${NS}] invalid ${scope} translation node.`);
-continue;
-}
-const key = node.getAttribute("data-headerv2-i18n");
-if (!key) {
-console.error(`[${NS}] ${scope} translation key missing.`, node);
-continue;
-}
-const [group, item] = key.split(".");
-const value = dictionary[group]?.[item];
-if (typeof value !== "string") {
-console.error(`[${NS}] ${scope} translation value not found: ${key}`);
-continue;
-}
-node.textContent = value;
-}
-}
-applyTranslations(headerElement, "header");
-applyTranslations(footerElement, "footer");
-}
-function getMenuTranslation(type) {
-const dictionary = getI18n();
-const menuTranslation = dictionary.menus[type];
-if (!menuTranslation) {
-console.error(`[${NS}] menu translation not found: ${type}`);
-return null;
-}
-return menuTranslation;
-}
-function renderMenu(contentElement, type) {
-if (!contentElement) {
-console.error(`[${NS}] menu content element not found.`);
-return false;
-}
-const config = menuData[type];
-if (!config) {
-console.error(`[${NS}] menu config not found: ${type}`);
-return false;
-}
-const translation = getMenuTranslation(type);
-if (!translation) return false;
-if (
-!Array.isArray(translation.items) ||
-translation.items.length !== config.items.length
-) {
-console.error(`[${NS}] menu translation item count mismatch: ${type}`);
-return false;
-}
-contentElement.classList.remove("headerv2-mobile-root");
-contentElement.replaceChildren();
-const title = document.createElement("div");
-if (!title) {
-console.error(`[${NS}] failed to create title.`);
-return false;
-}
-title.className = "headerv2-menu-title";
-title.textContent = translation.title;
-const list = document.createElement("ul");
-if (!list) {
-console.error(`[${NS}] failed to create list.`);
-return false;
-}
-list.className = "headerv2-menu-list";
-for (let index = 0; index < config.items.length; index += 1) {
-const item = config.items[index];
-const label = translation.items[index];
-if (
-!item ||
-typeof item.href !== "string" ||
-typeof label !== "string"
-) {
-console.error(`[${NS}] invalid translated menu item.`, {
-item,
-label,
-index
-});
-continue;
-}
-const li = document.createElement("li");
-if (!li) {
-console.error(`[${NS}] failed to create list item.`);
-continue;
-}
-const link = document.createElement("a");
-if (!link) {
-console.error(`[${NS}] failed to create link.`);
-continue;
-}
-link.className = "headerv2-menu-link";
-link.href = item.href;
-link.textContent = label;
-li.style.setProperty("--headerv2-item-index", String(index));
-li.appendChild(link);
-list.appendChild(li);
-}
-contentElement.appendChild(title);
-contentElement.appendChild(list);
-return true;
-}
-function isMobileViewport() {
-const viewportWidth = window.innerWidth;
-if (!Number.isFinite(viewportWidth)) {
-console.error(`[${NS}] window.innerWidth is invalid: ${viewportWidth}`);
-return false;
-}
-return viewportWidth <= MOBILE_BREAKPOINT;
-}
-function setupNavigation(headerElement, menuParts) {
-if (!headerElement) {
-console.error(`[${NS}] headerElement not found.`);
-return;
-}
-if (
-!menuParts ||
-!menuParts.menu ||
-!menuParts.content ||
-!menuParts.backdrop
-) {
-console.error(`[${NS}] menu parts incomplete.`);
-return;
-}
-const mobileMenuButton = headerElement.querySelector(".headerv2-menu-button");
-if (!mobileMenuButton) {
-console.error(`[${NS}] mobile menu button not found.`);
-return;
-}
-const logoLink = headerElement.querySelector(".headerv2-logo");
-if (!logoLink) {
-console.error(`[${NS}] logo link not found.`);
-return;
-}
-const headerItems = Array.from(headerElement.children).filter(
-(element) => element instanceof HTMLElement
-);
-if (headerItems.length === 0) {
-console.error(`[${NS}] header items not found.`);
-return;
-}
-const desktopNavItems = headerItems.filter(
-(element) =>
-element instanceof HTMLAnchorElement &&
-element !== logoLink
-);
-if (desktopNavItems.length !== 4) {
+// https://search3958.github.io/
+// Generated by Sentaro's service.
+// Please do not remove this credit.
+(()=>{
+"use strict";const NS = "headerv2";const scriptTag = document.currentScript;if(!scriptTag){
+console.error(`[${NS}] script tag not found.`);return;}const STYLE_ID = "headerv2-style";const MENU_ID = "headerv2-menu";const BACKDROP_ID = "headerv2-backdrop";const MOBILE_BREAKPOINT = 680;const I18N ={"ja":{"header":{"menu":"メニュー","close":"閉じる","back":"戻る","home":"ホーム","products":"Sentaroについて","saetab":"Cehtapo系列","belief":"系列全体","support":"サポートと情報"},"footer":{"notice":"信頼されるサービスを目指しておりますが、高校生ゆえ不手際があるかもしれません\nその際はお問い合わせフォームよりご指摘いただけますと幸いです","policies":"利用規約と個人情報処理政策","language":"言語","support":"サポート"},"menus":{"saetab":{"title":"Cehtapo系列","items":["Cehtapo系列の概要","SaeTab 7","Google Playで見る"]},"products":{"title":"Sentaroについて","items":["全てのプロダクトを見る","事業概要","Newsroom","価値観と功績","私について"]},"red":{"title":"系列全体","items":["Nidele系列","Zhibox系列","0F8 Developer系列","アカウントの管理"]},"support":{"title":"サポートと情報","items":["サポート","利用規約および個人情報処理政策","問い合わせる","相互強化に関する同意内容","ブランドロゴ","Language"]}}},"en":{"header":{"menu":"Menu","close":"Close","back":"Back","home":"Home","products":"About Sentaro","saetab":"Cehtapo Series","belief":"All Series","support":"Support & Info"},"footer":{"notice":"We aim to provide a service you can trust, but as a high school student, I may make mistakes or oversights.\nIf you notice any issues, I would appreciate it if you could let me know through the contact form.","policies":"Terms & Privacy Policy","language":"Language","support":"Support"},"menus":{"saetab":{"title":"Cehtapo Series","items":["About the Cehtapo Series","SaeTab 7","View on Google Play"]},"products":{"title":"About Sentaro","items":["View All Products","Business Overview","Newsroom","First Goal","About Me"]},"red":{"title":"All Series","items":["Nidele Series","Zhibox Series","0F8 Developer Series","Manage Account"]},"support":{"title":"Support & Info","items":["Support","Terms & Privacy Policy","Contact","Agreement on Mutual Reinforcement","Brand Logos","Language"]}}},"ko":{"header":{"menu":"메뉴","close":"닫기","back":"뒤로","home":"홈","products":"Sentaro 소개","saetab":"Cehtapo 계렬","belief":"전체 계렬","support":"지원 및 정보"},"footer":{"notice":"신뢰받는 서비스를 만들기 위해 노력하고 있지만, 고등학생인 만큼 미흡한 점이 있을 수 있습니다.\n그러한 경우 문의 양식을 통해 지적해 주시면 감사하겠습니다.","policies":"이용약관 및 개인정보 정책","language":"언어","support":"지원"},"menus":{"saetab":{"title":"Cehtapo 계렬","items":["Cehtapo 계렬 소개","SaeTab 7","Google Play에서 보기"]},"products":{"title":"Sentaro 소개","items":["모든 프로덕트 보기","사업 개요","뉴스룸","첫 번째 목표","나에 대하여"]},"red":{"title":"전체 계렬","items":["니들레 계렬","지복스 계렬","0F8 Developer 계렬","계정 관리"]},"support":{"title":"지원 및 정보","items":["지원","이용약관 및 개인정보 정책","문의하기","상호 강화에 관한 합의 내용","브랜드 로고","언어"]}}},"ko-kp":{"header":{"menu":"메뉴","close":"닫기","back":"뒤로","home":"홈","products":"Sentaro에 대하여","saetab":"Cehtapo 계렬","belief":"전체 계렬","support":"지원과 정보"},"footer":{"notice":"신뢰받는 봉사를 지향하지만 고등학생이기에 미흡한 점이 있을수 있습니다.\n그러한 경우 문의양식을 통해 지적해주시면 고맙겠습니다.","policies":"리용약관과 개인정보정책","language":"언어","support":"지원"},"menus":{"saetab":{"title":"Cehtapo 계렬","items":["Cehtapo 계렬에 대하여","SaeTab 7","Google Play에서 보기"]},"products":{"title":"Sentaro에 대하여","items":["모든 제품 보기","사업 개요","Newsroom","첫째 목표","나에 대하여"]},"red":{"title":"전체 계렬","items":["니들레 계렬","지복스 계렬","0F8 Developer 계렬","계정 관리"]},"support":{"title":"지원과 정보","items":["지원","리용약관 및 개인정보정책","문의하기","호상강화에 관한 합의내용","상표","언어"]}}},"zh":{"header":{"menu":"菜单","close":"关闭","back":"返回","home":"主页","products":"关于 Sentaro","saetab":"Cehtapo 系列","belief":"全部系列","support":"支持与信息"},"footer":{"notice":"我们致力于成为值得信赖的服务，但由于我还是一名高中生，可能会有做得不够周全的地方。\n如有不周之处，敬请通过联系表单指出，非常感谢。","policies":"使用条款和隐私政策","language":"语言","support":"支持"},"menus":{"saetab":{"title":"Cehtapo 系列","items":["Cehtapo 系列概览","SaeTab 7","在 Google Play 中查看"]},"products":{"title":"关于 Sentaro","items":["查看所有产品","业务概要","Newsroom","第一目标","关于我"]},"red":{"title":"全部系列","items":["Nidele 系列","Zhibox 系列","0F8 Developer 系列","账户管理"]},"support":{"title":"支持与信息","items":["支持","使用条款和隐私政策","联系我们","相互强化协议内容","品牌标志","语言"]}}},"zh-tw":{"header":{"menu":"選單","close":"關閉","back":"返回","home":"首頁","products":"關於 Sentaro","saetab":"Cehtapo 系列","belief":"所有系列","support":"支援與資訊"},"footer":{"notice":"我們致力於成為值得信賴的服務，但由於我還是一名高中生，可能會有做得不夠周全的地方。\n如有不周之處，敬請透過聯絡表單指正，十分感謝。","policies":"使用條款與隱私權政策","language":"語言","support":"支援"},"menus":{"saetab":{"title":"Cehtapo 系列","items":["Cehtapo 系列概要","SaeTab 7","在 Google Play 中查看"]},"products":{"title":"關於 Sentaro","items":["查看所有產品","事業概要","Newsroom","第一目標","關於我"]},"red":{"title":"所有系列","items":["Nidele 系列","Zhibox 系列","0F8 Developer 系列","管理帳號"]},"support":{"title":"支援與資訊","items":["支援","使用條款與隱私權政策","聯絡我們","相互強化協議內容","品牌標誌","語言"]}}},"ru":{"header":{"menu":"Меню","close":"Закрыть","back":"Назад","home":"Главная","products":"О Sentaro","saetab":"Серия Cehtapo","belief":"Все серии","support":"Поддержка и информация"},"footer":{"notice":"Мы стремимся предоставлять сервис, которому можно доверять, но, поскольку я ещё учусь в старшей школе, я могу допустить недочёты.\nЕсли вы заметите что-либо подобное, буду благодарен, если сообщите об этом через форму обратной связи.","policies":"Условия использования и политика конфиденциальности","language":"Язык","support":"Поддержка"},"menus":{"saetab":{"title":"Серия Cehtapo","items":["О серии Cehtapo","SaeTab 7","Открыть в Google Play"]},"products":{"title":"О Sentaro","items":["Все продукты","Обзор деятельности","Newsroom","Первая цель","Обо мне"]},"red":{"title":"Все серии","items":["Серия Nidele","Серия Zhibox","Серия 0F8 Developer","Управление аккаунтом"]},"support":{"title":"Поддержка и информация","items":["Поддержка","Условия и политика конфиденциальности","Связаться","Соглашение о взаимном укреплении","Логотипы бренда","Язык"]}}}};function getSelectedLang(){
+let rawLang = "ja";try{
+rawLang = window.localStorage.getItem("selectedLang")|| "ja";}catch(error){
+console.error(`[${NS}] failed to read selectedLang from localStorage.`,error);return "ja";}if(typeof rawLang !== "string"){
+console.error(`[${NS}] selectedLang is not a string.`,rawLang);return "ja";}const normalizedLang = rawLang.trim().toLowerCase().replace(/_/g,"-");if(I18N[normalizedLang]){
+return normalizedLang;}if(normalizedLang.startsWith("ko-kp"))return "ko-kp";if(normalizedLang.startsWith("ko"))return "ko";if(
+normalizedLang.startsWith("zh-tw")|| normalizedLang.startsWith("zh-hant")){
+return "zh-tw";}if(normalizedLang.startsWith("zh"))return "zh";if(normalizedLang.startsWith("en"))return "en";if(normalizedLang.startsWith("ru"))return "ru";return "ja";}function getI18n(){
+const lang = getSelectedLang();const dictionary = I18N[lang];if(!dictionary){
+console.error(`[${NS}] translation dictionary not found: ${lang}`);return I18N.ja;}return dictionary;}const headerHTML = "<header style=\"z-index:999999!important\">\n<a class=\"headerv2-logo\" data-headerv2-logo=\"true\" href=\"https://search3958.github.io/\">\n<span class=\"headerv2-logo-image\" aria-hidden=\"true\">\n<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n<path d=\"M0 0H12V12L0 7V0Z\" fill=\"url(#paint0_linear_574_96)\"/>\n<path d=\"M24 24H12V12L24 17V24Z\" fill=\"url(#paint1_linear_574_96)\"/>\n<path d=\"M12 0L24 5V12L12 7V0Z\" fill=\"url(#paint2_linear_574_96)\"/>\n<path d=\"M12 8L21.5 12H12V8Z\" fill=\"url(#paint3_linear_574_96)\"/>\n<path d=\"M12 24L0 19V12L12 17V24Z\" fill=\"url(#paint4_linear_574_96)\"/>\n<path d=\"M12 16L2.5 12H12V16Z\" fill=\"url(#paint5_linear_574_96)\"/>\n<defs>\n<linearGradient id=\"paint0_linear_574_96\" x1=\"12\" y1=\"6\" x2=\"0\" y2=\"6\" gradientUnits=\"userSpaceOnUse\">\n<stop stop-opacity=\"0.44\" style=\"stop-color:black;stop-opacity:0.44;\"/>\n<stop offset=\"1\" style=\"stop-color:black;stop-opacity:1;\"/>\n</linearGradient>\n<linearGradient id=\"paint1_linear_574_96\" x1=\"12\" y1=\"18\" x2=\"24\" y2=\"18\" gradientUnits=\"userSpaceOnUse\">\n<stop stop-opacity=\"0.44\" style=\"stop-color:black;stop-opacity:0.44;\"/>\n<stop offset=\"1\" style=\"stop-color:black;stop-opacity:1;\"/>\n</linearGradient>\n<linearGradient id=\"paint2_linear_574_96\" x1=\"24\" y1=\"6\" x2=\"12\" y2=\"6\" gradientUnits=\"userSpaceOnUse\">\n<stop stop-opacity=\"0.44\" style=\"stop-color:black;stop-opacity:0.44;\"/>\n<stop offset=\"1\" style=\"stop-color:black;stop-opacity:1;\"/>\n</linearGradient>\n<linearGradient id=\"paint3_linear_574_96\" x1=\"21.5\" y1=\"10\" x2=\"12\" y2=\"10\" gradientUnits=\"userSpaceOnUse\">\n<stop stop-opacity=\"0.44\" style=\"stop-color:black;stop-opacity:0.44;\"/>\n<stop offset=\"1\" style=\"stop-color:black;stop-opacity:1;\"/>\n</linearGradient>\n<linearGradient id=\"paint4_linear_574_96\" x1=\"0\" y1=\"18\" x2=\"12\" y2=\"18\" gradientUnits=\"userSpaceOnUse\">\n<stop stop-opacity=\"0.44\" style=\"stop-color:black;stop-opacity:0.44;\"/>\n<stop offset=\"1\" style=\"stop-color:black;stop-opacity:1;\"/>\n</linearGradient>\n<linearGradient id=\"paint5_linear_574_96\" x1=\"2.5\" y1=\"14\" x2=\"12\" y2=\"14\" gradientUnits=\"userSpaceOnUse\">\n<stop stop-opacity=\"0.44\" style=\"stop-color:black;stop-opacity:0.44;\"/>\n<stop offset=\"1\" style=\"stop-color:black;stop-opacity:1;\"/>\n</linearGradient>\n</defs>\n</svg>\n</span><span class=\"headerv2-logo-back\" aria-hidden=\"true\"><svg width=\"27\" height=\"27\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M19 12H5M5 12L11 6M5 12L11 18\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></span>\n</a>\n<a href=\"https://search3958.github.io/i/products/\" data-headerv2-menu=\"products\"><span data-headerv2-i18n=\"header.products\">Sentaroについて</span></a>\n<a href=\"https://search3958.github.io/i/cehtapo/\" data-headerv2-menu=\"saetab\"><span data-headerv2-i18n=\"header.saetab\">Cehtapo系列</span></a>\n<a  data-headerv2-menu=\"red\"><span data-headerv2-i18n=\"header.belief\">系列全体</span></a>\n<a  data-headerv2-menu=\"support\"><span data-headerv2-i18n=\"header.support\">サポートと情報</span></a>\n<button class=\"headerv2-menu-button\" type=\"button\" aria-expanded=\"false\" aria-label=\"メニュー\"><span class=\"headerv2-menu-button-line\"></span><span class=\"headerv2-menu-button-line\"></span></button>\n</header>";const footerHTML = "<footer>\n<span><a href=\"https://search3958.github.io/policies/\"><span data-headerv2-i18n=\"footer.policies\">利用規約と個人情報処理政策</span></a>\n・\n<a href=\"https://search3958.github.io/accounts/lang\"><span data-headerv2-i18n=\"footer.language\">言語</span></a>\n・\n<a href=\"https://search3958.github.io/support/\"><span data-headerv2-i18n=\"footer.support\">サポート</span></a></span>\n<br>\n<img width=\"120\" height=\"120\" src=\"https://search3958.github.io/project/logos/sentaro_logo_text.svg\" alt=\"\">\n<div class=\"headerv2-footer-note\" data-headerv2-i18n=\"footer.notice\">信頼されるサービスを目指しておりますが、高校生ゆえ不手際があるかもしれません\nその際はお問い合わせフォームよりご指摘いただけますと幸いです</div>\n</footer>";const menuData ={"saetab":{"titleKey":"saetab","items":[{"href":"https://search3958.github.io/i/cehtapo/"},{"href":"https://search3958.github.io/i/saetab/"},{"href":"https://play.google.com/store/apps/dev?id=5714216887541621486"}]},"products":{"titleKey":"products","items":[{"href":"https://search3958.github.io/i/products/"},{"href":"https://search3958.github.io/i/sentaro/profile/"},{"href":"https://search3958.github.io/i/sentaro/newsroom/"},{"href":"https://search3958.github.io/i/red/"},{"href":"https://search3958.github.io/i/sentaro/profile/sentaro.html"}]},"red":{"titleKey":"red","items":[{"href":"https://search3958.github.io/i/nidele/"},{"href":"https://search3958.github.io/i/zhibox/"},{"href":"https://search3958.github.io/0f8/"},{"href":"https://search3958.github.io/accounts/index.html"}]},"support":{"titleKey":"support","items":[{"href":"https://search3958.github.io/support/"},{"href":"https://search3958.github.io/policies/"},{"href":"https://docs.google.com/forms/d/e/1FAIpQLSegCKF2UdLdEA7cQ6y3PS3vlZ8fT29KnEyo26RDl15ocIM1Ig/viewform"},{"href":"https://search3958.github.io/i/red/ganghoa"},{"href":"https://search3958.github.io/project/logos"},{"href":"https://search3958.github.io/accounts/lang"}]}};function injectStyle(){
+if(!document.head){
+console.error(`[${NS}] document.head not found.`);return false;}const oldStyle = document.getElementById(STYLE_ID);if(oldStyle)oldStyle.remove();const style = document.createElement("style");if(!style){
+console.error(`[${NS}] failed to create style element.`);return false;}style.id = STYLE_ID;style.textContent = `@media (prefers-color-scheme:dark){.headerv2-logo-image{filter:brightness(0) invert(1)}} header { position: fixed; background: #fffb; color: #000; top: -1px; left: 0; width: 100vw; display: flex; justify-content: center; align-items: center; backdrop-filter: blur(24px); padding: 0; font-size: 13px; height: 52px; } header > a { text-decoration: none; color: #000; padding: 20px 12px; } header > a > svg, .headerv2-logo-image > svg { padding-top: 4px; } .headerv2-logo-image, .headerv2-logo-back { display: inline-flex; align-items: center; justify-content: center; } .headerv2-logo-back, .headerv2-menu-button { display: none; } footer .headerv2-footer-note { margin-top: 8px; font-size: 14px; line-height: 1.6; font-weight: 400; color: rgba(0, 0, 0, 0.55); text-align: center; white-space: pre-line; } #${BACKDROP_ID} { position: fixed; top: var(--headerv2-header-bottom, 0px); left: 0; right: 0; bottom: 0; z-index: 999997; background: rgba(232, 232, 232, 0.28); backdrop-filter: blur(14px) saturate(0.9); -webkit-backdrop-filter: blur(14px) saturate(0.9); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 320ms; } #${BACKDROP_ID}.is-open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s; } #${MENU_ID} { position: fixed; top: 0; left: 0; right: 0; z-index: 999998; overflow: hidden; box-sizing: border-box; height: 0; background: #fff; opacity: 0; visibility: hidden; pointer-events: none; transition: height 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease, visibility 0s linear 380ms; padding-top: 52px; } #${MENU_ID}.is-open { opacity: 1; visibility: visible; pointer-events: auto; transition: height 300ms cubic-bezier(0.5, 0.22, 0, 1), opacity 220ms ease, visibility 0s linear 0s; } #${MENU_ID} .headerv2-menu-inner { width: min(1180px, calc(100% - 48px)); margin: 0 auto; padding: 30px 0 34px; box-sizing: border-box; } #${MENU_ID} .headerv2-menu-content { opacity: 1; transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1); } #${MENU_ID} .headerv2-menu-content.is-fading { opacity: 0; } #${MENU_ID} .headerv2-menu-title { margin: 0 0 15px; font-size: 13px; line-height: 1.4; font-weight: 600; letter-spacing: 0.01em; color: rgba(0, 0, 0, 0.48); } #${MENU_ID} .headerv2-menu-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; } #${MENU_ID} .headerv2-menu-list li { margin: 0; padding: 0; opacity: 0; transform: translateY(-8px); } #${MENU_ID}.is-open .headerv2-menu-list li { animation: headerv2-menu-item-in 0.4s cubic-bezier(0.1, 0.8, 0.36, 1) forwards; animation-delay: calc(var(--headerv2-item-index, 0) * 40ms); } @keyframes headerv2-menu-item-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } } #${MENU_ID} .headerv2-menu-link { display: block; padding: 8px 0; color: #111; text-decoration: none; font-size: 20px; line-height: 1.5; font-weight: 450; } @media (max-width: 680px) { header { justify-content: space-between; box-sizing: border-box; padding: 0 12px; } header > a:not(.headerv2-logo) { display: none; } header > .headerv2-logo { width: 44px; height: 52px; padding: 0; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 44px; } header > .headerv2-logo > svg, .headerv2-logo-image > svg { padding-top: 0; } .headerv2-logo-image { display: inline-flex; } .headerv2-logo-back { display: none; } .headerv2-logo.is-back .headerv2-logo-image { display: none; } .headerv2-logo.is-back .headerv2-logo-back { display: inline-flex; } .headerv2-menu-button { position: relative; display: inline-flex; width: 44px; height: 44px; padding: 0; margin: 0; border: 0; background: transparent; color: #000; appearance: none; -webkit-appearance: none; align-items: center; justify-content: center; flex: 0 0 44px; cursor: pointer; } .headerv2-menu-button-line { position: absolute; left: 12px; width: 20px; height: 1.5px; background: currentColor; border-radius: 999px; transform-origin: center; transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 120ms ease; } .headerv2-menu-button-line:first-child { transform: translateY(-3px); } .headerv2-menu-button-line:last-child { transform: translateY(3px); } .headerv2-menu-button.is-open .headerv2-menu-button-line:first-child { transform: rotate(45deg); } .headerv2-menu-button.is-open .headerv2-menu-button-line:last-child { transform: rotate(-45deg); } #${MENU_ID} .headerv2-menu-inner { width: calc(100% - 40px); padding: 25px 0 30px; } #${MENU_ID} .headerv2-menu-link { font-size: 18px; padding: 8px 0; } } footer{ padding:48px 0px; padding-top:15px; text-align:center; font-size:20px; text-decoration: none; } @media (prefers-reduced-motion: reduce) { #${MENU_ID}, #${MENU_ID} .headerv2-menu-content, #${MENU_ID} .headerv2-menu-list li, #${BACKDROP_ID}, .headerv2-menu-button-line { transition-duration: 1ms !important; } #${MENU_ID} .headerv2-menu-list li { animation: none !important; opacity: 1 !important; transform: none !important; } } `;document.head.appendChild(style);return true;}function insertHeader(){
+if(!document.body){
+console.error(`[${NS}] document.body not found.`);return null;}const existingHeader = document.querySelector("header");if(existingHeader)existingHeader.remove();const temp = document.createElement("div");if(!temp){
+console.error(`[${NS}] failed to create header temp.`);return null;}temp.innerHTML = headerHTML.trim();const headerElement = temp.firstElementChild;if(!headerElement){
+console.error(`[${NS}] generated header not found.`);return null;}document.body.insertBefore(headerElement,document.body.firstChild);return headerElement;}function insertFooter(){
+if(!document.body){
+console.error(`[${NS}] document.body not found.`);return null;}const existingFooter = document.querySelector("footer");if(existingFooter)existingFooter.remove();const temp = document.createElement("div");if(!temp){
+console.error(`[${NS}] failed to create footer temp.`);return null;}temp.innerHTML = footerHTML.trim();const footerElement = temp.firstElementChild;if(!footerElement){
+console.error(`[${NS}] generated footer not found.`);return null;}document.body.appendChild(footerElement);return footerElement;}function createMenu(){
+if(!document.body){
+console.error(`[${NS}] document.body not found.`);return null;}const oldMenu = document.getElementById(MENU_ID);if(oldMenu)oldMenu.remove();const oldBackdrop = document.getElementById(BACKDROP_ID);if(oldBackdrop)oldBackdrop.remove();const menu = document.createElement("div");if(!menu){
+console.error(`[${NS}] failed to create menu.`);return null;}menu.id = MENU_ID;const inner = document.createElement("div");if(!inner){
+console.error(`[${NS}] failed to create menu inner.`);return null;}inner.className = "headerv2-menu-inner";const content = document.createElement("div");if(!content){
+console.error(`[${NS}] failed to create menu content.`);return null;}content.className = "headerv2-menu-content";inner.appendChild(content);menu.appendChild(inner);const backdrop = document.createElement("div");if(!backdrop){
+console.error(`[${NS}] failed to create backdrop.`);return null;}backdrop.id = BACKDROP_ID;document.body.appendChild(backdrop);document.body.appendChild(menu);return{menu,content,backdrop};}function updateHeaderPosition(headerElement){
+if(!headerElement){
+console.error(`[${NS}] headerElement not found.`);return;}const rect = headerElement.getBoundingClientRect();if(!rect){
+console.error(`[${NS}] failed to get header rect.`);return;}document.documentElement.style.setProperty(
+"--headerv2-header-bottom",`${Math.round(rect.bottom)}px`);}function applyStaticTranslations(headerElement,footerElement){
+const dictionary = getI18n();function applyTranslations(element,scope){
+if(!element){
+console.error(`[${NS}] ${scope} element not found while applying translations.`);return;}const nodes = element.querySelectorAll("[data-headerv2-i18n]");if(!nodes){
+console.error(`[${NS}] ${scope} translation nodes not found.`);return;}for(const node of nodes){
+if(!node){
+console.error(`[${NS}] invalid ${scope} translation node.`);continue;}const key = node.getAttribute("data-headerv2-i18n");if(!key){
+console.error(`[${NS}] ${scope} translation key missing.`,node);continue;}const[group,item]= key.split(".");const value = dictionary[group]?.[item];if(typeof value !== "string"){
+console.error(`[${NS}] ${scope} translation value not found: ${key}`);continue;}node.textContent = value;}}applyTranslations(headerElement,"header");applyTranslations(footerElement,"footer");}function getMenuTranslation(type){
+const dictionary = getI18n();const menuTranslation = dictionary.menus[type];if(!menuTranslation){
+console.error(`[${NS}] menu translation not found: ${type}`);return null;}return menuTranslation;}function renderMenu(contentElement,type){
+if(!contentElement){
+console.error(`[${NS}] menu content element not found.`);return false;}const config = menuData[type];if(!config){
+console.error(`[${NS}] menu config not found: ${type}`);return false;}const translation = getMenuTranslation(type);if(!translation)return false;if(
+!Array.isArray(translation.items)|| translation.items.length !== config.items.length){
+console.error(`[${NS}] menu translation item count mismatch: ${type}`);return false;}contentElement.classList.remove("headerv2-mobile-root");contentElement.replaceChildren();const title = document.createElement("div");if(!title){
+console.error(`[${NS}] failed to create title.`);return false;}title.className = "headerv2-menu-title";title.textContent = translation.title;const list = document.createElement("ul");if(!list){
+console.error(`[${NS}] failed to create list.`);return false;}list.className = "headerv2-menu-list";for(let index = 0;index < config.items.length;index += 1){
+const item = config.items[index];const label = translation.items[index];if(
+!item || typeof item.href !== "string" || typeof label !== "string"){
+console.error(`[${NS}] invalid translated menu item.`,{
+item,label,index});continue;}const li = document.createElement("li");if(!li){
+console.error(`[${NS}] failed to create list item.`);continue;}const link = document.createElement("a");if(!link){
+console.error(`[${NS}] failed to create link.`);continue;}link.className = "headerv2-menu-link";link.href = item.href;link.textContent = label;li.style.setProperty("--headerv2-item-index",String(index));li.appendChild(link);list.appendChild(li);}contentElement.appendChild(title);contentElement.appendChild(list);return true;}function isMobileViewport(){
+const viewportWidth = window.innerWidth;if(!Number.isFinite(viewportWidth)){
+console.error(`[${NS}] window.innerWidth is invalid: ${viewportWidth}`);return false;}return viewportWidth <= MOBILE_BREAKPOINT;}function setupNavigation(headerElement,menuParts){
+if(!headerElement){
+console.error(`[${NS}] headerElement not found.`);return;}if(
+!menuParts || !menuParts.menu || !menuParts.content || !menuParts.backdrop){
+console.error(`[${NS}] menu parts incomplete.`);return;}const mobileMenuButton = headerElement.querySelector(".headerv2-menu-button");if(!mobileMenuButton){
+console.error(`[${NS}] mobile menu button not found.`);return;}const logoLink = headerElement.querySelector(".headerv2-logo");if(!logoLink){
+console.error(`[${NS}] logo link not found.`);return;}const headerItems = Array.from(headerElement.children).filter(
+(element)=> element instanceof HTMLElement);if(headerItems.length === 0){
+console.error(`[${NS}] header items not found.`);return;}const desktopNavItems = headerItems.filter(
+(element)=> element instanceof HTMLAnchorElement && element !== logoLink);if(desktopNavItems.length !== 4){
 console.error(
-`[${NS}] expected exactly 4 desktop navigation items, found ${desktopNavItems.length}.`
-);
-}
-const triggers = headerItems.filter((element) =>
-element.hasAttribute("data-headerv2-menu")
-);
-if (triggers.length === 0) {
-console.error(`[${NS}] menu triggers not found.`);
-}
-let activeType = null;
-let activeTrigger = null;
-let hoveredHeaderItem = null;
-let scrollCollapsed = false;
-let scrollCollapsedItem = null;
-let closeTimer = null;
-let switchTimer = null;
-let isClosing = false;
-let mobileMenuLevel = "root";
-let lastIsMobile = isMobileViewport();
-function clearCloseTimer() {
-if (closeTimer !== null) {
-window.clearTimeout(closeTimer);
-closeTimer = null;
-}
-}
-function clearSwitchTimer() {
-if (switchTimer !== null) {
-window.clearTimeout(switchTimer);
-switchTimer = null;
-}
-}
-function setTriggerExpanded(trigger, expanded) {
-if (!trigger) {
-console.error(`[${NS}] trigger not found while updating aria-expanded.`);
-return;
-}
-trigger.setAttribute("aria-expanded", String(expanded));
-}
-function resetTriggerStates() {
-for (const trigger of triggers) {
-if (!trigger) {
-console.error(`[${NS}] invalid trigger while resetting state.`);
-continue;
-}
-setTriggerExpanded(trigger, false);
-}
-activeTrigger = null;
-}
-function getHoveredHeaderItem() {
-for (const item of headerItems) {
-if (!item) {
-console.error(`[${NS}] invalid header item while checking hover.`);
-continue;
-}
-if (item.matches(":hover")) return item;
-}
-return null;
-}
-function isScrolled() {
-return window.scrollY > 0 || window.pageYOffset > 0;
-}
-function getMenuHeight() {
-const inner = menuParts.menu.querySelector(".headerv2-menu-inner");
-if (!inner) {
-console.error(`[${NS}] menu inner not found.`);
-return 0;
-}
-return inner.scrollHeight;
-}
-function setMenuHeight(height) {
-if (!Number.isFinite(height) || height < 0) {
-console.error(`[${NS}] invalid menu height: ${height}`);
-return;
-}
-menuParts.menu.style.height = `calc(${height}px + 64px)`;
-}
-function setMobileHeaderState(menuOpen, submenuOpen) {
-if (!mobileMenuButton) {
-console.error(`[${NS}] mobile menu button not found while updating state.`);
-return;
-}
-if (!logoLink) {
-console.error(`[${NS}] logo link not found while updating state.`);
-return;
-}
-const dictionary = getI18n();
-const menuLabel =
-typeof dictionary.header.menu === "string"
-? dictionary.header.menu
-: "Menu";
-const closeLabel =
-typeof dictionary.header.close === "string"
-? dictionary.header.close
-: "Close";
-const backLabel =
-typeof dictionary.header.back === "string"
-? dictionary.header.back
-: "Back";
-const homeLabel =
-typeof dictionary.header.home === "string"
-? dictionary.header.home
-: "Home";
-mobileMenuButton.classList.toggle("is-open", Boolean(menuOpen));
-mobileMenuButton.setAttribute("aria-expanded", String(Boolean(menuOpen)));
-mobileMenuButton.setAttribute(
-"aria-label",
-menuOpen ? closeLabel : menuLabel
-);
-logoLink.classList.toggle("is-back", Boolean(submenuOpen));
-logoLink.setAttribute(
-"aria-label",
-submenuOpen ? backLabel : homeLabel
-);
-}
-function renderMobileRootMenu() {
-if (!menuParts.content) {
-console.error(`[${NS}] menu content element not found while rendering mobile root.`);
-return false;
-}
-if (desktopNavItems.length === 0) {
-console.error(`[${NS}] desktop navigation items are unavailable for mobile root menu.`);
-return false;
-}
-menuParts.content.classList.add("headerv2-mobile-root");
-menuParts.content.replaceChildren();
-const list = document.createElement("ul");
-if (!list) {
-console.error(`[${NS}] failed to create mobile root list.`);
-return false;
-}
-list.className = "headerv2-menu-list";
-for (let index = 0; index < desktopNavItems.length; index += 1) {
-const desktopItem = desktopNavItems[index];
-if (!desktopItem) {
-console.error(`[${NS}] invalid desktop navigation item at index ${index}.`);
-continue;
-}
-const labelNode = desktopItem.querySelector("[data-headerv2-i18n]");
-if (!labelNode) {
-console.error(`[${NS}] mobile root label node not found at index ${index}.`, desktopItem);
-continue;
-}
-const label = labelNode.textContent?.trim();
-if (!label) {
-console.error(`[${NS}] mobile root label is empty at index ${index}.`);
-continue;
-}
-const li = document.createElement("li");
-if (!li) {
-console.error(`[${NS}] failed to create mobile root list item.`);
-continue;
-}
-const link = document.createElement("a");
-if (!link) {
-console.error(`[${NS}] failed to create mobile root link.`);
-continue;
-}
-link.className = "headerv2-menu-link";
-const type = desktopItem.getAttribute("data-headerv2-menu");
-if (type) {
-if (!menuData[type]) {
-console.error(`[${NS}] mobile root menu type is invalid: ${type}`);
-continue;
-}
-link.href = "#headerv2-mobile-submenu";
-link.addEventListener(
-"click",
-(event) => {
-if (!event) {
- console.error(`[${NS}] mobile submenu click event missing.`);
- return;
-}
-event.preventDefault();
-openMobileSubmenu(type);
-},
-{ passive: false }
-);
-} else {
-const href = desktopItem.getAttribute("href");
-if (!href) {
-console.error(`[${NS}] direct mobile root item has no href: ${label}`);
-continue;
-}
-link.href = href;
-}
-link.textContent = label;
-li.style.setProperty("--headerv2-item-index", String(index));
-li.appendChild(link);
-list.appendChild(li);
-}
-menuParts.content.appendChild(list);
-return true;
-}
-function openMenu(type, trigger = null) {
-if (isMobileViewport()) return;
-if (!menuData[type]) {
-console.error(`[${NS}] unknown menu type: ${type}`);
-return;
-}
-clearCloseTimer();
-isClosing = false;
-setMobileHeaderState(false, false);
-updateHeaderPosition(headerElement);
-if (activeType === null) {
-if (!renderMenu(menuParts.content, type)) return;
-activeType = type;
-activeTrigger = trigger;
-menuParts.menu.classList.add("is-open");
-menuParts.backdrop.classList.add("is-open");
-setMenuHeight(getMenuHeight());
-resetTriggerStates();
-if (trigger) {
-setTriggerExpanded(trigger, true);
-activeTrigger = trigger;
-}
-return;
-}
-if (activeType === type) {
-if (trigger) {
-resetTriggerStates();
-setTriggerExpanded(trigger, true);
-activeTrigger = trigger;
-}
-return;
-}
-clearSwitchTimer();
-menuParts.content.classList.add("is-fading");
-setMenuHeight(getMenuHeight());
-switchTimer = window.setTimeout(() => {
-switchTimer = null;
-if (!renderMenu(menuParts.content, type)) {
-menuParts.content.classList.remove("is-fading");
-return;
-}
-activeType = type;
-resetTriggerStates();
-if (trigger) {
-setTriggerExpanded(trigger, true);
-activeTrigger = trigger;
-}
-setMenuHeight(getMenuHeight());
-requestAnimationFrame(() => {
-menuParts.content.classList.remove("is-fading");
-});
-}, 180);
-}
-function openMobileMenu() {
-if (!isMobileViewport()) {
-console.error(`[${NS}] openMobileMenu called outside mobile viewport.`);
-return;
-}
-clearCloseTimer();
-clearSwitchTimer();
-isClosing = false;
-updateHeaderPosition(headerElement);
-if (!renderMobileRootMenu()) {
-console.error(`[${NS}] mobile root menu rendering failed.`);
-return;
-}
-activeType = null;
-activeTrigger = null;
-mobileMenuLevel = "root";
-resetTriggerStates();
-menuParts.menu.classList.add("is-open");
-menuParts.backdrop.classList.add("is-open");
-setMenuHeight(getMenuHeight());
-setMobileHeaderState(true, false);
-}
-function openMobileSubmenu(type) {
-if (!isMobileViewport()) {
-console.error(`[${NS}] openMobileSubmenu called outside mobile viewport: ${type}`);
-return;
-}
-if (!menuData[type]) {
-console.error(`[${NS}] unknown mobile submenu type: ${type}`);
-return;
-}
-clearCloseTimer();
-isClosing = false;
-if (!menuParts.menu.classList.contains("is-open")) {
-openMobileMenu();
-}
-if (activeType === type && mobileMenuLevel === "submenu") return;
-clearSwitchTimer();
-menuParts.content.classList.add("is-fading");
-setMenuHeight(getMenuHeight());
-switchTimer = window.setTimeout(() => {
-switchTimer = null;
-if (!renderMenu(menuParts.content, type)) {
-menuParts.content.classList.remove("is-fading");
-return;
-}
-activeType = type;
-activeTrigger = null;
-mobileMenuLevel = "submenu";
-resetTriggerStates();
-setMenuHeight(getMenuHeight());
-setMobileHeaderState(true, true);
-requestAnimationFrame(() => {
-menuParts.content.classList.remove("is-fading");
-});
-}, 180);
-}
-function backToMobileRoot() {
-if (!isMobileViewport()) {
-console.error(`[${NS}] backToMobileRoot called outside mobile viewport.`);
-return;
-}
-if (!menuParts.menu.classList.contains("is-open")) {
-console.error(`[${NS}] cannot go back to mobile root because menu is closed.`);
-return;
-}
-if (mobileMenuLevel !== "submenu") return;
-clearCloseTimer();
-clearSwitchTimer();
-menuParts.content.classList.add("is-fading");
-setMenuHeight(getMenuHeight());
-switchTimer = window.setTimeout(() => {
-switchTimer = null;
-if (!renderMobileRootMenu()) {
-menuParts.content.classList.remove("is-fading");
-return;
-}
-activeType = null;
-activeTrigger = null;
-mobileMenuLevel = "root";
-resetTriggerStates();
-setMenuHeight(getMenuHeight());
-setMobileHeaderState(true, false);
-requestAnimationFrame(() => {
-menuParts.content.classList.remove("is-fading");
-});
-}, 180);
-}
-function closeMenu() {
-clearCloseTimer();
-clearSwitchTimer();
-if (
-activeType === null &&
-!menuParts.menu.classList.contains("is-open")
-) {
-resetTriggerStates();
-mobileMenuLevel = "root";
-setMobileHeaderState(false, false);
-return;
-}
-isClosing = true;
-activeType = null;
-activeTrigger = null;
-mobileMenuLevel = "root";
-resetTriggerStates();
-menuParts.backdrop.classList.remove("is-open");
-menuParts.menu.classList.remove("is-open");
-setMenuHeight(0);
-menuParts.content.classList.remove("is-fading");
-setMobileHeaderState(false, false);
-window.setTimeout(() => {
-if (
-isClosing &&
-!menuParts.menu.classList.contains("is-open")
-) {
-menuParts.menu.style.height = "0px";
-}
-}, 420);
-}
-function scheduleClose() {
-if (isMobileViewport()) return;
-clearCloseTimer();
-closeTimer = window.setTimeout(() => {
-closeTimer = null;
-const currentHeaderItem = getHoveredHeaderItem();
-const menuHovered = menuParts.menu.matches(":hover");
-if (!currentHeaderItem && !menuHovered) {
-closeMenu();
-}
-}, 80);
-}
-function handleHeaderItemEnter(item) {
-if (isMobileViewport()) return;
-if (!item) {
-console.error(`[${NS}] header item missing on pointerenter.`);
-return;
-}
-clearCloseTimer();
-const previousHoveredItem = hoveredHeaderItem;
-hoveredHeaderItem = item;
-if (scrollCollapsed) {
-scrollCollapsed = false;
-scrollCollapsedItem = null;
-}
-const type = item.getAttribute("data-headerv2-menu");
-if (!type) {
-closeMenu();
-return;
-}
-if (typeof type !== "string" || !menuData[type]) {
-console.error(`[${NS}] invalid menu type on header item:`, type);
-closeMenu();
-return;
-}
-if (previousHoveredItem === item && activeType === type) return;
-openMenu(type, item);
-}
-function handleHeaderItemLeave(item) {
-if (isMobileViewport()) return;
-if (!item) {
-console.error(`[${NS}] header item missing on pointerleave.`);
-return;
-}
-if (hoveredHeaderItem === item) {
-hoveredHeaderItem = null;
-}
-scheduleClose();
-}
-for (const item of headerItems) {
-if (!item) {
-console.error(`[${NS}] invalid header item.`);
-continue;
-}
-const type = item.getAttribute("data-headerv2-menu");
-if (type) {
-if (!menuData[type]) {
-console.error(`[${NS}] unknown header menu type: ${type}`, item);
-}
-setTriggerExpanded(item, false);
-}
+`[${NS}] expected exactly 4 desktop navigation items, found ${desktopNavItems.length}.`);}const triggers = headerItems.filter((element)=> element.hasAttribute("data-headerv2-menu"));if(triggers.length === 0){
+console.error(`[${NS}] menu triggers not found.`);}let activeType = null;let activeTrigger = null;let hoveredHeaderItem = null;let scrollCollapsed = false;let scrollCollapsedItem = null;let closeTimer = null;let switchTimer = null;let isClosing = false;let mobileMenuLevel = "root";let lastIsMobile = isMobileViewport();function clearCloseTimer(){
+if(closeTimer !== null){
+window.clearTimeout(closeTimer);closeTimer = null;}}function clearSwitchTimer(){
+if(switchTimer !== null){
+window.clearTimeout(switchTimer);switchTimer = null;}}function setTriggerExpanded(trigger,expanded){
+if(!trigger){
+console.error(`[${NS}] trigger not found while updating aria-expanded.`);return;}trigger.setAttribute("aria-expanded",String(expanded));}function resetTriggerStates(){
+for(const trigger of triggers){
+if(!trigger){
+console.error(`[${NS}] invalid trigger while resetting state.`);continue;}setTriggerExpanded(trigger,false);}activeTrigger = null;}function getHoveredHeaderItem(){
+for(const item of headerItems){
+if(!item){
+console.error(`[${NS}] invalid header item while checking hover.`);continue;}if(item.matches(":hover"))return item;}return null;}function isScrolled(){
+return window.scrollY > 0 || window.pageYOffset > 0;}function getMenuHeight(){
+const inner = menuParts.menu.querySelector(".headerv2-menu-inner");if(!inner){
+console.error(`[${NS}] menu inner not found.`);return 0;}return inner.scrollHeight;}function setMenuHeight(height){
+if(!Number.isFinite(height)|| height < 0){
+console.error(`[${NS}] invalid menu height: ${height}`);return;}menuParts.menu.style.height = `calc(${height}px + 64px)`;}function setMobileHeaderState(menuOpen,submenuOpen){
+if(!mobileMenuButton){
+console.error(`[${NS}] mobile menu button not found while updating state.`);return;}if(!logoLink){
+console.error(`[${NS}] logo link not found while updating state.`);return;}const dictionary = getI18n();const menuLabel = typeof dictionary.header.menu === "string" ? dictionary.header.menu : "Menu";const closeLabel = typeof dictionary.header.close === "string" ? dictionary.header.close : "Close";const backLabel = typeof dictionary.header.back === "string" ? dictionary.header.back : "Back";const homeLabel = typeof dictionary.header.home === "string" ? dictionary.header.home : "Home";mobileMenuButton.classList.toggle("is-open",Boolean(menuOpen));mobileMenuButton.setAttribute("aria-expanded",String(Boolean(menuOpen)));mobileMenuButton.setAttribute(
+"aria-label",menuOpen ? closeLabel : menuLabel);logoLink.classList.toggle("is-back",Boolean(submenuOpen));logoLink.setAttribute(
+"aria-label",submenuOpen ? backLabel : homeLabel);}function renderMobileRootMenu(){
+if(!menuParts.content){
+console.error("[headerv2] menu content element not found while rendering mobile root.");return false;}if(desktopNavItems.length === 0){
+console.error("[headerv2] desktop navigation items are unavailable for mobile root menu.");return false;}menuParts.content.classList.add("headerv2-mobile-root");menuParts.content.replaceChildren();const list = document.createElement("ul");if(!list){
+console.error("[headerv2] failed to create mobile root list.");return false;}list.className = "headerv2-menu-list";for(let index = 0;index < desktopNavItems.length;index += 1){
+const desktopItem = desktopNavItems[index];if(!desktopItem){
+console.error("[headerv2] invalid desktop navigation item at index " + index + ".");continue;}const labelNode = desktopItem.querySelector("[data-headerv2-i18n]");if(!labelNode){
+console.error("[headerv2] mobile root label node not found at index " + index + ".",desktopItem);continue;}const label = labelNode.textContent ? labelNode.textContent.trim(): "";if(!label){
+console.error("[headerv2] mobile root label is empty at index " + index + ".");continue;}const li = document.createElement("li");if(!li){
+console.error("[headerv2] failed to create mobile root list item.");continue;}const link = document.createElement("a");if(!link){
+console.error("[headerv2] failed to create mobile root link.");continue;}link.className = "headerv2-menu-link";const type = desktopItem.getAttribute("data-headerv2-menu");const href = desktopItem.getAttribute("href");if(href && href !== "javascript:void(0)")link.setAttribute("href",href);link.textContent = label;li.appendChild(link);if(type && menuData[type]){
+const expandButton = document.createElement("button");if(!expandButton){
+console.error("[headerv2] failed to create mobile submenu button.");continue;}expandButton.type = "button";expandButton.className = "headerv2-mobile-submenu-button";expandButton.setAttribute("aria-label",label + " のメニューを開く");expandButton.textContent = "›";expandButton.addEventListener("click",(event)=>{
+if(!event){
+console.error("[headerv2] mobile submenu button event missing.");return;}event.preventDefault();event.stopPropagation();openMobileSubmenu(type);},{passive: false});li.appendChild(expandButton);}li.style.setProperty("--headerv2-item-index",String(index));list.appendChild(li);}menuParts.content.appendChild(list);return true;}function openMenu(type,trigger = null){
+if(isMobileViewport())return;if(!menuData[type]){
+console.error(`[${NS}] unknown menu type: ${type}`);return;}clearCloseTimer();isClosing = false;setMobileHeaderState(false,false);updateHeaderPosition(headerElement);if(activeType === null){
+if(!renderMenu(menuParts.content,type))return;activeType = type;activeTrigger = trigger;menuParts.menu.classList.add("is-open");menuParts.backdrop.classList.add("is-open");setMenuHeight(getMenuHeight());resetTriggerStates();if(trigger){
+setTriggerExpanded(trigger,true);activeTrigger = trigger;}return;}if(activeType === type){
+if(trigger){
+resetTriggerStates();setTriggerExpanded(trigger,true);activeTrigger = trigger;}return;}clearSwitchTimer();menuParts.content.classList.add("is-fading");setMenuHeight(getMenuHeight());switchTimer = window.setTimeout(()=>{
+switchTimer = null;if(!renderMenu(menuParts.content,type)){
+menuParts.content.classList.remove("is-fading");return;}activeType = type;resetTriggerStates();if(trigger){
+setTriggerExpanded(trigger,true);activeTrigger = trigger;}setMenuHeight(getMenuHeight());requestAnimationFrame(()=>{
+menuParts.content.classList.remove("is-fading");});},180);}function openMobileMenu(){
+if(!isMobileViewport()){
+console.error(`[${NS}] openMobileMenu called outside mobile viewport.`);return;}clearCloseTimer();clearSwitchTimer();isClosing = false;updateHeaderPosition(headerElement);if(!renderMobileRootMenu()){
+console.error(`[${NS}] mobile root menu rendering failed.`);return;}activeType = null;activeTrigger = null;mobileMenuLevel = "root";resetTriggerStates();menuParts.menu.classList.add("is-open");menuParts.backdrop.classList.add("is-open");setMenuHeight(getMenuHeight());setMobileHeaderState(true,false);}function openMobileSubmenu(type){
+if(!isMobileViewport()){
+console.error(`[${NS}] openMobileSubmenu called outside mobile viewport: ${type}`);return;}if(!menuData[type]){
+console.error(`[${NS}] unknown mobile submenu type: ${type}`);return;}clearCloseTimer();isClosing = false;if(!menuParts.menu.classList.contains("is-open")){
+openMobileMenu();}if(activeType === type && mobileMenuLevel === "submenu")return;clearSwitchTimer();menuParts.content.classList.add("is-fading");setMenuHeight(getMenuHeight());switchTimer = window.setTimeout(()=>{
+switchTimer = null;if(!renderMenu(menuParts.content,type)){
+menuParts.content.classList.remove("is-fading");return;}activeType = type;activeTrigger = null;mobileMenuLevel = "submenu";resetTriggerStates();setMenuHeight(getMenuHeight());setMobileHeaderState(true,true);requestAnimationFrame(()=>{
+menuParts.content.classList.remove("is-fading");});},180);}function backToMobileRoot(){
+if(!isMobileViewport()){
+console.error(`[${NS}] backToMobileRoot called outside mobile viewport.`);return;}if(!menuParts.menu.classList.contains("is-open")){
+console.error(`[${NS}] cannot go back to mobile root because menu is closed.`);return;}if(mobileMenuLevel !== "submenu")return;clearCloseTimer();clearSwitchTimer();menuParts.content.classList.add("is-fading");setMenuHeight(getMenuHeight());switchTimer = window.setTimeout(()=>{
+switchTimer = null;if(!renderMobileRootMenu()){
+menuParts.content.classList.remove("is-fading");return;}activeType = null;activeTrigger = null;mobileMenuLevel = "root";resetTriggerStates();setMenuHeight(getMenuHeight());setMobileHeaderState(true,false);requestAnimationFrame(()=>{
+menuParts.content.classList.remove("is-fading");});},180);}function closeMenu(){
+clearCloseTimer();clearSwitchTimer();if(
+activeType === null && !menuParts.menu.classList.contains("is-open")){
+resetTriggerStates();mobileMenuLevel = "root";setMobileHeaderState(false,false);return;}isClosing = true;activeType = null;activeTrigger = null;mobileMenuLevel = "root";resetTriggerStates();menuParts.backdrop.classList.remove("is-open");menuParts.menu.classList.remove("is-open");setMenuHeight(0);menuParts.content.classList.remove("is-fading");setMobileHeaderState(false,false);window.setTimeout(()=>{
+if(
+isClosing && !menuParts.menu.classList.contains("is-open")){
+menuParts.menu.style.height = "0px";}},420);}function scheduleClose(){
+if(isMobileViewport())return;clearCloseTimer();closeTimer = window.setTimeout(()=>{
+closeTimer = null;const currentHeaderItem = getHoveredHeaderItem();const menuHovered = menuParts.menu.matches(":hover");if(!currentHeaderItem && !menuHovered){
+closeMenu();}},80);}function handleHeaderItemEnter(item){
+if(isMobileViewport())return;if(!item){
+console.error(`[${NS}] header item missing on pointerenter.`);return;}clearCloseTimer();const previousHoveredItem = hoveredHeaderItem;hoveredHeaderItem = item;if(scrollCollapsed){
+scrollCollapsed = false;scrollCollapsedItem = null;}const type = item.getAttribute("data-headerv2-menu");if(!type){
+closeMenu();return;}if(typeof type !== "string" || !menuData[type]){
+console.error(`[${NS}] invalid menu type on header item:`,type);closeMenu();return;}if(previousHoveredItem === item && activeType === type)return;openMenu(type,item);}function handleHeaderItemLeave(item){
+if(isMobileViewport())return;if(!item){
+console.error(`[${NS}] header item missing on pointerleave.`);return;}if(hoveredHeaderItem === item){
+hoveredHeaderItem = null;}scheduleClose();}for(const item of headerItems){
+if(!item){
+console.error(`[${NS}] invalid header item.`);continue;}const type = item.getAttribute("data-headerv2-menu");if(type){
+if(!menuData[type]){
+console.error(`[${NS}] unknown header menu type: ${type}`,item);}setTriggerExpanded(item,false);}item.addEventListener(
+"pointerenter",()=> handleHeaderItemEnter(item),{passive: true});item.addEventListener(
+"pointerleave",()=> handleHeaderItemLeave(item),{passive: true});if(item.getAttribute("data-headerv2-no-navigation")=== "true"){
 item.addEventListener(
-"pointerenter",
-() => handleHeaderItemEnter(item),
-{ passive: true }
-);
-item.addEventListener(
-"pointerleave",
-() => handleHeaderItemLeave(item),
-{ passive: true }
-);
-if (item.getAttribute("data-headerv2-no-navigation") === "true") {
-item.addEventListener(
-"click",
-(event) => {
-if (!event) {
-console.error(`[${NS}] header no-navigation click event missing.`);
-return;
-}
-event.preventDefault();
-},
-{ passive: false }
-);
-}
-}
-mobileMenuButton.addEventListener(
-"click",
-(event) => {
-if (!event) {
-console.error(`[${NS}] mobile menu button click event missing.`);
-return;
-}
-if (!isMobileViewport()) return;
-event.preventDefault();
-if (menuParts.menu.classList.contains("is-open")) {
-closeMenu();
-return;
-}
-openMobileMenu();
-},
-{ passive: false }
-);
-logoLink.addEventListener(
-"click",
-(event) => {
-if (!event) {
-console.error(`[${NS}] logo click event missing.`);
-return;
-}
-if (
-!isMobileViewport() ||
-mobileMenuLevel !== "submenu" ||
-!menuParts.menu.classList.contains("is-open")
-) {
-return;
-}
-event.preventDefault();
-backToMobileRoot();
-},
-{ passive: false }
-);
-headerElement.addEventListener(
-"pointerleave",
-() => {
-if (isMobileViewport()) return;
-hoveredHeaderItem = null;
-if (scrollCollapsed || scrollCollapsedItem !== null) {
-scrollCollapsed = false;
-scrollCollapsedItem = null;
-}
-},
-{ passive: true }
-);
-headerElement.addEventListener(
-"pointermove",
-(event) => {
-if (!event) {
-console.error(`[${NS}] pointermove event missing.`);
-return;
-}
-if (isMobileViewport()) return;
-if (event.target === headerElement) {
-hoveredHeaderItem = null;
-closeMenu();
-}
-},
-{ passive: true }
-);
-menuParts.menu.addEventListener(
-"pointerenter",
-() => {
-if (isMobileViewport()) return;
-clearCloseTimer();
-},
-{ passive: true }
-);
-menuParts.menu.addEventListener(
-"pointerleave",
-() => {
-if (isMobileViewport()) return;
-scheduleClose();
-},
-{ passive: true }
-);
-menuParts.backdrop.addEventListener(
-"pointerenter",
-() => {
-if (isMobileViewport()) return;
-scheduleClose();
-},
-{ passive: true }
-);
-menuParts.backdrop.addEventListener("click", closeMenu);
-document.addEventListener("keydown", (event) => {
-if (!event) {
-console.error(`[${NS}] keydown event missing.`);
-return;
-}
-if (
-event.key !== "Escape" ||
-!menuParts.menu.classList.contains("is-open")
-) {
-return;
-}
-closeMenu();
-});
-window.addEventListener(
-"resize",
-() => {
-updateHeaderPosition(headerElement);
-const mobileNow = isMobileViewport();
-if (mobileNow !== lastIsMobile) {
-lastIsMobile = mobileNow;
-closeMenu();
-}
-if (menuParts.menu.classList.contains("is-open")) {
-setMenuHeight(getMenuHeight());
-}
-},
-{ passive: true }
-);
-window.addEventListener(
-"scroll",
-() => {
-updateHeaderPosition(headerElement);
-if (isMobileViewport()) {
-if (menuParts.menu.classList.contains("is-open")) {
-closeMenu();
-}
-return;
-}
-const currentHoveredItem = getHoveredHeaderItem();
-scrollCollapsed = true;
-scrollCollapsedItem = currentHoveredItem;
-closeMenu();
-},
-{ passive: true }
-);
-updateHeaderPosition(headerElement);
-setMobileHeaderState(false, false);
-}
-function init() {
-if (!document.head) {
-console.error(`[${NS}] document.head not found.`);
-return;
-}
-if (!document.body) {
-console.error(`[${NS}] document.body not found.`);
-return;
-}
-if (!injectStyle()) {
-console.error(`[${NS}] style injection failed.`);
-return;
-}
-const headerElement = insertHeader();
-if (!headerElement) {
-console.error(`[${NS}] header insertion failed.`);
-return;
-}
-const footerElement = insertFooter();
-if (!footerElement) {
-console.error(`[${NS}] footer insertion failed.`);
-}
-applyStaticTranslations(headerElement, footerElement);
-const menuParts = createMenu();
-if (!menuParts) {
-console.error(`[${NS}] menu creation failed.`);
-return;
-}
-setupNavigation(headerElement, menuParts);
-}
-if (document.readyState === "loading") {
-document.addEventListener("DOMContentLoaded", init, { once: true });
-} else {
-init();
-}
-})();
+"click",(event)=>{
+if(!event){
+console.error(`[${NS}] header no-navigation click event missing.`);return;}event.preventDefault();},{passive: false});}}mobileMenuButton.addEventListener(
+"click",(event)=>{
+if(!event){
+console.error(`[${NS}] mobile menu button click event missing.`);return;}if(!isMobileViewport())return;event.preventDefault();if(menuParts.menu.classList.contains("is-open")){
+closeMenu();return;}openMobileMenu();},{passive: false});logoLink.addEventListener(
+"click",(event)=>{
+if(!event){
+console.error(`[${NS}] logo click event missing.`);return;}if(
+!isMobileViewport()|| mobileMenuLevel !== "submenu" || !menuParts.menu.classList.contains("is-open")){
+return;}event.preventDefault();backToMobileRoot();},{passive: false});headerElement.addEventListener(
+"pointerleave",()=>{
+if(isMobileViewport())return;hoveredHeaderItem = null;if(scrollCollapsed || scrollCollapsedItem !== null){
+scrollCollapsed = false;scrollCollapsedItem = null;}},{passive: true});headerElement.addEventListener(
+"pointermove",(event)=>{
+if(!event){
+console.error(`[${NS}] pointermove event missing.`);return;}if(isMobileViewport())return;if(event.target === headerElement){
+hoveredHeaderItem = null;closeMenu();}},{passive: true});menuParts.menu.addEventListener(
+"pointerenter",()=>{
+if(isMobileViewport())return;clearCloseTimer();},{passive: true});menuParts.menu.addEventListener(
+"pointerleave",()=>{
+if(isMobileViewport())return;scheduleClose();},{passive: true});menuParts.backdrop.addEventListener(
+"pointerenter",()=>{
+if(isMobileViewport())return;scheduleClose();},{passive: true});menuParts.backdrop.addEventListener("click",closeMenu);document.addEventListener("keydown",(event)=>{
+if(!event){
+console.error(`[${NS}] keydown event missing.`);return;}if(
+event.key !== "Escape" || !menuParts.menu.classList.contains("is-open")){
+return;}closeMenu();});window.addEventListener(
+"resize",()=>{
+updateHeaderPosition(headerElement);const mobileNow = isMobileViewport();if(mobileNow !== lastIsMobile){
+lastIsMobile = mobileNow;closeMenu();}if(menuParts.menu.classList.contains("is-open")){
+setMenuHeight(getMenuHeight());}},{passive: true});window.addEventListener(
+"scroll",()=>{
+updateHeaderPosition(headerElement);if(isMobileViewport()){
+if(menuParts.menu.classList.contains("is-open")){
+closeMenu();}return;}const currentHoveredItem = getHoveredHeaderItem();scrollCollapsed = true;scrollCollapsedItem = currentHoveredItem;closeMenu();},{passive: true});updateHeaderPosition(headerElement);setMobileHeaderState(false,false);}function init(){
+if(!document.head){
+console.error(`[${NS}] document.head not found.`);return;}if(!document.body){
+console.error(`[${NS}] document.body not found.`);return;}if(!injectStyle()){
+console.error(`[${NS}] style injection failed.`);return;}const headerElement = insertHeader();if(!headerElement){
+console.error(`[${NS}] header insertion failed.`);return;}const footerElement = insertFooter();if(!footerElement){
+console.error(`[${NS}] footer insertion failed.`);}applyStaticTranslations(headerElement,footerElement);const menuParts = createMenu();if(!menuParts){
+console.error(`[${NS}] menu creation failed.`);return;}setupNavigation(headerElement,menuParts);}if(document.readyState === "loading"){
+document.addEventListener("DOMContentLoaded",init,{once: true});}else{
+init();}})();/* HEADERV2_EDITOR_THEME_RUNTIME */
+;(()=>{
+"use strict";const mode="system";const styleId="headerv2-editor-theme-style";const css='header{background:Canvas!important;color:CanvasText!important}header>a,.headerv2-menu-button{color:CanvasText!important}#headerv2-menu{background:Canvas!important;color:CanvasText!important}#headerv2-menu .headerv2-menu-title{color:GrayText!important}#headerv2-menu .headerv2-menu-link{color:CanvasText!important}#headerv2-backdrop{background:color-mix(in srgb,CanvasText 12%,transparent)!important}footer .headerv2-footer-note{color:GrayText!important}#headerv2-menu .headerv2-mobile-root li{display:flex;align-items:center;gap:8px}#headerv2-menu .headerv2-mobile-root .headerv2-menu-link{flex:1;min-width:0}#headerv2-menu .headerv2-mobile-submenu-button{border:0;background:transparent;color:CanvasText;padding:8px 12px;font:inherit;font-size:22px;cursor:pointer}';function apply(){if(!document.documentElement){console.error('[headerv2-theme] documentElement not found.');return;}document.documentElement.style.colorScheme=mode==='system'?'light dark':mode;let style=document.getElementById(styleId);if(!style){style=document.createElement('style');if(!style){console.error('[headerv2-theme] style creation failed.');return;}style.id=styleId;(document.head||document.documentElement).appendChild(style);}style.textContent=css;}apply();console.log('[headerv2-theme] theme initialized:',mode);})();

@@ -1,6 +1,6 @@
 (function () {
 "use strict";
-const SAFE_CHECK_VERSION = "3.3";
+const SAFE_CHECK_VERSION = "3.31";
 console.log(`AnJeon Checker ${SAFE_CHECK_VERSION}`);
 const DEBUG = false;
 const SUPPORTED_LANGUAGES = ["ja", "en", "zh", "ko-kp", "ko", "zh-tw"];
@@ -127,14 +127,21 @@ if (normalized === "ja" || normalized.startsWith("ja-")) return "ja";
 return null;
 }
 function getSelectedLanguage() {
+let stored = null;
 try {
-const selected = normalizeLanguage(localStorage.getItem("selectedLang"));
-if (selected && SUPPORTED_LANGUAGES.includes(selected)) return selected;
+stored = normalizeLanguage(localStorage.getItem("selectedLang"));
+if (stored && SUPPORTED_LANGUAGES.includes(stored)) return stored;
 } catch (error) {
 debugError("Could not read selectedLang", error);
 }
 const browserLanguage = normalizeLanguage(navigator.language || "");
-return browserLanguage && SUPPORTED_LANGUAGES.includes(browserLanguage) ? browserLanguage : "ja";
+const language = browserLanguage && SUPPORTED_LANGUAGES.includes(browserLanguage) ? browserLanguage : "en";
+try {
+localStorage.setItem("selectedLang", language);
+} catch (error) {
+debugError("Could not save selectedLang", error);
+}
+return language;
 }
 const RedCheck = {
 CONFIG: {
@@ -145,7 +152,10 @@ ENTRY_URL: "https://search3958.github.io/usercheck/entry.html",
 ABOUT_URL: "https://search3958.github.io/",
 POLICIES_URL: "https://search3958.github.io/policies/",
 FETCH_TIMEOUT: 8000,
-TERMS_NOTICE_SHOWN_KEY: "RedCheck_terms_notice_shown"
+TERMS_NOTICE_SHOWN_KEY: "RedCheck_terms_notice_shown",
+ANALYTICS_ENABLED: true,
+ANALYTICS_SRC: "https://zs1.takesen2278.workers.dev/s.js",
+ANALYTICS_APP_ID: "a8698bd4-ce41-4a83-ab24-44985ae31b58"
 },
 STATE: {
 scriptSource: SCRIPT_SOURCE,
@@ -154,7 +164,8 @@ uuid: null,
 termsState: null,
 serverStatus: null,
 adStatus: null,
-language: "ja",
+analyticsLoaded: false,
+language: "en",
 initialized: false,
 specialDataHandled: false
 },
@@ -244,6 +255,7 @@ return;
 debugLog("[RedCheck] Ad-block redirect exemption applied");
 }
 if (termsPending) this.finalizeInitialAgreement();
+if (adResult === "normal") this.loadAnalytics();
 this.verifyObjectPresence();
 this.STATE.initialized = true;
 debugLog("[RedCheck] Initialization complete");
@@ -256,6 +268,26 @@ this.STATE.termsState = "true";
 console.error("[RedCheck] Could not save termsAccepted.", error);
 }
 },
+loadAnalytics() {
+if (!this.CONFIG.ANALYTICS_ENABLED) return;
+if (this.STATE.analyticsLoaded) return;
+if (this.STATE.termsState !== "true") return;
+if (!document.head && !document.documentElement) return;
+if (document.querySelector('script[data-RedCheck-analytics="true"]')) {
+this.STATE.analyticsLoaded = true;
+return;
+}
+const script = document.createElement("script");
+script.src = this.CONFIG.ANALYTICS_SRC;
+script.async = true;
+script.setAttribute("data-app", this.CONFIG.ANALYTICS_APP_ID);
+script.setAttribute("data-RedCheck-analytics", "true");
+script.addEventListener("error", () => {
+debugError("Analytics script failed to load", null);
+});
+(document.head || document.documentElement).appendChild(script);
+this.STATE.analyticsLoaded = true;
+},
 injectConsentCard() {
 if (!document.body || !document.head) {
 console.error("[RedCheck] Consent card could not be mounted: document is not ready.");
@@ -263,21 +295,19 @@ return;
 }
 if (document.querySelector('[data-RedCheck-consent-card="true"]')) return;
 this.removeInfoWidget();
-const t = translations[this.STATE.language] || translations.ja;
+const t = translations[this.STATE.language] || translations.en;
 const style = document.createElement("style");
 style.setAttribute("data-RedCheck-style", "consent-card");
 style.textContent = `
 .RedCheck-consent-card{position:fixed;right:16px;bottom:16px;width:fit-content;box-sizing:border-box;z-index:2147483647;pointer-events:none;font-family:Inter,"Noto Sans JP",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-.RedCheck-consent-card__panel{width:fit-content;max-width:min(440px,calc(100vw - 32px));box-sizing:border-box;padding:18px 18px 16px;border-radius:32px;corner-shape:superellipse(1.5);background:#fff;color:#000;box-shadow:0 12px 36px rgba(0,0,0,.32);pointer-events:auto}
-.RedCheck-consent-card__title{margin:0 0 10px;font-size:22px;line-height:1.35;font-weight:700}
+.RedCheck-consent-card__panel{width:fit-content;max-width:min(440px,calc(100vw - 32px));box-sizing:border-box;padding:18px 18px 16px;border-radius:32px;corner-shape:superellipse(1.5);background:#fff;color:#000;box-shadow:0 6px 24px rgba(0,0,0,.1);pointer-events:auto}
+.RedCheck-consent-card__title{margin:0 0 10px;font-size:26px;line-height:1.35;font-weight:500}
 .RedCheck-consent-card__text{margin:0;color:#000b;font-size:13px;line-height:1.7;white-space:pre-line}
 .RedCheck-consent-card__actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:16px}
-.RedCheck-consent-card__button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;box-sizing:border-box;padding:0 13px;border:1px solid transparent;border-radius:16px;corner-shape:superellipse(1.5);font:inherit;font-size:12px;font-weight:600;line-height:1;cursor:pointer;text-decoration:none;transition:transform .15s ease,background-color .15s ease,border-color .15s ease,opacity .15s ease}
-.RedCheck-consent-card__button:hover{transform:translateY(-1px)}
-.RedCheck-consent-card__button--document{background:#00000009;color:#000}
-.RedCheck-consent-card__button--deny{background:#00000009;color:#000}
-.RedCheck-consent-card__button--agree{background:#08F480;color:#000}
-@media(max-width:600px){.RedCheck-consent-card{right:10px;bottom:10px}.RedCheck-consent-card__panel{padding:16px}.RedCheck-consent-card__title{font-size:20px}.RedCheck-consent-card__button{min-height:35px;padding:0 11px;font-size:11px}}
+.RedCheck-consent-card__button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;box-sizing:border-box;padding:0 13px;border:1px solid transparent;border-radius:16px;corner-shape:superellipse(1.5);font:inherit;font-size:12px;font-weight:600;line-height:1;cursor:pointer;text-decoration:none;}
+.RedCheck-consent-card__button--document,.RedCheck-consent-card__button--deny{background:#CED;color:#000}
+.RedCheck-consent-card__button--agree{background:#496;color:#FFF}
+@media(max-width:600px){.RedCheck-consent-card{right:10px;bottom:10px}.RedCheck-consent-card__panel{padding:16px}.RedCheck-consent-card__title{font-size:24px}.RedCheck-consent-card__button{min-height:35px;padding:0 11px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){.RedCheck-consent-card__button{transition:none}}
 `;
 const card = document.createElement("div");
@@ -513,7 +543,7 @@ if (!element || element.getAttribute("data-RedCheck-logo-diagnostic") === "true"
 element.setAttribute("data-RedCheck-logo-diagnostic", "true");
 element.setAttribute("tabindex", "0");
 element.setAttribute("role", "button");
-element.setAttribute("aria-label", (translations[this.STATE.language] || translations.ja).debugLabel);
+element.setAttribute("aria-label", (translations[this.STATE.language] || translations.en).debugLabel);
 element.style.cursor = "pointer";
 let clicks = 0;
 let resetTimer = null;
@@ -596,7 +626,7 @@ if (existingWidget) {
 this.setupLogoDiagnostic();
 return;
 }
-const t = translations[this.STATE.language] || translations.ja;
+const t = translations[this.STATE.language] || translations.en;
 const style = document.createElement("style");
 style.setAttribute("data-RedCheck-style", "info-widget");
 style.textContent = `
@@ -606,7 +636,7 @@ style.textContent = `
 .RedCheck-info-widget__toggle svg{display:block;width:22px;height:22px;fill:currentColor}
 .RedCheck-info-widget__links{display:flex;align-items:center;gap:4px;max-width:0;max-height:0;opacity:0;overflow:hidden;transform:translateY(3px);transition:max-width .2s ease,max-height .2s ease,opacity .2s ease,transform .2s ease}
 .RedCheck-info-widget:hover .RedCheck-info-widget__links,.RedCheck-info-widget:focus-within .RedCheck-info-widget__links{max-width:320px;max-height:120px;opacity:1;transform:translateY(0)}
-.RedCheck-info-widget__link{display:block;padding:6px;border-radius:99px;corner-shape:superellipse(1.6);background:transparent;color:#e3e3e3;text-decoration:none;white-space:nowrap;font-size:12px;font-weight:500;line-height:1;transition:background-color .15s ease,color .15s ease}
+.RedCheck-info-widget__link{display:block;padding:6px;border-radius:99px;corner-shape:superellipse(1.6);background:transparent;color:#e3e3e3;text-decoration:none;white-space:nowrap;font-size:12px;font-weight:400;line-height:1;transition:background-color .15s ease,color .15s ease}
 .RedCheck-info-widget__link:hover,.RedCheck-info-widget__link:focus-visible{background:#fff3;color:#fff;outline:none}
 @media(max-width:600px){.RedCheck-info-widget{right:10px;bottom:10px}.RedCheck-info-widget__link{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.RedCheck-info-widget,.RedCheck-info-widget__links,.RedCheck-info-widget__toggle,.RedCheck-info-widget__link{transition:none}}

@@ -1,193 +1,309 @@
-<title>0F8 Developer | Sentaro</title>
-<link rel="icon" href="icon.svg">
+<!DOCTYPE html>
+<html lang="ja" id="html-lang">
+  <meta charset="UTF-8">
+  <title>Sentaro - 便利なプロダクトとツールを提供 | NewTab, Baram Code など</title>
+  <title>0F8 - より素早く・より高品質に | Sentaro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" href="https://search3958.github.io/project/logos/3958logo_main.svg">
+<meta name="description" content="0F8 Developerは、より素早く・より高品質に開発を進めるための無料ツールを提供するSentaro系列のプロジェクトです。HeaderやSymbolsなどのツールと、開発体験の摩擦軽減・品質第一主義・安全の確保を紹介します。">
+<meta name="keywords" content="0F8, 0F8 Developer, Header, Symbols, ヘッダー生成器, アイコン, 無料ツール, 開発体験, 品質第一主義, 安全の確保, Sentaro">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<link rel="canonical" href="https://search3958.github.io/0f8/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="0F8 - より素早く・より高品質に">
+<meta property="og:description" content="0F8系列で素早く開発。HeaderやSymbolsなど、誰もが使える無料ツールと開発体験の摩擦軽減・品質第一主義・安全の確保を紹介します。">
+<meta property="og:url" content="https://search3958.github.io/0f8/">
+<meta property="og:site_name" content="Sentaro">
+<meta property="og:image" content="https://search3958.github.io/project/logos/3958logo_main.svg">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="0F8 - より素早く・より高品質に">
+<meta name="twitter:description" content="0F8系列で素早く開発。HeaderやSymbolsなど、誰もが使える無料ツールと開発体験の摩擦軽減・品質第一主義・安全の確保を紹介します。">
+<meta name="twitter:image" content="https://search3958.github.io/project/logos/3958logo_main.svg">
+<link rel="alternate" hreflang="ja" href="https://search3958.github.io/0f8/">
+<link rel="alternate" hreflang="en" href="https://search3958.github.io/0f8/">
+<link rel="alternate" hreflang="zh-CN" href="https://search3958.github.io/0f8/">
+<link rel="alternate" hreflang="zh-TW" href="https://search3958.github.io/0f8/">
+<link rel="alternate" hreflang="ko" href="https://search3958.github.io/0f8/">
+<link rel="alternate" hreflang="x-default" href="https://search3958.github.io/0f8/">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "0F8 Developer",
+  "alternateName": "0F8",
+  "url": "https://search3958.github.io/0f8/",
+  "logo": "https://search3958.github.io/project/logos/3958logo_main.svg",
+  "description": "より素早く・より高品質に開発を進められる無料ツールを提供し、開発体験の摩擦軽減と品質第一主義・安全の確保を掲げるプロジェクト",
+  "parentOrganization": {
+    "@type": "Organization",
+    "name": "Sentaro",
+    "url": "https://search3958.github.io"
+  },
+  "sameAs": [
+    "https://github.com/search3958",
+    "https://search3958.github.io/0f8/header/v2/",
+    "https://search3958.github.io/0f8/symbols/"
+  ],
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "customer support",
+    "availableLanguage": ["Japanese", "English", "Chinese", "Korean", "Korean (North)"]
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "0F8 - Sentaro",
+  "url": "https://search3958.github.io/0f8/",
+  "description": "0F8系列の無料開発ツール（Header・Symbolsなど）と開発思想を紹介するウェブサイト",
+  "inLanguage": ["ja", "en", "zh-CN", "zh-TW", "ko", "ko-KP"],
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": "https://search3958.github.io/i/products/?q={search_term_string}",
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
 
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wdth,wght,ROND@6..144,25..151,1..1000,0..100&display=swap');
-    *{
-        font-family: "Google Sans Flex", "Noto Sans KR",sans-serif;
-            line-height: 1.5 !important;
+  <link rel="stylesheet" href="../frameworks/static/css/261204-base.css">
+  <link rel="stylesheet" href="https://search3958.github.io/frameworks/icons/icons.css">
+  <style>
+    @font-face {
+    font-family: "M PLUS 3";
+    src: url(../frameworks/fonts/MPLUS3.woff2) format("WOFF2");
+    font-style: normal;
+    font-display: swap;
+}
+
+    .top-title{
+      margin: 0 var(--page-gutter);
+      margin-top:80px;
+      display: flex;
+    justify-content: space-between;
+    align-items: center;
     }
-    body{
-        padding:0;
-        margin:0;
-
-    }
-.small{
-    font-size:16px;
-    opacity:0.7;
-    transition: 1.5s all cubic-bezier(1,0,.18,1);
-    padding-top:0px;
-    font-weight:400;
-    font-variation-settings:
-    "slnt" 0,
-    "wdth" 100,
-    "GRAD" 0,
-    "ROND" 0;
-
-}
-.small.before{
-    font-size:48px;
-    opacity:1;
-    padding-top:48px;
-    font-weight:bold;
-    font-variation-settings:
-    "slnt" 0,
-    "wdth" 160,
-    "GRAD" 0,
-    "ROND" 40;
-
-}
-.message{
-    transition: 2s all cubic-bezier(.06,.37,0,1),1s filter cubic-bezier(.19,.08,0,1);
-    opacity:1;
-    filter:blur(0px);
-    display:block;
-    transform:translateY(0px);
-    transition-delay:0.7s
-}
-.message.before{
-    opacity:0;
-    filter:blur(16px);
-    transform:translateY(120px);
-}
-
-
-
-.xincard{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    padding-top:24px;
-    gap:4px;
-    flex-direction: column;
-    font-weight:bold;
-    text-align:center;
-    font-size:32px;
-    background:#fff;
-}
-
-.goodcard,.xincard{
-  margin:12px auto;
-  border-radius:32px;
-  width:calc(100% - 24px);
-  corner-shape: superellipse(1.6);
-  max-width:1200px;
-}
-.app-icon{
-    border-radius:100px;
-    height:52px;
-    width:52px;
-    border-radius:100px;
-    background:#fff;
-}
-.app-image{
-    width:70vw;
-}
-.app-name{
-    display:inline-block;
-}
-    .primary-btn{
-      padding:8px 16px;
-      border-radius:100px;
-      font-weight:bold;
-      border:none;
-    }
-    a{
-          text-decoration: none;
-        color:#000;
-    }
-    .product-section{
-      padding:80px 20px;
-      text-align:left;
-    }
-    .product-title{
-      max-width:1040px;
-      margin:0 auto;
+    h1{
+      margin:0;
       font-size:40px;
-      font-weight:700;
-      font-variation-settings:
-      "slnt" 0,
-      "wdth" 120,
-      "GRAD" 0,
-      "ROND" 24;
+      letter-spacing: -2%;
     }
-    h3.product-title{font-size:24px;margin-top:16px;}
-    .product-grid{
-      max-width:1040px;
-      margin:8px auto 0;
-      display:grid;
-      grid-template-columns:repeat(auto-fit, minmax(250px, 1fr));
-      gap:12px;
+    
+    
+    .intro-stage {
+      position: relative; width: calc(100% - var(--page-gutter)*2); height: 300px; height: var(--intro-height); min-height: 0;
+      overflow: hidden; isolation: isolate; background-image:url("top-bg.svg");     background-size: cover;
+    background-position: center; margin: 24px var(--page-gutter); border-radius:64px;corner-shape: superellipse(1.6)
     }
-    .product-link{
-      padding:4px 0;
-      display:grid;
-      grid-template-columns:56px 1fr;
-      align-items:center;
-      gap:12px;
-    }
-    .product-link img{
-      width:56px;
-      height:56px;
-      border-radius:100px;
-      object-fit:cover;
-      background:#fff;
-    corner-shape: superellipse(1.3);
-      box-shadow:0 4px 16px #0001;
-      border: solid 3px #fff;
-    }
-    .product-label{
-      font-size:17px;
-      font-weight:700;
-      color:#12201d;
-      text-align:left;
-      line-height:1.3;
-    }
-    @media (max-width:720px){
-      .product-title{
-        font-size:32px;
-      }
-      h3.product-title{font-size:24px;}
-      .product-grid{
-        grid-template-columns:1fr;
-      }
-    }
-    footer{
-      padding:48px 0px;
-      text-align:center;
-      font-size:20px;
-
+    .intro-logo {
+      position: absolute; z-index: 3; top: 50%; left: 50%; display: block;
+      width: clamp(113px, 30vw, 600px); height: auto; opacity: 1;
+      transform: translate(-50%, -50%); transform-origin: center;
+      will-change: transform;
     }
 
-    @media (prefers-color-scheme: dark) {
-        body, .product-label, a {
-            color:#fff;
-        }
-        .product-link img{
-                background: #1e1e1e;
-    border: solid 3px #363636;
-        }
-        
+    
+    
+    .carousel-controls { display:flex; align-items:center; justify-content:space-between; width:min(calc(100vw - var(--page-gutter) - var(--page-gutter)), calc(var(--content-width) - var(--page-gutter) - var(--page-gutter))); margin:14px auto 0; }
+    
+    .carousel-arrow {
+    width: 25px;
+    height: 25px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--surface-soft);
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 11px;
+    border:none;
+}
+    .carousel-arrow .icon { font-size:14px; line-height:1; }
+    .carousel-pause { width:25px; height:25px; border:0; border-radius:50%; background:var(--surface-soft); color:var(--ink); cursor:pointer; font-size:11px; }
+    
+    /* Shared card base: partner and about cards share the same card foundation. */
+    .home-card { box-shadow:var(--box-shadow); padding:18px; border-radius:41px;corner-shape: superellipse(1.6);  }
+    .home-card--about { min-height:100px; background:var(--surface); }
+    .home-card__logo { display:block; width:40px; height:40px; object-fit:contain; margin-bottom:8px; }
+    .home-card__title { margin:0; font-size:14px; line-height:1.45; font-weight:bold; }
+    .home-card__description { margin:0; color:var(--muted); font-size:9px; line-height:1.55; font-weight:500; }
+    
+    .partner-section { margin-top:2px; }
+    .split-grid { display:grid; gap:var(--layout-gap); min-width:0; }
+    
+    @media (min-width:700px) {
+      .home-content { padding-top:42px; }
+      .home-section { margin-bottom:62px; }
+      .brand-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+      .brand-card { min-height:92px; }
+      .home-card--about { min-height:140px; padding:20px; }
+      .home-card__title { font-size:17px; }
+      .home-card__description{ font-size:12px; }
+      .support-banner { min-height:110px; margin-top:20px; }
     }
-</style>
+    @media (max-width:699px) {
+      .home-content { padding-top:23px; }
+      :root { --page-gutter:32px; }
+      .home-section { margin-bottom:62px; }
+      .feature-card { min-height:135px; }
+      .brand-card { min-height:69px; }
+      .home-card--about { min-height:101px; }
+      .support-banner { width:calc(100% - var(--page-gutter) - var(--page-gutter)); padding:20px 18px; }
+    }
+    
+
+    @media (max-width:699px) {
+      :root {
+        --type-section:19px;
+        --type-card-title:18px;
+        --type-body:16px;
+        --type-secondary:14px;
+        --type-caption:13px;
+      }
+      .section-heading { gap:10px; }
+      .section-link { font-size:12px; }
+      .feature-card h3 { font-size:20px; }
+      .home-card__label strong { font-size:20px; }
+      .support-banner h2 { font-size:22px; }
+    }
+
+    
+.text-card {
+  flex:0 0 min(78%, 340px); scroll-snap-align:start;
+  min-height:220px; padding:28px;
+  display:flex; flex-direction:column; justify-content:space-between; gap:24px;
+  border-radius:41px; corner-shape:superellipse(1.6);
+  background:var(--surface); box-shadow:var(--box-shadow);
+}
+.carousel-arrow:focus-visible, .text-carousel__track:focus-visible {
+  outline:2px solid #EF2000; outline-offset:3px;
+}
+@media (max-width:699px) {
+  .text-card { flex-basis:82%; min-height:200px; padding:22px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .text-carousel__track { scroll-behavior:auto; }
+}
+/* 上部〜プロダクト一覧とサポートバナーの幅を統一 */
+:root {
+  --unified-width: min(calc(100% - 128px), calc(var(--content-width) - 128px));
+}
+@media (max-width:699px) {
+  :root {
+    --unified-width: calc(100% - var(--page-gutter) * 2);
+  }
+}
+
+
+.text-card .icon {
+    font-size: 42px;
+    color:var(--intro-green);
+}
+.home-card .icon {
+    font-size: 32px;
+    color:var(--intro-green);
+}
+.home-card a {
+    color:var(--intro-green);
+}
+.section-title small {
+    opacity: 0.5;
+}
+  </style>
 
 <body>
+  <div class="top-title">
+    <h1>0F8</h1>
+    <p>より素早く<br>より高品質に</p>
+  </div>
+  <main class="intro-stage" id="introStage" aria-label="Sentaro introduction">
+    <img class="intro-logo" id="introLogo" src="top-logo.svg" alt="Nidele Logo" decoding="async">
+  </main>
 
+<section class="home-section" aria-labelledby="seriesHeading">
+  <div class="section-heading scroll-reveal">
+    <h2 class="section-title" id="seriesHeading">0F8系列で素早く開発。<p class="section-subtitle">誰もが使える無料のツール</p></h2>
+    <div class="text-carousel__nav">
+      <button class="carousel-arrow" type="button" data-dir="-1" aria-label="前のカードへ"><span aria-hidden="true"><span class="icon icon-back" aria-hidden="true"></span></span></button>
+      <button class="carousel-arrow" type="button" data-dir="1" aria-label="次のカードへ"><span aria-hidden="true"><span class="icon icon-continue" aria-hidden="true"></span></span></button>
+    </div>
+  </div>
 
-    <section class="product-section">
-      <h3 class="product-title">All Services</h3>
-      <div class="product-grid">
-        <a class="product-link" href="./header/v2/">
-          <img src="./header/icon.svg" alt="Header">
-          <span class="product-label">Header</span>
-        </a>
-        <a class="product-link" href="./symbols/v2/">
-          <img src="./symbols/icon.svg" alt="Symbols">
-          <span class="product-label">Symbols</span>
-        </a>
+  <div class="text-carousel scroll-reveal" role="region" aria-roledescription="carousel" aria-label="Nideleの考え方">
+    <div class="text-carousel__track" id="textCarouselTrack">
+      <a href="https://search3958.github.io/0f8/header/v2/" class="text-card" aria-roledescription="slide" aria-label="1 / 5">
+        <img class="home-card__logo" src="./header/icon.svg">
+        <p class="section-title" id="seriesHeading">
+          <small>Header</small><br>
+          高品質なヘッダー生成器</p>  
+      </a>
+      <a href="https://search3958.github.io/0f8/symbols/" class="text-card" aria-roledescription="slide" aria-label="2 / 5">
+        <img class="home-card__logo" src="./symbols/icon.svg">
+        <p class="section-title" id="seriesHeading">
+          <small>Symbols</small><br>
+          丸っこくて可愛いアイコン</p>  
+      </a>
+    </div>
+    </section>
+
+    <section class="home-section" aria-labelledby="aboutHeading">
+      <div class="section-heading scroll-reveal"><div><h2 class="section-title" id="partnerHeading">全員の為に<br>利便性と安全性を両立。</h2></div></div>
+      
+
+<div class="about-grid split-grid">
+  <article class="home-card home-card--about scroll-reveal">
+    <img class="home-card__logo" src="redflag.svg" alt="">
+    <h3 class="home-card__title">開発体験の摩擦を軽減</h3>
+    <p class="home-card__description">少しでも手間を省けるツールを届けます。<br>開発の集中を続けるためにUXを大切にします。</p>
+  </article>
+
+  <article class="home-card home-card--about scroll-reveal">
+    <img class="home-card__logo" src="redflag.svg" alt="">
+    <h3 class="home-card__title">品質第一主義</h3>
+    <p class="home-card__description">ちょっとしたツールであっても、見た目と使い心地に手を抜きません。<br>日々の制作や設計のクオリティを上げる実用性を追求します。</p>
+  </article>
+
+  <article class="home-card home-card--about scroll-reveal">
+    <img class="home-card__logo" src="redflag.svg" alt="">
+    <h3 class="home-card__title">安全の確保</h3>
+    <p class="home-card__description">0F8 Developerのツールでは開発者の安全を確保します。<br>作業データ等は一切送信しません。</p>
+  </article>
+</div>
       </div>
     </section>
-</body>
-<script src="https://search3958.github.io/check.js?check=none"></script>
-<script src="https://zs1.takesen2278.workers.dev/s.js" data-app="a8698bd4-ce41-4a83-ab24-44985ae31b58" defer></script>
-<script src="headerv2.js"></script>
+
+    <section class="home-section product-section" aria-labelledby="productsHeading">
+      <div class="section-heading scroll-reveal"><h2 class="section-title" id="productsHeading">他のプロダクトも<br>ご確認ください</h2><a class="section-link" href="/i/products/">プロダクト一覧<span class="icon icon-continue" aria-hidden="true"></span></a></div>
+      <div class="product-marquee scroll-reveal" aria-label="その他のプロダクト">
+  <div class="product-strip" id="productStrip">
+    <div class="product-set" id="productSet">
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/baram_code_main.svg" alt="Baram Code" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/counter_main.svg" alt="Counter" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/easy_flowchart_main.svg" alt="Easy Flowchart" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/girog_main.svg" alt="Girog" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/images_main.svg" alt="Images" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/saetab_main.svg" alt="SaeTab" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/timer_main.svg" alt="Timer" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/uiscript_main.svg" alt="UIScript" decoding="async"></div>
+      <div class="product-item"><img src="https://search3958.github.io/project/logos/toolboard_main.svg" alt="ToolBoard" decoding="async"></div>
+    </div>
+  </div>
+</div>
+    </section>
+  </div>
+  <section class="support-banner scroll-reveal" aria-label="サポート"><div><h2>サポートが必要ですか？</h2><p>ご遠慮なくお問い合わせください</p></div><a href="https://docs.google.com/forms/d/e/1FAIpQLSegCKF2UdLdEA7cQ6y3PS3vlZ8fT29KnEyo26RDl15ocIM1Ig/viewform?usp=sharing&ouid=116246090197695118669">問い合わせる</a></section>
+<script src="../frameworks/static/js/261204-text-carousel.js"></script>
+
+  <script src="../frameworks/static/js/261204-scroll-animation.js"></script>
+
+
+  <script src="../frameworks/lang.js" data-xml="index.xml"></script>
+  <script src="../check.js?check=none"></script>
+  <script src="../frameworks/headerv2.js"></script>
+  </body>
+</html>
