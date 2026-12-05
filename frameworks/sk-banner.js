@@ -8,11 +8,11 @@ import { skLogin, skLogout, skOnUser } from "https://sk-hub.jp/assets/hub/sk-log
 
 const ACCOUNT_URL = "https://account.sk-hub.jp/";
 const TEXT = {
-  "ja": { title: "SK Hub Systems アカウント", login: "ログイン・アカウントを作成", about: "SK Hub Systems アカウントとは", plus: "SK+ について", waiting: "早期アクセス（招待制）", account: "アカウント", news: "お知らせ", plan: "プラン（SK+）", invites: "招待の状況", privacy: "データのダウンロード・削除", logout: "ログアウト" },
-  "en": { title: "SK Hub Systems account", login: "Sign in / create account", about: "What is an SK Hub Systems account?", plus: "About SK+", waiting: "Early access (invite-only)", account: "Account", news: "News", plan: "Plan (SK+)", invites: "Invitation status", privacy: "Download or delete your data", logout: "Sign out" },
-  "ko": { title: "SK Hub Systems 계정", login: "로그인·계정 만들기", about: "SK Hub Systems 계정이란", plus: "SK+ 소개", waiting: "얼리 액세스(초대제)", account: "계정", news: "공지사항", plan: "플랜(SK+)", invites: "초대 현황", privacy: "데이터 다운로드·삭제", logout: "로그아웃" },
-  "zh": { title: "SK Hub Systems 账户", login: "登录、创建账户", about: "什么是 SK Hub Systems 账户", plus: "关于 SK+", waiting: "抢先体验（邀请制）", account: "账户", news: "公告", plan: "方案（SK+）", invites: "邀请状态", privacy: "下载或删除数据", logout: "退出登录" },
-  "zh-tw": { title: "SK Hub Systems 帳戶", login: "登入、建立帳戶", about: "什麼是 SK Hub Systems 帳戶", plus: "關於 SK+", waiting: "搶先體驗（邀請制）", account: "帳戶", news: "公告", plan: "方案（SK+）", invites: "邀請狀態", privacy: "下載或刪除資料", logout: "登出" }
+  "ja": { title: "SK Hub Systems アカウント", login: "ログイン・アカウントを作成", about: "SK Hub Systems アカウントとは", plus: "SK+ について", account: "アカウント", news: "お知らせ", plan: "プラン（SK+）", invites: "招待の状況", privacy: "データのダウンロード・削除", logout: "ログアウト" },
+  "en": { title: "SK Hub Systems account", login: "Sign in / create account", about: "What is an SK Hub Systems account?", plus: "About SK+", account: "Account", news: "News", plan: "Plan (SK+)", invites: "Invitation status", privacy: "Download or delete your data", logout: "Sign out" },
+  "ko": { title: "SK Hub Systems 계정", login: "로그인·계정 만들기", about: "SK Hub Systems 계정이란", plus: "SK+ 소개", account: "계정", news: "공지사항", plan: "플랜(SK+)", invites: "초대 현황", privacy: "데이터 다운로드·삭제", logout: "로그아웃" },
+  "zh": { title: "SK Hub Systems 账户", login: "登录、创建账户", about: "什么是 SK Hub Systems 账户", plus: "关于 SK+", account: "账户", news: "公告", plan: "方案（SK+）", invites: "邀请状态", privacy: "下载或删除数据", logout: "退出登录" },
+  "zh-tw": { title: "SK Hub Systems 帳戶", login: "登入、建立帳戶", about: "什麼是 SK Hub Systems 帳戶", plus: "關於 SK+", account: "帳戶", news: "公告", plan: "方案（SK+）", invites: "邀請狀態", privacy: "下載或刪除資料", logout: "登出" }
 };
 function words() {
   let lang = "ja";
@@ -75,8 +75,7 @@ header > a[data-headerv2-sk-account]{cursor:pointer}
         : [
           { label: w.login, run: login },
           { label: w.about, href: "https://support.sk-hub.jp/?a=account-about" },
-          { label: w.plus, href: SK + "/plus/" },
-          { label: w.waiting, href: SK + "/waiting/" }
+          { label: w.plus, href: SK + "/plus/" }
         ];
       items.forEach((item, index) => {
         const li = el("li");
