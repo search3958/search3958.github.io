@@ -18,9 +18,46 @@
       }
     }
   </script>
-  <script type="module" src="account-dashboard.js"></script>
+  <style>
+    /* SK Hub Systems のアカウントのページから開いたとき以外は、中身を出さない（下のスクリプトが sk-blocked を付ける） */
+    #sk-gate{display:none}
+    .sk-blocked body > *:not(#sk-gate){display:none!important}
+    .sk-blocked #sk-gate{display:flex;min-height:100vh;box-sizing:border-box;padding:24px;align-items:center;justify-content:center;background:#f5f6f8;color:#0d1014;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+    #sk-gate .sk-gate-card{width:100%;max-width:450px;padding:32px 28px;border-radius:28px;background:#fff;box-shadow:0 4px 32px #00000008;text-align:left}
+    #sk-gate h1{margin:12px 0 8px;font-size:24px;font-weight:500;letter-spacing:-.2px}
+    #sk-gate p{margin:0 0 20px;color:#5a6371;font-size:14px;line-height:1.7}
+    #sk-gate a.sk-gate-btn{display:inline-block;padding:11px 22px;border-radius:4px;background:#2563eb;color:#fff;font-size:14px;font-weight:500;text-decoration:none}
+    #sk-gate a.sk-gate-btn:hover{background:#1a56db}
+    #sk-gate small{display:block;margin-top:22px;padding-top:12px;border-top:1px solid #e1e4e9;color:#5a6371;font-size:12px;line-height:1.7}
+    @media (prefers-color-scheme:dark){.sk-blocked #sk-gate{background:#0d1014;color:#f2f4f8}#sk-gate .sk-gate-card{background:#171b21;box-shadow:none}#sk-gate p,#sk-gate small{color:#a3adbb}#sk-gate small{border-color:#2a303a}}
+  </style>
+  <script>
+    // このページは、SK Hub Systems のアカウントのページ（「サインインとセキュリティ」の「ID とパスワード」→「セキュリティ」）から開いたときだけ使える。
+    // 送り元（リファラ）が SK Hub Systems のサイトか、このタブで一度通ったあと（再読み込み）なら通す。それ以外は SK Hub の案内ページ
+    // ※静的なページなので、見え方を絞るだけ。パスワード変更・削除などの操作そのものは、サーバー側（0F8 の API）が、元からこのサイトからしか受け付けない
+    (function () {
+      var hosts = ["account.sk-hub.jp", "sk-hub.jp", "kr.sk-hub.jp", "cn.sk-hub.jp", "tw.sk-hub.jp", "eu.sk-hub.jp", "global.sk-hub.jp"];
+      var ok = false;
+      try { var r = new URL(document.referrer); ok = r.protocol === "https:" && hosts.indexOf(r.hostname) >= 0; } catch (e) { /* 送り元なし */ }
+      try { if (ok) sessionStorage.setItem("skIdAccess", "1"); else ok = sessionStorage.getItem("skIdAccess") === "1"; } catch (e) { /* 保存できない */ }
+      if (!ok) { document.documentElement.classList.add("sk-blocked"); return; }
+      var s = document.createElement("script");
+      s.type = "module";
+      s.src = "account-dashboard.js";
+      document.head.appendChild(s);
+    })();
+  </script>
 </head>
 <body>
+  <main id="sk-gate">
+    <section class="sk-gate-card">
+      <svg viewBox="0 0 256 256" width="56" height="56" aria-hidden="true" style="flex:none"><defs><linearGradient id="gg-top" gradientUnits="userSpaceOnUse" x1="22.34" y1="67" x2="233.66" y2="67"><stop offset="0" stop-color="#0037b8"/><stop offset=".5" stop-color="#3e82ff"/><stop offset="1" stop-color="#8ccfff"/></linearGradient><linearGradient id="gg-right" gradientUnits="userSpaceOnUse" x1="233.66" y1="67" x2="128" y2="250"><stop offset="0" stop-color="#0037b8"/><stop offset=".5" stop-color="#3e82ff"/><stop offset="1" stop-color="#8ccfff"/></linearGradient><linearGradient id="gg-left" gradientUnits="userSpaceOnUse" x1="128" y1="250" x2="22.34" y2="67"><stop offset="0" stop-color="#0037b8"/><stop offset=".5" stop-color="#3e82ff"/><stop offset="1" stop-color="#8ccfff"/></linearGradient><clipPath id="gg-ring"><path clip-rule="evenodd" d="M 114.14 14 Q 128 6 141.86 14 L 219.8 59 Q 233.66 67 233.66 83 L 233.66 173 Q 233.66 189 219.8 197 L 141.86 242 Q 128 250 114.14 242 L 36.2 197 Q 22.34 189 22.34 173 L 22.34 83 Q 22.34 67 36.2 59 Z M 120.21 85.5 Q 128 81 135.79 85.5 L 160.91 100 Q 168.7 104.5 168.7 113.5 L 168.7 142.5 Q 168.7 151.5 160.91 156 L 135.79 170.5 Q 128 175 120.21 170.5 L 95.09 156 Q 87.3 151.5 87.3 142.5 L 87.3 113.5 Q 87.3 104.5 95.09 100 Z"/></clipPath></defs><g clip-path="url(#gg-ring)"><polygon fill="url(#gg-top)" points="22.34 67 128 6 233.66 67 168.7 104.5 128 81 87.3 104.5"/><polygon fill="url(#gg-right)" points="233.66 67 233.66 189 128 250 128 175 168.7 151.5 168.7 104.5"/><polygon fill="url(#gg-left)" points="128 250 22.34 189 22.34 67 87.3 104.5 87.3 151.5 128 175"/></g></svg>
+      <h1>SK Hub ID</h1>
+      <p>このページは、SK Hub Systems アカウントのページから開いてください。ID とパスワードの管理は、アカウントのページの「サインインとセキュリティ」から行えます。</p>
+      <a class="sk-gate-btn" href="https://account.sk-hub.jp/">SK Hub Systems アカウントを開く</a>
+      <small>SK Hub ID は、SK Hub Systems にログインするための ID とパスワードです。</small>
+    </section>
+  </main>
   <main class="account-page">
     <header class="account-header">
       <div class="account-brand-row">
