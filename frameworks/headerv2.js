@@ -67,7 +67,7 @@ console.error(`[${NS}] mobile menu button not found.`);return;}const logoLink = 
 console.error(`[${NS}] logo link not found.`);return;}const headerItems = Array.from(headerElement.children).filter(
 (element)=> element instanceof HTMLElement);if(headerItems.length === 0){
 console.error(`[${NS}] header items not found.`);return;}const desktopNavItems = headerItems.filter(
-(element)=> element instanceof HTMLAnchorElement && element !== logoLink);if(desktopNavItems.length !== 4){
+(element)=> element instanceof HTMLAnchorElement && element !== logoLink);if(desktopNavItems.length !== 5){
 console.error(
 `[${NS}] expected exactly 4 desktop navigation items, found ${desktopNavItems.length}.`);}const triggers = headerItems.filter((element)=> element.hasAttribute("data-headerv2-menu"));if(triggers.length === 0){
 console.error(`[${NS}] menu triggers not found.`);}let activeType = null;let activeTrigger = null;let hoveredHeaderItem = null;let scrollCollapsed = false;let scrollCollapsedItem = null;let closeTimer = null;let switchTimer = null;let isClosing = false;let mobileMenuLevel = "root";let lastIsMobile = isMobileViewport();function clearCloseTimer(){
