@@ -21,7 +21,7 @@
   <style>
     /* SK Hub Systems のアカウントのページから開いたとき以外は、中身を出さない（下のスクリプトが sk-blocked を付ける） */
     #sk-gate{display:none}
-    .sk-blocked body > main.account-page{display:none!important}
+    .sk-blocked body > main.account-page,.sk-blocked md-dialog{display:none!important}
     .sk-blocked #sk-gate{display:flex;min-height:70vh;box-sizing:border-box;padding:76px 24px 24px;align-items:center;justify-content:center;background:#f5f6f8;color:#0d1014;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
     #sk-gate .sk-gate-card{width:100%;max-width:450px;padding:32px 28px;border-radius:28px;background:#fff;box-shadow:0 4px 32px #00000008;text-align:left}
     #sk-gate h1{margin:12px 0 8px;font-size:24px;font-weight:500;letter-spacing:-.2px}
