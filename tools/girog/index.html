@@ -16,8 +16,6 @@
 <!-- 既存のM3カラーテーマ -->
 <link rel="stylesheet" href="../m3color.css">
 
-<!-- 0F8 アカウントクライアント -->
-<script src="https://search3958.github.io/frameworks/client-service.js"></script>
 <script type="importmap">
     {
       "imports": {
@@ -363,7 +361,17 @@
 (() => {
   "use strict";
 
-  const OF8 = window.OF8Account;
+  // SK Hub Systems アカウント（アプリは "girog"。ログインのときに、このアプリとの連携の確認が出る）。必要になったときに読み込む
+  const skStore = import("https://sk-hub.jp/assets/hub/sk-store.js").then(m => m.skStore("girog"));
+  const viaSk = name => async (...args) => { const store = await skStore; return store[name](...args); };
+  const OF8 = {
+    login: viaSk("login"), logout: viaSk("logout"), isLoggedIn: viaSk("isLoggedIn"),
+    sync: viaSk("sync"), setItem: viaSk("setItem"), removeItem: viaSk("removeItem"),
+    async accountInfo() {
+      const i = await (await skStore).accountInfo();
+      return { account: i ? { id: i.id, name: i.name || i.email, photoURL: i.photoURL } : null };
+    }
+  };
   const STORAGE_KEY = "notes";
   // クラウド上の階層（ノード）。同じアカウント内の他アプリのデータと混ざらないようにする
   const NOTE_PREFIX = "record-memo/v1/notes/";
@@ -515,7 +523,9 @@
     $("loggedArea").hidden = !u;
     if (!u) return;
     const btn = $("accountBtn");
-    if (u.icon) {
+    if (u.photoURL) {
+      btn.innerHTML = `<img alt="" referrerpolicy="no-referrer" src="${esc(u.photoURL)}">`;
+    } else if (u.icon) {
       btn.innerHTML = `<img alt="" src="data:${esc(u.iconMimeType || "image/png")};base64,${esc(u.icon)}">`;
     } else {
       btn.textContent = (u.name || u.id || "?").slice(0, 1);
