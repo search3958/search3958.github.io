@@ -8,18 +8,18 @@ import { skLogin, skLogout, skOnUser } from "https://sk-hub.jp/assets/hub/sk-log
 
 const ACCOUNT_URL = "https://account.sk-hub.jp/";
 const TEXT = {
-  "ja": { title: "SK Hub Systems アカウント", login: "ログイン・アカウントを作成", about: "SK Hub Systems アカウントとは", plus: "SK+ について", account: "アカウント", news: "お知らせ", plan: "プラン（SK+）", invites: "招待の状況", privacy: "データのダウンロード・削除", logout: "ログアウト" },
-  "en": { title: "SK Hub Systems account", login: "Sign in / create account", about: "What is an SK Hub Systems account?", plus: "About SK+", account: "Account", news: "News", plan: "Plan (SK+)", invites: "Invitation status", privacy: "Download or delete your data", logout: "Sign out" },
-  "ko": { title: "SK Hub Systems 계정", login: "로그인·계정 만들기", about: "SK Hub Systems 계정이란", plus: "SK+ 소개", account: "계정", news: "공지사항", plan: "플랜(SK+)", invites: "초대 현황", privacy: "데이터 다운로드·삭제", logout: "로그아웃" },
-  "zh": { title: "SK Hub Systems 账户", login: "登录、创建账户", about: "什么是 SK Hub Systems 账户", plus: "关于 SK+", account: "账户", news: "公告", plan: "方案（SK+）", invites: "邀请状态", privacy: "下载或删除数据", logout: "退出登录" },
-  "zh-tw": { title: "SK Hub Systems 帳戶", login: "登入、建立帳戶", about: "什麼是 SK Hub Systems 帳戶", plus: "關於 SK+", account: "帳戶", news: "公告", plan: "方案（SK+）", invites: "邀請狀態", privacy: "下載或刪除資料", logout: "登出" }
+  "ja": { title: "SK Hub Systems アカウント", login: "ログイン・アカウントを作成", about: "SK Hub Systems アカウントとは", plus: "SK+ について", account: "アカウント", connection: "Search3958 との連携", privacy: "データのダウンロード・削除", logout: "ログアウト" },
+  "en": { title: "SK Hub Systems account", login: "Sign in / create account", about: "What is an SK Hub Systems account?", plus: "About SK+", account: "Account", connection: "Search3958 connection", privacy: "Download or delete your data", logout: "Sign out" },
+  "ko": { title: "SK Hub Systems 계정", login: "로그인·계정 만들기", about: "SK Hub Systems 계정이란", plus: "SK+ 소개", account: "계정", connection: "Search3958 연동", privacy: "데이터 다운로드·삭제", logout: "로그아웃" },
+  "zh": { title: "SK Hub Systems 账户", login: "登录、创建账户", about: "什么是 SK Hub Systems 账户", plus: "关于 SK+", account: "账户", connection: "Search3958 关联", privacy: "下载或删除数据", logout: "退出登录" },
+  "zh-tw": { title: "SK Hub Systems 帳戶", login: "登入、建立帳戶", about: "什麼是 SK Hub Systems 帳戶", plus: "關於 SK+", account: "帳戶", connection: "Search3958 連結", privacy: "下載或刪除資料", logout: "登出" }
 };
 function words() {
   let lang = "ja";
   try { lang = localStorage.getItem("selectedLang") || "ja"; } catch (e) { /* 読めなければ日本語 */ }
   return TEXT[lang] || TEXT[lang === "ko-kp" ? "ko" : "en"];
 }
-// SK Hub のサイトの「アカウント」のメニューと同じ並び（SK のサイトの assets/site.js の accountMenu）
+// SK Hub のサイトの「アカウント」のメニューを土台に、ログイン中は Search3958 向けの項目にしてある（お知らせ・SK+ のプラン・招待の状況は出さない）
 const SK = "https://sk-hub.jp";
 
 const link = document.querySelector("header [data-headerv2-sk-account]");
@@ -66,9 +66,7 @@ header > a[data-headerv2-sk-account]{cursor:pointer}
       const items = user
         ? [
           { label: w.account, href: ACCOUNT_URL },
-          { label: w.news, href: ACCOUNT_URL + "#notices" },
-          { label: w.plan, href: ACCOUNT_URL + "#plan" },
-          { label: w.invites, href: ACCOUNT_URL + "invites/" },
+          { label: w.connection, href: ACCOUNT_URL + "#services" },
           { label: w.privacy, href: ACCOUNT_URL + "#privacy" },
           { label: w.logout, run: () => skLogout() }
         ]
