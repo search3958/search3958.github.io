@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,8 +16,8 @@
 <!-- 既存のM3カラーテーマ -->
 <link rel="stylesheet" href="../m3color.css">
 
-<!-- 0F8 アカウントクライアント -->
-<script src="https://search3958.github.io/frameworks/client-service.js"></script>
+<!-- SK Hub Systems アカウントのボタン（アプリ共通のアカウントのカード。assets/hub/account-button.js） -->
+<script src="https://sk-hub.jp/assets/hub/account-button.js" defer></script>
 <script type="importmap">
     {
       "imports": {
@@ -69,14 +69,6 @@
     flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 16px;
   }
   .right-actions { display: flex; align-items: center; gap: 8px; }
-  .logged-area { display: flex; align-items: center; gap: 8px; }
-  .avatar {
-    width: 40px; height: 40px; border-radius: 50%; border: 0; padding: 0; overflow: hidden; cursor: pointer;
-    background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container);
-    font-weight: 500; display: flex; align-items: center; justify-content: center;
-  }
-  .avatar img { width: 100%; height: 100%; object-fit: cover; }
-  .anchor-wrap { position: relative; }
 
   .content { padding: 8px 28px 48px; }
   .grid {
@@ -186,24 +178,7 @@
     color: var(--md-sys-color-inverse-primary); padding: 6px 8px;
   }
 
-  .busy {
-    position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center;
-    background: #fff7;
-  }
-
-  .dl-tools { display: flex; gap: 8px; flex-wrap: wrap; padding-bottom: 8px; }
-  .supporting { font-size: 12px; }
   .ask-text { margin: 0; }
-  #cloudList .cloud-note-row { cursor: pointer; }
-  #cloudList .cloud-native-checkbox {
-    appearance: auto; -webkit-appearance: checkbox;
-    width: 20px; height: 20px; min-width: 20px; margin: 0 16px 0 4px;
-    padding: 0; accent-color: var(--md-sys-color-primary, #6750a4);
-    cursor: pointer; flex: 0 0 auto;
-  }
-  #cloudList .cloud-note-row.is-selected { background: var(--md-sys-color-secondary-container); }
-  #cloudList .cloud-note-row.is-existing { opacity: .7; }
-  #cloudList .cloud-note-copy { min-width: 0; }
 
   /* ダイアログ：幅の下限と内側の余白を確保 */
   md-dialog:not([fullscreen]) { min-width: 280px; max-width: 560px; }
@@ -217,6 +192,66 @@
     .fullview-bar { padding: 0 8px; }
     .right-actions { gap: 4px; }
     .editor-body { height: 58vh; max-height: calc(100dvh - 160px); }
+  }
+  /* ---------- SK Hub Systems アカウントのボタン ---------- */
+  sk-account-button {
+    --ska-size: 32px;
+    --ska-accent: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-surface);
+    margin-left: 4px;
+  }
+
+  /* ---------- SK's Toolbox の Memo との同期のバー ---------- */
+  .syncbar {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    margin: 0 20px 6px; padding: 12px 16px; border-radius: 20px;
+    background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container);
+    font-size: 13px; line-height: 1.55;
+  }
+  .syncbar[hidden] { display: none; }
+  .syncbar > md-icon { font-size: 22px; flex: none; }
+  .syncbar-text { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .syncbar-text strong { font-size: 14px; font-weight: 600; }
+  .syncbar form { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+  .syncbar form[hidden] { display: none; }
+  .syncbar input {
+    width: 220px; max-width: 100%; height: 40px; padding: 0 16px; border-radius: 20px;
+    border: 1px solid var(--md-sys-color-outline); background: var(--md-sys-color-surface);
+    color: var(--md-sys-color-on-surface); font-size: 14px; outline: none;
+  }
+  .syncbar input:focus { border-color: var(--md-sys-color-primary); }
+  .syncbar .link { color: var(--md-sys-color-primary); font-weight: 600; }
+  .syncbar .bar-close {
+    border: 0; background: transparent; color: inherit; opacity: .75; cursor: pointer;
+    padding: 8px 10px; border-radius: 12px; font-size: 12px;
+  }
+  .syncbar .bar-close:hover { background: color-mix(in srgb, currentColor 10%, transparent); opacity: 1; }
+  .syncbar .err { flex: 1 1 100%; color: var(--md-sys-color-error); font-size: 12px; }
+  .syncbar .err[hidden] { display: none; }
+  #syncBtn.syncing md-icon { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Toolbox で装飾したメモ（読み取り専用） */
+  .card-badge {
+    display: inline-flex; align-items: center; gap: 4px; align-self: flex-start;
+    padding: 3px 10px; border-radius: 999px;
+    background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container);
+    font-size: 11px; font-weight: 600;
+  }
+  .card-badge md-icon { font-size: 14px; }
+  .editor-note {
+    margin-bottom: 20px; padding: 12px 16px; border-radius: 16px;
+    background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container);
+    font-size: 13px; line-height: 1.6;
+  }
+  .editor-note[hidden] { display: none; }
+  .editor-title[readonly], .editor-body[readonly] { cursor: default; }
+  .trash-managed { font-size: 12px; color: var(--md-sys-color-on-surface-variant); }
+
+  @media (max-width: 600px) {
+    .syncbar { margin: 0 12px 6px; padding: 12px; }
+    .syncbar form { flex: 1 1 100%; }
+    .syncbar input { flex: 1; width: auto; }
   }
 </style>
 </head>
@@ -235,46 +270,31 @@
     <div class="right-actions">
       <md-filled-tonal-icon-button id="trashOpenBtn" aria-label="ゴミ箱"><md-icon>delete</md-icon></md-filled-tonal-icon-button>
 
-      <!-- 未ログイン -->
-      <md-filled-tonal-button id="loginBtn" hidden>
-        <md-icon slot="icon">login</md-icon>ログイン
-      </md-filled-tonal-button>
+      <!-- SK's Toolbox の Memo と同期（ログインしていて、パスフレーズを入れてあるとき） -->
+      <md-filled-tonal-icon-button id="syncBtn" aria-label="SK's Toolbox と同期" hidden><md-icon>cloud_sync</md-icon></md-filled-tonal-icon-button>
 
-      <!-- ログイン中 -->
-      <div id="loggedArea" class="logged-area" hidden>
-        <div class="anchor-wrap">
-          <md-filled-tonal-icon-button id="syncBtn" aria-label="同期"><md-icon>sync</md-icon></md-filled-tonal-icon-button>
-          <md-menu id="syncMenu" anchor="syncBtn" positioning="popover">
-            <md-menu-item id="syncUp">
-              <div slot="headline">アップロード（この端末の内容で上書き）</div>
-              <md-icon slot="start">cloud_upload</md-icon>
-            </md-menu-item>
-            <md-menu-item id="syncDown">
-              <div slot="headline">ダウンロード（選んで追加）</div>
-              <md-icon slot="start">cloud_download</md-icon>
-            </md-menu-item>
-          </md-menu>
-        </div>
       <md-filled-button id="addBtn">新規記録メモ</md-filled-button>
 
-        <div class="anchor-wrap">
-          <button class="avatar" id="accountBtn" aria-label="アカウント"></button>
-          <md-menu id="accMenu" anchor="accountBtn" positioning="popover">
-            <md-menu-item disabled id="accName"><div slot="headline"></div></md-menu-item>
-            <md-menu-item href="https://search3958.github.io/accounts/index.html" target="_blank" id="accManage">
-              <div slot="headline">アカウント管理</div>
-              <md-icon slot="start">manage_accounts</md-icon>
-            </md-menu-item>
-            <md-menu-item id="accLogout">
-              <div slot="headline">ログアウト</div>
-              <md-icon slot="start">logout</md-icon>
-            </md-menu-item>
-          </md-menu>
-        </div>
-      </div>
-
+      <!-- SK Hub Systems アカウントのカード（押すと、アカウントの画面が開く） -->
+      <sk-account-button id="accountBtn" app="girog" base="https://sk-hub.jp"></sk-account-button>
     </div>
   </header>
+
+  <!-- SK's Toolbox の Memo との同期（パスフレーズの入力・連携の案内） -->
+  <div class="syncbar" id="syncBar" role="region" aria-label="SK's Toolbox との同期" hidden>
+    <md-icon id="syncBarIcon">cloud_sync</md-icon>
+    <div class="syncbar-text">
+      <strong id="syncBarTitle"></strong>
+      <span id="syncBarLead"></span>
+    </div>
+    <form id="ppForm" hidden>
+      <input id="ppInput" type="password" placeholder="パスフレーズ" autocomplete="current-password" aria-label="同期用のパスフレーズ">
+      <md-filled-button id="ppSubmit" type="button">解除</md-filled-button>
+    </form>
+    <a class="link" id="syncBarLink" href="https://sk-hub.jp/account/#services" target="_blank" rel="noopener" hidden>アカウントで接続する</a>
+    <button class="bar-close" id="syncBarClose" type="button">あとで</button>
+    <span class="err" id="syncBarError" hidden></span>
+  </div>
 
   <main class="content">
     <div class="grid" id="grid" aria-live="polite"></div>
@@ -288,6 +308,7 @@
       <md-icon-button id="editorBackBtn" aria-label="一覧へ戻る"><md-icon>arrow_back</md-icon></md-icon-button>
     </div>
     <div class="group">
+      <md-text-button id="openToolboxBtn" hidden><md-icon slot="icon">open_in_new</md-icon>SK's Toolbox で編集</md-text-button>
       <md-text-button id="downloadBtn"><md-icon slot="icon">download</md-icon>ダウンロード</md-text-button>
       <md-text-button id="trashNoteBtn"><md-icon slot="icon">delete</md-icon>ゴミ箱へ</md-text-button>
       <md-filled-button id="saveBtn">保存</md-filled-button>
@@ -296,6 +317,7 @@
 
   <div class="fullview-scroll" id="editorScroll">
     <div class="editor-content">
+      <div class="editor-note" id="editorNote" hidden>SK's Toolbox で装飾されたメモです。ここでは文字だけを表示しています。編集は SK's Toolbox で行ってください。</div>
       <textarea class="editor-title" id="editorTitle" rows="1" placeholder="タイトル"></textarea>
       <textarea class="editor-body" id="editorBody" placeholder="メモの内容を入力..."></textarea>
       <div class="editor-status" id="editorStatus"></div>
@@ -322,9 +344,6 @@
   </div>
 </section>
 
-<!-- 処理中 -->
-<div class="busy" id="busy" hidden><md-circular-progress indeterminate></md-circular-progress></div>
-
 <!-- 汎用確認 / メッセージ -->
 <md-dialog id="dlgAsk">
   <div slot="headline" id="askTitle"></div>
@@ -337,731 +356,754 @@
   </div>
 </md-dialog>
 
-<!-- クラウドからダウンロード（全画面） -->
-<md-dialog id="dlDialog" fullscreen>
-  <div slot="headline">クラウドからダウンロード</div>
-  <div slot="content">
-    <div class="dl-tools">
-      <md-text-button id="dlSelectNew">この端末にない分をすべて選択</md-text-button>
-      <md-text-button id="dlClear">選択解除</md-text-button>
-    </div>
-    <md-list id="cloudList"></md-list>
-  </div>
-  <div slot="actions">
-    <md-text-button id="dlCancel">閉じる</md-text-button>
-    <md-filled-button id="dlApply" disabled>追加</md-filled-button>
-  </div>
-</md-dialog>
-
 <!-- スナックバー -->
 <div class="snackbar" id="snackbar">
   <span id="snackbarMsg"></span>
   <button id="snackbarUndo" type="button" hidden>元に戻す</button>
 </div>
 
-<script>
-(() => {
-  "use strict";
+<script type="module">
+import { skLogin, skLogout, skOnUser, app } from "https://sk-hub.jp/assets/hub/sk-login.js";
+import { skMemoSync } from "https://sk-hub.jp/assets/hub/sk-memo-sync.js";
+import { doc, getDoc, getFirestore } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  const OF8 = window.OF8Account;
-  const STORAGE_KEY = "notes";
-  // クラウド上の階層（ノード）。同じアカウント内の他アプリのデータと混ざらないようにする
-  const NOTE_PREFIX = "record-memo/v1/notes/";
-  const cloudKey = uid => NOTE_PREFIX + uid;
+/* ==================================================================
+   SK Hub Systems アカウント + SK's Toolbox の Memo との同期
+     ・ログイン: アカウントのボタン（<sk-account-button base="https://sk-hub.jp">）から
+       skLogin({ service: "toolbox" })（Toolbox と連携してログイン）
+     ・同期: sk-hub.jp/assets/hub/sk-memo-sync.js（エンドツーエンドで暗号化）
+       状態: signed-out / not-connected / no-key / locked / ready
+     ・パスフレーズ（no-key・locked）は、画面の中のバーで決める／入れる
+     ・Toolbox 側で装飾したメモは、文字だけの読み取り専用（編集は Toolbox で）
+   ================================================================== */
 
-  const $ = id => document.getElementById(id);
-  const esc = s => String(s ?? "").replace(/[&<>\'"]/g, t => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;"
-  }[t]));
-  const genId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+const STORAGE_KEY = "notes";
+const TOOLBOX_MEMO_URL = "https://sk-hub.jp/toolbox/memo/";
+const ACCOUNT_SERVICES_URL = "https://sk-hub.jp/account/#services";
+// assets/hub/account.js の PROFILE_COLORS と同じ（アカウントのアイコンの色）
+const PROFILE_COLORS = { blue: "#2563eb", green: "#16a34a", amber: "#d97706", violet: "#7c3aed", pink: "#db2777", teal: "#0d9488" };
 
-  // ================= データ =================
-  let notes = (() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      return stored ? JSON.parse(stored) : [
-        { id: "1", title: "お客様を歓迎します！", content: "", isDeleted: false },
-        { id: "2", title: "必ずご確認ください", content: "記録ノートへようこそ。", isDeleted: false }
-      ];
-    } catch (error) {
-      console.error("[記録メモ] 保存データの読み込みに失敗しました。初期データを使用します。", error);
-      return [
-        { id: "1", title: "お客様を歓迎します！", content: "", isDeleted: false },
-        { id: "2", title: "必ずご確認ください", content: "記録ノートへようこそ。", isDeleted: false }
-      ];
-    }
-  })().map(n => {
-    const id = String(n.id ?? genId());
-    return {
-      id,
-      uid: n.uid || genId(),
-      title: typeof n.title === "string" ? n.title : "",
-      content: typeof n.content === "string" ? n.content : "",
-      isDeleted: !!n.isDeleted,
-      createdAt: Number(n.createdAt) || Date.now(),
-      updatedAt: Number(n.updatedAt) || Number(n.createdAt) || Date.now()
-    };
-  });
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>\'"]/g, t => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;"
+}[t]));
+const genId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+const toolboxMemoUrl = uid => TOOLBOX_MEMO_URL + "#" + encodeURIComponent(String(uid));
 
-  let activeId = null;
-  let view = { user: null, query: "" };
-  let snackUndo = null, snackTimer = null;
+// ================= データ =================
+const defaultNotes = () => ([
+  { id: "1", title: "お客様を歓迎します！", content: "", isDeleted: false },
+  { id: "2", title: "必ずご確認ください", content: "記録ノートへようこそ。", isDeleted: false }
+]);
 
-  function saveNotes() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
-      console.info(`[記録メモ] ローカル保存完了（${notes.length}件）。`);
-    } catch (e) {
-      console.error("[記録メモ] localStorageへの保存に失敗しました。", e);
-    }
-  }
-  const findNote = id => notes.find(n => n.id === id);
-
-  function formatDate(note) {
-    const ts = Number(note.updatedAt || note.createdAt);
-    if (!Number.isFinite(ts)) return "編集済み";
-    const date = new Date(ts), now = new Date();
-    if (date.toDateString() === now.toDateString()) return "今日編集済み";
-    const diff = Math.floor((Date.now() - ts) / 86400000);
-    if (diff === 1) return "昨日編集済み";
-    if (diff >= 2 && diff < 30) return `${diff}日前に編集済み`;
-    return `${date.getFullYear()}/${String(date.getMonth() + 1).padStart(2, "0")}/${String(date.getDate()).padStart(2, "0")} 編集済み`;
-  }
-
-  // ================= ダイアログ・処理中・スナックバー =================
-  function ask({ title, text, ok = "OK", single = false }) {
-    return new Promise(resolve => {
-      const d = $("dlgAsk");
-      if (!d) {
-        console.error('[記録メモ] ダイアログ要素 "dlgAsk" が見つかりません。');
-        resolve(false);
-        return;
-      }
-      $("askTitle").textContent = title;
-      $("askText").textContent = text;
-      $("askOk").textContent = ok;
-      $("askCancel").hidden = single;
-      const onClose = () => {
-        d.removeEventListener("close", onClose);
-        resolve(single || d.returnValue === "ok");
-      };
-      d.addEventListener("close", onClose);
-      d.show();
-    });
-  }
-  const msg = (title, text) => ask({ title, text, ok: "閉じる", single: true });
-
-  async function withBusy(fn) {
-    const busy = $("busy");
-    if (!busy) {
-      console.error('[記録メモ] 処理中表示 "busy" が見つかりません。');
-      return fn();
-    }
-    busy.hidden = false;
-    try { return await fn(); } finally { busy.hidden = true; }
-  }
-  async function guard(fn, okText) {
-    try {
-      await withBusy(fn);
-      if (okText) await msg("完了", okText);
-    } catch (e) {
-      console.error("[記録メモ] 操作に失敗しました。", e);
-      await msg("エラー", e.message || String(e));
-    }
-  }
-
-  function showSnackbar(text, undo = null) {
-    $("snackbarMsg").textContent = text;
-    $("snackbarUndo").hidden = !undo;
-    snackUndo = undo;
-    $("snackbar").classList.add("active");
-    clearTimeout(snackTimer);
-    snackTimer = setTimeout(() => {
-      $("snackbar").classList.remove("active");
-      snackUndo = null;
-    }, 5000);
-  }
-  $("snackbarUndo").onclick = () => {
-    if (snackUndo) snackUndo();
-    snackUndo = null;
-    $("snackbar").classList.remove("active");
-    clearTimeout(snackTimer);
+const normalize = n => {
+  const id = String(n.id ?? genId());
+  return {
+    id,
+    uid: String(n.uid || id),
+    title: typeof n.title === "string" ? n.title : "",
+    content: typeof n.content === "string" ? n.content : "",
+    isDeleted: !!n.isDeleted,
+    createdAt: Number(n.createdAt) || Date.now(),
+    updatedAt: Number(n.updatedAt) || Number(n.createdAt) || Date.now(),
+    readonly: !!n.readonly
   };
+};
 
-  // 同時書き込みを直列化（OF8の競合対策）
-  let opQueue = Promise.resolve();
-  const serial = fn => (opQueue = opQueue.then(fn, fn));
-
-  // ================= ログイン・アカウント =================
-  async function refreshAuth() {
-    let user = null;
-    try {
-      if (OF8 && await OF8.isLoggedIn()) {
-        const info = await OF8.accountInfo();
-        user = info.account;
-      }
-    } catch (e) {
-      console.error("[記録メモ] ログイン状態の確認に失敗しました。", e);
-      user = null;
-    }
-    view.user = user;
-    renderAuth();
+let notes = (() => {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    return (stored ? JSON.parse(stored) : defaultNotes()).map(normalize);
+  } catch (error) {
+    console.error("[記録メモ] 保存データの読み込みに失敗しました。初期データを使用します。", error);
+    return defaultNotes().map(normalize);
   }
-
-  // ログアウト時：ログインボタン / ログイン時：アカウントアイコン（排他的に切り替え）
-  function renderAuth() {
-    const u = view.user;
-    $("loginBtn").hidden = !!u;
-    $("loggedArea").hidden = !u;
-    if (!u) return;
-    const btn = $("accountBtn");
-    if (u.icon) {
-      btn.innerHTML = `<img alt="" src="data:${esc(u.iconMimeType || "image/png")};base64,${esc(u.icon)}">`;
-    } else {
-      btn.textContent = (u.name || u.id || "?").slice(0, 1);
-    }
-    $("accName").querySelector("[slot=headline]").textContent = u.name || u.id;
-  }
-
-  $("loginBtn").onclick = async () => {
-    try {
-      if (!OF8 || typeof OF8.login !== "function") throw new Error("アカウントサービスを読み込めませんでした。");
-      await withBusy(() => OF8.login());
-      await refreshAuth();
-    } catch (e) {
-      console.error("[記録メモ] ログインに失敗しました。", e);
-      await msg("ログインできませんでした", e.message);
-    }
-  };
-  $("accountBtn").onclick = () => { $("accMenu").open = !$("accMenu").open; };
-  $("syncBtn").onclick = () => { $("syncMenu").open = !$("syncMenu").open; };
-  $("accLogout").onclick = () => guard(async () => {
-    if (!OF8 || typeof OF8.logout !== "function") throw new Error("アカウントサービスを読み込めませんでした。");
-    await OF8.logout();
-    await refreshAuth();
-  });
-
-  // ================= 同期：アップロード（強制上書き） =================
-  async function uploadAll() {
-    if (!OF8 || typeof OF8.sync !== "function") throw new Error("アカウント同期サービスを利用できません。");
-    const { items } = await OF8.sync();
-    const localKeys = new Set(notes.map(n => cloudKey(n.uid)));
-    // このアプリの階層のうち、端末に無いものはクラウドから削除
-    for (const k of Object.keys(items || {})) {
-      if (k.startsWith(NOTE_PREFIX) && !localKeys.has(k)) {
-        await serial(() => OF8.removeItem(k));
-      }
-    }
-    // 端末の内容を書き込み（ゴミ箱も含む）
-    for (const n of notes) {
-      const value = JSON.stringify({
-        uid: n.uid, title: n.title, content: n.content, isDeleted: n.isDeleted,
-        createdAt: n.createdAt, updatedAt: n.updatedAt
-      });
-      await serial(() => OF8.setItem(cloudKey(n.uid), value));
-    }
-    console.info(`[記録メモ] クラウドへのアップロード完了（${notes.length}件）。`);
-  }
-
-  $("syncUp").onclick = async () => {
-    const ok = await ask({
-      title: "クラウドを上書きしますか？",
-      text: "この端末のメモ（ゴミ箱を含む）でクラウドの内容を置き換えます。クラウド側にだけあるメモは削除されます。この操作は取り消せません。",
-      ok: "アップロード"
-    });
-    if (!ok) return;
-    await guard(uploadAll, "アップロードしました。");
-  };
-
-  // ================= 同期：ダウンロード（選択して追加） =================
-  async function fetchCloudNotes() {
-    if (!OF8 || typeof OF8.sync !== "function") throw new Error("アカウント同期サービスを利用できません。");
-    const { items } = await OF8.sync();
-    const result = Object.entries(items || {})
-      .filter(([k]) => k.startsWith(NOTE_PREFIX))
-      .map(([, v]) => {
-        try {
-          const o = JSON.parse(v);
-          return o && typeof o.uid === "string" && o.uid ? o : null;
-        } catch (error) {
-          console.warn("[記録メモ] クラウドのメモ1件を解析できませんでした。", error);
-          return null;
-        }
-      })
-      .filter(Boolean);
-    console.info(`[記録メモ] クラウドから${result.length}件を読み込みました。`);
-    return result;
-  }
-
-  let dlMap = new Map();
-
-  $("syncDown").onclick = async () => {
-    let cloud;
-    try {
-      cloud = await withBusy(fetchCloudNotes);
-    } catch (e) {
-      console.error("[記録メモ] クラウドの読み込みに失敗しました。", e);
-      return msg("エラー", e.message);
-    }
-    const localUids = new Set(notes.map(n => n.uid));
-    // この端末に無いものを上に、その中は新しい順
-    cloud.sort((a, b) => {
-      const la = localUids.has(a.uid), lb = localUids.has(b.uid);
-      if (la !== lb) return la ? 1 : -1;
-      return (b.updatedAt || 0) - (a.updatedAt || 0);
-    });
-    dlMap = new Map(cloud.map(n => [n.uid, n]));
-    renderCloudList(cloud, localUids);
-    $("dlDialog").show();
-  };
-
-  function renderCloudList(list, localUids) {
-    const el = $("cloudList");
-    if (!el) {
-      console.error('[記録メモ] ダウンロード一覧 "cloudList" が見つかりません。');
-      return;
-    }
-    el.replaceChildren();
-
-    if (!list.length) {
-      const empty = document.createElement("div");
-      empty.className = "empty";
-      empty.textContent = "クラウドにメモがありません";
-      el.appendChild(empty);
-      updateDlCount();
-      console.info("[記録メモ] ダウンロード一覧は空です。");
-      return;
-    }
-
-    list.forEach(n => {
-      const exists = localUids.has(n.uid);
-      const item = document.createElement("md-list-item");
-      item.className = `cloud-note-row${exists ? " is-existing" : ""}`;
-      item.dataset.uid = n.uid;
-
-      // Material Web の md-checkbox はダイアログ内でクリック／状態反映が不安定な場合があるため、
-      // ネイティブ checkbox を使用し、選択状態を DOM の checked プロパティで一元管理する。
-      const checkbox = document.createElement("input");
-      checkbox.type = "checkbox";
-      checkbox.className = "cloud-native-checkbox";
-      checkbox.slot = "start";
-      checkbox.dataset.uid = n.uid;
-      checkbox.checked = false;
-      checkbox.disabled = exists;
-      checkbox.setAttribute("aria-label", `${n.title || "無題の記録メモ"}を選択`);
-      checkbox.addEventListener("change", () => {
-        item.classList.toggle("is-selected", checkbox.checked);
-        updateDlCount();
-      });
-
-      const copy = document.createElement("div");
-      copy.className = "cloud-note-copy";
-      copy.slot = "headline";
-      const headline = document.createElement("div");
-      headline.textContent = `${n.title || "無題の記録メモ"}${n.isDeleted ? "（ゴミ箱）" : ""}`;
-      const supporting = document.createElement("div");
-      supporting.slot = "supporting-text";
-      supporting.className = "supporting";
-      supporting.textContent = `${(n.content || "").slice(0, 80)}${exists ? "　※この端末にあり" : ""}`;
-      copy.append(headline, supporting);
-      item.append(checkbox, copy);
-
-      item.addEventListener("click", event => {
-        if (checkbox.disabled || event.composedPath().includes(checkbox)) return;
-        checkbox.checked = !checkbox.checked;
-        checkbox.dispatchEvent(new Event("change", { bubbles: true }));
-      });
-      item.addEventListener("keydown", event => {
-        if (event.key !== "Enter" && event.key !== " ") return;
-        if (event.target === item) {
-          event.preventDefault();
-          if (!checkbox.disabled) {
-            checkbox.checked = !checkbox.checked;
-            checkbox.dispatchEvent(new Event("change", { bubbles: true }));
-          }
-        }
-      });
-      item.tabIndex = 0;
-      el.appendChild(item);
-    });
-    updateDlCount();
-    console.info(`[記録メモ] ダウンロード一覧を表示しました（${list.length}件）。`);
-  }
-
-  function getSelectedCloudNotes() {
-    const el = $("cloudList");
-    if (!el) {
-      console.error('[記録メモ] ダウンロード一覧 "cloudList" が見つかりません。');
-      return [];
-    }
-    return [...el.querySelectorAll('input.cloud-native-checkbox[type="checkbox"]')]
-      .filter(checkbox => checkbox.checked && !checkbox.disabled)
-      .map(checkbox => dlMap.get(checkbox.dataset.uid))
-      .filter(Boolean);
-  }
-
-  function updateDlCount() {
-    const selectedCount = getSelectedCloudNotes().length;
-    const applyButton = $("dlApply");
-    if (!applyButton) {
-      console.error('[記録メモ] 追加ボタン "dlApply" が見つかりません。');
-      return;
-    }
-    applyButton.textContent = selectedCount ? `追加（${selectedCount}件）` : "追加";
-    applyButton.disabled = selectedCount === 0;
-  }
-
-  $("cloudList").addEventListener("change", updateDlCount);
-  $("dlSelectNew").onclick = () => {
-    const el = $("cloudList");
-    if (!el) {
-      console.error('[記録メモ] ダウンロード一覧 "cloudList" が見つかりません。');
-      return;
-    }
-    const checkboxes = el.querySelectorAll('input.cloud-native-checkbox[type="checkbox"]');
-    let selected = 0;
-    checkboxes.forEach(checkbox => {
-      checkbox.checked = !checkbox.disabled;
-      checkbox.closest("md-list-item")?.classList.toggle("is-selected", checkbox.checked);
-      if (checkbox.checked) selected++;
-    });
-    updateDlCount();
-    console.info(`[記録メモ] この端末にないメモを選択しました（${selected}件）。`);
-  };
-  $("dlClear").onclick = () => {
-    const el = $("cloudList");
-    if (!el) {
-      console.error('[記録メモ] ダウンロード一覧 "cloudList" が見つかりません。');
-      return;
-    }
-    el.querySelectorAll('input.cloud-native-checkbox[type="checkbox"]').forEach(checkbox => {
-      checkbox.checked = false;
-      checkbox.closest("md-list-item")?.classList.remove("is-selected");
-    });
-    updateDlCount();
-    console.info("[記録メモ] ダウンロード選択を解除しました。");
-  };
-  $("dlCancel").onclick = () => $("dlDialog").close();
-  $("dlApply").onclick = async () => {
-    const picked = getSelectedCloudNotes();
-    if (!picked.length) {
-      console.warn("[記録メモ] 追加するメモが選択されていません。");
-      return;
-    }
-
-    let addedCount = 0;
-    let updatedCount = 0;
-    picked.forEach(n => {
-      const existing = notes.find(note => note.uid === n.uid);
-      const cloudNote = {
-        id: existing ? existing.id : n.uid,
-        uid: n.uid,
-        title: typeof n.title === "string" ? n.title : "",
-        content: typeof n.content === "string" ? n.content : "",
-        isDeleted: !!n.isDeleted,
-        createdAt: Number(n.createdAt) || Date.now(),
-        updatedAt: Number(n.updatedAt) || Date.now()
-      };
-      if (existing) {
-        Object.assign(existing, cloudNote);
-        updatedCount++;
-      } else {
-        notes.unshift(cloudNote);
-        addedCount++;
-      }
-    });
-    saveNotes();
-    $("dlDialog").close();
-    renderNotes();
-    const summary = [];
-    if (addedCount) summary.push(`${addedCount}件を追加`);
-    if (updatedCount) summary.push(`${updatedCount}件を更新`);
-    showSnackbar(`${summary.join("、")}しました。`);
-    console.info(`[記録メモ] クラウドから${addedCount}件を追加、${updatedCount}件を更新しました。`);
-  };
-
-  // ================= 一覧広告 =================
-  const ADSENSE_CLIENT = "ca-pub-6151036058675874";
-  const ADSENSE_SLOT = "3412126734";
-
-  function createListingAd() {
-    const ad = document.createElement("ins");
-    ad.className = "adsbygoogle listing-ad";
-    ad.style.display = "block";
-    ad.setAttribute("data-ad-client", ADSENSE_CLIENT);
-    ad.setAttribute("data-ad-slot", ADSENSE_SLOT);
-    ad.setAttribute("data-ad-format", "auto");
-    ad.setAttribute("style", "display:inline-block;width:260px;height:200px");
-    return ad;
-  }
-
-  function requestListingAd(ad) {
-    if (!(ad instanceof HTMLElement) || !ad.isConnected) {
-      console.error("[記録メモ] 広告要素が一覧に配置されていません。");
-      return;
-    }
-    try {
-      // adsbygoogle.js は head で一度だけ読み込み、広告ごとに表示要求を追加する。
-      (window.adsbygoogle = window.adsbygoogle || []).push({});
-      console.info("[記録メモ] 一覧広告をリクエストしました。");
-    } catch (error) {
-      console.error("[記録メモ] 一覧広告のリクエストに失敗しました。", error);
-    }
-  }
-
-  // ================= 一覧 =================
-  function renderNotes() {
-    const grid = $("grid");
-    if (!grid) {
-      console.error('[記録メモ] 一覧要素 "grid" が見つかりません。');
-      return;
-    }
-
-    const q = view.query;
-    const list = notes.filter(n => !n.isDeleted &&
-      (!q || `${n.title}\n${n.content}`.toLowerCase().includes(q)));
-
-    grid.innerHTML = "";
-    if (!list.length) {
-      grid.innerHTML = `<div class="empty">${q ? "一致する記録メモがありません。" : "まだ記録メモがありません。"}</div>`;
-      console.info("[記録メモ] 一覧を更新しました（0件）。");
-      return;
-    }
-
-    const frag = document.createDocumentFragment();
-    const adElements = [];
-    list.forEach((note, index) => {
-      const card = document.createElement("article");
-      card.className = "card";
-      card.tabIndex = 0;
-      card.innerHTML = `
-        <div class="card-title">${esc(note.title || "無題の記録メモ")}</div>
-        ${note.content ? `<div class="card-body">${esc(note.content)}</div>` : ""}
-        <div class="card-date">${esc(formatDate(note))}</div>`;
-      card.addEventListener("click", () => openEditor(note.id));
-      card.addEventListener("keydown", e => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openEditor(note.id); }
-      });
-      frag.appendChild(card);
-
-      // 表示中のメモ5件ごとに広告を追加。検索後もフィルター済み件数で判定する。
-      if ((index + 1) % 5 === 0) {
-        const ad = createListingAd();
-        frag.appendChild(ad);
-        adElements.push(ad);
-      }
-    });
-
-    grid.appendChild(frag);
-    adElements.forEach(requestListingAd);
-    console.info(`[記録メモ] 一覧を更新しました（メモ${list.length}件、広告${adElements.length}件）。`);
-  }
-
-  $("searchInput").addEventListener("input", e => {
-    view.query = e.target.value.trim().toLowerCase();
-    renderNotes();
-  });
-
-  // ================= 編集 =================
-  function autoGrow(el) {
-    if (!el) {
-      console.error("[記録メモ] 高さ調整対象の入力欄が見つかりません。");
-      return;
-    }
-    el.style.height = "auto";
-    el.style.height = `${el.scrollHeight}px`;
-  }
-
-  function openEditor(id) {
-    const note = findNote(id);
-    if (!note) {
-      console.error(`[記録メモ] 編集対象のメモが見つかりません（id=${id}）。`);
-      return;
-    }
-    activeId = id;
-    const titleEl = $("editorTitle");
-    const bodyEl = $("editorBody");
-    titleEl.value = note.title;
-    bodyEl.value = note.content;
-    $("editorStatus").textContent = formatDate(note);
-    $("editorView").classList.add("active");
-    $("editorView").setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
-    // 初期表示後もタイトルは内容に合わせて伸長する。親スクロール位置は入力前の値に戻す。
-    requestAnimationFrame(() => autoGrow(titleEl));
-    console.info(`[記録メモ] 編集画面を開きました（id=${id}）。`);
-  }
-
-  $("editorTitle").addEventListener("input", event => {
-    const editorScroll = $("editorScroll");
-    if (!editorScroll) {
-      console.error('[記録メモ] 編集スクロール領域 "editorScroll" が見つかりません。');
-      autoGrow(event.currentTarget);
-      return;
-    }
-    const previousScrollTop = editorScroll.scrollTop;
-    autoGrow(event.currentTarget);
-    editorScroll.scrollTop = previousScrollTop;
-  });
-
-  function saveActive() {
-    const note = findNote(activeId);
-    if (!note) {
-      console.error("[記録メモ] 保存対象のメモが見つかりません。");
-      return false;
-    }
-    note.title = $("editorTitle").value.trim() || "無題の記録メモ";
-    note.content = $("editorBody").value.trim();
-    note.updatedAt = Date.now();
-    saveNotes();
-    console.info(`[記録メモ] メモを保存しました（id=${note.id}）。`);
-    return true;
-  }
-
-  function closeEditor({ save = true } = {}) {
-    if (save && activeId) saveActive();
-    $("editorView").classList.remove("active");
-    $("editorView").setAttribute("aria-hidden", "true");
-    document.body.style.overflow = "";
-    activeId = null;
-    renderNotes();
-    console.info("[記録メモ] 編集画面を閉じました。");
-  }
-
-  $("addBtn").onclick = () => {
-    const now = Date.now();
-    const id = genId();
-    notes.unshift({ id, uid: id, title: "", content: "", isDeleted: false, createdAt: now, updatedAt: now });
-    saveNotes();
-    openEditor(id);
-  };
-  $("editorBackBtn").onclick = () => closeEditor({ save: true });
-  $("saveBtn").onclick = () => { if (saveActive()) closeEditor({ save: false }); };
-
-  $("trashNoteBtn").onclick = () => {
-    const note = findNote(activeId);
-    if (!note) {
-      console.error("[記録メモ] ゴミ箱へ移動するメモが見つかりません。");
-      return;
-    }
-    note.isDeleted = true;
-    note.updatedAt = Date.now();
-    saveNotes();
-    const id = note.id;
-    closeEditor({ save: false });
-    showSnackbar("ゴミ箱へ移動しました。", () => {
-      const n = findNote(id);
-      if (n) { n.isDeleted = false; n.updatedAt = Date.now(); saveNotes(); renderNotes(); }
-    });
-  };
-
-  $("downloadBtn").onclick = () => {
-    const title = $("editorTitle").value.trim() || "記録メモ";
-    const blob = new Blob([`${title}\n\n${$("editorBody").value}`], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${title.replace(/[\\/:*?"<>|]/g, "_")}.txt`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    console.info("[記録メモ] テキストファイルのダウンロードを開始しました。");
-  };
-
-  // ================= ゴミ箱 =================
-  function openTrash() {
-    renderTrash();
-    $("trashView").classList.add("active");
-    $("trashView").setAttribute("aria-hidden", "false");
-    console.info("[記録メモ] ゴミ箱を開きました。");
-  }
-  function closeTrash() {
-    $("trashView").classList.remove("active");
-    $("trashView").setAttribute("aria-hidden", "true");
-    renderNotes();
-    console.info("[記録メモ] ゴミ箱を閉じました。");
-  }
-
-  function renderTrash() {
-    const el = $("trashList");
-    if (!el) {
-      console.error('[記録メモ] ゴミ箱一覧 "trashList" が見つかりません。');
-      return;
-    }
-    const deleted = notes.filter(n => n.isDeleted);
-    el.innerHTML = "";
-    if (!deleted.length) {
-      el.innerHTML = `<div class="empty">ゴミ箱は空です。</div>`;
-      return;
-    }
-    deleted.forEach(note => {
-      const item = document.createElement("div");
-      item.className = "trash-item";
-      item.innerHTML = `
-        <div class="trash-text">
-          <div class="trash-title">${esc(note.title || "無題の記録メモ")}</div>
-          <div class="trash-body">${esc(note.content)}</div>
-        </div>
-        <div class="trash-item-actions">
-          <md-text-button data-act="restore">復元</md-text-button>
-          <md-text-button data-act="purge">完全削除</md-text-button>
-        </div>`;
-      const restoreButton = item.querySelector('[data-act="restore"]');
-      const purgeButton = item.querySelector('[data-act="purge"]');
-      if (!restoreButton || !purgeButton) {
-        console.error("[記録メモ] ゴミ箱の操作ボタンを作成できませんでした。", note.id);
-        return;
-      }
-      restoreButton.onclick = () => {
-        note.isDeleted = false; note.updatedAt = Date.now();
-        saveNotes(); renderTrash();
-      };
-      purgeButton.onclick = () => {
-        notes = notes.filter(n => n.id !== note.id);
-        saveNotes(); renderTrash();
-        showSnackbar("完全に削除しました。");
-      };
-      el.appendChild(item);
-    });
-  }
-
-  $("trashOpenBtn").onclick = openTrash;
-  $("trashBackBtn").onclick = closeTrash;
-  $("restoreAllBtn").onclick = () => {
-    const count = notes.filter(n => n.isDeleted).length;
-    if (!count) return;
-    notes.forEach(n => { if (n.isDeleted) { n.isDeleted = false; n.updatedAt = Date.now(); } });
-    saveNotes(); renderTrash();
-    showSnackbar(`${count}件を復元しました。`);
-  };
-  $("emptyTrashBtn").onclick = async () => {
-    const count = notes.filter(n => n.isDeleted).length;
-    if (!count) return;
-    const ok = await ask({
-      title: "ゴミ箱を空にしますか？",
-      text: "ゴミ箱内の記録メモを完全に削除します。この操作は取り消せません。",
-      ok: "完全に削除"
-    });
-    if (!ok) return;
-    notes = notes.filter(n => !n.isDeleted);
-    saveNotes(); renderTrash();
-    showSnackbar("ゴミ箱を空にしました。");
-  };
-
-  // ================= キーボード =================
-  document.addEventListener("keydown", e => {
-    if (e.key !== "Escape") return;
-    if ($("editorView").classList.contains("active")) closeEditor({ save: true });
-    else if ($("trashView").classList.contains("active")) closeTrash();
-  });
-
-  // ================= 初期化 =================
-  saveNotes();
-  renderNotes();
-  refreshAuth();
-  console.info("[記録メモ] 初期化が完了しました。");
 })();
+
+let activeId = null;
+let view = { query: "" };
+let editorDirty = false;
+let snackUndo = null, snackTimer = null;
+
+function saveNotes() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+    console.info(`[記録メモ] ローカル保存完了（${notes.length}件）。`);
+  } catch (e) {
+    console.error("[記録メモ] localStorageへの保存に失敗しました。", e);
+  }
+}
+const findNote = id => notes.find(n => n.id === id);
+
+function formatDate(note) {
+  const ts = Number(note.updatedAt || note.createdAt);
+  if (!Number.isFinite(ts)) return "編集済み";
+  const date = new Date(ts), now = new Date();
+  if (date.toDateString() === now.toDateString()) return "今日編集済み";
+  const diff = Math.floor((Date.now() - ts) / 86400000);
+  if (diff === 1) return "昨日編集済み";
+  if (diff >= 2 && diff < 30) return `${diff}日前に編集済み`;
+  return `${date.getFullYear()}/${String(date.getMonth() + 1).padStart(2, "0")}/${String(date.getDate()).padStart(2, "0")} 編集済み`;
+}
+
+// ================= ダイアログ・処理中・スナックバー =================
+function ask({ title, text, ok = "OK", single = false }) {
+  return new Promise(resolve => {
+    const d = $("dlgAsk");
+    if (!d) {
+      console.error('[記録メモ] ダイアログ要素 "dlgAsk" が見つかりません。');
+      resolve(false);
+      return;
+    }
+    $("askTitle").textContent = title;
+    $("askText").textContent = text;
+    $("askOk").textContent = ok;
+    $("askCancel").hidden = single;
+    const onClose = () => {
+      d.removeEventListener("close", onClose);
+      resolve(single || d.returnValue === "ok");
+    };
+    d.addEventListener("close", onClose);
+    d.show();
+  });
+}
+const msg = (title, text) => ask({ title, text, ok: "閉じる", single: true });
+
+function showSnackbar(text, undo = null) {
+  $("snackbarMsg").textContent = text;
+  $("snackbarUndo").hidden = !undo;
+  snackUndo = undo;
+  $("snackbar").classList.add("active");
+  clearTimeout(snackTimer);
+  snackTimer = setTimeout(() => {
+    $("snackbar").classList.remove("active");
+    snackUndo = null;
+  }, 5000);
+}
+$("snackbarUndo").onclick = () => {
+  if (snackUndo) snackUndo();
+  snackUndo = null;
+  $("snackbar").classList.remove("active");
+  clearTimeout(snackTimer);
+};
+
+// ================= SK Hub Systems アカウント =================
+const accountBtn = $("accountBtn");
+const db = getFirestore(app);
+let user = null;
+
+// アカウントのカード（assets/hub/account-button.js）に渡す名前・アイコン・接続中のサービス
+async function showAccount(u) {
+  if (!u) { accountBtn.account = null; return; }
+  let account = null;
+  try {
+    const snap = await getDoc(doc(db, "accounts", u.uid));
+    account = snap.exists() ? snap.data() : null;
+  } catch (e) {
+    console.warn("[記録メモ] アカウントの情報を読み込めませんでした。", e);
+  }
+  const p = (account && account.profile) || {};
+  const name = String(p.name || u.displayName || "").trim();
+  const photo = p.avatar !== "letter" && u.photoURL ? u.photoURL : "";
+  const color = PROFILE_COLORS[p.color] || PROFILE_COLORS.blue;
+  accountBtn.account = {
+    name: name || u.email || "SK Hub Systems アカウント",
+    email: u.email || "",
+    photo,
+    letter: (name || u.email || "?").trim().charAt(0).toUpperCase(),
+    color,
+    services: account ? Object.keys(account.services || {}) : []
+  };
+}
+
+// カードの中の「ログイン」「ログアウト」。base 付きで置いたときは、ここで知らせが来る
+accountBtn.addEventListener("sk-account-login", async () => {
+  try {
+    await skLogin({ service: "toolbox" }); // Toolbox と連携してログイン（まだなら、SK Hub 側で接続の確認が出る）
+  } catch (e) {
+    if (e.code !== "sk/rp-cancelled") await msg("ログインできませんでした", e.message || String(e));
+  }
+});
+accountBtn.addEventListener("sk-account-logout", async () => {
+  try {
+    await skLogout();
+    showSnackbar("ログアウトしました。メモはこの端末に残っています。");
+  } catch (e) {
+    console.error("[記録メモ] ログアウトに失敗しました。", e);
+    await msg("ログアウトできませんでした", e.message || String(e));
+  }
+});
+
+// ================= SK's Toolbox の Memo と同期 =================
+const sync = skMemoSync();
+let syncState = { status: "loading" };
+let syncing = false;
+let lastSyncedAt = 0;
+let syncTimer = 0;
+let lastFocusSync = 0;
+
+function setSyncIcon(state) {
+  const btn = $("syncBtn");
+  const icon = btn.querySelector("md-icon");
+  if (icon) icon.textContent = state === "syncing" ? "sync" : state === "error" ? "sync_problem" : "cloud_sync";
+  btn.classList.toggle("syncing", state === "syncing");
+  btn.title = lastSyncedAt ? `最後の同期: ${new Date(lastSyncedAt).toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" })}` : "SK's Toolbox と同期";
+}
+
+function renderSyncBar(error = "") {
+  const bar = $("syncBar");
+  const title = $("syncBarTitle"), lead = $("syncBarLead"), icon = $("syncBarIcon");
+  const form = $("ppForm"), input = $("ppInput"), submit = $("ppSubmit");
+  const link = $("syncBarLink"), close = $("syncBarClose"), err = $("syncBarError");
+  const st = syncState.status;
+  form.hidden = true; link.hidden = true; close.hidden = true;
+  // 同期のボタンは、アカウントでログインして Toolbox と連携しているときだけ出す（パスフレーズがまだでも、押すとこのバーを開く）
+  $("syncBtn").hidden = !user || st === "signed-out" || st === "not-connected" || st === "loading";
+  if (!user || st === "signed-out" || (st === "ready" && !error)) { bar.hidden = true; return; }
+  bar.hidden = false;
+  err.hidden = !error;
+  err.textContent = error;
+  if (st === "no-key") {
+    icon.textContent = "key";
+    title.textContent = "Toolbox の Memo とそろえる";
+    lead.textContent = "はじめに、同期用のパスフレーズを決めます。Toolbox で使っているものと同じにすると、Memo のメモをここでも読み書きできます。";
+    form.hidden = false;
+    submit.textContent = "決める";
+    input.placeholder = "パスフレーズ（8文字以上）";
+    input.autocomplete = "new-password";
+    close.hidden = false;
+  } else if (st === "locked") {
+    icon.textContent = "lock";
+    title.textContent = "パスフレーズを入れる";
+    lead.textContent = "Toolbox の Memo と同じパスフレーズを入れると、メモをそろえます。パスフレーズはサーバーに送りません。";
+    form.hidden = false;
+    submit.textContent = "解除";
+    input.placeholder = "パスフレーズ";
+    input.autocomplete = "current-password";
+    close.hidden = false;
+  } else if (st === "not-connected") {
+    icon.textContent = "link";
+    title.textContent = "SK's Toolbox と連携する";
+    lead.textContent = "SK Hub Systems アカウントで SK's Toolbox に接続すると、Toolbox の Memo とメモをそろえられます。";
+    link.hidden = false;
+    link.href = ACCOUNT_SERVICES_URL;
+    close.hidden = false;
+  } else {
+    icon.textContent = "error";
+    title.textContent = "同期できません";
+    lead.textContent = "少し待ってから、もう一度お試しください。";
+    close.hidden = false;
+  }
+}
+
+async function refreshSyncState({ auto = true } = {}) {
+  if (!user) { syncState = { status: "signed-out" }; renderSyncBar(); return; }
+  try {
+    syncState = await sync.state();
+  } catch (e) {
+    console.error("[記録メモ] 同期の状態を確認できませんでした。", e);
+    syncState = { status: "error" };
+  }
+  renderSyncBar();
+  setSyncIcon(syncing ? "syncing" : "idle");
+  if (auto && syncState.status === "ready") runSync({ silent: true });
+}
+
+// 記録メモのメモの一覧（同期に渡す形）
+const snapshotNotes = () => notes.map(n => ({
+  uid: n.uid, title: n.title, content: n.content, isDeleted: !!n.isDeleted,
+  createdAt: Number(n.createdAt) || 0, updatedAt: Number(n.updatedAt) || Number(n.createdAt) || 0
+}));
+
+// そろえた一覧を、この端末に反映する
+function applySynced(list) {
+  const byUid = new Map(list.map(n => [String(n.uid), n]));
+  const next = [];
+  for (const n of notes) {
+    const m = byUid.get(String(n.uid));
+    if (!m) continue; // Toolbox 側で削除された
+    n.title = typeof m.title === "string" ? m.title : n.title;
+    n.content = typeof m.content === "string" ? m.content : n.content;
+    n.isDeleted = !!m.isDeleted;
+    n.createdAt = Number(m.createdAt) || n.createdAt;
+    n.updatedAt = Number(m.updatedAt) || n.updatedAt;
+    n.readonly = !!m.readonly;
+    next.push(n);
+    byUid.delete(String(n.uid));
+  }
+  // Toolbox 側にだけあったメモ
+  byUid.forEach(m => {
+    next.push({
+      id: String(m.uid), uid: String(m.uid),
+      title: m.title || "", content: m.content || "", isDeleted: !!m.isDeleted,
+      createdAt: Number(m.createdAt) || Date.now(), updatedAt: Number(m.updatedAt) || Date.now(),
+      readonly: !!m.readonly
+    });
+  });
+  notes = next;
+}
+
+const resultText = result => ({
+  both: "Toolbox とメモをそろえました。",
+  pulled: "Toolbox の変更を、この端末に反映しました。",
+  pushed: "この端末の変更を、Toolbox に保存しました。",
+  same: ""
+}[result] || "");
+
+async function doSync({ silent }) {
+  if (syncState.status !== "ready" || syncing) return;
+  syncing = true;
+  setSyncIcon("syncing");
+  try {
+    const { notes: merged, result } = await sync.sync(snapshotNotes());
+    applySynced(merged);
+    saveNotes();
+    renderNotes();
+    // 編集しているメモが Toolbox 側で変わっていたら、入力していないときだけ入れ替える
+    if (activeId && !editorDirty) {
+      const n = findNote(activeId);
+      if (n) { $("editorTitle").value = n.title; $("editorBody").value = n.content; setEditorMode(n); }
+    }
+    lastSyncedAt = Date.now();
+    if (result === "too-big") {
+      showSnackbar("メモが大きすぎるため、Toolbox には保存できませんでした（この端末には保存しました）。");
+    } else if (!silent && resultText(result)) {
+      showSnackbar(resultText(result));
+    }
+    if (syncState.status === "ready") renderSyncBar();
+  } catch (e) {
+    console.error("[記録メモ] 同期に失敗しました。", e);
+    await handleSyncError(e, silent);
+  } finally {
+    syncing = false;
+    setSyncIcon("idle");
+  }
+}
+
+async function handleSyncError(e, silent) {
+  const code = e && e.code;
+  if (code === "signed-out") { await refreshSyncState({ auto: false }); return; }
+  if (code === "locked" || code === "key-changed") {
+    if (code === "key-changed") sync.forget();
+    syncState = await sync.state().catch(() => ({ status: "locked" }));
+    renderSyncBar(code === "key-changed" ? "パスフレーズがほかの端末で作り直されました。もう一度入れてください。" : "");
+    return;
+  }
+  if (code === "memo-lock") {
+    renderSyncBar("Toolbox のロックの設定と食いちがうため、同期を止めました。Toolbox の設定を確認してください。");
+    return;
+  }
+  if (!silent) showSnackbar("同期できませんでした。通信を確かめて、もう一度お試しください。");
+  renderSyncBar("同期できませんでした（通信）。少し待ってから、もう一度お試しください。");
+}
+
+// 同期をまとめて 1 本ずつ動かす（編集のたびに走らないよう、少し待ってから）
+function runSync({ silent = true } = {}) {
+  syncQueue = syncQueue.then(() => doSync({ silent }), () => doSync({ silent }));
+  return syncQueue;
+}
+
+function scheduleSync() {
+  if (syncState.status !== "ready") return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => runSync({ silent: true }), 800);
+}
+
+$("syncBtn").onclick = () => {
+  if (syncState.status === "ready") runSync({ silent: false });
+  else {
+    // パスフレーズを入れる前・あとで閉じたときは、バーをもう一度開いて入力欄に移る
+    renderSyncBar();
+    if (!$("ppForm").hidden) $("ppInput").focus();
+  }
+};
+let syncQueue = Promise.resolve();
+
+async function submitPassphrase() {
+  const input = $("ppInput");
+  const passphrase = input.value;
+  if (!passphrase) return;
+  if (syncState.status === "no-key" && passphrase.length < 8) {
+    renderSyncBar("パスフレーズは 8 文字以上にしてください。");
+    return;
+  }
+  $("ppSubmit").disabled = true;
+  renderSyncBar();
+  try {
+    if (syncState.status === "no-key") await sync.createKey(passphrase);
+    else await sync.unlock(passphrase);
+    input.value = "";
+    syncState = await sync.state();
+    renderSyncBar();
+    const before = syncState.status;
+    if (before === "ready") {
+      await runSync({ silent: false });
+      if (lastSyncedAt) showSnackbar("Toolbox の Memo とつながりました。");
+    }
+  } catch (err) {
+    const code = err && err.code;
+    if (code === "wrong") renderSyncBar("パスフレーズがちがいます。Toolbox で使っているものを入れてください。");
+    else if (code === "exists") {
+      syncState = await sync.state().catch(() => ({ status: "locked" }));
+      renderSyncBar("ほかの端末で、もうパスフレーズが決まっています。Toolbox で使っているパスフレーズを入れてください。");
+    } else if (code === "no-key") {
+      syncState = await sync.state().catch(() => ({ status: "no-key" }));
+      renderSyncBar("パスフレーズがまだありません。先に決めてください。");
+    } else {
+      console.error("[記録メモ] パスフレーズの確認に失敗しました。", err);
+      renderSyncBar("確認できませんでした。通信を確かめて、もう一度お試しください。");
+    }
+  } finally {
+    $("ppSubmit").disabled = false;
+  }
+}
+
+// 入力欄で Enter（フォームの submit）でも、ボタンを押しても、同じように動かす
+$("ppForm").addEventListener("submit", e => { e.preventDefault(); submitPassphrase(); });
+$("ppSubmit").addEventListener("click", e => { e.preventDefault(); submitPassphrase(); });
+
+$("syncBarClose").onclick = () => { $("syncBar").hidden = true; };
+
+// 画面に戻ってきたとき・タブが前になったときに、Toolbox 側の変更を取りに行く
+//   （パスフレーズを入れる前・Toolbox の連携前は、状態を確かめ直す）
+function onBackToPage() {
+  if (!user) return;
+  if (Date.now() - lastFocusSync < 15000) return;
+  lastFocusSync = Date.now();
+  if (syncState.status === "ready") runSync({ silent: true });
+  else refreshSyncState({ auto: true });
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") onBackToPage();
+});
+window.addEventListener("focus", onBackToPage);
+
+// ================= 一覧広告 =================
+const ADSENSE_CLIENT = "ca-pub-6151036058675874";
+const ADSENSE_SLOT = "3412126734";
+
+function createListingAd() {
+  const ad = document.createElement("ins");
+  ad.className = "adsbygoogle listing-ad";
+  ad.style.display = "block";
+  ad.setAttribute("data-ad-client", ADSENSE_CLIENT);
+  ad.setAttribute("data-ad-slot", ADSENSE_SLOT);
+  ad.setAttribute("data-ad-format", "auto");
+  ad.setAttribute("style", "display:inline-block;width:260px;height:200px");
+  return ad;
+}
+
+function requestListingAd(ad) {
+  if (!(ad instanceof HTMLElement) || !ad.isConnected) {
+    console.error("[記録メモ] 広告要素が一覧に配置されていません。");
+    return;
+  }
+  try {
+    // adsbygoogle.js は head で一度だけ読み込み、広告ごとに表示要求を追加する。
+    (window.adsbygoogle = window.adsbygoogle || []).push({});
+    console.info("[記録メモ] 一覧広告をリクエストしました。");
+  } catch (error) {
+    console.error("[記録メモ] 一覧広告のリクエストに失敗しました。", error);
+  }
+}
+
+// ================= 一覧 =================
+function renderNotes() {
+  const grid = $("grid");
+  if (!grid) {
+    console.error('[記録メモ] 一覧要素 "grid" が見つかりません。');
+    return;
+  }
+
+  const q = view.query;
+  const list = notes.filter(n => !n.isDeleted &&
+    (!q || `${n.title}\n${n.content}`.toLowerCase().includes(q)));
+
+  grid.innerHTML = "";
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty">${q ? "一致する記録メモがありません。" : "まだ記録メモがありません。"}</div>`;
+    console.info("[記録メモ] 一覧を更新しました（0件）。");
+    return;
+  }
+
+  const frag = document.createDocumentFragment();
+  const adElements = [];
+  list.forEach((note, index) => {
+    const card = document.createElement("article");
+    card.className = "card";
+    card.tabIndex = 0;
+    card.innerHTML = `
+      ${note.readonly ? '<div class="card-badge"><md-icon>open_in_new</md-icon>SK\'s Toolbox で編集</div>' : ""}
+      <div class="card-title">${esc(note.title || "無題の記録メモ")}</div>
+      ${note.content ? `<div class="card-body">${esc(note.content)}</div>` : ""}
+      <div class="card-date">${esc(formatDate(note))}</div>`;
+    card.addEventListener("click", () => openEditor(note.id));
+    card.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openEditor(note.id); }
+    });
+    frag.appendChild(card);
+
+    // 表示中のメモ5件ごとに広告を追加。検索後もフィルター済み件数で判定する。
+    if ((index + 1) % 5 === 0) {
+      const ad = createListingAd();
+      frag.appendChild(ad);
+      adElements.push(ad);
+    }
+  });
+
+  grid.appendChild(frag);
+  adElements.forEach(requestListingAd);
+  console.info(`[記録メモ] 一覧を更新しました（メモ${list.length}件、広告${adElements.length}件）。`);
+}
+
+$("searchInput").addEventListener("input", e => {
+  view.query = e.target.value.trim().toLowerCase();
+  renderNotes();
+});
+
+// ================= 編集 =================
+function autoGrow(el) {
+  if (!el) {
+    console.error("[記録メモ] 高さ調整対象の入力欄が見つかりません。");
+    return;
+  }
+  el.style.height = "auto";
+  el.style.height = `${el.scrollHeight}px`;
+}
+
+// 読み取り専用（Toolbox で装飾したメモ）の見せ方
+function setEditorMode(note) {
+  const ro = !!(note && note.readonly);
+  $("editorTitle").readOnly = ro;
+  $("editorBody").readOnly = ro;
+  $("saveBtn").hidden = ro;
+  $("trashNoteBtn").hidden = ro;
+  $("openToolboxBtn").hidden = !ro;
+  $("editorNote").hidden = !ro;
+  if (ro && note) $("openToolboxBtn").dataset.uid = note.uid;
+  $("editorView").classList.toggle("is-readonly", ro);
+}
+
+function openEditor(id) {
+  const note = findNote(id);
+  if (!note) {
+    console.error(`[記録メモ] 編集対象のメモが見つかりません（id=${id}）。`);
+    return;
+  }
+  activeId = id;
+  editorDirty = false;
+  const titleEl = $("editorTitle");
+  const bodyEl = $("editorBody");
+  titleEl.value = note.title;
+  bodyEl.value = note.content;
+  $("editorStatus").textContent = formatDate(note);
+  setEditorMode(note);
+  $("editorView").classList.add("active");
+  $("editorView").setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+  // 初期表示後もタイトルは内容に合わせて伸長する。親スクロール位置は入力前の値に戻す。
+  requestAnimationFrame(() => autoGrow(titleEl));
+  console.info(`[記録メモ] 編集画面を開きました（id=${id}）。`);
+}
+
+$("editorTitle").addEventListener("input", event => {
+  editorDirty = true;
+  const editorScroll = $("editorScroll");
+  if (!editorScroll) {
+    console.error('[記録メモ] 編集スクロール領域 "editorScroll" が見つかりません。');
+    autoGrow(event.currentTarget);
+    return;
+  }
+  const previousScrollTop = editorScroll.scrollTop;
+  autoGrow(event.currentTarget);
+  editorScroll.scrollTop = previousScrollTop;
+});
+$("editorBody").addEventListener("input", () => { editorDirty = true; });
+
+function saveActive() {
+  const note = findNote(activeId);
+  if (!note) {
+    console.error("[記録メモ] 保存対象のメモが見つかりません。");
+    return false;
+  }
+  if (note.readonly) {
+    console.info(`[記録メモ] Toolbox で装飾されたメモは、ここでは保存しません（id=${note.id}）。`);
+    return false;
+  }
+  note.title = $("editorTitle").value.trim() || "無題の記録メモ";
+  note.content = $("editorBody").value.trim();
+  note.updatedAt = Date.now();
+  saveNotes();
+  scheduleSync();
+  console.info(`[記録メモ] メモを保存しました（id=${note.id}）。`);
+  return true;
+}
+
+function closeEditor({ save = true } = {}) {
+  if (save && activeId) saveActive();
+  $("editorView").classList.remove("active");
+  $("editorView").setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+  activeId = null;
+  editorDirty = false;
+  renderNotes();
+  console.info("[記録メモ] 編集画面を閉じました。");
+}
+
+$("openToolboxBtn").onclick = () => {
+  const uid = $("openToolboxBtn").dataset.uid;
+  if (!uid) return;
+  window.open(toolboxMemoUrl(uid), "_blank", "noopener");
+};
+
+$("addBtn").onclick = () => {
+  const now = Date.now();
+  const id = genId();
+  notes.unshift({ id, uid: id, title: "", content: "", isDeleted: false, createdAt: now, updatedAt: now, readonly: false });
+  saveNotes();
+  openEditor(id);
+};
+$("editorBackBtn").onclick = () => closeEditor({ save: true });
+$("saveBtn").onclick = () => {
+  if (activeId) { const ok = saveActive(); if (ok) closeEditor({ save: false }); }
+  else closeEditor({ save: false });
+};
+
+$("trashNoteBtn").onclick = () => {
+  const note = findNote(activeId);
+  if (!note) {
+    console.error("[記録メモ] ゴミ箱へ移動するメモが見つかりません。");
+    return;
+  }
+  if (note.readonly) return;
+  note.isDeleted = true;
+  note.updatedAt = Date.now();
+  saveNotes();
+  scheduleSync();
+  const id = note.id;
+  closeEditor({ save: false });
+  showSnackbar("ゴミ箱へ移動しました。", () => {
+    const n = findNote(id);
+    if (n) { n.isDeleted = false; n.updatedAt = Date.now(); saveNotes(); scheduleSync(); renderNotes(); }
+  });
+};
+
+$("downloadBtn").onclick = () => {
+  const title = $("editorTitle").value.trim() || "記録メモ";
+  const blob = new Blob([`${title}\n\n${$("editorBody").value}`], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${title.replace(/[\\/:*?"<>|]/g, "_")}.txt`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  console.info("[記録メモ] テキストファイルのダウンロードを開始しました。");
+};
+
+// ================= ゴミ箱 =================
+function openTrash() {
+  renderTrash();
+  $("trashView").classList.add("active");
+  $("trashView").setAttribute("aria-hidden", "false");
+  console.info("[記録メモ] ゴミ箱を開きました。");
+}
+function closeTrash() {
+  $("trashView").classList.remove("active");
+  $("trashView").setAttribute("aria-hidden", "true");
+  renderNotes();
+  console.info("[記録メモ] ゴミ箱を閉じました。");
+}
+
+function renderTrash() {
+  const el = $("trashList");
+  if (!el) {
+    console.error('[記録メモ] ゴミ箱一覧 "trashList" が見つかりません。');
+    return;
+  }
+  const deleted = notes.filter(n => n.isDeleted);
+  el.innerHTML = "";
+  if (!deleted.length) {
+    el.innerHTML = `<div class="empty">ゴミ箱は空です。</div>`;
+    return;
+  }
+  deleted.forEach(note => {
+    const item = document.createElement("div");
+    item.className = "trash-item";
+    item.innerHTML = `
+      <div class="trash-text">
+        <div class="trash-title">${esc(note.title || "無題の記録メモ")}</div>
+        <div class="trash-body">${esc(note.content)}</div>
+      </div>
+      <div class="trash-item-actions">
+        ${note.readonly ? '<span class="trash-managed">Toolbox で管理</span>' : ""}
+        <md-text-button data-act="restore">復元</md-text-button>
+        ${note.readonly ? "" : '<md-text-button data-act="purge">完全削除</md-text-button>'}
+      </div>`;
+    const restoreButton = item.querySelector('[data-act="restore"]');
+    const purgeButton = item.querySelector('[data-act="purge"]');
+    if (!restoreButton) {
+      console.error("[記録メモ] ゴミ箱の操作ボタンを作成できませんでした。", note.id);
+      return;
+    }
+    restoreButton.onclick = () => {
+      note.isDeleted = false; note.updatedAt = Date.now();
+      saveNotes(); scheduleSync(); renderTrash();
+    };
+    if (purgeButton) purgeButton.onclick = () => {
+      notes = notes.filter(n => n.id !== note.id);
+      saveNotes(); scheduleSync(); renderTrash();
+      showSnackbar("完全に削除しました。");
+    };
+    el.appendChild(item);
+  });
+}
+
+$("trashOpenBtn").onclick = openTrash;
+$("trashBackBtn").onclick = closeTrash;
+$("restoreAllBtn").onclick = () => {
+  const count = notes.filter(n => n.isDeleted).length;
+  if (!count) return;
+  notes.forEach(n => { if (n.isDeleted) { n.isDeleted = false; n.updatedAt = Date.now(); } });
+  saveNotes(); scheduleSync(); renderTrash();
+  showSnackbar(`${count}件を復元しました。`);
+};
+$("emptyTrashBtn").onclick = async () => {
+  const deleted = notes.filter(n => n.isDeleted);
+  if (!deleted.length) return;
+  const removable = deleted.filter(n => !n.readonly);
+  const kept = deleted.length - removable.length;
+  const ok = await ask({
+    title: "ゴミ箱を空にしますか？",
+    text: kept
+      ? `ゴミ箱内のメモのうち ${removable.length} 件を完全に削除します。SK's Toolbox で装飾された ${kept} 件は、Toolbox 側で削除してください（ここでは残します）。`
+      : "ゴミ箱内の記録メモを完全に削除します。この操作は取り消せません。",
+    ok: "完全に削除"
+  });
+  if (!ok) return;
+  notes = notes.filter(n => !(n.isDeleted && !n.readonly));
+  saveNotes(); scheduleSync(); renderTrash();
+  showSnackbar(kept ? `${removable.length}件を削除しました（${kept}件は Toolbox で管理）。` : "ゴミ箱を空にしました。");
+};
+
+// ================= キーボード =================
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  if ($("editorView").classList.contains("active")) closeEditor({ save: !$("editorView").classList.contains("is-readonly") });
+  else if ($("trashView").classList.contains("active")) closeTrash();
+});
+
+// ================= 初期化 =================
+saveNotes();
+renderNotes();
+setSyncIcon("idle");
+skOnUser(async u => {
+  user = u;
+  await showAccount(u);
+  await refreshSyncState({ auto: true });
+});
+console.info("[記録メモ] 初期化が完了しました。");
 </script>
  <script src="https://search3958.github.io/check.js"></script>
 </body>
