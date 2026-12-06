@@ -97,7 +97,7 @@ if(!menuParts.content){
 console.error("[headerv2] menu content element not found while rendering mobile root.");return false;}if(desktopNavItems.length === 0){
 console.error("[headerv2] desktop navigation items are unavailable for mobile root menu.");return false;}menuParts.content.classList.add("headerv2-mobile-root");menuParts.content.replaceChildren();const list = document.createElement("ul");if(!list){
 console.error("[headerv2] failed to create mobile root list.");return false;}list.className = "headerv2-menu-list";for(let index = 0;index < desktopNavItems.length;index += 1){
-const desktopItem = desktopNavItems[index];if(!desktopItem){
+if(desktopItem.hasAttribute("data-headerv2-sk-account")&&!desktopItem.classList.contains("is-on"))continue;if(!desktopItem){
 console.error("[headerv2] invalid desktop navigation item at index " + index + ".");continue;}const labelNode = desktopItem.querySelector("[data-headerv2-i18n]");if(!labelNode){
 console.error("[headerv2] mobile root label node not found at index " + index + ".",desktopItem);continue;}const label = labelNode.textContent ? labelNode.textContent.trim(): "";if(!label){
 console.error("[headerv2] mobile root label is empty at index " + index + ".");continue;}const li = document.createElement("li");if(!li){
