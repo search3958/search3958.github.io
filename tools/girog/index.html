@@ -254,7 +254,7 @@
       </div>
 
       <!-- SK Hub Systems アカウントのカード（MALU・Nagi などと共通。ログインも、ここから） -->
-      <sk-account-button id="skAccount" app="girog" base="https://sk-hub.jp"></sk-account-button>
+      <sk-account-button id="skAccount" app="girog" base="https://sk-hub.jp" migrate></sk-account-button>
 
     </div>
   </header>
@@ -518,6 +518,15 @@
       console.error("[記録メモ] ログインに失敗しました。", e);
       if (e && e.code !== "sk/rp-cancelled") await msg("ログインできませんでした", e.message);
     }
+  });
+  // 0F8 に保存したメモを、SK Hub Systems アカウントへ移す（一度きり。移したメモは、同期のダウンロードで取り込む）
+  $("skAccount").addEventListener("sk-account-migrate", async () => {
+    let r = null;
+    await guard(async () => {
+      const { migrateFrom0F8 } = await import("https://sk-hub.jp/assets/hub/sk-migrate-0f8.js");
+      r = await migrateFrom0F8("girog", { filter: (key) => key.startsWith("record-memo/") });
+    });
+    if (r) await msg("0F8 のデータを移しました", `${r.copied} 件を移しました（すでにあった ${r.existed} 件、移せなかった ${r.skipped} 件）。同期の「ダウンロード」で、移したメモを取り込めます。`);
   });
   $("syncBtn").onclick = () => { $("syncMenu").open = !$("syncMenu").open; };
   $("skAccount").addEventListener("sk-account-logout", () => guard(async () => {
