@@ -11,12 +11,15 @@ const TEXT = {
   "en": { title: "SK Hub Systems account", login: "Sign in / create account", about: "What is an SK Hub Systems account?", plus: "About SK+", account: "Account", news: "News", plan: "Plan (SK+)", invites: "Invitation status", privacy: "Download or delete your data", logout: "Sign out" },
   "ko": { title: "SK Hub Systems 계정", login: "로그인·계정 만들기", about: "SK Hub Systems 계정이란", plus: "SK+ 소개", account: "계정", news: "공지사항", plan: "플랜(SK+)", invites: "초대 현황", privacy: "데이터 다운로드·삭제", logout: "로그아웃" },
   "zh": { title: "SK Hub Systems 账户", login: "登录、创建账户", about: "什么是 SK Hub Systems 账户", plus: "关于 SK+", account: "账户", news: "公告", plan: "方案（SK+）", invites: "邀请状态", privacy: "下载或删除数据", logout: "退出登录" },
-  "zh-tw": { title: "SK Hub Systems 帳戶", login: "登入、建立帳戶", about: "什麼是 SK Hub Systems 帳戶", plus: "關於 SK+", account: "帳戶", news: "公告", plan: "方案（SK+）", invites: "邀請狀態", privacy: "下載或刪除資料", logout: "登出" }
+  "zh-tw": { title: "SK Hub Systems 帳戶", login: "登入、建立帳戶", about: "什麼是 SK Hub Systems 帳戶", plus: "關於 SK+", account: "帳戶", news: "公告", plan: "方案（SK+）", invites: "邀請狀態", privacy: "下載或刪除資料", logout: "登出" },
+  "ru": { title: "Аккаунт SK Hub Systems", login: "Войти или создать аккаунт", about: "Что такое аккаунт SK Hub Systems?", plus: "О SK+", account: "Аккаунт", news: "Новости", plan: "План (SK+)", invites: "Статус приглашений", privacy: "Скачать или удалить данные", logout: "Выйти" }
 };
 function words() {
   let lang = "ja";
   try { lang = localStorage.getItem("selectedLang") || "ja"; } catch (e) { /* 読めなければ日本語 */ }
-  return TEXT[lang] || TEXT[lang === "ko-kp" ? "ko" : "en"];
+  if (typeof lang !== "string") return TEXT.ja;
+  const key = lang.trim().toLowerCase().replace(/_/g, "-");
+  return TEXT[key] || TEXT[key.startsWith("ko") ? "ko" : key.startsWith("ja") ? "ja" : "en"];
 }
 const SK = "https://sk-hub.jp";
 
