@@ -1,12 +1,12 @@
 // SK Hub Systems アカウントを、上のバー（headerv2.js）の「アカウント」にする部品
-//   headerv2.js が読み込む。「アカウント」のリンクと、ホバーで開く下のパネルは headerv2.js のものをそのまま使うので、
-//   ほかのリンク（Sentaroについて など）と、ホバー・開き方・スマホのメニューまで同じ動きになる。ここでは、パネルの中身と、ログインの処理だけを持つ
-//   ・未ログイン: パネルに「ログイン」→ SK Hub のアカウントのポップアップ（「アカウント」を押しても同じ）
-//   ・ログイン中: 丸いアイコンが付き、パネルに「アカウント管理」「ログアウト」
-//   ・認証は https://sk-hub.jp/assets/hub/sk-login.js（SK Hub Systems アカウント）。アプリ側の保存は変わらない
+//   headerv2.js が読み込む。「アカウント」のリンクと、ホバーで開く下のパネルは headerv2.js のものをそのまま使う
+//   ・未ログイン: パネルに「ログイン」→ SK Hub のアカウントのポップアップ
+//   ・ログイン中: 丸いアイコンが付き、パネルに「アカウント管理」「ログアウト」。sk-banner.js もこのときだけ読み込む
+//   ・認証は https://sk-hub.jp/assets/hub/sk-login.js（SK Hub Systems アカウント）
 import { skLogin, skLogout, skOnUser } from "https://sk-hub.jp/assets/hub/sk-login.js";
 
 const ACCOUNT_URL = "https://account.sk-hub.jp/";
+const BANNER_URL = "https://search3958.github.io/frameworks/sk-banner.js";
 const TEXT = {
   "ja": { title: "SK Hub Systems アカウント", login: "ログイン・アカウントを作成", about: "SK Hub Systems アカウントとは", plus: "SK+ について", account: "アカウント", news: "お知らせ", plan: "プラン（SK+）", invites: "招待の状況", privacy: "データのダウンロード・削除", logout: "ログアウト" },
   "en": { title: "SK Hub Systems account", login: "Sign in / create account", about: "What is an SK Hub Systems account?", plus: "About SK+", account: "Account", news: "News", plan: "Plan (SK+)", invites: "Invitation status", privacy: "Download or delete your data", logout: "Sign out" },
@@ -19,13 +19,89 @@ function words() {
   try { lang = localStorage.getItem("selectedLang") || "ja"; } catch (e) { /* 読めなければ日本語 */ }
   return TEXT[lang] || TEXT[lang === "ko-kp" ? "ko" : "en"];
 }
-// SK Hub のサイトの「アカウント」のメニューと同じ並び（SK のサイトの assets/site.js の accountMenu）
 const SK = "https://sk-hub.jp";
 
 const link = document.querySelector("header [data-headerv2-sk-account]");
+let user = null;
+let busy = false;
+let bannerLoaded = false;
+
+// ログイン中だけ sk-banner.js を読み込む（一度だけ）
+function loadBanner() {
+  if (bannerLoaded) return;
+  bannerLoaded = true;
+  import(BANNER_URL).catch(() => { bannerLoaded = false; });
+}
+
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+async function login() {
+  if (busy) return;
+  busy = true;
+  try { await skLogin(); } catch (e) { if (e && e.code !== "sk/rp-cancelled") alert(e.message || "ログインできませんでした。"); }
+  busy = false;
+}
+
+function avatar(u, name, cls) {
+  let av;
+  if (u.photoURL) { av = el("img", cls); av.src = u.photoURL; av.alt = ""; av.referrerPolicy = "no-referrer"; }
+  else av = el("span", cls, [...name][0].toUpperCase());
+  return av;
+}
+
+// headerv2.js のパネルの中身（タイトル + リンクの並び）
+window.headerv2Account = {
+  render(content) {
+    const w = words();
+    content.append(el("div", "headerv2-menu-title", w.title));
+    if (user) {
+      const name = user.displayName || (user.email ? user.email.split("@")[0] : w.account);
+      const me = el("div", "skb-me");
+      const text = el("div", "skb-me-text");
+      text.append(el("b", "", name));
+      if (user.email) text.append(el("span", "", user.email));
+      me.append(avatar(user, name, "skb-me-av"), text);
+      content.append(me);
+    }
+    const list = el("ul", "headerv2-menu-list");
+    const items = user
+      ? [
+        { label: w.account, href: ACCOUNT_URL },
+        { label: w.news, href: ACCOUNT_URL + "#notices" },
+        { label: w.plan, href: ACCOUNT_URL + "#plan" },
+        { label: w.invites, href: ACCOUNT_URL + "invites/" },
+        { label: w.privacy, href: ACCOUNT_URL + "#privacy" },
+        { label: w.logout, run: () => skLogout() }
+      ]
+      : [
+        { label: w.login, run: login },
+        { label: w.about, href: "https://support.sk-hub.jp/?a=account-about" },
+        { label: w.plus, href: SK + "/plus/" }
+      ];
+    items.forEach((item, index) => {
+      const li = el("li");
+      li.style.setProperty("--headerv2-item-index", String(index));
+      const a = el("a", "headerv2-menu-link", item.label);
+      a.href = item.href || "#";
+      if (item.href) { a.target = "_blank"; a.rel = "noopener"; }
+      if (item.run) a.addEventListener("click", (e) => { e.preventDefault(); item.run(); });
+      li.appendChild(a);
+      list.appendChild(li);
+    });
+    content.append(list);
+  }
+};
+
+function paint() {
+  if (!link) return;
+  link.querySelector(".skb-av")?.remove();
+  if (!user) return;
+  const name = user.displayName || (user.email ? user.email.split("@")[0] : words().account);
+  link.prepend(avatar(user, name, "skb-av"));
+}
+
 if (link) {
   const style = document.createElement("style");
-  // 「アカウント」はほかのリンクと違って href がないので、ポインターだけ合わせる。ログイン中の丸いアイコンは SK Hub のサイトと同じ大きさ
   style.textContent = `
 header > a[data-headerv2-sk-account]{cursor:pointer}
 @media (min-width:681px){header > a[data-headerv2-sk-account]{display:inline-flex;align-items:center;gap:7px}}
@@ -37,76 +113,13 @@ header > a[data-headerv2-sk-account]{cursor:pointer}
 .skb-me-text span{font-size:12px;opacity:.65;word-break:break-all}`;
   document.head.appendChild(style);
 
-  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-  let user = null;
-  let busy = false;
-
-  async function login() {
-    if (busy) return;
-    busy = true;
-    try { await skLogin(); } catch (e) { if (e && e.code !== "sk/rp-cancelled") alert(e.message || "ログインできませんでした。"); }
-    busy = false;
-  }
-
-  // headerv2.js のパネルの中身（タイトル + リンクの並び）。ほかのメニューと同じ作り。SK Hub のサイトの「アカウント」と同じ項目
-  window.headerv2Account = {
-    render(content) {
-      const w = words();
-      const title = el("div", "headerv2-menu-title", w.title);
-      content.append(title);
-      if (user) {
-        const name = user.displayName || (user.email ? user.email.split("@")[0] : w.account);
-        const me = el("div", "skb-me");
-        me.append(avatar(user, name, "skb-me-av"), el("div", "skb-me-text"));
-        me.lastChild.append(el("b", "", name));
-        if (user.email) me.lastChild.append(el("span", "", user.email));
-        content.append(me);
-      }
-      const list = el("ul", "headerv2-menu-list");
-      const items = user
-        ? [
-          { label: w.account, href: ACCOUNT_URL },
-          { label: w.news, href: ACCOUNT_URL + "#notices" },
-          { label: w.plan, href: ACCOUNT_URL + "#plan" },
-          { label: w.invites, href: ACCOUNT_URL + "invites/" },
-          { label: w.privacy, href: ACCOUNT_URL + "#privacy" },
-          { label: w.logout, run: () => skLogout() }
-        ]
-        : [
-          { label: w.login, run: login },
-          { label: w.about, href: "https://support.sk-hub.jp/?a=account-about" },
-          { label: w.plus, href: SK + "/plus/" }
-        ];
-      items.forEach((item, index) => {
-        const li = el("li");
-        li.style.setProperty("--headerv2-item-index", String(index));
-        const a = el("a", "headerv2-menu-link", item.label);
-        a.href = item.href || "#";
-        if (item.href) { a.target = "_blank"; a.rel = "noopener"; }
-        if (item.run) a.addEventListener("click", (e) => { e.preventDefault(); item.run(); });
-        li.appendChild(a);
-        list.appendChild(li);
-      });
-      content.append(list);
-    }
-  };
-
-  function avatar(u, name, cls) {
-    let av;
-    if (u.photoURL) { av = el("img", cls); av.src = u.photoURL; av.alt = ""; av.referrerPolicy = "no-referrer"; }
-    else av = el("span", cls, [...name][0].toUpperCase());
-    return av;
-  }
-
-  function paint() {
-    link.querySelector(".skb-av")?.remove();
-    if (!user) return;
-    const name = user.displayName || (user.email ? user.email.split("@")[0] : words().account);
-    const av = avatar(user, name, "skb-av");
-    link.prepend(av);
-  }
-
   // 「アカウント」を押したとき: 未ログインならログイン（ログイン中は、ホバーで開くパネルを使う）
   link.addEventListener("click", (e) => { e.preventDefault(); if (!user) login(); });
-  skOnUser((u) => { user = u; paint(); });
 }
+
+// ログイン状態の購読はリンクの有無に関係なく行う
+skOnUser((u) => {
+  user = u;
+  paint();
+  if (u) loadBanner();
+});

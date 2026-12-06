@@ -200,7 +200,7 @@ console.error(`[${NS}] document.body not found.`);return;}if(!injectStyle()){
 console.error(`[${NS}] style injection failed.`);return;}const headerElement = insertHeader();if(!headerElement){
 console.error(`[${NS}] header insertion failed.`);return;}const footerElement = insertFooter();if(!footerElement){
 console.error(`[${NS}] footer insertion failed.`);}applyStaticTranslations(headerElement,footerElement);const menuParts = createMenu();if(!menuParts){
-console.error(`[${NS}] menu creation failed.`);return;}setupNavigation(headerElement,menuParts);import("https://search3958.github.io/frameworks/sk-banner.js").catch(()=>{});}if(document.readyState === "loading"){
+console.error(`[${NS}] menu creation failed.`);return;}setupNavigation(headerElement,menuParts);}if(document.readyState === "loading"){
 document.addEventListener("DOMContentLoaded",init,{once: true});}else{
 init();}})();/* HEADERV2_EDITOR_THEME_RUNTIME */
 ;(()=>{
