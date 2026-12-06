@@ -10,6 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap">
+  <!-- 上のバーは SK Hub Systems のヘッダー（このページは SK Hub のもの。Search3958 のバーは出さない） -->
+  <link rel="stylesheet" href="sk-hub-header.css">
   <link rel="stylesheet" href="account-service.css">
   <link rel="stylesheet" href="m3color.css">
 
@@ -65,6 +67,23 @@
   </script>
 </head>
 <body>
+  <!-- ページの上のバー（SK Hub Systems のヘッダー。見た目・動きは sk-hub.jp と同じで、行き先は sk-hub.jp の絶対 URL） -->
+  <header class="site-header">
+    <a class="hd-logo" href="https://sk-hub.jp/" aria-label="ホーム">
+      <span class="hd-logo-image" aria-hidden="true"><img src="https://sk-hub.jp/assets/logo.svg" alt="" width="26" height="26"></span>
+      <span class="hd-logo-back" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M19 12H5M5 12L11 6M5 12L11 18" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </a>
+    <a class="hd-item" href="https://sk-hub.jp/about/" data-menu="sk">SK</a>
+    <a class="hd-item" href="https://sk-hub.jp/products/" data-menu="products">プロダクト</a>
+    <a class="hd-item hd-plus" href="https://sk-hub.jp/plus/">SK+</a>
+    <a class="hd-item" href="https://support.sk-hub.jp/" data-menu="support" data-no-navigation="true">サポートと情報</a>
+    <a class="hd-item hd-account" href="https://account.sk-hub.jp/">アカウント</a>
+    <a class="hd-item hd-lang" href="https://sk-hub.jp/lang/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg><span class="hd-lang-label">言語</span></a>
+    <button class="hd-menu-btn" type="button" aria-expanded="false" aria-controls="hd-menu" aria-label="メニュー"><span></span><span></span></button>
+  </header>
+  <div class="hd-menu" id="hd-menu"><div class="hd-menu-inner"><div class="hd-menu-content"></div></div></div>
+  <div class="hd-backdrop" id="hd-backdrop"></div>
+
   <!-- SK Hub Systems から開いたとき以外に出す案内 -->
   <main id="sk-gate">
     <section class="sk-gate-card">
@@ -307,6 +326,6 @@
   </md-dialog>
 
   <script src="https://search3958.github.io/check.js?check=none"></script>
-  <script src="https://search3958.github.io/frameworks/headerv2.js"></script>
+  <script src="sk-hub-header.js"></script>
 </body>
 </html>
