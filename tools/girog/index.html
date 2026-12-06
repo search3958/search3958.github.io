@@ -16,8 +16,7 @@
 <!-- 既存のM3カラーテーマ -->
 <link rel="stylesheet" href="../m3color.css">
 
-<!-- 0F8 アカウントクライアント -->
-<script src="https://search3958.github.io/frameworks/client-service.js"></script>
+<script src="https://sk-hub.jp/assets/hub/account-button.js" defer></script>
 <script type="importmap">
     {
       "imports": {
@@ -235,12 +234,7 @@
     <div class="right-actions">
       <md-filled-tonal-icon-button id="trashOpenBtn" aria-label="ゴミ箱"><md-icon>delete</md-icon></md-filled-tonal-icon-button>
 
-      <!-- 未ログイン -->
-      <md-filled-tonal-button id="loginBtn" hidden>
-        <md-icon slot="icon">login</md-icon>ログイン
-      </md-filled-tonal-button>
-
-      <!-- ログイン中 -->
+      <!-- ログイン中だけ -->
       <div id="loggedArea" class="logged-area" hidden>
         <div class="anchor-wrap">
           <md-filled-tonal-icon-button id="syncBtn" aria-label="同期"><md-icon>sync</md-icon></md-filled-tonal-icon-button>
@@ -257,21 +251,10 @@
         </div>
       <md-filled-button id="addBtn">新規記録メモ</md-filled-button>
 
-        <div class="anchor-wrap">
-          <button class="avatar" id="accountBtn" aria-label="アカウント"></button>
-          <md-menu id="accMenu" anchor="accountBtn" positioning="popover">
-            <md-menu-item disabled id="accName"><div slot="headline"></div></md-menu-item>
-            <md-menu-item href="https://search3958.github.io/accounts/index.html" target="_blank" id="accManage">
-              <div slot="headline">アカウント管理</div>
-              <md-icon slot="start">manage_accounts</md-icon>
-            </md-menu-item>
-            <md-menu-item id="accLogout">
-              <div slot="headline">ログアウト</div>
-              <md-icon slot="start">logout</md-icon>
-            </md-menu-item>
-          </md-menu>
-        </div>
       </div>
+
+      <!-- SK Hub Systems アカウントのカード（MALU・Nagi などと共通。ログインも、ここから） -->
+      <sk-account-button id="skAccount" app="girog" base="https://sk-hub.jp" migrate></sk-account-button>
 
     </div>
   </header>
@@ -363,7 +346,17 @@
 (() => {
   "use strict";
 
-  const OF8 = window.OF8Account;
+  // SK Hub Systems アカウント（アプリは "girog"。ログインのときに、このアプリとの連携の確認が出る）。必要になったときに読み込む
+  const skStore = import("https://sk-hub.jp/assets/hub/sk-store.js").then(m => m.skStore("girog"));
+  const viaSk = name => async (...args) => { const store = await skStore; return store[name](...args); };
+  const OF8 = {
+    login: viaSk("login"), logout: viaSk("logout"), isLoggedIn: viaSk("isLoggedIn"),
+    sync: viaSk("sync"), setItem: viaSk("setItem"), removeItem: viaSk("removeItem"),
+    async accountInfo() {
+      const i = await (await skStore).accountInfo();
+      return { account: i ? { id: i.id, name: i.name || i.email, photoURL: i.photoURL } : null };
+    }
+  };
   const STORAGE_KEY = "notes";
   // クラウド上の階層（ノード）。同じアカウント内の他アプリのデータと混ざらないようにする
   const NOTE_PREFIX = "record-memo/v1/notes/";
@@ -511,35 +504,36 @@
   // ログアウト時：ログインボタン / ログイン時：アカウントアイコン（排他的に切り替え）
   function renderAuth() {
     const u = view.user;
-    $("loginBtn").hidden = !!u;
     $("loggedArea").hidden = !u;
-    if (!u) return;
-    const btn = $("accountBtn");
-    if (u.icon) {
-      btn.innerHTML = `<img alt="" src="data:${esc(u.iconMimeType || "image/png")};base64,${esc(u.icon)}">`;
-    } else {
-      btn.textContent = (u.name || u.id || "?").slice(0, 1);
-    }
-    $("accName").querySelector("[slot=headline]").textContent = u.name || u.id;
+    const name = u ? (u.name || u.id || "") : "";
+    $("skAccount").account = u ? { name, email: u.email || "", photo: u.photoURL || "", letter: (name || "?").slice(0, 1).toUpperCase(), services: ["girog"] } : null;
   }
 
-  $("loginBtn").onclick = async () => {
+  $("skAccount").addEventListener("sk-account-login", async () => {
     try {
       if (!OF8 || typeof OF8.login !== "function") throw new Error("アカウントサービスを読み込めませんでした。");
       await withBusy(() => OF8.login());
       await refreshAuth();
     } catch (e) {
       console.error("[記録メモ] ログインに失敗しました。", e);
-      await msg("ログインできませんでした", e.message);
+      if (e && e.code !== "sk/rp-cancelled") await msg("ログインできませんでした", e.message);
     }
-  };
-  $("accountBtn").onclick = () => { $("accMenu").open = !$("accMenu").open; };
+  });
+  // 0F8 に保存したメモを、SK Hub Systems アカウントへ移す（一度きり。移したメモは、同期のダウンロードで取り込む）
+  $("skAccount").addEventListener("sk-account-migrate", async () => {
+    let r = null;
+    await guard(async () => {
+      const { migrateFrom0F8 } = await import("https://sk-hub.jp/assets/hub/sk-migrate-0f8.js");
+      r = await migrateFrom0F8("girog", { filter: (key) => key.startsWith("record-memo/") });
+    });
+    if (r) await msg("0F8 のデータを移しました", `${r.copied} 件を移しました（すでにあった ${r.existed} 件、移せなかった ${r.skipped} 件）。同期の「ダウンロード」で、移したメモを取り込めます。`);
+  });
   $("syncBtn").onclick = () => { $("syncMenu").open = !$("syncMenu").open; };
-  $("accLogout").onclick = () => guard(async () => {
+  $("skAccount").addEventListener("sk-account-logout", () => guard(async () => {
     if (!OF8 || typeof OF8.logout !== "function") throw new Error("アカウントサービスを読み込めませんでした。");
     await OF8.logout();
     await refreshAuth();
-  });
+  }));
 
   // ================= 同期：アップロード（強制上書き） =================
   async function uploadAll() {
