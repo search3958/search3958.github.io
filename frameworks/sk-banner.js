@@ -1,7 +1,6 @@
 // SK Hub Systems アカウントを、上のバー（headerv2.js）の「アカウント」にする部品
-//   headerv2.js が読み込む。「アカウント」のリンクと、ホバーで開く下のパネルは headerv2.js のものをそのまま使う
-//   ・未ログイン: パネルに「ログイン」→ SK Hub のアカウントのポップアップ
-//   ・ログイン中: 丸いアイコンが付き、パネルに「アカウント管理」「ログアウト」。sk-banner.js もこのときだけ読み込む
+//   ・未ログイン: 「アカウント」は表示しない（ヘッダーにもスマホのメニューにも出ない）
+//   ・ログイン中: 「アカウント」を表示し、丸いアイコンを付ける。パネルに「アカウント管理」「ログアウト」。sk-banner.js もこのときだけ読み込む
 //   ・認証は https://sk-hub.jp/assets/hub/sk-login.js（SK Hub Systems アカウント）
 import { skLogin, skLogout, skOnUser } from "https://sk-hub.jp/assets/hub/sk-login.js";
 
@@ -95,6 +94,7 @@ window.headerv2Account = {
 function paint() {
   if (!link) return;
   link.querySelector(".skb-av")?.remove();
+  link.classList.toggle("is-on", !!user);
   if (!user) return;
   const name = user.displayName || (user.email ? user.email.split("@")[0] : words().account);
   link.prepend(avatar(user, name, "skb-av"));
@@ -102,9 +102,11 @@ function paint() {
 
 if (link) {
   const style = document.createElement("style");
+  // 未ログイン（is-on なし）のときは、デスクトップでも表示しない
   style.textContent = `
-header > a[data-headerv2-sk-account]{cursor:pointer}
-@media (min-width:681px){header > a[data-headerv2-sk-account]{display:inline-flex;align-items:center;gap:7px}}
+header > a[data-headerv2-sk-account]:not(.is-on){display:none!important}
+header > a[data-headerv2-sk-account].is-on{cursor:pointer}
+@media (min-width:681px){header > a[data-headerv2-sk-account].is-on{display:inline-flex;align-items:center;gap:7px}}
 .skb-av{width:22px;height:22px;border-radius:50%;object-fit:cover;background:#3e82ff;color:#fff;display:inline-grid;place-items:center;font-weight:700;font-size:11.5px;overflow:hidden;margin:-4px 0}
 .skb-me{display:flex;align-items:center;gap:12px;margin:0 0 12px}
 .skb-me-av{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#3e82ff;color:#fff;display:inline-grid;place-items:center;font-weight:700;font-size:17px;overflow:hidden;flex:none}
@@ -113,7 +115,7 @@ header > a[data-headerv2-sk-account]{cursor:pointer}
 .skb-me-text span{font-size:12px;opacity:.65;word-break:break-all}`;
   document.head.appendChild(style);
 
-  // 「アカウント」を押したとき: 未ログインならログイン（ログイン中は、ホバーで開くパネルを使う）
+  // ログイン中の「アカウント」を押したら、ホバーで開くパネルを使う。未ログインなら何もしない（ログインはパネルの中から）
   link.addEventListener("click", (e) => { e.preventDefault(); if (!user) login(); });
 }
 
