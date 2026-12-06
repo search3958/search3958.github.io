@@ -11,24 +11,24 @@
   --theme-white: #ffffff;
   --theme-black: #000000;
 
-  --theme-text: #202124;
-  --theme-text-secondary: #5f6368;
+  --theme-text: #0d1014;
+  --theme-text-secondary: #5a6371;
   --theme-text-tertiary: #80868b;
   --theme-text-disabled: #9aa0a6;
 
-  --theme-primary: #1a73e8;
-  --theme-primary-hover: #1669d8;
-  --theme-primary-pressed: #1557b0;
-  --theme-primary-soft: #f8fbff;
+  --theme-primary: #2563eb;
+  --theme-primary-hover: #1a56db;
+  --theme-primary-pressed: #1648b8;
+  --theme-primary-soft: #eff4ff;
 
-  --theme-border: #dadce0;
+  --theme-border: #e1e4e9;
   --theme-border-subtle: #e3e5e7;
   --theme-border-divider: #eceff1;
   --theme-border-hover: #c7c7c7;
 
-  --theme-surface: #f8f8f9;
+  --theme-surface: #f5f6f8;
   --theme-surface-page: #ffffff;
-  --theme-surface-muted: #f8fbff;
+  --theme-surface-muted: #eff4ff;
 
   /* Status palette */
   --theme-success: #188038;
