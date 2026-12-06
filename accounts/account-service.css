@@ -1,281 +1,511 @@
+/*
+ * SK Hub ID（accounts/）の見た目。
+ * SK Hub Systems のアカウントページ（assets/site.css の .acct）とそろえる:
+ * 白い面・#f5f6f7 のカード・#2563eb のアクセント・丸いボタン・Inter / Noto Sans JP。
+ * 色はトークン（下の :root）で決め、ダークモードでは値だけを入れ替える。
+ */
+
 :root {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color-scheme: light dark;
+  --skid-font: Inter, "Noto Sans JP", "Noto Sans CJK JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --skid-bg: #ffffff;
+  --skid-card: #ffffff;
+  --skid-ink: #1d1d1f;
+  --skid-muted: #6e6e73;
+  --skid-tile: #f5f5f7;
+  --skid-tile-hover: #ebebef;
+  --skid-line: #d2d2d7;
+  --skid-line-soft: #e8e8ed;
+  --skid-blue: #2563eb;
+  --skid-blue-hover: #1a56db;
+  --skid-blue-soft: #eff4ff;
+  --skid-blue-ink: #1a56db;
+  --skid-danger: #d70015;
+  --skid-danger-soft: #fff1f1;
+  --skid-success: #187a3c;
+  --skid-bar-bg: rgba(255, 255, 255, .82);
+
+  /* Material Web（md-* の部品）に、同じ色・字体を使わせる */
+  --md-ref-typeface-brand: var(--skid-font);
+  --md-ref-typeface-plain: var(--skid-font);
+  --md-sys-color-primary: var(--skid-blue);
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-surface: var(--skid-card);
+  --md-sys-color-on-surface: var(--skid-ink);
+  --md-sys-color-on-surface-variant: var(--skid-muted);
+  --md-sys-color-outline: var(--skid-line);
+
+  font-family: var(--skid-font);
+  color-scheme: light;
 }
 
-* {
-  box-sizing: border-box;
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --skid-bg: #0b0e13;
+    --skid-card: #151a21;
+    --skid-ink: #e8ecf1;
+    --skid-muted: #9aa4b2;
+    --skid-tile: #1d232c;
+    --skid-tile-hover: #262d38;
+    --skid-line: #2a313b;
+    --skid-line-soft: #232932;
+    --skid-blue: #3b82f6;
+    --skid-blue-hover: #60a5fa;
+    --skid-blue-soft: #16233a;
+    --skid-blue-ink: #7aa7ff;
+    --skid-danger: #ff6961;
+    --skid-danger-soft: #2f1414;
+    --skid-success: #6ee7a0;
+    --skid-bar-bg: rgba(11, 14, 19, .8);
+    --md-sys-color-primary: var(--skid-blue);
+    --md-sys-color-surface: var(--skid-card);
+    --md-sys-color-on-surface: var(--skid-ink);
+    --md-sys-color-on-surface-variant: var(--skid-muted);
+    --md-sys-color-outline: var(--skid-line);
+    color-scheme: dark;
+  }
 }
 
-html {
-  min-height: 100%;
+:root[data-theme="dark"] {
+  --skid-bg: #0b0e13;
+  --skid-card: #151a21;
+  --skid-ink: #e8ecf1;
+  --skid-muted: #9aa4b2;
+  --skid-tile: #1d232c;
+  --skid-tile-hover: #262d38;
+  --skid-line: #2a313b;
+  --skid-line-soft: #232932;
+  --skid-blue: #3b82f6;
+  --skid-blue-hover: #60a5fa;
+  --skid-blue-soft: #16233a;
+  --skid-blue-ink: #7aa7ff;
+  --skid-danger: #ff6961;
+  --skid-danger-soft: #2f1414;
+  --skid-success: #6ee7a0;
+  --skid-bar-bg: rgba(11, 14, 19, .8);
+  --md-sys-color-primary: var(--skid-blue);
+  --md-sys-color-surface: var(--skid-card);
+  --md-sys-color-on-surface: var(--skid-ink);
+  --md-sys-color-on-surface-variant: var(--skid-muted);
+  --md-sys-color-outline: var(--skid-line);
+  color-scheme: dark;
 }
-a{ color:#000;text-decoration: none;
-}
+
+* { box-sizing: border-box; }
+html { min-height: 100%; -webkit-text-size-adjust: 100%; }
 body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
-  padding-top:64px;
+  padding-top: 52px; /* headerv2 の固定ヘッダーの高さ */
+  background: var(--skid-bg);
+  color: var(--skid-ink);
+  font-family: var(--skid-font);
+  font-size: 16px;
+  line-height: 1.75;
+  overflow-x: hidden;
 }
-footer {
-    padding: 48px 0px;
-    padding-top: 15px;
-    text-align: center;
-    font-size: 20px;
-}
-button,
-input,
-textarea,
-select {
-  font: inherit;
-}
+button, input, textarea, select { font: inherit; }
+p { margin: 0; }
+a { color: var(--skid-blue-ink); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--skid-blue); outline-offset: 2px; border-radius: 6px; }
 
-.account-page {
-  width: min(100%, 1120px);
+.account-hidden { display: none !important; }
+
+/* ---------- 上のバー（SK Hub Systems の .acct-localnav と同じ形） ---------- */
+.skid-bar {
+  position: sticky;
+  top: 52px;
+  z-index: 50;
+  background: var(--skid-bar-bg);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--skid-line-soft);
+}
+.skid-bar-inner {
+  width: min(100%, 900px);
   margin: 0 auto;
-  padding: 20px 24px 56px;
-}
-
-.account-hidden {
-  display: none !important;
-}
-
-.account-header {
-  padding: 4px 0 24px;
-}
-
-.account-brand-row {
+  padding: 0 24px;
+  min-height: 56px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 56px;
   gap: 16px;
 }
-
-.account-header-actions {
-  display: flex;
+.skid-bar-brand {
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 10px;
+  color: var(--skid-ink);
+  text-decoration: none;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+.skid-bar-brand:hover { opacity: .75; }
+.skid-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--skid-ink);
+  cursor: pointer;
+  transition: background .15s ease;
+}
+.skid-icon-btn:hover { background: var(--skid-tile); }
+.skid-icon-btn:disabled { opacity: .4; cursor: default; }
+.skid-icon-btn svg { width: 20px; height: 20px; }
+/* ログイン前は更新ボタンを出さない（ダッシュボードが出ているときだけ） */
+body:not(:has(#dashboard-card:not(.account-hidden))) #refresh-dashboard { display: none; }
+
+.skid-page {
+  min-height: calc(100vh - 52px);
+  padding-bottom: 96px;
+  background: var(--skid-bg);
 }
 
-.account-page-heading {
-  display: grid;
-  gap: 8px;
-  margin-bottom: 24px;
-}
-
-.account-page-heading h1,
-.account-page-heading p,
-.dashboard-group-heading h2,
-.dashboard-group-heading p,
-.usage-domain-heading h3,
-.dialog-content p {
-  margin: 0;
-}
-
-.account-login-section {
-  max-width: 760px;
-  margin: 12vh auto 0;
+/* ---------- ログイン前（中央） ---------- */
+.skid-center {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 88px 24px 24px;
   text-align: center;
-  display: grid;
-  justify-items: center;
-  gap: 16px;
 }
-
-.account-status {
-  min-height: 1.5em;
-  margin: 8px 0 0;
-  white-space: pre-wrap;
-}
-
-.dashboard-section {
-  display: grid;
-  gap: 28px;
-}
-
-.dashboard-hero {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 24px;
-  padding: 16px 0 4px;
-}
-
-.dashboard-avatar-wrap {
-  position: relative;
-  width: 64px;
-  height: 64px;
-  flex: 0 0 auto;
-}
-p {
-    margin: 0px;
-}
-.dashboard-avatar,
-.dashboard-avatar-fallback {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-}
-
-.dashboard-avatar {
+.skid-center-logo {
   display: block;
-  object-fit: cover;    position: absolute;
-    top: 0;
+  margin: 0 auto 22px;
+}
+.skid-eyebrow {
+  margin: 0;
+  color: var(--skid-muted);
+  font-size: 15px;
+  font-weight: 700;
+}
+.skid-title {
+  margin: 6px 0 0;
+  font-size: clamp(40px, 7vw, 58px);
+  font-weight: 800;
+  letter-spacing: -.02em;
+  line-height: 1.1;
+}
+.skid-lead {
+  max-width: 520px;
+  margin: 16px auto 0;
+  color: var(--skid-muted);
+  font-size: 16px;
+  line-height: 1.7;
+}
+.skid-lead--note { font-size: 14px; margin-top: 10px; }
+.skid-center-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+.skid-small {
+  margin: 40px auto 0;
+  max-width: 440px;
+  color: var(--skid-muted);
+  font-size: 12.5px;
+  line-height: 1.7;
 }
 
-.dashboard-avatar-fallback {
+/* ---------- ログイン後 ---------- */
+.skid-dash {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.skid-hero {
+  padding: 56px 0 8px;
+  text-align: center;
+}
+.skid-avatar-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+.skid-avatar {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.skid-avatar--letter {
   display: grid;
   place-items: center;
+  background: var(--skid-blue);
+  color: #fff;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1;
 }
-
-.dashboard-hero-copy {
-  min-width: 0;
-  display: grid;
-  gap: 4px;
-}
-
-.dashboard-greeting,
-.dashboard-name,
-.account-note {
+.skid-greeting {
   margin: 0;
-}
-
-.account-note {
+  font-size: clamp(26px, 4.2vw, 38px);
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1.25;
   overflow-wrap: anywhere;
 }
+.skid-id {
+  margin-top: 8px;
+  color: var(--skid-muted);
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.skid-dash .skid-lead--note { margin-top: 12px; }
+.skid-dash .skid-status { margin-top: 12px; }
 
-.dashboard-group {
-  display: grid;
-  gap: 14px;
+.skid-group {
+  margin-top: 44px;
+}
+.skid-group-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+.skid-group-lead {
+  margin: 4px 0 14px;
+  color: var(--skid-muted);
+  font-size: 14px;
+  line-height: 1.6;
 }
 
-.dashboard-group-heading {
-  display: grid;
-  gap: 4px;
-  padding-inline: 4px;
-}
-
-.dashboard-list {
-  width: 100%;
+.skid-card {
   overflow: hidden;
-  border-radius: 24px;
-  padding:0px;
+  border-radius: 22px;
+  background: var(--skid-card);
+  box-shadow: inset 0 0 0 1px var(--skid-line);
 }
-
-.dashboard-list md-list-item {
-  min-height: 72px;
+.skid-row {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  border-top: 1px solid var(--skid-line-soft);
 }
-
-.dashboard-list md-list-item [slot="supporting-text"] {
+.skid-row:first-child { border-top: 0; }
+.skid-row-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  color: var(--skid-muted);
+}
+.skid-row-icon svg { width: 22px; height: 22px; }
+.skid-row-icon--danger { color: var(--skid-danger); }
+.skid-row-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.skid-row-title {
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+}
+.skid-row-sub {
+  color: var(--skid-muted);
+  font-size: 13px;
+  line-height: 1.6;
   overflow-wrap: anywhere;
 }
-
-.dashboard-item-actions {
+.skid-row-actions {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
   gap: 8px;
   flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
-.usage-progress-area {
-  display: grid;
-  gap: 10px;
-  padding: 4px;
+/* ---------- ボタン（SK Hub Systems の .acct-pill） ---------- */
+.skid-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--skid-tile);
+  color: var(--skid-ink);
+  font-family: var(--skid-font);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, opacity .15s ease;
 }
+.skid-pill:hover { background: var(--skid-tile-hover); }
+.skid-pill:disabled { opacity: .4; cursor: default; }
+.skid-pill:disabled:hover { background: var(--skid-tile); }
+.skid-pill--large {
+  min-height: 50px;
+  padding: 0 30px;
+  font-size: 16px;
+}
+.skid-pill--primary { background: var(--skid-blue); color: #fff; }
+.skid-pill--primary:hover { background: var(--skid-blue-hover); }
+.skid-pill--primary:disabled:hover { background: var(--skid-blue); }
+.skid-pill--soft { background: var(--skid-blue-soft); color: var(--skid-blue-ink); }
+.skid-pill--soft:hover { background: color-mix(in srgb, var(--skid-blue-soft) 82%, var(--skid-ink)); }
+.skid-pill--outline { background: transparent; box-shadow: inset 0 0 0 1px var(--skid-line); }
+.skid-pill--outline:hover { background: var(--skid-tile); }
+.skid-pill--ghost { background: transparent; color: var(--skid-muted); }
+.skid-pill--ghost:hover { background: var(--skid-tile); color: var(--skid-ink); }
+.skid-pill--danger { background: var(--skid-danger-soft); color: var(--skid-danger); }
+.skid-pill--danger:hover { background: color-mix(in srgb, var(--skid-danger-soft) 80%, var(--skid-danger)); }
 
-.usage-progress-heading,
-.usage-domain-heading {
+/* ---------- 状態の文字 ---------- */
+.skid-status {
+  min-height: 1.5em;
+  margin: 10px 0 0;
+  color: var(--skid-muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+.skid-status[data-kind="success"] { color: var(--skid-success); }
+.skid-status[data-kind="error"] { color: var(--skid-danger); }
+
+/* ---------- 使用量（いまは非表示のところ） ---------- */
+.skid-usage { margin-top: 20px; }
+.skid-usage-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  margin-bottom: 10px;
+  color: var(--skid-muted);
+  font-size: 13.5px;
+  font-weight: 600;
 }
-
-.usage-domain-area {
+.skid-usage-title { margin: 0; color: var(--skid-ink); font-size: 15px; font-weight: 700; }
+.skid-domain-list {
+  --md-list-container-color: transparent;
   display: grid;
-  gap: 12px;
-  padding-top: 4px;
+  gap: 2px;
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 1px var(--skid-line);
+  overflow: hidden;
+}
+.skid-domain-list md-list-item {
+  --md-list-item-label-text-font: var(--skid-font);
+  --md-list-item-supporting-text-font: var(--skid-font);
+  min-height: 64px;
+  padding: 6px 16px;
 }
 
-.dashboard-domain-list md-list-item {
-  min-height: 76px;
-}
-
-.dashboard-domain-list md-list-item [slot="end"] {
-  margin-inline-start: 12px;
-}
-
-.dialog-headline {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.dialog-content {
-  width: min(100%, 720px);
-  margin: 0 auto;
-  display: grid;
-  align-content: start;
-  gap: 22px;
-}
-
-.dialog-content md-outlined-text-field {
+/* ---------- Material Web の部品を SK Hub Systems の色・形に ---------- */
+md-linear-progress {
+  --md-linear-progress-active-indicator-color: var(--skid-blue);
+  --md-linear-progress-track-color: var(--skid-line);
+  --md-linear-progress-track-height: 5px;
+  --md-linear-progress-active-indicator-height: 5px;
+  border-radius: 999px;
   width: 100%;
 }
 
-.dialog-actions {
+md-outlined-text-field {
+  width: 100%;
+  --md-outlined-text-field-container-shape: 14px;
+  --md-outlined-text-field-container-color: var(--skid-tile);
+  --md-outlined-text-field-label-text-color: var(--skid-muted);
+  --md-outlined-text-field-input-text-color: var(--skid-ink);
+  --md-outlined-text-field-supporting-text-color: var(--skid-muted);
+  --md-outlined-text-field-outline-color: var(--skid-line);
+  --md-outlined-text-field-hover-outline-color: var(--skid-muted);
+  --md-outlined-text-field-focus-outline-color: var(--skid-blue);
+  --md-outlined-text-field-error-outline-color: var(--skid-danger);
+  --md-outlined-text-field-outline-width: 1px;
+  --md-outlined-text-field-focus-outline-width: 2px;
+}
+/* md-icon は中の svg を塗りつぶすので、線のアイコン（目・×）は塗らない */
+md-icon svg { fill: none; }
+md-icon-button {
+  --md-icon-button-icon-color: var(--skid-muted);
+  --md-icon-button-hover-state-layer-color: var(--skid-ink);
+  --md-icon-button-pressed-state-layer-color: var(--skid-ink);
+}
+
+/* ダイアログ（.skid-dialog） */
+md-dialog.skid-dialog {
+  --md-dialog-container-color: var(--skid-card);
+  --md-dialog-container-shape: 26px;
+  --md-dialog-headline-color: var(--skid-ink);
+  --md-dialog-supporting-text-color: var(--skid-muted);
+  --md-dialog-headline-headline-font: var(--skid-font);
+  width: min(520px, calc(100vw - 32px));
+  max-width: 520px;
+  max-height: min(86vh, 760px);
+  color: var(--skid-ink);
+  font-family: var(--skid-font);
+}
+.skid-dialog-headline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 24px 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+.skid-dialog-content {
+  display: grid;
+  gap: 18px;
+  padding: 14px 24px 8px;
+}
+.skid-dialog-lead {
+  margin: 0;
+  color: var(--skid-muted);
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+.skid-dialog-actions {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
+  padding: 8px 20px 20px;
 }
 
-.fullscreen-dialog {
-  width: 100vw;
-  height: 100dvh;
-  max-width: 100vw;
-  max-height: 100dvh;
-  margin: 0;
-  --md-dialog-container-shape: 0px;
-}
-
-@media (max-width: 720px) {
-  .account-page {
-    padding: 12px 16px 40px;
+/* ---------- スマートフォン ---------- */
+@media (max-width: 600px) {
+  .skid-bar-inner { padding: 0 16px; }
+  .skid-center { padding: 64px 20px 24px; }
+  .skid-dash { padding: 0 16px; }
+  .skid-hero { padding-top: 40px; }
+  .skid-avatar, .skid-avatar--letter { width: 76px; height: 76px; font-size: 30px; }
+  .skid-group { margin-top: 36px; }
+  .skid-row {
+    grid-template-columns: 26px minmax(0, 1fr);
+    align-items: start;
+    padding: 14px 16px;
   }
-
-  .dashboard-hero {
-    grid-template-columns: 1fr;
-    justify-items: start;
-    gap: 16px;
-  }
-
-  .dashboard-avatar-wrap,
-  .dashboard-avatar,
-  .dashboard-avatar-fallback {
-    width: 80px;
-    height: 80px;
-  }
-
-  .dashboard-item-actions {
-    width: 100%;
+  .skid-row-icon { width: 26px; height: 26px; }
+  .skid-row-icon svg { width: 20px; height: 20px; }
+  .skid-row > .skid-pill,
+  .skid-row-actions {
+    grid-column: 2;
+    justify-self: start;
     justify-content: flex-start;
-    padding: 4px 0 8px;
+    margin-top: 8px;
   }
-
-  .dashboard-list md-list-item {
-    min-height: auto;
-    padding-block: 12px;
-  }
-
-  .usage-domain-heading {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .dialog-actions {
-    width: 100%;
-  }
+  .skid-dialog-headline { padding: 18px 20px 0; }
+  .skid-dialog-content { padding: 12px 20px 8px; }
+  .skid-dialog-actions { padding: 8px 16px 18px; }
 }

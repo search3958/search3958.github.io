@@ -7,7 +7,11 @@
   <title>SK Hub ID</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cdefs%3E%3ClinearGradient id='a' gradientUnits='userSpaceOnUse' x1='22' y1='67' x2='234' y2='67'%3E%3Cstop offset='0' stop-color='%230037b8'/%3E%3Cstop offset='.5' stop-color='%233e82ff'/%3E%3Cstop offset='1' stop-color='%238ccfff'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' gradientUnits='userSpaceOnUse' x1='234' y1='67' x2='128' y2='250'%3E%3Cstop offset='0' stop-color='%230037b8'/%3E%3Cstop offset='.5' stop-color='%233e82ff'/%3E%3Cstop offset='1' stop-color='%238ccfff'/%3E%3C/linearGradient%3E%3ClinearGradient id='c' gradientUnits='userSpaceOnUse' x1='128' y1='250' x2='22' y2='67'%3E%3Cstop offset='0' stop-color='%230037b8'/%3E%3Cstop offset='.5' stop-color='%233e82ff'/%3E%3Cstop offset='1' stop-color='%238ccfff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon fill='url(%23a)' points='22.34 67 128 6 233.66 67 168.7 104.5 128 81 87.3 104.5'/%3E%3Cpolygon fill='url(%23b)' points='233.66 67 233.66 189 128 250 128 175 168.7 151.5 168.7 104.5'/%3E%3Cpolygon fill='url(%23c)' points='128 250 22.34 189 22.34 67 87.3 104.5 87.3 151.5 128 175'/%3E%3C/svg%3E">
 
-  <link rel="stylesheet" href="https://search3958.github.io/frameworks/icons/icons.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap">
+  <!-- 上のバーは SK Hub Systems のヘッダー（このページは SK Hub のもの。Search3958 のバーは出さない） -->
+  <link rel="stylesheet" href="sk-hub-header.css">
   <link rel="stylesheet" href="account-service.css">
   <link rel="stylesheet" href="m3color.css">
 
@@ -21,209 +25,242 @@
   <style>
     /* SK Hub Systems のアカウントのページから開いたとき以外は、中身を出さない（下のスクリプトが sk-blocked を付ける） */
     #sk-gate{display:none}
-    .sk-blocked body > main.account-page,.sk-blocked md-dialog{display:none!important}
-    .sk-blocked #sk-gate{display:flex;min-height:70vh;box-sizing:border-box;padding:76px 24px 24px;align-items:center;justify-content:center;background:#f5f6f8;color:#0d1014;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-    #sk-gate .sk-gate-card{width:100%;max-width:450px;padding:32px 28px;border-radius:28px;background:#fff;box-shadow:0 4px 32px #00000008;text-align:left}
-    #sk-gate h1{margin:12px 0 8px;font-size:24px;font-weight:500;letter-spacing:-.2px}
-    #sk-gate p{margin:0 0 20px;color:#5a6371;font-size:14px;line-height:1.7}
-    #sk-gate a.sk-gate-btn{display:inline-block;padding:11px 22px;border-radius:4px;background:#2563eb;color:#fff;font-size:14px;font-weight:500;text-decoration:none}
+    .sk-blocked body > .skid-page,.sk-blocked body > .skid-bar,.sk-blocked md-dialog{display:none!important}
+    .sk-blocked #sk-gate{display:flex;min-height:calc(100vh - 52px);box-sizing:border-box;padding:96px 24px 48px;align-items:center;justify-content:center;background:#fff;color:#1d1d1f;font-family:Inter,"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI",Meiryo,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    #sk-gate .sk-gate-card{width:100%;max-width:480px;padding:40px 36px 32px;border-radius:28px;background:#fff;box-shadow:inset 0 0 0 1px #d2d2d7;text-align:center}
+    #sk-gate .sk-gate-card > svg{margin:0 auto 18px}
+    #sk-gate h1{margin:6px 0 8px;font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+    #sk-gate p{margin:0 0 24px;color:#6e6e73;font-size:15px;line-height:1.7}
+    #sk-gate a.sk-gate-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 26px;border-radius:999px;background:#2563eb;color:#fff;font-size:15px;font-weight:600;text-decoration:none;transition:background .15s ease}
     #sk-gate a.sk-gate-btn:hover{background:#1a56db}
-    #sk-gate small{display:block;margin-top:22px;padding-top:12px;border-top:1px solid #e1e4e9;color:#5a6371;font-size:12px;line-height:1.7}
+    #sk-gate small{display:block;margin-top:26px;padding-top:16px;border-top:1px solid #e1e4e9;color:#6e6e73;font-size:12.5px;line-height:1.7}
+    @media (prefers-color-scheme: dark){
+      .sk-blocked #sk-gate{background:#0b0e13;color:#e8ecf1}
+      #sk-gate .sk-gate-card{background:#151a21;box-shadow:inset 0 0 0 1px #2a313b}
+      #sk-gate p,#sk-gate small{color:#9aa4b2}
+      #sk-gate small{border-top-color:#2a313b}
+      #sk-gate a.sk-gate-btn{background:#3b82f6}
+    }
   </style>
   <script>
     // このページは、SK Hub Systems のアカウントのページ（「サインインとセキュリティ」の「ID とパスワード」→「セキュリティ」）から開いたときだけ使える。
     // 送り元（リファラ）が SK Hub Systems のサイトか、このタブで一度通ったあと（再読み込み）なら通す。それ以外は SK Hub の案内ページ
     // ※静的なページなので、見え方を絞るだけ。パスワード変更・削除などの操作そのものは、サーバー側（0F8 の API）が、元からこのサイトからしか受け付けない
     (function () {
-      var hosts = ["account.sk-hub.jp", "sk-hub.jp", "kr.sk-hub.jp", "cn.sk-hub.jp", "tw.sk-hub.jp", "eu.sk-hub.jp", "global.sk-hub.jp"];
+      // sk-hub.jp と、その地域ごとのサブドメイン（account. / kr. / cn. / tw. / eu. / global. など）から開いたときを通す
+      function isSkHubHost(host) {
+        return host === "sk-hub.jp" || /(^|\.)sk-hub\.jp$/.test(host);
+      }
       var ok = false;
-      try { var r = new URL(document.referrer); ok = r.protocol === "https:" && hosts.indexOf(r.hostname) >= 0; } catch (e) { /* 送り元なし */ }
+      try { var r = new URL(document.referrer); ok = r.protocol === "https:" && isSkHubHost(r.hostname); } catch (e) { /* 送り元なし */ }
       try { if (ok) sessionStorage.setItem("skIdAccess", "1"); else ok = sessionStorage.getItem("skIdAccess") === "1"; } catch (e) { /* 保存できない */ }
       if (!ok) { document.documentElement.classList.add("sk-blocked"); return; }
-      var s = document.createElement("script");
-      s.type = "module";
-      s.src = "account-dashboard.js";
-      document.head.appendChild(s);
+      // 本文（#refresh-dashboard など）を読み込み終えてから動かす（head の中で足すと、本文より先に動いて初期化に失敗する）
+      var load = function () {
+        var s = document.createElement("script");
+        s.type = "module";
+        s.src = "account-dashboard.js";
+        document.head.appendChild(s);
+      };
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load); else load();
     })();
   </script>
 </head>
 <body>
+  <!-- ページの上のバー（SK Hub Systems のヘッダー。見た目・動きは sk-hub.jp と同じで、行き先は sk-hub.jp の絶対 URL） -->
+  <header class="site-header">
+    <a class="hd-logo" href="https://sk-hub.jp/" aria-label="ホーム">
+      <span class="hd-logo-image" aria-hidden="true"><img src="https://sk-hub.jp/assets/logo.svg" alt="" width="26" height="26"></span>
+      <span class="hd-logo-back" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M19 12H5M5 12L11 6M5 12L11 18" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </a>
+    <a class="hd-item" href="https://sk-hub.jp/about/" data-menu="sk">SK</a>
+    <a class="hd-item" href="https://sk-hub.jp/products/" data-menu="products">プロダクト</a>
+    <a class="hd-item hd-plus" href="https://sk-hub.jp/plus/">SK+</a>
+    <a class="hd-item" href="https://support.sk-hub.jp/" data-menu="support" data-no-navigation="true">サポートと情報</a>
+    <a class="hd-item hd-account" href="https://account.sk-hub.jp/">アカウント</a>
+    <a class="hd-item hd-lang" href="https://sk-hub.jp/lang/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg><span class="hd-lang-label">言語</span></a>
+    <button class="hd-menu-btn" type="button" aria-expanded="false" aria-controls="hd-menu" aria-label="メニュー"><span></span><span></span></button>
+  </header>
+  <div class="hd-menu" id="hd-menu"><div class="hd-menu-inner"><div class="hd-menu-content"></div></div></div>
+  <div class="hd-backdrop" id="hd-backdrop"></div>
+
+  <!-- SK Hub Systems から開いたとき以外に出す案内 -->
   <main id="sk-gate">
     <section class="sk-gate-card">
-      <svg viewBox="0 0 256 256" width="56" height="56" aria-hidden="true" style="flex:none"><defs><linearGradient id="gg-top" gradientUnits="userSpaceOnUse" x1="22.34" y1="67" x2="233.66" y2="67"><stop offset="0" stop-color="#0037b8"/><stop offset=".5" stop-color="#3e82ff"/><stop offset="1" stop-color="#8ccfff"/></linearGradient><linearGradient id="gg-right" gradientUnits="userSpaceOnUse" x1="233.66" y1="67" x2="128" y2="250"><stop offset="0" stop-color="#0037b8"/><stop offset=".5" stop-color="#3e82ff"/><stop offset="1" stop-color="#8ccfff"/></linearGradient><linearGradient id="gg-left" gradientUnits="userSpaceOnUse" x1="128" y1="250" x2="22.34" y2="67"><stop offset="0" stop-color="#0037b8"/><stop offset=".5" stop-color="#3e82ff"/><stop offset="1" stop-color="#8ccfff"/></linearGradient><clipPath id="gg-ring"><path clip-rule="evenodd" d="M 114.14 14 Q 128 6 141.86 14 L 219.8 59 Q 233.66 67 233.66 83 L 233.66 173 Q 233.66 189 219.8 197 L 141.86 242 Q 128 250 114.14 242 L 36.2 197 Q 22.34 189 22.34 173 L 22.34 83 Q 22.34 67 36.2 59 Z M 120.21 85.5 Q 128 81 135.79 85.5 L 160.91 100 Q 168.7 104.5 168.7 113.5 L 168.7 142.5 Q 168.7 151.5 160.91 156 L 135.79 170.5 Q 128 175 120.21 170.5 L 95.09 156 Q 87.3 151.5 87.3 142.5 L 87.3 113.5 Q 87.3 104.5 95.09 100 Z"/></clipPath></defs><g clip-path="url(#gg-ring)"><polygon fill="url(#gg-top)" points="22.34 67 128 6 233.66 67 168.7 104.5 128 81 87.3 104.5"/><polygon fill="url(#gg-right)" points="233.66 67 233.66 189 128 250 128 175 168.7 151.5 168.7 104.5"/><polygon fill="url(#gg-left)" points="128 250 22.34 189 22.34 67 87.3 104.5 87.3 151.5 128 175"/></g></svg>
+      <svg viewBox="0 0 256 256" width="56" height="56" aria-hidden="true"><defs><linearGradient id="gg-top" gradientUnits="userSpaceOnUse" x1="22.34" y1="67" x2="233.66" y2="67"><stop offset="0" stop-color="#0037b8"/><stop offset=".5" stop-color="#3e82ff"/><stop offset="1" stop-color="#8ccfff"/></linearGradient><linearGradient id="gg-right" gradientUnits="userSpaceOnUse" x1="233.66" y1="67" x2="128" y2="250"><stop offset="0" stop-color="#0037b8"/><stop offset=".5" stop-color="#3e82ff"/><stop offset="1" stop-color="#8ccfff"/></linearGradient><linearGradient id="gg-left" gradientUnits="userSpaceOnUse" x1="128" y1="250" x2="22.34" y2="67"><stop offset="0" stop-color="#0037b8"/><stop offset=".5" stop-color="#3e82ff"/><stop offset="1" stop-color="#8ccfff"/></linearGradient><clipPath id="gg-ring"><path clip-rule="evenodd" d="M 114.14 14 Q 128 6 141.86 14 L 219.8 59 Q 233.66 67 233.66 83 L 233.66 173 Q 233.66 189 219.8 197 L 141.86 242 Q 128 250 114.14 242 L 36.2 197 Q 22.34 189 22.34 173 L 22.34 83 Q 22.34 67 36.2 59 Z M 120.21 85.5 Q 128 81 135.79 85.5 L 160.91 100 Q 168.7 104.5 168.7 113.5 L 168.7 142.5 Q 168.7 151.5 160.91 156 L 135.79 170.5 Q 128 175 120.21 170.5 L 95.09 156 Q 87.3 151.5 87.3 142.5 L 87.3 113.5 Q 87.3 104.5 95.09 100 Z"/></clipPath></defs><g clip-path="url(#gg-ring)"><polygon fill="url(#gg-top)" points="22.34 67 128 6 233.66 67 168.7 104.5 128 81 87.3 104.5"/><polygon fill="url(#gg-right)" points="233.66 67 233.66 189 128 250 128 175 168.7 151.5 168.7 104.5"/><polygon fill="url(#gg-left)" points="128 250 22.34 189 22.34 67 87.3 104.5 87.3 151.5 128 175"/></g></svg>
       <h1>SK Hub ID</h1>
       <p>このページは、SK Hub Systems アカウントのページから開いてください。ID とパスワードの管理は、アカウントのページの「サインインとセキュリティ」から行えます。</p>
       <a class="sk-gate-btn" href="https://account.sk-hub.jp/">SK Hub Systems アカウントを開く</a>
       <small>SK Hub ID は、SK Hub Systems にログインするための ID とパスワードです。</small>
     </section>
   </main>
-  <main class="account-page">
-    <header class="account-header">
-      <div class="account-brand-row">
-        <div class="account-brand md-typescale-title-large" style="display:flex;align-items:center;gap:10px"><svg viewBox="0 0 256 256" width="28" height="28" aria-hidden="true" style="flex:none"><defs><linearGradient id="g-top" gradientUnits="userSpaceOnUse" x1="22.34" y1="67" x2="233.66" y2="67"><stop offset="0" stop-color="#0037b8"/><stop offset=".5" stop-color="#3e82ff"/><stop offset="1" stop-color="#8ccfff"/></linearGradient><linearGradient id="g-right" gradientUnits="userSpaceOnUse" x1="233.66" y1="67" x2="128" y2="250"><stop offset="0" stop-color="#0037b8"/><stop offset=".5" stop-color="#3e82ff"/><stop offset="1" stop-color="#8ccfff"/></linearGradient><linearGradient id="g-left" gradientUnits="userSpaceOnUse" x1="128" y1="250" x2="22.34" y2="67"><stop offset="0" stop-color="#0037b8"/><stop offset=".5" stop-color="#3e82ff"/><stop offset="1" stop-color="#8ccfff"/></linearGradient><clipPath id="g-ring"><path clip-rule="evenodd" d="M 114.14 14 Q 128 6 141.86 14 L 219.8 59 Q 233.66 67 233.66 83 L 233.66 173 Q 233.66 189 219.8 197 L 141.86 242 Q 128 250 114.14 242 L 36.2 197 Q 22.34 189 22.34 173 L 22.34 83 Q 22.34 67 36.2 59 Z M 120.21 85.5 Q 128 81 135.79 85.5 L 160.91 100 Q 168.7 104.5 168.7 113.5 L 168.7 142.5 Q 168.7 151.5 160.91 156 L 135.79 170.5 Q 128 175 120.21 170.5 L 95.09 156 Q 87.3 151.5 87.3 142.5 L 87.3 113.5 Q 87.3 104.5 95.09 100 Z"/></clipPath></defs><g clip-path="url(#g-ring)"><polygon fill="url(#g-top)" points="22.34 67 128 6 233.66 67 168.7 104.5 128 81 87.3 104.5"/><polygon fill="url(#g-right)" points="233.66 67 233.66 189 128 250 128 175 168.7 151.5 168.7 104.5"/><polygon fill="url(#g-left)" points="128 250 22.34 189 22.34 67 87.3 104.5 87.3 151.5 128 175"/></g></svg>SK Hub ID</div>
-        <div class="account-header-actions" aria-label="アカウント操作">
-          <md-icon-button id="refresh-dashboard" aria-label="アカウント情報を更新" type="button">
-            <md-icon><span class="icon icon-refresh"></span></md-icon>
-          </md-icon-button>
-        </div>
+
+  <!-- ページの上のバー（SK Hub Systems のアカウントページのローカルナビと同じ形） -->
+  <div class="skid-bar">
+    <div class="skid-bar-inner">
+      <a class="skid-bar-brand" href="https://account.sk-hub.jp/">
+        <svg viewBox="0 0 256 256" width="22" height="22" aria-hidden="true" style="flex:none"><defs><linearGradient id="g-bar-top" gradientUnits="userSpaceOnUse" x1="22.34" y1="67" x2="233.66" y2="67"><stop offset="0" stop-color="#0037b8"/><stop offset=".5" stop-color="#3e82ff"/><stop offset="1" stop-color="#8ccfff"/></linearGradient><linearGradient id="g-bar-right" gradientUnits="userSpaceOnUse" x1="233.66" y1="67" x2="128" y2="250"><stop offset="0" stop-color="#0037b8"/><stop offset=".5" stop-color="#3e82ff"/><stop offset="1" stop-color="#8ccfff"/></linearGradient><linearGradient id="g-bar-left" gradientUnits="userSpaceOnUse" x1="128" y1="250" x2="22.34" y2="67"><stop offset="0" stop-color="#0037b8"/><stop offset=".5" stop-color="#3e82ff"/><stop offset="1" stop-color="#8ccfff"/></linearGradient><clipPath id="g-bar-ring"><path clip-rule="evenodd" d="M 114.14 14 Q 128 6 141.86 14 L 219.8 59 Q 233.66 67 233.66 83 L 233.66 173 Q 233.66 189 219.8 197 L 141.86 242 Q 128 250 114.14 242 L 36.2 197 Q 22.34 189 22.34 173 L 22.34 83 Q 22.34 67 36.2 59 Z M 120.21 85.5 Q 128 81 135.79 85.5 L 160.91 100 Q 168.7 104.5 168.7 113.5 L 168.7 142.5 Q 168.7 151.5 160.91 156 L 135.79 170.5 Q 128 175 120.21 170.5 L 95.09 156 Q 87.3 151.5 87.3 142.5 L 87.3 113.5 Q 87.3 104.5 95.09 100 Z"/></clipPath></defs><g clip-path="url(#g-bar-ring)"><polygon fill="url(#g-bar-top)" points="22.34 67 128 6 233.66 67 168.7 104.5 128 81 87.3 104.5"/><polygon fill="url(#g-bar-right)" points="233.66 67 233.66 189 128 250 128 175 168.7 151.5 168.7 104.5"/><polygon fill="url(#g-bar-left)" points="128 250 22.34 189 22.34 67 87.3 104.5 87.3 151.5 128 175"/></g></svg>
+        <span>SK Hub ID</span>
+      </a>
+      <button id="refresh-dashboard" class="skid-icon-btn" type="button" aria-label="アカウント情報を更新" title="アカウント情報を更新">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="skid-page">
+    <!-- ログイン前: SK Hub Systems のログインと同じ、中央にまとめた画面 -->
+    <main id="login-card" class="skid-center">
+      <svg class="skid-center-logo" viewBox="0 0 256 256" width="72" height="72" aria-hidden="true"><defs><linearGradient id="g-hero-top" gradientUnits="userSpaceOnUse" x1="22.34" y1="67" x2="233.66" y2="67"><stop offset="0" stop-color="#0037b8"/><stop offset=".5" stop-color="#3e82ff"/><stop offset="1" stop-color="#8ccfff"/></linearGradient><linearGradient id="g-hero-right" gradientUnits="userSpaceOnUse" x1="233.66" y1="67" x2="128" y2="250"><stop offset="0" stop-color="#0037b8"/><stop offset=".5" stop-color="#3e82ff"/><stop offset="1" stop-color="#8ccfff"/></linearGradient><linearGradient id="g-hero-left" gradientUnits="userSpaceOnUse" x1="128" y1="250" x2="22.34" y2="67"><stop offset="0" stop-color="#0037b8"/><stop offset=".5" stop-color="#3e82ff"/><stop offset="1" stop-color="#8ccfff"/></linearGradient><clipPath id="g-hero-ring"><path clip-rule="evenodd" d="M 114.14 14 Q 128 6 141.86 14 L 219.8 59 Q 233.66 67 233.66 83 L 233.66 173 Q 233.66 189 219.8 197 L 141.86 242 Q 128 250 114.14 242 L 36.2 197 Q 22.34 189 22.34 173 L 22.34 83 Q 22.34 67 36.2 59 Z M 120.21 85.5 Q 128 81 135.79 85.5 L 160.91 100 Q 168.7 104.5 168.7 113.5 L 168.7 142.5 Q 168.7 151.5 160.91 156 L 135.79 170.5 Q 128 175 120.21 170.5 L 95.09 156 Q 87.3 151.5 87.3 142.5 L 87.3 113.5 Q 87.3 104.5 95.09 100 Z"/></clipPath></defs><g clip-path="url(#g-hero-ring)"><polygon fill="url(#g-hero-top)" points="22.34 67 128 6 233.66 67 168.7 104.5 128 81 87.3 104.5"/><polygon fill="url(#g-hero-right)" points="233.66 67 233.66 189 128 250 128 175 168.7 151.5 168.7 104.5"/><polygon fill="url(#g-hero-left)" points="128 250 22.34 189 22.34 67 87.3 104.5 87.3 151.5 128 175"/></g></svg>
+      <p class="skid-eyebrow">SK Hub Systems アカウント</p>
+      <h1 class="skid-title">SK Hub ID</h1>
+      <p class="skid-lead">SK Hub にログインするための ID とパスワードを管理します。</p>
+      <div class="skid-center-actions">
+        <button id="dashboard-login" class="skid-pill skid-pill--primary skid-pill--large" type="button">ログイン</button>
       </div>
-    </header>
+      <p id="dashboard-login-status" class="skid-status" aria-live="polite"></p>
+      <p class="skid-small">SK Hub ID は、SK Hub Systems にログインするための ID とパスワードです。</p>
+    </main>
 
-    <section id="login-card" class="account-login-section" aria-labelledby="login-title">
-      <div class="account-page-heading">
-        <h1 id="login-title" class="md-typescale-display-small">SK Hub ID</h1>
-        <p class="md-typescale-body-large">SK Hub にログインするための ID とパスワードを管理します。</p>
-      </div>
-      <md-filled-button id="dashboard-login" type="button" has-icon>
-        <md-icon slot="icon"><span class="icon icon-login"></span></md-icon>
-        ログイン
-      </md-filled-button>
-      <p id="dashboard-login-status" class="account-status md-typescale-body-medium" aria-live="polite"></p>
-    </section>
-
-    <section id="dashboard-card" class="dashboard-section account-hidden" aria-labelledby="dashboard-title">
-      <div class="dashboard-hero">
-        <div class="dashboard-avatar-wrap" hidden style="display:none">
-          <div id="account-avatar-fallback" class="dashboard-avatar-fallback md-typescale-headline-medium" aria-hidden="true">0</div>
-          <img id="account-icon" class="dashboard-avatar" alt="アカウントアイコン" hidden>
+    <!-- ログイン後: あいさつと、項目ごとのカード（SK Hub Systems のアカウントページと同じ形） -->
+    <main id="dashboard-card" class="skid-dash account-hidden">
+      <section class="skid-hero">
+        <div class="skid-avatar-wrap">
+          <div id="account-avatar-fallback" class="skid-avatar skid-avatar--letter" aria-hidden="true">0</div>
+          <img id="account-icon" class="skid-avatar" alt="アカウントアイコン" hidden>
         </div>
-        <div class="dashboard-hero-copy">
-          <p>
-            <span id="dashboard-greeting" class="dashboard-name md-typescale-headline-medium">こんにちは</span>
-            <span class="dashboard-name md-typescale-headline-medium">,</span>
-            <span id="dashboard-title" class="dashboard-name md-typescale-headline-medium">アカウント</span>
-          </p>
-          <p id="account-id" class="account-note md-typescale-body-medium"></p>
-        </div>
-      </div>
+        <p class="skid-greeting"><span id="dashboard-greeting">こんにちは</span>、<span id="dashboard-title">アカウント</span><span class="skid-greeting-suffix"> さん</span></p>
+        <p id="account-id" class="skid-id"></p>
+        <p class="skid-lead skid-lead--note">SK Hub にログインするための ID とパスワードです。表示名やアイコンは、<a href="https://account.sk-hub.jp/" target="_blank" rel="noopener">SK Hub Systems アカウントのページ</a>で変えられます。</p>
+        <p id="management-origin-status" class="skid-status" aria-live="polite"></p>
+      </section>
 
-      <p class="account-note md-typescale-body-medium">SK Hub にログインするための ID とパスワードです。表示名やアイコンは、<a href="https://account.sk-hub.jp/" target="_blank" rel="noopener">SK Hub Systems アカウントのページ</a>で変えられます。</p>
-
-      <p id="management-origin-status" class="account-status md-typescale-body-medium" aria-live="polite"></p>
-
-      <section class="dashboard-group" aria-labelledby="customize-title" hidden style="display:none">
-        <div class="dashboard-group-heading">
-          <h2 id="customize-title" class="md-typescale-title-large">カスタマイズ</h2>
-          <p class="md-typescale-body-medium">アカウントの表示内容を変更します。</p>
-        </div>
-
-        <md-list class="dashboard-list">
-          <md-list-item>
-            <md-icon slot="start"><span class="icon icon-person"></span></md-icon>
-            <div slot="headline">名前</div>
-            <div id="account-name-summary" slot="supporting-text">-</div>
-            <md-filled-tonal-button id="open-name-dialog" slot="end" type="button">変更</md-filled-tonal-button>
-          </md-list-item>
-          <md-divider></md-divider>
-          <md-list-item>
-            <md-icon slot="start"><span class="icon icon-image"></span></md-icon>
-            <div slot="headline">アイコン</div>
-            <div id="icon-file-name" slot="supporting-text">64×64px / 13KB以内</div>
-            <div slot="end" class="dashboard-item-actions">
-              <md-outlined-button id="select-icon-button" type="button">画像を選択</md-outlined-button>
-              <md-text-button id="remove-icon" type="button">削除</md-text-button>
+      <!-- カスタマイズ（いまは非表示。0F8 のダッシュボードの機能はそのまま残す） -->
+      <section class="skid-group" aria-labelledby="customize-title" hidden style="display:none">
+        <h2 id="customize-title" class="skid-group-title">カスタマイズ</h2>
+        <p class="skid-group-lead">アカウントの表示内容を変更します。</p>
+        <div class="skid-card">
+          <div class="skid-row">
+            <span class="skid-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+            <div class="skid-row-text">
+              <span class="skid-row-title">名前</span>
+              <span id="account-name-summary" class="skid-row-sub">-</span>
             </div>
-          </md-list-item>
-        </md-list>
+            <button id="open-name-dialog" class="skid-pill skid-pill--soft" type="button">変更</button>
+          </div>
+          <div class="skid-row">
+            <span class="skid-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 18 5.5-5.5 4 4 2.5-2.5L20 18"/></svg></span>
+            <div class="skid-row-text">
+              <span class="skid-row-title">アイコン</span>
+              <span id="icon-file-name" class="skid-row-sub">64×64px / 13KB以内</span>
+            </div>
+            <div class="skid-row-actions">
+              <button id="select-icon-button" class="skid-pill skid-pill--outline" type="button">画像を選択</button>
+              <button id="remove-icon" class="skid-pill skid-pill--ghost" type="button">削除</button>
+            </div>
+          </div>
+        </div>
         <input id="account-icon-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
       </section>
 
-      <section class="dashboard-group" aria-labelledby="storage-title" hidden style="display:none">
-        <div class="dashboard-group-heading">
-          <h2 id="storage-title" class="md-typescale-title-large">保存容量</h2>
-          <p class="md-typescale-body-medium">保存中のデータとアカウント容量を確認します。</p>
+      <!-- 保存容量（いまは非表示） -->
+      <section class="skid-group" aria-labelledby="storage-title" hidden style="display:none">
+        <h2 id="storage-title" class="skid-group-title">保存容量</h2>
+        <p class="skid-group-lead">保存中のデータとアカウント容量を確認します。</p>
+        <div class="skid-card">
+          <div class="skid-row">
+            <span class="skid-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span>
+            <div class="skid-row-text">
+              <span class="skid-row-title">保存データ</span>
+              <span id="usage-total" class="skid-row-sub">-</span>
+            </div>
+          </div>
+          <div class="skid-row">
+            <span class="skid-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 18 5.5-5.5 4 4 2.5-2.5L20 18"/></svg></span>
+            <div class="skid-row-text">
+              <span class="skid-row-title">アイコン</span>
+              <span id="usage-icon" class="skid-row-sub">-</span>
+            </div>
+          </div>
+          <div class="skid-row">
+            <span class="skid-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span>
+            <div class="skid-row-text">
+              <span class="skid-row-title">合計</span>
+              <span id="usage-account-total" class="skid-row-sub">-</span>
+            </div>
+          </div>
         </div>
 
-        <md-list class="dashboard-list">
-          <md-list-item>
-            <md-icon slot="start"><span class="icon icon-data"></span></md-icon>
-            <div slot="headline">保存データ</div>
-            <div id="usage-total" slot="supporting-text">-</div>
-          </md-list-item>
-          <md-divider></md-divider>
-          <md-list-item>
-            <md-icon slot="start"><span class="icon icon-image"></span></md-icon>
-            <div slot="headline">アイコン</div>
-            <div id="usage-icon" slot="supporting-text">-</div>
-          </md-list-item>
-          <md-divider></md-divider>
-          <md-list-item>
-            <md-icon slot="start"><span class="icon icon-block-1"></span></md-icon>
-            <div slot="headline">合計</div>
-            <div id="usage-account-total" slot="supporting-text">-</div>
-          </md-list-item>
-        </md-list>
-
-        <div class="usage-progress-area">
-          <div class="usage-progress-heading">
-            <span class="md-typescale-label-large">保存データ使用量</span>
-            <span id="usage-percent" class="md-typescale-label-large">-</span>
+        <div class="skid-usage">
+          <div class="skid-usage-heading">
+            <span>保存データ使用量</span>
+            <span id="usage-percent">-</span>
           </div>
           <md-linear-progress id="usage-progress" value="0" aria-label="保存データ使用量"></md-linear-progress>
         </div>
 
-        <div class="usage-domain-area">
-          <div class="usage-domain-heading">
-            <h3 class="md-typescale-title-medium">ドメイン別データ</h3>
-            <md-outlined-button id="refresh-usage" type="button" has-icon>
-              <md-icon slot="icon"><span class="icon icon-refresh"></span></md-icon>
-              更新
-            </md-outlined-button>
+        <div class="skid-usage">
+          <div class="skid-usage-heading">
+            <h3 class="skid-usage-title">ドメイン別データ</h3>
+            <button id="refresh-usage" class="skid-pill skid-pill--outline" type="button">更新</button>
           </div>
-          <md-list id="usage-domains" class="dashboard-list dashboard-domain-list"></md-list>
+          <md-list id="usage-domains" class="skid-domain-list"></md-list>
         </div>
-        <p id="usage-status" class="account-status md-typescale-body-medium" aria-live="polite"></p>
+        <p id="usage-status" class="skid-status" aria-live="polite"></p>
       </section>
 
-      <section class="dashboard-group" aria-labelledby="security-title">
-        <div class="dashboard-group-heading">
-          <h2 id="security-title" class="md-typescale-title-large">安全管理</h2>
-          <p class="md-typescale-body-medium">認証情報とログイン状態を管理します。</p>
+      <!-- 安全管理 -->
+      <section class="skid-group" aria-labelledby="security-title">
+        <h2 id="security-title" class="skid-group-title">安全管理</h2>
+        <p class="skid-group-lead">認証情報とログイン状態を管理します。</p>
+        <div class="skid-card">
+          <div class="skid-row">
+            <span class="skid-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+            <div class="skid-row-text">
+              <span class="skid-row-title">パスワード</span>
+              <span class="skid-row-sub">パスワードを安全に変更できます。</span>
+            </div>
+            <button id="open-password-dialog" class="skid-pill skid-pill--soft" type="button">変更</button>
+          </div>
+          <div class="skid-row">
+            <span class="skid-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="13" height="9" rx="1.6"/><path d="M7 18h6M9.5 14v4"/><rect x="17" y="9" width="4" height="11" rx="1.2"/></svg></span>
+            <div class="skid-row-text">
+              <span class="skid-row-title">すべての端末からログアウト</span>
+              <span class="skid-row-sub">現在のログインをすべて無効にします。</span>
+            </div>
+            <button id="logout-all" class="skid-pill skid-pill--outline" type="button">ログアウト</button>
+          </div>
+          <div class="skid-row">
+            <span class="skid-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l5-5-5-5"/><path d="M15 12H4"/></svg></span>
+            <div class="skid-row-text">
+              <span class="skid-row-title">この端末からログアウト</span>
+              <span class="skid-row-sub">この端末だけからログアウトします。</span>
+            </div>
+            <button id="logout" class="skid-pill skid-pill--ghost" type="button">ログアウト</button>
+          </div>
+          <div class="skid-row">
+            <span class="skid-row-icon skid-row-icon--danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M6.5 7l.8 12a2 2 0 0 0 2 1.9h5.4a2 2 0 0 0 2-1.9l.8-12"/><path d="M10 11v6M14 11v6"/></svg></span>
+            <div class="skid-row-text">
+              <span class="skid-row-title">アカウントを削除</span>
+              <span class="skid-row-sub">アカウントと保存データを完全に削除します。</span>
+            </div>
+            <button id="delete-account" class="skid-pill skid-pill--danger" type="button">削除</button>
+          </div>
         </div>
-
-        <md-list class="dashboard-list">
-          <md-list-item>
-            <md-icon slot="start"><span class="icon icon-lock"></span></md-icon>
-            <div slot="headline">パスワード</div>
-            <div slot="supporting-text">パスワードを安全に変更できます。</div>
-            <md-filled-tonal-button id="open-password-dialog" slot="end" type="button">変更</md-filled-tonal-button>
-          </md-list-item>
-          <md-divider></md-divider>
-          <md-list-item>
-            <md-icon slot="start"><span class="icon icon-laptop"></span></md-icon>
-            <div slot="headline">すべての端末からログアウト</div>
-            <div slot="supporting-text">現在のログインをすべて無効にします。</div>
-            <md-outlined-button id="logout-all" slot="end" type="button">ログアウト</md-outlined-button>
-          </md-list-item>
-          <md-divider></md-divider>
-          <md-list-item>
-            <md-icon slot="start"><span class="icon icon-logout"></span></md-icon>
-            <div slot="headline">この端末からログアウト</div>
-            <div slot="supporting-text">この端末だけからログアウトします。</div>
-            <md-text-button id="logout" slot="end" type="button">ログアウト</md-text-button>
-          </md-list-item>
-          <md-divider></md-divider>
-          <md-list-item>
-            <md-icon slot="start"><span class="icon icon-delete_forever"></span></md-icon>
-            <div slot="headline">アカウントを削除</div>
-            <div slot="supporting-text">アカウントと保存データを完全に削除します。</div>
-            <md-outlined-button id="delete-account" slot="end" type="button">削除</md-outlined-button>
-          </md-list-item>
-        </md-list>
-        <p id="dashboard-status" class="account-status md-typescale-body-medium" aria-live="polite"></p>
+        <p id="dashboard-status" class="skid-status" aria-live="polite"></p>
       </section>
-    </section>
-  </main>
+    </main>
+  </div>
 
-  <md-dialog id="name-dialog" class="fullscreen-dialog" aria-label="名前を変更">
-    <div slot="headline" class="dialog-headline">
+  <md-dialog id="name-dialog" class="skid-dialog" aria-label="名前を変更">
+    <div slot="headline" class="skid-dialog-headline">
+      <span>名前を変更</span>
       <md-icon-button id="close-name-dialog" aria-label="名前の変更を閉じる" type="button">
-        <md-icon><span class="icon icon-close"></span></md-icon>
+        <md-icon><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></md-icon>
       </md-icon-button>
-      <span class="md-typescale-headline-small">名前を変更</span>
     </div>
-    <form id="name-dialog-form" slot="content" class="dialog-content" novalidate>
-      <p class="md-typescale-body-large">アカウントに表示する名前を入力してください。</p>
+    <form id="name-dialog-form" slot="content" class="skid-dialog-content" novalidate>
+      <p class="skid-dialog-lead">アカウントに表示する名前を入力してください。</p>
       <md-outlined-text-field
         id="account-name"
         label="名前"
@@ -232,23 +269,23 @@
         autocomplete="name"
         supporting-text="80文字以内">
       </md-outlined-text-field>
-      <p id="name-dialog-status" class="account-status md-typescale-body-medium" aria-live="polite"></p>
+      <p id="name-dialog-status" class="skid-status" aria-live="polite"></p>
     </form>
-    <div slot="actions" class="dialog-actions">
-      <md-text-button id="cancel-name-dialog" type="button">キャンセル</md-text-button>
-      <md-filled-button id="save-name" type="button">保存</md-filled-button>
+    <div slot="actions" class="skid-dialog-actions">
+      <button id="cancel-name-dialog" class="skid-pill skid-pill--ghost" type="button">キャンセル</button>
+      <button id="save-name" class="skid-pill skid-pill--primary" type="button">保存</button>
     </div>
   </md-dialog>
 
-  <md-dialog id="password-dialog" class="fullscreen-dialog" aria-label="パスワードを変更">
-    <div slot="headline" class="dialog-headline">
+  <md-dialog id="password-dialog" class="skid-dialog" aria-label="パスワードを変更">
+    <div slot="headline" class="skid-dialog-headline">
+      <span>パスワードを変更</span>
       <md-icon-button id="close-password-dialog" aria-label="パスワードの変更を閉じる" type="button">
-        <md-icon><span class="icon icon-close"></span></md-icon>
+        <md-icon><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></md-icon>
       </md-icon-button>
-      <span class="md-typescale-headline-small">パスワードを変更</span>
     </div>
-    <form id="password-dialog-form" slot="content" class="dialog-content" novalidate>
-      <p class="md-typescale-body-large">現在のパスワードを確認したあと、新しいパスワードを設定します。</p>
+    <form id="password-dialog-form" slot="content" class="skid-dialog-content" novalidate>
+      <p class="skid-dialog-lead">現在のパスワードを確認したあと、新しいパスワードを設定します。</p>
 
       <md-outlined-text-field
         id="current-password"
@@ -260,8 +297,8 @@
         required
         supporting-text="8文字以上">
         <md-icon-button id="toggle-current-password" toggle slot="trailing-icon" aria-label="現在のパスワードを表示">
-          <md-icon><span class="icon icon-show"></span></md-icon>
-          <md-icon slot="selected"><span class="icon icon-hide"></span></md-icon>
+          <md-icon><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></md-icon>
+          <md-icon slot="selected"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l16 16"/><path d="M10.6 6.1A9.9 9.9 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-2.4 3.1M6.4 7.9A16.6 16.6 0 0 0 2.5 12S6 18 12 18c1 0 2-.2 2.9-.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></md-icon>
         </md-icon-button>
       </md-outlined-text-field>
 
@@ -275,19 +312,20 @@
         required
         supporting-text="8文字以上">
         <md-icon-button id="toggle-new-password" toggle slot="trailing-icon" aria-label="新しいパスワードを表示">
-          <md-icon><span class="icon icon-show"></span></md-icon>
-          <md-icon slot="selected"><span class="icon icon-hide"></span></md-icon>
+          <md-icon><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></md-icon>
+          <md-icon slot="selected"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l16 16"/><path d="M10.6 6.1A9.9 9.9 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-2.4 3.1M6.4 7.9A16.6 16.6 0 0 0 2.5 12S6 18 12 18c1 0 2-.2 2.9-.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></md-icon>
         </md-icon-button>
       </md-outlined-text-field>
 
-      <p id="password-dialog-status" class="account-status md-typescale-body-medium" aria-live="polite"></p>
+      <p id="password-dialog-status" class="skid-status" aria-live="polite"></p>
     </form>
-    <div slot="actions" class="dialog-actions">
-      <md-text-button id="cancel-password-dialog" type="button">キャンセル</md-text-button>
-      <md-filled-button id="save-password" type="button">変更</md-filled-button>
+    <div slot="actions" class="skid-dialog-actions">
+      <button id="cancel-password-dialog" class="skid-pill skid-pill--ghost" type="button">キャンセル</button>
+      <button id="save-password" class="skid-pill skid-pill--primary" type="button">変更</button>
     </div>
   </md-dialog>
-</body>
+
   <script src="https://search3958.github.io/check.js?check=none"></script>
-  <script src="https://search3958.github.io/frameworks/headerv2.js"></script>
+  <script src="sk-hub-header.js"></script>
+</body>
 </html>

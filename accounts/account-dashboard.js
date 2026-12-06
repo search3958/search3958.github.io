@@ -835,7 +835,9 @@ import { styles as typescaleStyles } from "@material/web/typography/md-typescale
   function bindPasswordToggle(buttonId, fieldId) {
     const button = required(buttonId);
     const field = required(fieldId);
-    button.addEventListener("click", () => {
+    // md-icon-button（toggle）は、押したあとに selected が変わってから change を出す。
+    // click で読むと 1 回目が効かないので、change で受ける。
+    button.addEventListener("change", () => {
       field.type = button.selected ? "text" : "password";
       button.setAttribute(
         "aria-label",
