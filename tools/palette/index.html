@@ -100,6 +100,11 @@
     color:var(--sys-color-on-background);
     font-family:"M PLUS 2",sans-serif;
     line-height:1.6;
+    /* M PLUS 2 は可変フォントで既定の太さが Thin。ウェイトを軸に明示して本文を400で描く。 */
+    font-variation-settings:"wght" 400;
+  }
+  h1,h2,h3,b,strong,.app-title,.btn,.seg button,.tabs button,.pv-btn,.pv-item strong,.pv-bar,.palette-name,.role .name,.badge,.ctable .ratio{
+    font-variation-settings:"wght" 700;
   }
   ::-webkit-scrollbar{width:9px;height:9px}
   ::-webkit-scrollbar-thumb{background:var(--sys-color-outline-strong);border-radius:99px}
