@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="配色スタジオ">
   <defs>
     <linearGradient id="ps-bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#FBFAFF"/>
-      <stop offset="1" stop-color="#EDEAF8"/>
+      <stop offset="0" stop-color="#FCFBFF"/>
+      <stop offset="1" stop-color="#EFECFA"/>
     </linearGradient>
     <clipPath id="ps-clip">
       <rect width="128" height="128" rx="34" ry="34"/>
@@ -10,14 +10,10 @@
   </defs>
   <g clip-path="url(#ps-clip)">
     <rect width="128" height="128" fill="url(#ps-bg)"/>
-    <g>
-      <rect x="15" y="22" width="18" height="84" rx="9" fill="#EFEAFF"/>
-      <rect x="39" y="22" width="18" height="84" rx="9" fill="#C9B8FF"/>
-      <rect x="63" y="22" width="18" height="84" rx="9" fill="#8B6AD6"/>
-      <rect x="87" y="22" width="18" height="84" rx="9" fill="#4B2E93"/>
-      <rect x="111" y="22" width="18" height="84" rx="9" fill="#00C878"/>
-    </g>
-    <circle cx="74" cy="64" r="20" fill="#FBFAFF"/>
-    <text x="74" y="70" text-anchor="middle" font-family="M PLUS 2, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#2A1A63">Aa</text>
+    <rect x="17" y="24" width="15" height="80" rx="7.5" fill="#D9D1FF"/>
+    <rect x="38" y="24" width="15" height="80" rx="7.5" fill="#B7A6F5"/>
+    <rect x="59" y="24" width="15" height="80" rx="7.5" fill="#8B6AD6"/>
+    <rect x="80" y="24" width="15" height="80" rx="7.5" fill="#4B2E93"/>
+    <rect x="101" y="24" width="15" height="80" rx="7.5" fill="#00C878"/>
   </g>
 </svg>
