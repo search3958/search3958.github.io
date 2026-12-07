@@ -42,7 +42,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;600&family=M+PLUS+2:wght@100..900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;600&family=M+PLUS+1p:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,300,0,0" rel="stylesheet">
 
 <style>
@@ -98,13 +98,9 @@
     min-height:100vh;
     background:var(--sys-color-background);
     color:var(--sys-color-on-background);
-    font-family:"M PLUS 2",sans-serif;
+    /* M PLUS 1p は各ウェイトが静的なファイルなので、どのブラウザでも400/500/700が正しく出る。 */
+    font-family:"M PLUS 1p","M PLUS 2",sans-serif;
     line-height:1.6;
-    /* M PLUS 2 は可変フォントで既定の太さが Thin。ウェイトを軸に明示して本文を400で描く。 */
-    font-variation-settings:"wght" 400;
-  }
-  h1,h2,h3,b,strong,.app-title,.btn,.seg button,.tabs button,.pv-btn,.pv-item strong,.pv-bar,.palette-name,.role .name,.badge,.ctable .ratio{
-    font-variation-settings:"wght" 700;
   }
   ::-webkit-scrollbar{width:9px;height:9px}
   ::-webkit-scrollbar-thumb{background:var(--sys-color-outline-strong);border-radius:99px}
