@@ -417,6 +417,13 @@
   }
   .field input[type="color"]::-webkit-color-swatch-wrapper{padding:3px}
   .field input[type="color"]::-webkit-color-swatch{border:0;border-radius:11px}
+  .hex-mini{
+    width:100%;padding:7px 10px;margin-top:2px;
+    border:1px solid var(--sys-color-outline-strong);border-radius:10px;outline:none;
+    background:var(--sys-color-input-background);color:var(--sys-color-on-background);
+    font-family:"Google Sans Code",monospace;font-size:11.5px;letter-spacing:.02em;
+  }
+  .hex-mini:focus{border-color:var(--md-sys-color-primary)}
   .checker-result{display:flex;flex-direction:column;gap:2px;justify-content:center;height:44px}
   .checker-result b{font-family:"Google Sans Code",monospace;font-size:20px;font-weight:600;line-height:1.1}
   .checker-result small{font-size:9px;color:var(--sys-color-muted)}
@@ -703,10 +710,12 @@
       <div class="field">
         <label for="fgColor">文字の色</label>
         <input type="color" id="fgColor" value="#22262E">
+        <input type="text" id="fgHex" class="hex-mini" value="#22262E" maxlength="7" spellcheck="false" autocomplete="off" aria-label="文字の色のHEXコード">
       </div>
       <div class="field">
         <label for="bgColor">背景の色</label>
         <input type="color" id="bgColor" value="#FFFFFF">
+        <input type="text" id="bgHex" class="hex-mini" value="#FFFFFF" maxlength="7" spellcheck="false" autocomplete="off" aria-label="背景の色のHEXコード">
       </div>
       <div class="checker-result" aria-live="polite">
         <b id="checkerRatio">—</b>
@@ -1075,6 +1084,8 @@
     checkerSample: document.getElementById("checkerSample"),
     fgColor: document.getElementById("fgColor"),
     bgColor: document.getElementById("bgColor"),
+    fgHex: document.getElementById("fgHex"),
+    bgHex: document.getElementById("bgHex"),
     randomSeed: document.getElementById("randomSeed"),
     copyLink: document.getElementById("copyLink"),
     copyCode: document.getElementById("copyCode"),
@@ -1478,8 +1489,32 @@
     copyText(url, "この配色のリンクをコピーしました");
   });
 
-  els.fgColor.addEventListener("input", updateChecker);
-  els.bgColor.addEventListener("input", updateChecker);
+  els.fgColor.addEventListener("input", function () {
+    els.fgHex.value = els.fgColor.value.toUpperCase();
+    updateChecker();
+  });
+  els.bgColor.addEventListener("input", function () {
+    els.bgHex.value = els.bgColor.value.toUpperCase();
+    updateChecker();
+  });
+  els.fgHex.addEventListener("input", function () {
+    var hex = normalizeHex(els.fgHex.value);
+    if (!hex) return;
+    els.fgColor.value = hex.toLowerCase();
+    updateChecker();
+  });
+  els.bgHex.addEventListener("input", function () {
+    var hex = normalizeHex(els.bgHex.value);
+    if (!hex) return;
+    els.bgColor.value = hex.toLowerCase();
+    updateChecker();
+  });
+  els.fgHex.addEventListener("blur", function () {
+    els.fgHex.value = els.fgColor.value.toUpperCase();
+  });
+  els.bgHex.addEventListener("blur", function () {
+    els.bgHex.value = els.bgColor.value.toUpperCase();
+  });
 
   /* =====================================================================
      初期化
