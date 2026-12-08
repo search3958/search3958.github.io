@@ -553,6 +553,7 @@
     overLimit: false,
     activePreset: null,
     lastPresetSample: '',
+    lastPresetReplacement: '',
     poisonedKey: null
   };
 
@@ -631,8 +632,15 @@
       els.text.value = preset.sample;
       state.lastPresetSample = preset.sample;
     }
-    if (preset.replacement && !els.replacement.value.trim()) {
-      els.replacement.value = preset.replacement;
+    var currentReplacement = els.replacement.value;
+    if (preset.replacement) {
+      if (!currentReplacement.trim() || currentReplacement === state.lastPresetReplacement) {
+        els.replacement.value = preset.replacement;
+        state.lastPresetReplacement = preset.replacement;
+      }
+    } else if (currentReplacement && currentReplacement === state.lastPresetReplacement) {
+      els.replacement.value = '';
+      state.lastPresetReplacement = '';
     }
     setActivePreset(id);
     run();
@@ -1155,6 +1163,7 @@
     setFlags('g');
     setActivePreset(null);
     state.lastPresetSample = '';
+    state.lastPresetReplacement = '';
     run();
     els.pattern.focus();
     toast('入力内容をクリアしました');
