@@ -27,6 +27,10 @@
 <text key="i24">Header</text>
 <text key="i25">Symbols</text>
 <text key="i26">HTML要素辞書</text>
+<text key="i26a">Regex Studio</text>
+<text key="i26b">正規表現テスター・置換プレビュー</text>
+<text key="i26c">JSON Studio</text>
+<text key="i26d">JSONの整形・検証・ツリー表示</text>
 <text key="i27">Nidele系列</text>
 <text key="i28">Oneul Launcher</text>
 <text key="i29">Wo Checker</text>
@@ -81,6 +85,10 @@
 <text key="i24">Header</text>
 <text key="i25">Symbols</text>
 <text key="i26">HTML Element Dictionary</text>
+<text key="i26a">Regex Studio</text>
+<text key="i26b">Regex tester and replacement preview</text>
+<text key="i26c">JSON Studio</text>
+<text key="i26d">Format, validate and tree-view JSON</text>
 <text key="i27">Nidele Lineup</text>
 <text key="i28">Oneul Launcher</text>
 <text key="i29">Wo Checker</text>
@@ -135,6 +143,10 @@
 <text key="i24">Header</text>
 <text key="i25">Symbols</text>
 <text key="i26">HTML元素词典</text>
+<text key="i26a">Regex Studio</text>
+<text key="i26b">正则表达式测试与替换预览</text>
+<text key="i26c">JSON Studio</text>
+<text key="i26d">JSON 的格式化、校验与树状显示</text>
 <text key="i27">Nidele系列</text>
 <text key="i28">Oneul Launcher</text>
 <text key="i29">Wo Checker</text>
@@ -189,6 +201,10 @@
 <text key="i24">Header</text>
 <text key="i25">Symbols</text>
 <text key="i26">HTML元素辭典</text>
+<text key="i26a">Regex Studio</text>
+<text key="i26b">正規表達式測試與取代預覽</text>
+<text key="i26c">JSON Studio</text>
+<text key="i26d">JSON 的格式化、驗證與樹狀顯示</text>
 <text key="i27">Nidele系列</text>
 <text key="i28">Oneul Launcher</text>
 <text key="i29">Wo Checker</text>
@@ -243,6 +259,10 @@
 <text key="i24">Header</text>
 <text key="i25">Symbols</text>
 <text key="i26">HTML 요소 사전</text>
+<text key="i26a">Regex Studio</text>
+<text key="i26b">정규식 테스터와 치환 미리보기</text>
+<text key="i26c">JSON Studio</text>
+<text key="i26d">JSON 정리·검증·트리 표시</text>
 <text key="i27">Nidele 계열</text>
 <text key="i28">Oneul Launcher</text>
 <text key="i29">Wo Checker</text>
@@ -297,6 +317,10 @@
 <text key="i24">Header</text>
 <text key="i25">Symbols</text>
 <text key="i26">HTML요소사전</text>
+<text key="i26a">Regex Studio</text>
+<text key="i26b">정규식검사와 바꾸기 미리보기</text>
+<text key="i26c">JSON Studio</text>
+<text key="i26d">JSON 정리·검증·나무구조표시</text>
 <text key="i27">Nidele 계열</text>
 <text key="i28">Oneul Launcher</text>
 <text key="i29">Wo Checker</text>

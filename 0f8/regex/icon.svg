@@ -1,0 +1,32 @@
+<svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="regexMain" x1="40" y1="16" x2="40" y2="64" gradientUnits="userSpaceOnUse">
+<stop stop-color="#63E7B6"/>
+<stop offset="1" stop-color="#0C8A5F"/>
+</linearGradient>
+<linearGradient id="regexGloss" x1="40" y1="16" x2="40" y2="50" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFFFFF" stop-opacity="0.55"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+</linearGradient>
+<filter id="regexDepth" x="10" y="8" width="60" height="68" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="bg"/>
+<feBlend in="SourceGraphic" in2="bg" mode="normal" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.5 0" result="white"/>
+<feOffset in="white" dx="-1.6" dy="-1.6" result="off"/>
+<feGaussianBlur in="off" stdDeviation="1.4" result="blur"/>
+<feComposite in="blur" in2="SourceAlpha" operator="in" result="inner"/>
+<feComposite in="inner" in2="shape" operator="over" result="lit"/>
+<feDropShadow dx="0" dy="2.4" stdDeviation="2.4" flood-color="#06412D" flood-opacity="0.28"/>
+</filter>
+</defs>
+<g filter="url(#regexDepth)" stroke="url(#regexMain)" stroke-width="5.4" stroke-linecap="round">
+<path d="M27.6 62 L20 18"/>
+<path d="M60 62 L52.4 18"/>
+<path d="M33.2 28.6 H46.8"/>
+<path d="M36.5 22.9 L43.5 34.3"/>
+<path d="M43.5 22.9 L36.5 34.3"/>
+<circle cx="40" cy="49.2" r="4.8" fill="url(#regexMain)" stroke="none"/>
+</g>
+<path d="M27.6 62 L20 18" stroke="url(#regexGloss)" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>
+<path d="M33.2 28.6 H46.8" stroke="url(#regexGloss)" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>
+</svg>

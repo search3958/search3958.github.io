@@ -1,0 +1,30 @@
+<svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="jsonMain" x1="40" y1="16" x2="40" y2="64" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFCE7D"/>
+<stop offset="1" stop-color="#DB7A00"/>
+</linearGradient>
+<linearGradient id="jsonGloss" x1="40" y1="16" x2="40" y2="48" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFFFFF" stop-opacity="0.6"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+</linearGradient>
+<filter id="jsonDepth" x="8" y="8" width="64" height="68" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="bg"/>
+<feBlend in="SourceGraphic" in2="bg" mode="normal" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.5 0" result="white"/>
+<feOffset in="white" dx="-1.6" dy="-1.6" result="off"/>
+<feGaussianBlur in="off" stdDeviation="1.4" result="blur"/>
+<feComposite in="blur" in2="SourceAlpha" operator="in" result="inner"/>
+<feComposite in="inner" in2="shape" operator="over" result="lit"/>
+<feDropShadow dx="0" dy="2.4" stdDeviation="2.4" flood-color="#6B3400" flood-opacity="0.26"/>
+</filter>
+</defs>
+<g filter="url(#jsonDepth)" stroke="url(#jsonMain)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M33 17 C27 17 25 20.5 25 26.5 L25 33.5 C25 37 23 39 19.5 40 C23 41 25 43 25 46.5 L25 53.5 C25 59.5 27 63 33 63"/>
+<path d="M47 17 C53 17 55 20.5 55 26.5 L55 33.5 C55 37 57 39 60.5 40 C57 41 55 43 55 46.5 L55 53.5 C55 59.5 53 63 47 63"/>
+<circle cx="40" cy="33.5" r="2.9" fill="url(#jsonMain)" stroke="none"/>
+<circle cx="40" cy="47.5" r="2.9" fill="url(#jsonMain)" stroke="none"/>
+</g>
+<path d="M33 17 C27.8 17 26.2 20.2 26.2 25.6" stroke="url(#jsonGloss)" stroke-width="1.3" stroke-linecap="round" opacity="0.75"/>
+<path d="M47 17 C52.2 17 53.8 20.2 53.8 25.6" stroke="url(#jsonGloss)" stroke-width="1.3" stroke-linecap="round" opacity="0.75"/>
+</svg>

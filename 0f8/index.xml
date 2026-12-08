@@ -10,6 +10,10 @@
 <text key="i5_2">高品質なヘッダー生成器</text>
 <text key="i6_1">Symbols</text>
 <text key="i6_2">丸っこくて可愛いアイコン</text>
+<text key="i6a_1">Regex</text>
+<text key="i6a_2">正規表現テスターと置換プレビュー</text>
+<text key="i6b_1">JSON</text>
+<text key="i6b_2">JSONの整形・検証・ツリー表示</text>
 <text key="i7_1">全員の為に</text>
 <text key="i7_2">利便性と安全性を両立。</text>
 <text key="i8">開発体験の摩擦を軽減</text>
@@ -39,6 +43,10 @@
 <text key="i5_2">High-quality header generator</text>
 <text key="i6_1">Symbols</text>
 <text key="i6_2">Cute, rounded icons</text>
+<text key="i6a_1">Regex</text>
+<text key="i6a_2">Regex tester with replacement preview</text>
+<text key="i6b_1">JSON</text>
+<text key="i6b_2">Format, validate, and view JSON as a tree</text>
 <text key="i7_1">For everyone</text>
 <text key="i7_2">Balancing convenience and safety.</text>
 <text key="i8">Reducing Friction in Development</text>
@@ -68,6 +76,10 @@
 <text key="i5_2">高品质页眉生成器</text>
 <text key="i6_1">Symbols</text>
 <text key="i6_2">圆润可爱的图标</text>
+<text key="i6a_1">Regex</text>
+<text key="i6a_2">正则表达式测试与替换预览</text>
+<text key="i6b_1">JSON</text>
+<text key="i6b_2">JSON 的格式化、校验与树状显示</text>
 <text key="i7_1">为了所有人</text>
 <text key="i7_2">兼顾便利性与安全性。</text>
 <text key="i8">减轻开发体验中的摩擦</text>
@@ -97,6 +109,10 @@
 <text key="i5_2">高品質頁首產生器</text>
 <text key="i6_1">Symbols</text>
 <text key="i6_2">圓潤可愛的圖示</text>
+<text key="i6a_1">Regex</text>
+<text key="i6a_2">正規表達式測試與取代預覽</text>
+<text key="i6b_1">JSON</text>
+<text key="i6b_2">JSON 的格式化、驗證與樹狀顯示</text>
 <text key="i7_1">為了所有人</text>
 <text key="i7_2">兼顧便利性與安全性。</text>
 <text key="i8">減輕開發體驗中的摩擦</text>
@@ -126,6 +142,10 @@
 <text key="i5_2">고품질 헤더 생성기</text>
 <text key="i6_1">Symbols</text>
 <text key="i6_2">동글동글하고 귀여운 아이콘</text>
+<text key="i6a_1">Regex</text>
+<text key="i6a_2">정규식 테스터와 치환 미리보기</text>
+<text key="i6b_1">JSON</text>
+<text key="i6b_2">JSON 정리·검증·트리 표시</text>
 <text key="i7_1">모두를 위하여</text>
 <text key="i7_2">편리성과 안전성을 양립.</text>
 <text key="i8">개발 경험의 마찰 완화</text>
@@ -155,6 +175,10 @@
 <text key="i5_2">질높은 머리부생성기</text>
 <text key="i6_1">Symbols</text>
 <text key="i6_2">동글동글하고 귀여운 아이콘</text>
+<text key="i6a_1">Regex</text>
+<text key="i6a_2">정규식검사와 바꾸기 미리보기</text>
+<text key="i6b_1">JSON</text>
+<text key="i6b_2">JSON 정리·검증·나무구조표시</text>
 <text key="i7_1">모두를 위하여</text>
 <text key="i7_2">편리성과 안전성을 량립.</text>
 <text key="i8">개발경험의 마찰경감</text>

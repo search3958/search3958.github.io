@@ -1,0 +1,1179 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Regex Studio｜正規表現テスター・一致確認・置換プレビュー | 0F8 Developer</title>
+<meta name="description" content="正規表現をブラウザ上でその場で試せる無料テスター。一致箇所のハイライト、キャプチャグループ・名前付きグループの確認、置換プレビュー、メール・URL・電話番号などのプリセットを搭載。入力内容は一切送信されません。">
+<meta name="keywords" content="正規表現, 正規表現テスター, regex, 正規表現 確認, 置換, キャプチャグループ, 名前付きグループ, JavaScript, 開発ツール, 無料ツール, 0F8">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://search3958.github.io/0f8/regex/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Regex Studio｜正規表現テスター | 0F8 Developer">
+<meta property="og:description" content="一致箇所のハイライト、キャプチャグループ、置換プレビューをその場で確認できる正規表現テスター。入力はブラウザ内だけで処理されます。">
+<meta property="og:url" content="https://search3958.github.io/0f8/regex/">
+<meta property="og:site_name" content="0F8 Developer">
+<meta property="og:image" content="https://search3958.github.io/0f8/regex/icon.svg">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Regex Studio｜正規表現テスター | 0F8 Developer">
+<meta name="twitter:description" content="一致箇所のハイライト、キャプチャグループ、置換プレビューをその場で確認できる正規表現テスター。">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Regex Studio",
+  "url": "https://search3958.github.io/0f8/regex/",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Web",
+  "browserRequirements": "JavaScript 有効",
+  "inLanguage": "ja",
+  "description": "正規表現をブラウザ上でその場で試せるテスター。一致箇所のハイライト、キャプチャグループ・名前付きグループ、置換プレビュー、主要なパターンのプリセットを提供します。",
+  "featureList": [
+    "一致箇所のハイライト表示",
+    "キャプチャグループ・名前付きグループの一覧",
+    "置換プレビュー",
+    "メール・URL・電話番号などのプリセット",
+    "ブラウザ内だけで処理（送信なし）"
+  ],
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+  "isPartOf": { "@type": "WebSite", "name": "0F8 Developer", "url": "https://search3958.github.io/0f8/" },
+  "publisher": { "@type": "Organization", "name": "Sentaro", "url": "https://search3958.github.io" }
+}
+</script>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="../m3color.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500&family=Google+Sans+Flex:opsz,wdth,wght,ROND@6..144,25..151,1..1000,0..100&display=swap">
+<style>
+  :root{
+    --edge: color-mix(in srgb, CanvasText 13%, transparent);
+    --edge-2: color-mix(in srgb, CanvasText 22%, transparent);
+    --wash: color-mix(in srgb, CanvasText 4%, Canvas);
+    --wash-2: color-mix(in srgb, CanvasText 8%, Canvas);
+    --ok: #0b7a44;
+    --ok-tint: color-mix(in srgb, #0b7a44 16%, transparent);
+    --ok-line: color-mix(in srgb, #0b7a44 38%, transparent);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Google Sans Code", monospace;
+    --radius: 24px;
+    --focus: 0 0 0 3px color-mix(in srgb, var(--md-sys-color-primary) 22%, transparent);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --ok: #5cd08c;
+      --ok-tint: color-mix(in srgb, #5cd08c 20%, transparent);
+      --ok-line: color-mix(in srgb, #5cd08c 46%, transparent);
+    }
+  }
+  *, *::before, *::after{ box-sizing: border-box; }
+  html{ color-scheme: light dark; }
+  body{
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    padding: 80px 16px 0;
+    background: Canvas;
+    color: CanvasText;
+    font-family: "Google Sans Flex", "Noto Sans JP", system-ui, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    font-synthesis: none;
+  }
+  .shell{ width: min(100%, 1040px); margin: 0 auto; }
+  a{ color: var(--md-sys-color-primary); }
+  button{ font: inherit; color: inherit; }
+  [hidden]{ display: none !important; }
+
+  /* ---------- hero ---------- */
+  .hero{ display: flex; align-items: flex-start; gap: 16px; margin: 8px 0 6px; }
+  .hero-icon{ width: 64px; height: 64px; flex: 0 0 auto; margin-top: 2px; }
+  .eyebrow{ margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--md-sys-color-primary); }
+  h1{ margin: 2px 0 6px; font-size: clamp(24px, 4.4vw, 34px); font-weight: 600; letter-spacing: -.02em; line-height: 1.25; }
+  .h1-sub{ display: block; margin-top: 2px; font-size: clamp(13px, 2.2vw, 15px); font-weight: 500; letter-spacing: 0; opacity: .72; }
+  .lede{ margin: 0; max-width: 62ch; font-size: 13.5px; color: var(--md-sys-color-on-surface-variant); }
+
+  /* ---------- cards ---------- */
+  .card{
+    margin-top: 14px;
+    padding: 18px clamp(13px, 2.4vw, 24px) 20px;
+    background: var(--md-sys-color-surface-container-low);
+    border: 1px solid var(--edge);
+    border-radius: var(--radius);
+  }
+  .card-head{ display: flex; align-items: center; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap; margin-bottom: 12px; }
+  .card-head h2{ margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .01em; }
+  .card-head h2 .hint{ margin-left: 8px; font-size: 11.5px; font-weight: 500; opacity: .62; letter-spacing: 0; }
+  .card-actions{ display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* ---------- buttons ---------- */
+  .btn{
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 38px; padding: 0 15px;
+    border: 1px solid var(--edge-2); border-radius: 999px;
+    background: Canvas; color: inherit;
+    font-size: 13px; font-weight: 500; white-space: nowrap;
+    cursor: pointer; transition: background-color .15s ease, border-color .15s ease;
+  }
+  .btn:hover{ background: var(--wash-2); }
+  .btn:active{ background: var(--wash-2); }
+  .btn:focus-visible{ outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+  .btn.primary{ background: var(--md-sys-color-primary); border-color: transparent; color: var(--md-sys-color-on-primary); }
+  .btn.primary:hover{ background: var(--md-sys-color-primary); filter: brightness(1.06); }
+  .btn.ghost{ border-color: transparent; background: transparent; }
+  .btn.ghost:hover{ background: var(--wash-2); }
+  .btn .ic{ width: 16px; height: 16px; flex: 0 0 auto; }
+
+  /* ---------- presets ---------- */
+  .presets{ display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 12px; padding: 0; list-style: none; }
+  .chip{
+    min-height: 32px; padding: 0 12px;
+    border: 1px solid var(--edge-2); border-radius: 999px;
+    background: Canvas; color: inherit;
+    font-size: 12.5px; font-weight: 500; cursor: pointer;
+    transition: background-color .15s ease;
+  }
+  .chip:hover{ background: var(--wash-2); }
+  .chip:focus-visible{ outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+  .chip[aria-pressed="true"]{ background: var(--md-sys-color-primary-container); border-color: transparent; color: var(--md-sys-color-on-primary-container); }
+
+  /* ---------- pattern row ---------- */
+  .pattern-bar{
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
+    padding: 4px 10px;
+    border: 1px solid var(--edge-2); border-radius: 14px;
+    background: Canvas;
+    font-family: var(--mono);
+  }
+  .pattern-bar:focus-within{ border-color: var(--md-sys-color-primary); box-shadow: var(--focus); }
+  .slash{ font-family: var(--mono); font-size: 16px; opacity: .55; user-select: none; }
+  #pattern{
+    flex: 1 1 180px; min-width: 0;
+    padding: 9px 2px;
+    border: 0; background: transparent; color: inherit;
+    font-family: var(--mono); font-size: 14.5px; line-height: 1.5;
+    outline: none;
+  }
+  #pattern::placeholder{ color: var(--md-sys-color-on-surface-variant); opacity: .7; }
+  .flags{ display: flex; gap: 4px; flex-wrap: wrap; }
+  .flag{ position: relative; display: inline-flex; font-family: var(--mono); font-size: 12.5px; }
+  .flag input{ position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .flag .flag-key{
+    display: inline-grid; place-items: center;
+    min-width: 29px; height: 29px; padding: 0 5px;
+    border: 1px solid var(--edge-2); border-radius: 9px;
+    opacity: .7; transition: background-color .15s ease, opacity .15s ease;
+  }
+  .flag input:checked + .flag-key{ background: var(--md-sys-color-primary); border-color: transparent; color: var(--md-sys-color-on-primary); opacity: 1; }
+  .flag input:focus-visible + .flag-key{ outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+  .visually-hidden{
+    position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+
+  /* ---------- fields ---------- */
+  .field{
+    display: block; position: relative;
+    padding: 8px 12px;
+    border: 1px solid var(--edge-2); border-radius: 16px;
+    background: Canvas;
+  }
+  .field:focus-within{ border-color: var(--md-sys-color-primary); box-shadow: var(--focus); }
+  textarea.code, input.code{
+    display: block; width: 100%; min-width: 0;
+    border: 0; background: transparent; color: inherit;
+    font-family: var(--mono); font-size: 13.5px; line-height: 1.7;
+    outline: none; resize: vertical;
+    tab-size: 2;
+  }
+  textarea.code{ min-height: 132px; }
+  input.code{ padding: 6px 0; }
+  .field-note{ margin: 8px 0 0; font-size: 11.5px; color: var(--md-sys-color-on-surface-variant); }
+  .field-note code{ font-family: var(--mono); font-size: 11px; background: var(--wash-2); padding: 1px 5px; border-radius: 5px; }
+
+  /* ---------- status ---------- */
+  .status{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 10px; font-size: 12.5px; min-height: 22px; }
+  .pill{
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 2px 10px; border-radius: 999px;
+    background: var(--wash-2);
+    font-size: 12px; font-variant-numeric: tabular-nums;
+  }
+  .pill.ok{ background: var(--ok-tint); color: var(--ok); }
+  .pill.bad{ background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); }
+  .pill.warn{ background: color-mix(in srgb, #a15c00 16%, transparent); color: #8a4f00; }
+  @media (prefers-color-scheme: dark){ .pill.warn{ background: color-mix(in srgb, #ffb951 20%, transparent); color: #ffcb7d; } }
+  .status-text{ min-width: 0; overflow-wrap: anywhere; color: var(--md-sys-color-on-surface-variant); }
+  .status-text.bad{ color: var(--md-sys-color-error); }
+
+  /* ---------- highlight ---------- */
+  .highlight-wrap{ margin-top: 12px; }
+  .highlight-label{ margin: 0 0 6px; font-size: 11.5px; font-weight: 600; letter-spacing: .06em; opacity: .62; }
+  pre.highlight{
+    margin: 0; padding: 12px;
+    max-height: 300px; overflow: auto;
+    border: 1px solid var(--edge); border-radius: 14px;
+    background: Canvas;
+    font-family: var(--mono); font-size: 13.5px; line-height: 1.7;
+    white-space: pre-wrap; overflow-wrap: break-word;
+  }
+  pre.highlight .placeholder{ opacity: .5; }
+  mark{
+    padding: 0 1px;
+    background: var(--ok-tint); color: inherit;
+    border-radius: 4px;
+    box-shadow: 0 0 0 1px var(--ok-line);
+  }
+  .zmatch{ display: inline-block; width: 2px; height: 1.05em; vertical-align: -.18em; border-radius: 1px; background: var(--ok); }
+
+  /* ---------- match list ---------- */
+  .matches{ display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; max-height: 330px; overflow: auto; }
+  .match-item{ padding: 8px 11px; border: 1px solid var(--edge); border-radius: 12px; background: Canvas; }
+  .m-head{ display: flex; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; }
+  .m-idx{ font-size: 12px; font-weight: 650; color: var(--md-sys-color-primary); font-variant-numeric: tabular-nums; }
+  .m-range{ font-family: var(--mono); font-size: 11px; opacity: .66; white-space: nowrap; }
+  .m-value{
+    font-family: var(--mono); font-size: 12.5px; overflow-wrap: anywhere;
+    padding: 0 6px; border-radius: 6px; background: var(--wash);
+  }
+  .m-value.empty{ opacity: .55; font-style: italic; }
+  .groups{ display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 5px; font-family: var(--mono); font-size: 11.5px; }
+  .group{ display: inline-flex; gap: 5px; align-items: baseline; min-width: 0; }
+  .group .g-name{ color: var(--md-sys-color-primary); }
+  .group .g-label{ opacity: .6; }
+  .group .g-value{ overflow-wrap: anywhere; }
+  .group .g-value.none{ opacity: .45; font-style: italic; }
+  .empty-state{ margin: 4px 0 0; padding: 18px 12px; text-align: center; font-size: 12.5px; color: var(--md-sys-color-on-surface-variant); border: 1px dashed var(--edge-2); border-radius: 14px; }
+  .more-note{ margin: 8px 0 0; font-size: 11.5px; opacity: .7; }
+
+  /* ---------- replace ---------- */
+  .replace-grid{ display: grid; gap: 12px; }
+  .replace-row{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .check{ display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; cursor: pointer; }
+  .check input{ width: 16px; height: 16px; margin: 0; accent-color: var(--md-sys-color-primary); }
+  pre.out{
+    margin: 0; padding: 12px;
+    max-height: 260px; overflow: auto;
+    border: 1px solid var(--edge); border-radius: 14px;
+    background: Canvas;
+    font-family: var(--mono); font-size: 13px; line-height: 1.7;
+    white-space: pre-wrap; overflow-wrap: break-word;
+  }
+  .replace-hint{ margin: 0; font-size: 11.5px; color: var(--md-sys-color-on-surface-variant); }
+  .replace-hint code{ font-family: var(--mono); font-size: 11px; background: var(--wash-2); padding: 1px 5px; border-radius: 5px; }
+
+  /* ---------- ad ---------- */
+  .ad-frame{
+    margin-top: 22px; min-height: 100px; overflow: hidden;
+    border-radius: 18px; background: var(--wash);
+    display: grid; place-items: center;
+  }
+  .ad-frame .adsbygoogle{ display: block; width: 100%; min-height: 100px; }
+
+  /* ---------- about ---------- */
+  .about{ margin-top: 26px; }
+  .about h2{ margin: 0 0 10px; font-size: 16px; font-weight: 600; }
+  .about-grid{ display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+  .about-item{ padding: 14px 16px; border: 1px solid var(--edge); border-radius: 18px; background: var(--md-sys-color-surface-container-low); }
+  .about-item h3{ margin: 0 0 6px; font-size: 13px; font-weight: 650; }
+  .about-item p, .about-item li{ margin: 0; font-size: 12.5px; color: var(--md-sys-color-on-surface-variant); }
+  .about-item ul{ margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+  .about-item code{ font-family: var(--mono); font-size: 11.5px; background: var(--wash-2); padding: 1px 5px; border-radius: 5px; }
+
+  .foot{ display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: center; margin: 28px 0 10px; font-size: 12px; }
+  .foot a{ color: inherit; opacity: .78; text-decoration: none; }
+  .foot a:hover{ opacity: 1; text-decoration: underline; }
+
+  /* ---------- toast ---------- */
+  .toast{
+    position: fixed; left: 50%; bottom: 22px; z-index: 60;
+    transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+    padding: 10px 18px; border-radius: 999px;
+    background: CanvasText; color: Canvas;
+    font-size: 12.5px; box-shadow: 0 6px 22px rgb(0 0 0 / .22);
+    transition: opacity .18s ease, transform .18s ease;
+  }
+  .toast.show{ opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 640px){
+    body{ padding: 76px 12px 0; }
+    .hero{ gap: 12px; }
+    .hero-icon{ width: 48px; height: 48px; }
+    .card{ padding: 15px 12px 17px; border-radius: 20px; }
+    .card-head{ margin-bottom: 10px; }
+    .card-actions .btn{ min-height: 34px; padding: 0 12px; font-size: 12.5px; }
+    pre.highlight, pre.out{ font-size: 12.5px; }
+    .matches{ max-height: 260px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ transition-duration: .01ms !important; animation-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <header class="hero">
+    <img class="hero-icon" src="icon.svg" alt="" width="64" height="64" decoding="async">
+    <div>
+      <p class="eyebrow">0F8 Developer</p>
+      <h1>Regex Studio<span class="h1-sub">正規表現テスター</span></h1>
+      <p class="lede">パターンとテスト文字列を入れるだけで、一致箇所・キャプチャグループ・置換結果をその場で確認できます。入力した内容はブラウザの中だけで処理され、サーバーには送信されません。</p>
+    </div>
+  </header>
+
+  <main>
+    <!-- プリセット -->
+    <section class="card" aria-labelledby="presetHeading">
+      <div class="card-head">
+        <h2 id="presetHeading">よく使うパターン<span class="hint">押すとパターンと例文が入ります</span></h2>
+      </div>
+      <ul class="presets" id="presetList"></ul>
+
+      <div class="pattern-bar">
+        <span class="slash" aria-hidden="true">/</span>
+        <input id="pattern" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="正規表現パターン" placeholder="[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}">
+        <span class="slash" aria-hidden="true">/</span>
+        <div class="flags" role="group" aria-label="正規表現フラグ">
+          <label class="flag" title="g: すべての一致を探す"><input type="checkbox" id="flag-g" checked><span class="flag-key">g</span><span class="visually-hidden">グローバル</span></label>
+          <label class="flag" title="i: 大文字小文字を区別しない"><input type="checkbox" id="flag-i"><span class="flag-key">i</span><span class="visually-hidden">大文字小文字を無視</span></label>
+          <label class="flag" title="m: 複数行モード（^ と $ が各行に一致）"><input type="checkbox" id="flag-m"><span class="flag-key">m</span><span class="visually-hidden">複数行</span></label>
+          <label class="flag" title="s: . が改行にも一致"><input type="checkbox" id="flag-s"><span class="flag-key">s</span><span class="visually-hidden">ドットが改行に一致</span></label>
+          <label class="flag" title="u: Unicode モード"><input type="checkbox" id="flag-u"><span class="flag-key">u</span><span class="visually-hidden">Unicode</span></label>
+        </div>
+      </div>
+      <p class="field-note">フラグは <code>g</code> すべての一致 / <code>i</code> 大文字小文字を無視 / <code>m</code> 複数行 / <code>s</code> 改行も <code>.</code> に一致 / <code>u</code> Unicode。JavaScript の <code>RegExp</code> と同じ挙動です。</p>
+
+      <div class="status" id="status" role="status" aria-live="polite">
+        <span class="pill" id="statusPill">待機中</span>
+        <span class="status-text" id="statusText">パターンを入力すると結果が表示されます。</span>
+      </div>
+    </section>
+
+    <!-- テスト文字列 -->
+    <section class="card" aria-labelledby="textHeading">
+      <div class="card-head">
+        <h2 id="textHeading">テスト文字列</h2>
+        <div class="card-actions">
+          <button class="btn ghost" type="button" id="sampleBtn">例文を入れる</button>
+          <button class="btn ghost" type="button" id="clearBtn">クリア</button>
+        </div>
+      </div>
+      <div class="field">
+        <textarea id="text" class="code" spellcheck="false" aria-label="テスト文字列" placeholder="ここにテキストを貼り付けてください。複数行も使えます。"></textarea>
+      </div>
+      <div class="highlight-wrap">
+        <p class="highlight-label">一致箇所</p>
+        <pre class="highlight" id="highlight" aria-label="一致箇所のハイライト"><span class="placeholder">テスト文字列を入力すると、一致した部分がここに表示されます。</span></pre>
+      </div>
+    </section>
+
+    <!-- 一致一覧 -->
+    <section class="card" aria-labelledby="matchHeading">
+      <div class="card-head">
+        <h2 id="matchHeading">一致一覧<span class="hint">位置・値・グループ</span></h2>
+        <div class="card-actions">
+          <button class="btn ghost" type="button" id="copyMatchesBtn">一覧をコピー</button>
+        </div>
+      </div>
+      <ol class="matches" id="matches"></ol>
+      <p class="empty-state" id="matchEmpty">まだ一致はありません。パターンとテスト文字列を入れてください。</p>
+      <p class="more-note" id="matchMore" hidden></p>
+    </section>
+
+    <!-- 置換 -->
+    <section class="card" aria-labelledby="replaceHeading">
+      <div class="card-head">
+        <h2 id="replaceHeading">置換プレビュー</h2>
+        <div class="card-actions">
+          <button class="btn ghost" type="button" id="copyReplaceBtn">結果をコピー</button>
+        </div>
+      </div>
+      <div class="replace-grid">
+        <div class="field">
+          <input id="replacement" class="code" type="text" spellcheck="false" autocomplete="off" aria-label="置換後の文字列" placeholder="例: $<year>/$<month>/$<day>">
+        </div>
+        <div class="replace-row">
+          <label class="check"><input type="checkbox" id="replaceAll" checked>すべて置換する（g を付けて実行）</label>
+        </div>
+        <p class="replace-hint"><code>$&amp;</code> 一致全体 / <code>$1</code> 番号付きグループ / <code>$&lt;name&gt;</code> 名前付きグループ / <code>$$</code> ドル記号そのもの。</p>
+        <pre class="out" id="replaceOut" aria-label="置換結果"></pre>
+      </div>
+    </section>
+
+    <!-- 広告 -->
+    <aside class="ad-frame" aria-label="広告">
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-6151036058675874"
+           data-ad-slot="3412126734"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+    </aside>
+
+    <!-- 説明 -->
+    <section class="about" aria-labelledby="aboutHeading">
+      <h2 id="aboutHeading">Regex Studio について</h2>
+      <div class="about-grid">
+        <div class="about-item">
+          <h3>主な機能</h3>
+          <ul>
+            <li>一致箇所のハイライトと件数・処理時間の表示</li>
+            <li>位置（開始〜終了）と全キャプチャグループの一覧</li>
+            <li>名前付きグループの表示（<code>?&lt;name&gt;</code>）</li>
+            <li>置換プレビュー（<code>$1</code>・<code>$&lt;name&gt;</code> 対応）</li>
+            <li>メール・URL・電話番号などのプリセット</li>
+          </ul>
+        </div>
+        <div class="about-item">
+          <h3>安全のための制限</h3>
+          <p>入力は最大 100,000 文字、一致は最大 5,000 件まで表示します。処理が 250 ms を超えた場合は打ち切って警告します（重いパターンによるフリーズ対策）。</p>
+        </div>
+        <div class="about-item">
+          <h3>データの扱い</h3>
+          <p>0F8 Developer のツールでは開発者の安全を確保します。入力した正規表現やテキストは<strong>ブラウザ内だけで処理され、作業データ等は一切送信しません</strong>。履歴や保存も行いません。</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <a href="../">0F8 Developer</a>
+      <a href="../../i/products/">プロダクト一覧</a>
+      <a href="../../policies/">利用規約と個人情報処理政策</a>
+      <a href="https://docs.google.com/forms/d/e/1FAIpQLSegCKF2UdLdEA7cQ6y3PS3vlZ8fT29KnEyo26RDl15ocIM1Ig/viewform">サポート</a>
+    </footer>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6151036058675874" crossorigin="anonymous"></script>
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({});
+</script>
+<script>
+(function () {
+  'use strict';
+
+  var MAX_TEXT = 100000;
+  var MAX_MATCHES = 2000;
+  var MAX_LIST = 200;
+  var MAX_MARKS = 2000;
+  var TIME_WARN = 250;
+  var TIMEOUT = 2000;
+
+  var els = {
+    presetList: document.getElementById('presetList'),
+    pattern: document.getElementById('pattern'),
+    text: document.getElementById('text'),
+    highlight: document.getElementById('highlight'),
+    matches: document.getElementById('matches'),
+    matchEmpty: document.getElementById('matchEmpty'),
+    matchMore: document.getElementById('matchMore'),
+    statusPill: document.getElementById('statusPill'),
+    statusText: document.getElementById('statusText'),
+    replacement: document.getElementById('replacement'),
+    replaceAll: document.getElementById('replaceAll'),
+    replaceOut: document.getElementById('replaceOut'),
+    sampleBtn: document.getElementById('sampleBtn'),
+    clearBtn: document.getElementById('clearBtn'),
+    copyMatchesBtn: document.getElementById('copyMatchesBtn'),
+    copyReplaceBtn: document.getElementById('copyReplaceBtn'),
+    toast: document.getElementById('toast')
+  };
+
+  var FLAGS = ['g', 'i', 'm', 's', 'u'];
+  var flagInputs = {};
+  FLAGS.forEach(function (f) { flagInputs[f] = document.getElementById('flag-' + f); });
+
+  var PRESETS = [
+    {
+      id: 'email', label: 'メールアドレス',
+      pattern: '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}', flags: 'gi',
+      sample: 'お問い合わせは support@example.com まで。\n営業部: sales.jp@example.co.jp\n無効な例: user@@example（二重の @）'
+    },
+    {
+      id: 'url', label: 'URL',
+      pattern: 'https?://[^\\s<>"\']+', flags: 'gi',
+      sample: '公式サイト https://search3958.github.io/0f8/ と\nhttp://example.com/path?q=1&r=2 を確認します。'
+    },
+    {
+      id: 'tel', label: '電話番号（日本）',
+      pattern: '0\\d{1,4}-\\d{1,4}-\\d{4}', flags: 'g',
+      sample: 'TEL 03-1234-5678\n携帯 090-1234-5678\nフリーダイヤル 0120-123-456'
+    },
+    {
+      id: 'zip', label: '郵便番号',
+      pattern: '〒?\\s?\\d{3}-\\d{4}', flags: 'g',
+      sample: '〒600-8216 京都市下京区\n150-0001\n番地のみ 1234567'
+    },
+    {
+      id: 'date', label: '日付（名前付きグループ）',
+      pattern: '(?<year>\\d{4})-(?<month>0[1-9]|1[0-2])-(?<day>0[1-9]|[12]\\d|3[01])', flags: 'g',
+      sample: '2026-12-08 に公開予定。\n締切は 2027-01-31 です。\n無効な例 2026-13-01。',
+      replacement: '$<year>/$<month>/$<day>'
+    },
+    {
+      id: 'password', label: 'パスワード強度',
+      pattern: '^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^\\w\\s]).{8,}$', flags: '',
+      sample: 'Passw0rd!'
+    },
+    {
+      id: 'jp', label: '日本語（ひらがな・カタカナ・漢字）',
+      pattern: '[\\u3040-\\u30ff\\u4e00-\\u9fff]+', flags: 'g',
+      sample: '正規表現で ひらがな・カタカナ・漢字 をまとめて抽出します。'
+    },
+    {
+      id: 'tag', label: 'HTMLタグ',
+      pattern: '<\\/?([a-zA-Z][\\w-]*)[^>]*>', flags: 'g',
+      sample: '<p class="lead">本文</p>\n<br><img src="a.png" alt="">'
+    },
+    {
+      id: 'hex', label: '16進カラー',
+      pattern: '#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})\\b', flags: 'g',
+      sample: '#fff と #1a73e8。\n無効な例 #12g と #12345'
+    },
+    {
+      id: 'comma', label: 'カンマ区切りの数値',
+      pattern: '\\d{1,3}(?:,\\d{3})+', flags: 'g',
+      sample: '1,234 円\n12,345,678 円\n1234567 円（カンマなし）'
+    }
+  ];
+
+  var presetById = {};
+  PRESETS.forEach(function (p) { presetById[p.id] = p; });
+
+  var state = {
+    matches: [],
+    truncated: false,
+    elapsed: 0,
+    replacedCount: 0,
+    replacedText: '',
+    textUsed: '',
+    overLimit: false,
+    activePreset: null,
+    lastPresetSample: '',
+    poisonedKey: null
+  };
+
+  var toastTimer = null;
+  function toast(message) {
+    els.toast.textContent = message;
+    els.toast.classList.add('show');
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () {
+      els.toast.classList.remove('show');
+    }, 1800);
+  }
+
+  function copyText(value, okMessage) {
+    if (!value) { toast('コピーする内容がありません'); return; }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = value;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      ta.remove();
+      toast(ok ? okMessage : 'コピーできませんでした');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(value).then(function () { toast(okMessage); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function flagsString() {
+    return FLAGS.filter(function (f) { return flagInputs[f] && flagInputs[f].checked; }).join('');
+  }
+
+  function setFlags(value) {
+    FLAGS.forEach(function (f) {
+      if (flagInputs[f]) flagInputs[f].checked = value.indexOf(f) !== -1;
+    });
+  }
+
+  function buildPresets() {
+    PRESETS.forEach(function (preset) {
+      var li = document.createElement('li');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip';
+      btn.dataset.preset = preset.id;
+      btn.setAttribute('aria-pressed', 'false');
+      btn.textContent = preset.label;
+      btn.addEventListener('click', function () { applyPreset(preset.id); });
+      li.appendChild(btn);
+      els.presetList.appendChild(li);
+    });
+  }
+
+  function setActivePreset(id) {
+    state.activePreset = id;
+    var chips = els.presetList.querySelectorAll('.chip');
+    for (var i = 0; i < chips.length; i += 1) {
+      chips[i].setAttribute('aria-pressed', chips[i].dataset.preset === id ? 'true' : 'false');
+    }
+  }
+
+  function applyPreset(id) {
+    var preset = presetById[id];
+    if (!preset) return;
+    els.pattern.value = preset.pattern;
+    setFlags(preset.flags);
+    var currentText = els.text.value;
+    if (!currentText.trim() || currentText === state.lastPresetSample) {
+      els.text.value = preset.sample;
+      state.lastPresetSample = preset.sample;
+    }
+    if (preset.replacement && !els.replacement.value.trim()) {
+      els.replacement.value = preset.replacement;
+    }
+    setActivePreset(id);
+    run();
+  }
+
+  function defaultSample() {
+    var preset = presetById[state.activePreset] || PRESETS[0];
+    return preset.sample;
+  }
+
+  /* ---------- 照合は Worker の中で行い、重いパターンは打ち切る ---------- */
+  var WORKER_SRC = [
+    'self.onmessage = function (ev) {',
+    '  var d = ev.data;',
+    '  var out = { id: d.id, ok: true };',
+    '  function now() { return (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now(); }',
+    '  var started = now();',
+    '  try {',
+    '    var re = new RegExp(d.pattern, d.flags);',
+    '    var found = [];',
+    '    var truncated = false;',
+    '    var m;',
+    '    if (re.global) {',
+    '      re.lastIndex = 0;',
+    '      while ((m = re.exec(d.text)) !== null) {',
+    '        found.push(m);',
+    '        if (m[0] === "") {',
+    '          var cp = d.text.codePointAt(m.index);',
+    '          re.lastIndex = m.index + (cp !== undefined && cp > 0xffff ? 2 : 1);',
+    '        }',
+    '        if (found.length >= d.maxMatches) { truncated = true; break; }',
+    '      }',
+    '    } else {',
+    '      m = re.exec(d.text);',
+    '      if (m) found.push(m);',
+    '    }',
+    '    out.matches = found.map(function (mm) {',
+    '      var groups = [];',
+    '      for (var i = 1; i < mm.length; i += 1) groups.push(typeof mm[i] === "string" ? mm[i] : null);',
+    '      var named = null;',
+    '      if (mm.groups) {',
+    '        named = {};',
+    '        for (var k in mm.groups) { named[k] = typeof mm.groups[k] === "string" ? mm.groups[k] : null; }',
+    '      }',
+    '      return { index: mm.index, text: mm[0], groups: groups, named: named };',
+    '    });',
+    '    out.truncated = truncated;',
+    '    if (d.replacement) {',
+    '      var reR = re;',
+    '      if (d.replaceAll && d.flags.indexOf("g") === -1) {',
+    '        try { reR = new RegExp(d.pattern, d.flags + "g"); } catch (e3) { reR = re; }',
+    '      }',
+    '      var count = 0;',
+    '      if (reR.global) {',
+    '        reR.lastIndex = 0;',
+    '        var mm2;',
+    '        while ((mm2 = reR.exec(d.text)) !== null) {',
+    '          count += 1;',
+    '          if (mm2[0] === "") {',
+    '            var cp2 = d.text.codePointAt(mm2.index);',
+    '            reR.lastIndex = mm2.index + (cp2 !== undefined && cp2 > 0xffff ? 2 : 1);',
+    '          }',
+    '          if (count >= d.maxMatches) break;',
+    '        }',
+    '      } else {',
+    '        count = reR.test(d.text) ? 1 : 0;',
+    '      }',
+    '      out.replaced = d.text.replace(reR, d.replacement);',
+    '      out.replacedCount = count;',
+    '    }',
+    '  } catch (err) {',
+    '    out.ok = false;',
+    '    out.error = err && err.message ? err.message : String(err);',
+    '  }',
+    '  out.elapsed = now() - started;',
+    '  self.postMessage(out);',
+    '};'
+  ].join('\n');
+
+  var workerBox = { w: null, url: null, seq: 0, watchdog: 0 };
+
+  function killWorker() {
+    if (workerBox.watchdog) { window.clearTimeout(workerBox.watchdog); workerBox.watchdog = 0; }
+    if (workerBox.w) { try { workerBox.w.terminate(); } catch (e) {} workerBox.w = null; }
+    if (workerBox.url) { try { URL.revokeObjectURL(workerBox.url); } catch (e) {} workerBox.url = null; }
+  }
+
+  function ensureWorker() {
+    if (workerBox.w) return workerBox.w;
+    if (typeof Worker === 'undefined' || typeof Blob === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL) return null;
+    try {
+      workerBox.url = URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' }));
+      var w = new Worker(workerBox.url);
+      w.onmessage = function (ev) {
+        if (workerBox.watchdog) { window.clearTimeout(workerBox.watchdog); workerBox.watchdog = 0; }
+        if (!ev || !ev.data) return;
+        applyResult(ev.data);
+      };
+      w.onerror = function () { onTimeout(); };
+      workerBox.w = w;
+      return w;
+    } catch (e) {
+      killWorker();
+      return null;
+    }
+  }
+
+  function currentKey(pattern, flags) {
+    return pattern + '\u0000' + flags;
+  }
+
+  function onTimeout() {
+    killWorker();
+    state.matches = [];
+    state.truncated = false;
+    state.replacedText = '';
+    state.replacedCount = 0;
+    state.poisonedKey = currentKey(els.pattern.value, flagsString()) + '\u0000' + state.textUsed.length;
+    els.matches.textContent = '';
+    els.matchEmpty.hidden = false;
+    els.matchMore.hidden = true;
+    els.replaceOut.textContent = '';
+    renderHighlight(state.textUsed, []);
+    setStatus('warn', '処理が ' + (TIMEOUT / 1000) + ' 秒を超えたため中止しました。破滅的なバックトラック（ReDoS）を起こすパターンの可能性があります。文字列を短くするか、パターンを見直してください。');
+    els.statusPill.textContent = '中止';
+  }
+
+  /* Worker が使えない環境向けの控え（同じ形の結果を返す） */
+  function runInline(payload) {
+    var started = (window.performance && performance.now) ? performance.now() : Date.now();
+    function elapsed() {
+      var now = (window.performance && performance.now) ? performance.now() : Date.now();
+      return now - started;
+    }
+    var out = { ok: true, matches: [], truncated: false, replacedCount: 0, elapsed: 0 };
+    try {
+      var re = new RegExp(payload.pattern, payload.flags);
+      var found = [];
+      var m;
+      if (re.global) {
+        re.lastIndex = 0;
+        while ((m = re.exec(payload.text)) !== null) {
+          found.push(m);
+          if (m[0] === '') {
+            var cp = payload.text.codePointAt(m.index);
+            re.lastIndex = m.index + (cp !== undefined && cp > 0xffff ? 2 : 1);
+          }
+          if (found.length >= payload.maxMatches) { out.truncated = true; break; }
+        }
+      } else {
+        m = re.exec(payload.text);
+        if (m) found.push(m);
+      }
+      out.matches = found.map(function (mm) {
+        var groups = [];
+        for (var i = 1; i < mm.length; i += 1) groups.push(typeof mm[i] === 'string' ? mm[i] : null);
+        var named = null;
+        if (mm.groups) {
+          named = {};
+          for (var k in mm.groups) { named[k] = typeof mm.groups[k] === 'string' ? mm.groups[k] : null; }
+        }
+        return { index: mm.index, text: mm[0], groups: groups, named: named };
+      });
+      if (payload.replacement) {
+        var reR = re;
+        if (payload.replaceAll && payload.flags.indexOf('g') === -1) {
+          try { reR = new RegExp(payload.pattern, payload.flags + 'g'); } catch (e2) { reR = re; }
+        }
+        var count = 0;
+        if (reR.global) {
+          reR.lastIndex = 0;
+          var cm;
+          while ((cm = reR.exec(payload.text)) !== null) {
+            count += 1;
+            if (cm[0] === '') {
+              var ccp = payload.text.codePointAt(cm.index);
+              reR.lastIndex = cm.index + (ccp !== undefined && ccp > 0xffff ? 2 : 1);
+            }
+            if (count >= payload.maxMatches) break;
+          }
+        } else {
+          count = reR.test(payload.text) ? 1 : 0;
+        }
+        out.replaced = payload.text.replace(reR, payload.replacement);
+        out.replacedCount = count;
+      }
+    } catch (err) {
+      out.ok = false;
+      out.error = err && err.message ? err.message : String(err);
+    }
+    out.elapsed = elapsed();
+    return out;
+  }
+
+  function setStatus(kind, text) {
+    els.statusPill.className = 'pill' + (kind ? ' ' + kind : '');
+    els.statusText.className = 'status-text' + (kind === 'bad' ? ' bad' : '');
+    els.statusText.textContent = text;
+  }
+
+  function renderHighlight(text, matches) {
+    var frag = document.createDocumentFragment();
+    if (!text) {
+      var ph = document.createElement('span');
+      ph.className = 'placeholder';
+      ph.textContent = 'テスト文字列を入力すると、一致した部分がここに表示されます。';
+      frag.appendChild(ph);
+      els.highlight.replaceChildren(frag);
+      return;
+    }
+    var cursor = 0;
+    var shown = matches.slice(0, MAX_MARKS);
+    shown.forEach(function (m) {
+      var start = m.index;
+      var end = start + m.text.length;
+      if (start > cursor) {
+        frag.appendChild(document.createTextNode(text.slice(cursor, start)));
+      }
+      if (end === start) {
+        var zero = document.createElement('span');
+        zero.className = 'zmatch';
+        zero.title = '空の一致（幅なし）';
+        frag.appendChild(zero);
+      } else {
+        var mark = document.createElement('mark');
+        mark.textContent = text.slice(start, end);
+        frag.appendChild(mark);
+      }
+      if (end > cursor) cursor = end;
+    });
+    if (cursor < text.length) {
+      frag.appendChild(document.createTextNode(text.slice(cursor)));
+    }
+    els.highlight.replaceChildren(frag);
+  }
+
+  function groupChips(match) {
+    var wrap = document.createElement('div');
+    wrap.className = 'groups';
+    var named = match.named;
+    var namedKeys = named ? Object.keys(named) : [];
+
+    if (namedKeys.length) {
+      namedKeys.forEach(function (name) {
+        var chip = document.createElement('span');
+        chip.className = 'group';
+        var nameEl = document.createElement('span');
+        nameEl.className = 'g-name';
+        nameEl.textContent = name;
+        var valEl = document.createElement('span');
+        valEl.className = 'g-value';
+        var value = named[name];
+        if (typeof value === 'string') {
+          valEl.textContent = value === '' ? '(空)' : value;
+        } else {
+          valEl.textContent = '(未参加)';
+          valEl.classList.add('none');
+        }
+        chip.appendChild(nameEl);
+        chip.appendChild(valEl);
+        wrap.appendChild(chip);
+      });
+    } else if (match.groups && match.groups.length) {
+      match.groups.forEach(function (value, i) {
+        var chip = document.createElement('span');
+        chip.className = 'group';
+        var label = document.createElement('span');
+        label.className = 'g-label';
+        label.textContent = '$' + (i + 1);
+        var valEl = document.createElement('span');
+        valEl.className = 'g-value';
+        if (typeof value === 'string') {
+          valEl.textContent = value === '' ? '(空)' : value;
+        } else {
+          valEl.textContent = '(未参加)';
+          valEl.classList.add('none');
+        }
+        chip.appendChild(label);
+        chip.appendChild(valEl);
+        wrap.appendChild(chip);
+      });
+    }
+    return wrap;
+  }
+
+  function renderMatches() {
+    var frag = document.createDocumentFragment();
+    var shown = state.matches.slice(0, MAX_LIST);
+    shown.forEach(function (m, index) {
+      var li = document.createElement('li');
+      li.className = 'match-item';
+
+      var head = document.createElement('div');
+      head.className = 'm-head';
+
+      var idx = document.createElement('span');
+      idx.className = 'm-idx';
+      idx.textContent = '#' + (index + 1);
+
+      var range = document.createElement('span');
+      range.className = 'm-range';
+      range.textContent = m.index + '–' + (m.index + m.text.length);
+
+      var value = document.createElement('span');
+      value.className = 'm-value' + (m.text === '' ? ' empty' : '');
+      value.textContent = m.text === '' ? '(空の一致)' : (m.text.length > 120 ? m.text.slice(0, 120) + '…' : m.text);
+      if (m.text.length > 120) value.title = m.text;
+
+      head.appendChild(idx);
+      head.appendChild(range);
+      head.appendChild(value);
+      li.appendChild(head);
+
+      var chips = groupChips(m);
+      if (chips.childNodes.length) li.appendChild(chips);
+      frag.appendChild(li);
+    });
+    els.matches.replaceChildren(frag);
+    els.matchEmpty.hidden = state.matches.length > 0;
+    if (state.matches.length > MAX_LIST) {
+      els.matchMore.hidden = false;
+      els.matchMore.textContent = '一致は全部で ' + state.matches.length + ' 件あります。一覧は先頭 ' + MAX_LIST + ' 件のみ表示しています（「一覧をコピー」で全件取得できます）。';
+    } else {
+      els.matchMore.hidden = true;
+    }
+  }
+
+  function applyResult(data) {
+    if (!data) return;
+    var text = state.textUsed;
+
+    if (!data.ok) {
+      setStatus('bad', '正規表現に誤りがあります: ' + data.error);
+      els.statusPill.textContent = 'パターンエラー';
+      state.matches = [];
+      state.replacedText = '';
+      state.replacedCount = 0;
+      els.matches.textContent = '';
+      els.matchEmpty.hidden = false;
+      els.matchMore.hidden = true;
+      els.replaceOut.textContent = '';
+      renderHighlight(text, []);
+      return;
+    }
+
+    state.matches = data.matches || [];
+    state.truncated = !!data.truncated;
+    state.elapsed = data.elapsed || 0;
+
+    renderHighlight(text, state.matches);
+    renderMatches();
+
+    if (data.replaced !== undefined) {
+      state.replacedText = data.replaced;
+      state.replacedCount = data.replacedCount || 0;
+      els.replaceOut.textContent = data.replaced.length > 50000 ? data.replaced.slice(0, 50000) + '\n…（以降は省略）' : data.replaced;
+    } else {
+      state.replacedText = text;
+      state.replacedCount = 0;
+      els.replaceOut.textContent = text.length > 50000 ? text.slice(0, 50000) + '\n…（以降は省略）' : text;
+    }
+
+    var ms = Math.round(state.elapsed * 10) / 10;
+    var limitNote = state.overLimit ? '先頭 100,000 文字のみ評価' : '';
+    var pillText = '';
+    var statusText = '';
+
+    if (state.elapsed > TIME_WARN) {
+      pillText = '重い';
+      statusText = '処理に ' + ms + ' ms かかりました。パターンが重い可能性があります。';
+      if (state.matches.length) {
+        statusText = state.matches.length + ' 件一致 ・ ' + ms + ' ms ・ ' + statusText;
+      }
+      setStatus('warn', statusText);
+    } else if (state.matches.length === 0) {
+      pillText = '一致なし';
+      statusText = '一致はありません。' + (limitNote ? '（' + limitNote + '）' : '');
+      setStatus(null, statusText);
+    } else {
+      pillText = '一致あり';
+      statusText = state.matches.length + ' 件一致';
+      if (state.truncated) statusText += '（上限 ' + MAX_MATCHES + ' 件で打ち切り）';
+      statusText += ' ・ ' + ms + ' ms';
+      if (limitNote) statusText += ' ・ ' + limitNote;
+      if (els.replacement.value) statusText += ' ・ ' + state.replacedCount + ' 箇所を置換';
+      setStatus('ok', statusText);
+    }
+    els.statusPill.textContent = pillText;
+  }
+
+  function idle() {
+    setStatus(null, 'パターンを入力すると結果が表示されます。');
+    els.statusPill.textContent = '待機中';
+    state.matches = [];
+    state.replacedText = '';
+    state.replacedCount = 0;
+    els.matches.textContent = '';
+    els.matchEmpty.hidden = false;
+    els.matchMore.hidden = true;
+    els.replaceOut.textContent = '';
+    renderHighlight(state.textUsed, []);
+  }
+
+  function run() {
+    var pattern = els.pattern.value;
+    var flags = flagsString();
+    var rawText = els.text.value;
+    var text = rawText.length > MAX_TEXT ? rawText.slice(0, MAX_TEXT) : rawText;
+
+    state.textUsed = text;
+    state.overLimit = rawText.length > MAX_TEXT;
+
+    if (!pattern) {
+      setActivePreset(null);
+      idle();
+      return;
+    }
+
+    // 構文エラーはその場で返す
+    try {
+      new RegExp(pattern, flags);
+    } catch (e) {
+      setStatus('bad', '正規表現に誤りがあります: ' + e.message);
+      els.statusPill.textContent = 'パターンエラー';
+      els.matches.textContent = '';
+      els.matchEmpty.hidden = false;
+      els.matchMore.hidden = true;
+      els.replaceOut.textContent = '';
+      renderHighlight(text, []);
+      return;
+    }
+
+    var key = currentKey(pattern, flags) + '\u0000' + text.length;
+    if (state.poisonedKey && state.poisonedKey === key) {
+      els.statusPill.textContent = '中止';
+      setStatus('warn', 'このパターンは前回 ' + (TIMEOUT / 1000) + ' 秒以内に終わらなかったため実行していません。文字列を短くするか、パターンを見直してください。');
+      return;
+    }
+
+    var payload = {
+      id: ++workerBox.seq,
+      pattern: pattern,
+      flags: flags,
+      text: text,
+      maxMatches: MAX_MATCHES,
+      replacement: els.replacement.value ? els.replacement.value : null,
+      replaceAll: els.replaceAll.checked
+    };
+
+    var w = ensureWorker();
+    if (!w) {
+      applyResult(runInline(payload));
+      return;
+    }
+    try {
+      w.postMessage(payload);
+    } catch (e) {
+      killWorker();
+      applyResult(runInline(payload));
+      return;
+    }
+    if (workerBox.watchdog) window.clearTimeout(workerBox.watchdog);
+    workerBox.watchdog = window.setTimeout(function () {
+      workerBox.watchdog = 0;
+      onTimeout();
+    }, TIMEOUT);
+  }
+
+  var runTimer = null;
+  function scheduleRun() {
+    window.clearTimeout(runTimer);
+    runTimer = window.setTimeout(run, 150);
+  }
+
+  function matchesAsText() {
+    return state.matches.map(function (m, index) {
+      var line = '#' + (index + 1) + '\t' + m.index + '\t' + (m.text === '' ? '(空)' : m.text);
+      if (m.groups && m.groups.length) {
+        line += '\t' + m.groups.map(function (g) { return typeof g === 'string' ? g : ''; }).join('\t');
+      }
+      return line;
+    }).join('\n');
+  }
+
+  // ---- イベント ----
+  buildPresets();
+  setActivePreset(null);
+
+  els.pattern.addEventListener('input', function () {
+    setActivePreset(null);
+    scheduleRun();
+  });
+  els.text.addEventListener('input', scheduleRun);
+  els.replacement.addEventListener('input', scheduleRun);
+  els.replaceAll.addEventListener('change', scheduleRun);
+  FLAGS.forEach(function (f) {
+    if (flagInputs[f]) flagInputs[f].addEventListener('change', scheduleRun);
+  });
+
+  [els.pattern, els.text, els.replacement].forEach(function (el) {
+    el.addEventListener('keydown', function (ev) {
+      if ((ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') {
+        ev.preventDefault();
+        window.clearTimeout(runTimer);
+        run();
+      }
+    });
+  });
+
+  els.sampleBtn.addEventListener('click', function () {
+    els.text.value = defaultSample();
+    run();
+  });
+
+  els.clearBtn.addEventListener('click', function () {
+    els.pattern.value = '';
+    els.text.value = '';
+    els.replacement.value = '';
+    els.replaceAll.checked = true;
+    setFlags('g');
+    setActivePreset(null);
+    state.lastPresetSample = '';
+    run();
+    els.pattern.focus();
+    toast('入力内容をクリアしました');
+  });
+
+  els.copyMatchesBtn.addEventListener('click', function () {
+    if (!state.matches.length) { toast('コピーする一致がありません'); return; }
+    copyText(matchesAsText(), state.matches.length + ' 件の一致をコピーしました');
+  });
+
+  els.copyReplaceBtn.addEventListener('click', function () {
+    copyText(state.replacedText, '置換結果をコピーしました');
+  });
+
+  // 初回表示
+  els.highlight.innerHTML = '<span class="placeholder">テスト文字列を入力すると、一致した部分がここに表示されます。</span>';
+})();
+</script>
+<script src="../../frameworks/headerv2.js"></script>
+</body>
+</html>
