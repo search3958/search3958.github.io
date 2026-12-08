@@ -92,7 +92,7 @@
   .eyebrow{ margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--md-sys-color-primary); }
   h1{ margin: 2px 0 6px; font-size: clamp(24px, 4.4vw, 34px); font-weight: 600; letter-spacing: -.02em; line-height: 1.25; }
   .h1-sub{ display: block; margin-top: 2px; font-size: clamp(13px, 2.2vw, 15px); font-weight: 500; letter-spacing: 0; opacity: .72; }
-  .lede{ margin: 0; max-width: 62ch; font-size: 13.5px; color: var(--md-sys-color-on-surface-variant); }
+  .lede{ margin: 0; max-width: 640px; font-size: 13.5px; color: var(--md-sys-color-on-surface-variant); }
 
   /* ---------- cards ---------- */
   .card{
@@ -314,16 +314,15 @@
 <body>
 <div class="shell">
 
-  <div class="hero">
-    <img class="hero-icon" src="icon.svg" alt="" width="64" height="64" decoding="async">
-    <div>
-      <p class="eyebrow">0F8 Developer</p>
-      <h1>Regex Studio<span class="h1-sub">正規表現テスター</span></h1>
-      <p class="lede">パターンとテスト文字列を入れるだけで、一致箇所・キャプチャグループ・置換結果をその場で確認できます。入力した内容はブラウザの中だけで処理され、サーバーには送信されません。</p>
-    </div>
-  </div>
-
   <main>
+    <div class="hero">
+      <img class="hero-icon" src="icon.svg" alt="" width="64" height="64" decoding="async">
+      <div>
+        <p class="eyebrow">0F8 Developer</p>
+        <h1>Regex Studio<span class="h1-sub">正規表現テスター</span></h1>
+        <p class="lede">パターンとテスト文字列を入れるだけで、一致箇所・キャプチャグループ・置換結果をその場で確認できます。入力した内容はブラウザの中だけで処理され、サーバーには送信されません。</p>
+      </div>
+    </div>
     <!-- プリセット -->
     <section class="card" aria-labelledby="presetHeading">
       <div class="card-head">

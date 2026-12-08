@@ -99,7 +99,7 @@
   .eyebrow{ margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--md-sys-color-primary); }
   h1{ margin: 2px 0 6px; font-size: clamp(24px, 4.4vw, 34px); font-weight: 600; letter-spacing: -.02em; line-height: 1.25; }
   .h1-sub{ display: block; margin-top: 2px; font-size: clamp(13px, 2.2vw, 15px); font-weight: 500; letter-spacing: 0; opacity: .72; }
-  .lede{ margin: 0; max-width: 66ch; font-size: 13.5px; color: var(--md-sys-color-on-surface-variant); }
+  .lede{ margin: 0; max-width: 700px; font-size: 13.5px; color: var(--md-sys-color-on-surface-variant); }
 
   .card{
     margin-top: 14px;
@@ -301,16 +301,15 @@
 <body>
 <div class="shell">
 
-  <div class="hero">
-    <img class="hero-icon" src="icon.svg" alt="" width="64" height="64" decoding="async">
-    <div>
-      <p class="eyebrow">0F8 Developer</p>
-      <h1>JSON Studio<span class="h1-sub">JSON整形・検証・ツリー表示</span></h1>
-      <p class="lede">JSONを貼り付けるだけで整形・最小化・キーソート・ツリー表示ができます。構文エラーは行と列で示し、桁の大きい数値も元の表記のまま保ちます。入力した内容はブラウザの中だけで処理され、サーバーには送信されません。</p>
-    </div>
-  </div>
-
   <main>
+    <div class="hero">
+      <img class="hero-icon" src="icon.svg" alt="" width="64" height="64" decoding="async">
+      <div>
+        <p class="eyebrow">0F8 Developer</p>
+        <h1>JSON Studio<span class="h1-sub">JSON整形・検証・ツリー表示</span></h1>
+        <p class="lede">JSONを貼り付けるだけで整形・最小化・キーソート・ツリー表示ができます。構文エラーは行と列で示し、桁の大きい数値も元の表記のまま保ちます。入力した内容はブラウザの中だけで処理され、サーバーには送信されません。</p>
+      </div>
+    </div>
     <!-- 入力 -->
     <section class="card" aria-labelledby="inputHeading">
       <div class="card-head">
