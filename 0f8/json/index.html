@@ -254,7 +254,7 @@
 
   .ad-frame{
     margin-top: 22px; min-height: 100px; overflow: hidden;
-    border-radius: 18px; background: var(--wash);
+    border-radius: 18px; background: transparent;
     display: grid; place-items: center;
   }
   .ad-frame .adsbygoogle{ display: block; width: 100%; min-height: 100px; }
@@ -584,7 +584,13 @@ function parseJSONTree(src) {
       var value = parseValue();
       node.entries.push({ k: key, v: value });
       ws();
-      if (src.charAt(i) === ',') { i += 1; continue; }
+      if (src.charAt(i) === ',') {
+        var commaAt = i;
+        i += 1;
+        ws();
+        if (src.charAt(i) === '}') fail('末尾に余分な , があります', commaAt);
+        continue;
+      }
       if (src.charAt(i) === '}') { i += 1; return node; }
       if (i >= n) fail('オブジェクトが閉じられていません（} が必要です）');
       fail('メンバーの区切りには , が必要です');
@@ -600,9 +606,10 @@ function parseJSONTree(src) {
       node.items.push(parseValue());
       ws();
       if (src.charAt(i) === ',') {
+        var commaAtArr = i;
         i += 1;
         ws();
-        if (src.charAt(i) === ']') fail('末尾に余分な , があります');
+        if (src.charAt(i) === ']') fail('末尾に余分な , があります', commaAtArr);
         continue;
       }
       if (src.charAt(i) === ']') { i += 1; return node; }
