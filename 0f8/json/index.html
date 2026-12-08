@@ -75,7 +75,8 @@
     }
   }
   *, *::before, *::after{ box-sizing: border-box; }
-  html{ color-scheme: light dark; }
+  /* data-theme を指定したときは m3color.css のテーマ指定を優先させる */
+  :root:not([data-theme]){ color-scheme: light dark; }
   body{
     margin: 0;
     min-width: 320px;
