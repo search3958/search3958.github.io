@@ -301,14 +301,14 @@
 <body>
 <div class="shell">
 
-  <header class="hero">
+  <div class="hero">
     <img class="hero-icon" src="icon.svg" alt="" width="64" height="64" decoding="async">
     <div>
       <p class="eyebrow">0F8 Developer</p>
       <h1>JSON Studio<span class="h1-sub">JSON整形・検証・ツリー表示</span></h1>
       <p class="lede">JSONを貼り付けるだけで整形・最小化・キーソート・ツリー表示ができます。構文エラーは行と列で示し、桁の大きい数値も元の表記のまま保ちます。入力した内容はブラウザの中だけで処理され、サーバーには送信されません。</p>
     </div>
-  </header>
+  </div>
 
   <main>
     <!-- 入力 -->
@@ -433,12 +433,12 @@
       </div>
     </section>
 
-    <footer class="foot">
+    <div class="foot">
       <a href="../">0F8 Developer</a>
       <a href="../../i/products/">プロダクト一覧</a>
       <a href="../../policies/">利用規約と個人情報処理政策</a>
       <a href="https://docs.google.com/forms/d/e/1FAIpQLSegCKF2UdLdEA7cQ6y3PS3vlZ8fT29KnEyo26RDl15ocIM1Ig/viewform">サポート</a>
-    </footer>
+    </div>
   </main>
 </div>
 
@@ -883,13 +883,11 @@ function treeStats(node) {
     if (!text.trim()) {
       hideError();
       setPill(null, '待機中', 'JSONを貼り付けると自動で検証します。');
-      updateStructure(null);
       return;
     }
     if (byteSize(text) > MAX_BYTES) {
       hideError();
       setPill('bad', '大きすぎます', '3 MB を超えています。分割してから貼り付けてください。');
-      updateStructure(null);
       return;
     }
     if (text.length > AUTO_LIMIT && !force) {
@@ -902,12 +900,10 @@ function treeStats(node) {
       var tree = parseJSONTree(text);
       hideError();
       setPill('ok', '有効', describe(tree));
-      updateStructure(tree);
     } catch (e) {
       showError(text, e);
       var lc = typeof e.index === 'number' ? lineColumnAt(text, e.index) : null;
       setPill('bad', 'エラー', (lc ? lc.line + ' 行 ' + lc.column + ' 列: ' : '') + e.message);
-      updateStructure(null);
     }
   }
 
@@ -1234,7 +1230,7 @@ function treeStats(node) {
       '    {"id": "json", "name": "JSON Studio", "tags": ["json", "format"], "free": true}',
       '  ],',
       '  "stats": {"downloads": 1234, "rating": 4.8, "bigId": 1234567890123456789},',
-      '  "notes": "日本語もそのまま。\\\\u3042 のようなエスケープも可。",',
+      '  "notes": "日本語もそのまま。\\u3042 のようなエスケープも可。",',
       '  "deprecated": null,',
       '  "active": true',
       '}'

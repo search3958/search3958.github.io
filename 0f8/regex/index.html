@@ -314,20 +314,20 @@
 <body>
 <div class="shell">
 
-  <header class="hero">
+  <div class="hero">
     <img class="hero-icon" src="icon.svg" alt="" width="64" height="64" decoding="async">
     <div>
       <p class="eyebrow">0F8 Developer</p>
       <h1>Regex Studio<span class="h1-sub">正規表現テスター</span></h1>
       <p class="lede">パターンとテスト文字列を入れるだけで、一致箇所・キャプチャグループ・置換結果をその場で確認できます。入力した内容はブラウザの中だけで処理され、サーバーには送信されません。</p>
     </div>
-  </header>
+  </div>
 
   <main>
     <!-- プリセット -->
     <section class="card" aria-labelledby="presetHeading">
       <div class="card-head">
-        <h2 id="presetHeading">よく使うパターン<span class="hint">押すとパターンと例文が入ります</span></h2>
+        <h2 id="presetHeading">よく使うパターン <span class="hint">押すとパターンと例文が入ります</span></h2>
       </div>
       <ul class="presets" id="presetList"></ul>
 
@@ -372,7 +372,7 @@
     <!-- 一致一覧 -->
     <section class="card" aria-labelledby="matchHeading">
       <div class="card-head">
-        <h2 id="matchHeading">一致一覧<span class="hint">位置・値・グループ</span></h2>
+        <h2 id="matchHeading">一致一覧 <span class="hint">位置・値・グループ</span></h2>
         <div class="card-actions">
           <button class="btn ghost" type="button" id="copyMatchesBtn">一覧をコピー</button>
         </div>
@@ -428,7 +428,7 @@
         </div>
         <div class="about-item">
           <h3>安全のための制限</h3>
-          <p>入力は最大 100,000 文字、一致は最大 5,000 件まで表示します。処理が 250 ms を超えた場合は打ち切って警告します（重いパターンによるフリーズ対策）。</p>
+          <p>入力は最大 100,000 文字、一致は最大 2,000 件まで扱います。処理が 250 ms を超えると警告し、2 秒経っても終わらない場合は打ち切ります（重いパターンによるフリーズ対策）。</p>
         </div>
         <div class="about-item">
           <h3>データの扱い</h3>
@@ -437,12 +437,12 @@
       </div>
     </section>
 
-    <footer class="foot">
+    <div class="foot">
       <a href="../">0F8 Developer</a>
       <a href="../../i/products/">プロダクト一覧</a>
       <a href="../../policies/">利用規約と個人情報処理政策</a>
       <a href="https://docs.google.com/forms/d/e/1FAIpQLSegCKF2UdLdEA7cQ6y3PS3vlZ8fT29KnEyo26RDl15ocIM1Ig/viewform">サポート</a>
-    </footer>
+    </div>
   </main>
 </div>
 
