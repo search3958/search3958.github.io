@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="マイ開発環境スペックカード">
+  <rect width="64" height="64" rx="16" fill="#0C0E11"/>
+  <rect x="0.5" y="0.5" width="63" height="63" rx="15.5" fill="none" stroke="#ffffff" stroke-opacity="0.10"/>
+  <rect x="14" y="18" width="36" height="28" rx="4" fill="none" stroke="#DFC08A" stroke-width="1.5"/>
+  <path d="M14 25h36" stroke="#DFC08A" stroke-width="1.5"/>
+  <path d="M20 32h10M20 37h16M20 42h7" stroke="#DFC08A" stroke-opacity=".65" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M36 33.5l7 6.5M43 33.5l-7 6.5" stroke="#DFC08A" stroke-opacity=".35" stroke-width="1.2" stroke-linecap="round"/>
+</svg>

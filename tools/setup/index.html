@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>マイ開発環境スペックカード｜PC・エディタ・キーボードを1枚の画像に</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://search3958.github.io/tools/setup/">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6151036058675874"
+     crossorigin="anonymous"></script>
+
+<meta name="description" content="PC・CPU・GPU・メモリ・キーボード・マウス・エディタ・テーマ・フォント・シェルを入れるだけで、開発環境をまとめたスペックカード画像（1200×630）を作れる無料ツール。PNG保存とGitHub README用のMarkdownコピーに対応。">
+<meta name="keywords" content="開発環境,スペック,PCスペック,エディタ,キーボード,デスク環境,README,カード作成,画像生成,無料ツール">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:title" content="マイ開発環境スペックカード｜PC・エディタを1枚の画像に">
+<meta property="og:description" content="PC・CPU・GPU・キーボード・エディタなどを入れるだけで、開発環境のスペックカード（1200×630）を作成。PNG保存とREADME用Markdownコピー。">
+<meta property="og:url" content="https://search3958.github.io/tools/setup/">
+<meta property="og:site_name" content="Sentaro Tools">
+<meta property="og:image" content="https://search3958.github.io/tools/setup/icon.svg">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="マイ開発環境スペックカード">
+<meta name="twitter:description" content="PC・エディタ・キーボードを1枚のカードに。PNG保存とREADME用Markdownコピー。">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "マイ開発環境スペックカード",
+  "url": "https://search3958.github.io/tools/setup/",
+  "applicationCategory": "DesignApplication",
+  "operatingSystem": "Web",
+  "browserRequirements": "JavaScript 有効",
+  "inLanguage": "ja",
+  "description": "PC・CPU・GPU・メモリ・キーボード・マウス・エディタ・テーマ・フォント・シェルを入力して、開発環境をまとめた1200×630のスペックカード画像を作成できる無料ツール。",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+  "isPartOf": { "@type": "WebSite", "name": "Sentaro Tools", "url": "https://search3958.github.io/tools/" },
+  "publisher": { "@type": "Organization", "name": "Sentaro", "url": "https://search3958.github.io" }
+}
+</script>
+
+<style>
+  :root{
+    --bg:#0A0B0D;
+    --bg-2:#0F1116;
+    --panel:#111318;
+    --line:rgba(255,255,255,.08);
+    --line-2:rgba(255,255,255,.16);
+    --text:#F2F3F5;
+    --muted:#A1A7AF;
+    --faint:#6E747D;
+    --sand:#DFC08A;
+    --sand-ink:#F3E3C6;
+    --sand-soft:rgba(223,192,138,.12);
+    --danger:#E4A9AE;
+    --radius:20px;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic Medium","Yu Gothic",Meiryo,system-ui,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;background:var(--bg)}
+  body{
+    margin:0;min-width:320px;color:var(--text);font-family:var(--font);line-height:1.7;
+    font-feature-settings:"palt" 1;-webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(900px 460px at 84% -12%,rgba(223,192,138,.08),transparent 70%),
+      radial-gradient(700px 420px at 0% 104%,rgba(185,198,220,.05),transparent 70%),
+      var(--bg);
+  }
+  a{color:inherit}
+  button{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--sand);outline-offset:2px;border-radius:8px}
+
+  .topbar{
+    position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;
+    padding:12px clamp(14px,4vw,36px);background:rgba(10,11,13,.8);
+    -webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);
+    border-bottom:1px solid var(--line);
+  }
+  .back{
+    display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 13px;border-radius:999px;
+    border:1px solid var(--line-2);text-decoration:none;font-size:12.5px;
+    transition:border-color .18s,color .18s;
+  }
+  .back:hover{border-color:var(--sand);color:var(--sand-ink)}
+  .topbar .mark{
+    margin-left:auto;font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--faint);white-space:nowrap;
+  }
+  @media (max-width:430px){.topbar .mark{display:none}}
+
+  .wrap{width:100%;max-width:1180px;margin:0 auto;padding:clamp(20px,4vw,40px) clamp(14px,4vw,36px) 56px}
+  .eyebrow{margin:0 0 10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--sand)}
+  .hero{padding-bottom:22px;border-bottom:1px solid var(--line);margin-bottom:24px}
+  .hero h1{margin:0 0 10px;font-size:clamp(23px,3.4vw,33px);font-weight:600;letter-spacing:-.01em;line-height:1.3}
+  .hero p{margin:0;max-width:64ch;color:var(--muted);font-size:14px}
+
+  .studio{display:grid;gap:clamp(16px,2.4vw,28px);grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);align-items:start}
+  @media (max-width:940px){.studio{grid-template-columns:minmax(0,1fr)}}
+
+  .panel{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:18px}
+  .panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px}
+  .panel-head h2{margin:0;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .panel-head .hint{margin:0;font-size:11.5px;color:var(--faint)}
+
+  .fields{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+  @media (max-width:560px){.fields{grid-template-columns:1fr}}
+  .field{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .field.full{grid-column:1/-1}
+  .field label{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+  input[type=text]{
+    width:100%;min-height:44px;padding:9px 12px;border-radius:12px;
+    border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);
+    font-family:var(--mono);font-size:13.5px;
+  }
+  input[type=text]::placeholder{color:#565c65;font-family:var(--font);font-size:12.5px}
+  input[type=text]:focus{border-color:var(--sand);outline:none;box-shadow:0 0 0 3px rgba(223,192,138,.12)}
+
+  .seg{display:flex;gap:4px;padding:4px;border:1px solid var(--line-2);border-radius:12px;background:var(--bg-2)}
+  .seg button{
+    flex:1 1 0;min-height:38px;border:0;border-radius:9px;background:transparent;color:var(--muted);
+    font-size:12.5px;cursor:pointer;transition:background .15s,color .15s;
+  }
+  .seg button[aria-pressed="true"]{background:var(--sand-soft);color:var(--sand-ink);box-shadow:inset 0 0 0 1px rgba(223,192,138,.38)}
+  .seg button:hover{color:var(--sand-ink)}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    min-height:46px;padding:0 18px;border-radius:999px;border:1px solid var(--line-2);
+    background:transparent;color:var(--text);font-size:13.5px;cursor:pointer;
+    transition:border-color .16s,color .16s,background .16s;
+  }
+  .btn:hover{border-color:var(--sand);color:var(--sand-ink)}
+  .btn.primary{background:var(--sand);border-color:var(--sand);color:#1A1205;font-weight:600}
+  .btn.primary:hover{filter:brightness(1.05);color:#1A1205}
+  .btn.wide{width:100%}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .actions .btn{flex:1 1 auto}
+  .actions .btn.wide{flex:1 1 100%}
+
+  .stage{position:sticky;top:74px}
+  @media (max-width:940px){.stage{position:static}}
+  .canvas-shell{padding:10px;border:1px solid var(--line);border-radius:16px;background:var(--bg-2)}
+  canvas{display:block;width:100%;height:auto;border-radius:10px;background:#0C0E11}
+  .stage-note{margin:10px 2px 0;font-size:11.5px;color:var(--faint);display:flex;justify-content:space-between;gap:10px}
+  .stage-note b{font-family:var(--mono);font-weight:500;letter-spacing:.1em}
+
+  .md-box{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+  .md-box h3{margin:0 0 8px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:600}
+  .md-code{
+    display:block;width:100%;padding:11px 12px;border:1px solid var(--line-2);border-radius:12px;
+    background:var(--bg-2);color:var(--muted);font-family:var(--mono);font-size:11.5px;line-height:1.6;
+    word-break:break-all;white-space:pre-wrap;
+  }
+  .md-box .hint-line{margin:8px 2px 0;font-size:11.5px;color:var(--faint)}
+
+  .ad{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:12px;margin:26px 0 0}
+  .ad-label{margin:0 0 6px;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
+  .adsbygoogle{display:block;width:100%;min-height:100px}
+
+  .about{margin:30px 0 0;max-width:70ch;color:var(--muted);font-size:13px}
+  .about h2{margin:0 0 8px;font-size:12px;letter-spacing:.12em;color:var(--text);text-transform:uppercase;font-weight:600}
+  .about p{margin:0 0 8px}
+
+  .site-footer{
+    display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin-top:30px;
+    padding:20px 0 0;border-top:1px solid var(--line);font-size:11.5px;color:var(--faint);
+  }
+  .site-footer a{text-decoration:none}
+  .site-footer a:hover{color:var(--sand-ink);text-decoration:underline}
+
+  .toast{
+    position:fixed;z-index:60;left:50%;bottom:24px;padding:11px 18px;border-radius:999px;
+    background:#20252C;border:1px solid var(--line-2);color:#fff;font-size:12px;white-space:nowrap;
+    max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;
+    opacity:0;pointer-events:none;transform:translate(-50%,14px);transition:opacity .22s,transform .22s;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="https://search3958.github.io/tools/">← ツール一覧</a>
+  <span class="mark">Sentaro Tools</span>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Setup · Card</p>
+    <h1>マイ開発環境スペックカード</h1>
+    <p>PC・CPU・キーボード・エディタなど、ふだん使っている道具を書くだけで 1200×630 のスペックカードになります。GitHub のプロフィール README や X の自己紹介画像にどうぞ。空欄の項目は描かれません。</p>
+  </section>
+
+  <div class="studio">
+    <form class="panel" id="form" novalidate>
+      <div class="panel-head">
+        <h2>スペックを入力</h2>
+        <p class="hint">入力はこの端末に保存</p>
+      </div>
+
+      <div class="fields">
+        <div class="field full">
+          <label for="f-name">名前 / ハンドル</label>
+          <input type="text" id="f-name" data-key="name" maxlength="48" autocomplete="off" spellcheck="false" placeholder="例：せんたろう / @handle">
+        </div>
+        <div class="field"><label for="f-pc">PC</label><input type="text" id="f-pc" data-key="pc" maxlength="40" autocomplete="off" spellcheck="false" placeholder="例：MacBook Air M2"></div>
+        <div class="field"><label for="f-cpu">CPU</label><input type="text" id="f-cpu" data-key="cpu" maxlength="40" autocomplete="off" spellcheck="false" placeholder="例：Apple M2"></div>
+        <div class="field"><label for="f-gpu">GPU</label><input type="text" id="f-gpu" data-key="gpu" maxlength="40" autocomplete="off" spellcheck="false" placeholder="例：内蔵 8コア"></div>
+        <div class="field"><label for="f-mem">メモリ</label><input type="text" id="f-mem" data-key="mem" maxlength="24" autocomplete="off" spellcheck="false" placeholder="例：16GB"></div>
+        <div class="field"><label for="f-keyboard">キーボード</label><input type="text" id="f-keyboard" data-key="keyboard" maxlength="40" autocomplete="off" spellcheck="false" placeholder="例：HHKB Professional"></div>
+        <div class="field"><label for="f-mouse">マウス</label><input type="text" id="f-mouse" data-key="mouse" maxlength="40" autocomplete="off" spellcheck="false" placeholder="例：MX Master 3S"></div>
+        <div class="field"><label for="f-editor">エディタ</label><input type="text" id="f-editor" data-key="editor" maxlength="32" autocomplete="off" spellcheck="false" placeholder="例：VS Code"></div>
+        <div class="field"><label for="f-theme">テーマ</label><input type="text" id="f-theme" data-key="theme" maxlength="32" autocomplete="off" spellcheck="false" placeholder="例：Dark+ / Nord"></div>
+        <div class="field"><label for="f-font">フォント</label><input type="text" id="f-font" data-key="font" maxlength="40" autocomplete="off" spellcheck="false" placeholder="例：JetBrains Mono"></div>
+        <div class="field"><label for="f-shell">シェル</label><input type="text" id="f-shell" data-key="shell" maxlength="24" autocomplete="off" spellcheck="false" placeholder="例：zsh / fish"></div>
+        <div class="field">
+          <span class="label" id="bgLabel">カードの背景</span>
+          <div class="seg" role="group" aria-labelledby="bgLabel">
+            <button type="button" data-bg="dark" aria-pressed="true">ダーク</button>
+            <button type="button" data-bg="light" aria-pressed="false">ライト</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn primary" id="savePng">PNGで保存</button>
+        <button type="button" class="btn" id="shareX">Xにシェア</button>
+      </div>
+      <div class="actions" id="shareImageRow" hidden>
+        <button type="button" class="btn wide" id="shareImage">画像をそのまま共有（スマホ）</button>
+      </div>
+
+      <div class="md-box">
+        <h3>README用のMarkdown</h3>
+        <code class="md-code" id="mdOut"></code>
+        <p class="hint-line">保存したPNGをリポジトリに置き、パスを合わせて貼り付けてください。「Markdownをコピー」でコピーできます。</p>
+        <div class="actions">
+          <button type="button" class="btn wide" id="copyMd">Markdownをコピー</button>
+        </div>
+      </div>
+    </form>
+
+    <section class="stage" aria-labelledby="previewHeading">
+      <h2 id="previewHeading" class="visually-hidden">プレビュー</h2>
+      <div class="canvas-shell">
+        <canvas id="canvas" width="1200" height="630" role="img" aria-label="開発環境スペックカードのプレビュー"></canvas>
+      </div>
+      <p class="stage-note"><span>1200 × 630 px</span><b id="specCount">0 SPECS</b></p>
+    </section>
+  </div>
+
+  <div class="ad">
+    <p class="ad-label">広告</p>
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-6151036058675874"
+         data-ad-slot="3412126734"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+
+  <section class="about">
+    <h2>このツールについて</h2>
+    <p>自分の開発環境を1枚のカードにまとめる無料のスペックカード作成ツールです。PC、CPU、GPU、メモリ、キーボード、マウス、エディタ、テーマ、フォント、シェルを入れると、1200×630ピクセルの横長カードをその場で描いてPNGで保存できます。書いた項目だけが並ぶので、キーボードだけ、エディタだけ、という使い方もできます。</p>
+    <p>GitHubのプロフィールREADMEに貼るためのMarkdown（画像記法）をコピーできます。Xの自己紹介や、ブログの「使っているもの」ページ、配信のオーバーレイ素材にも。入力した内容はブラウザのlocalStorageにだけ保存され、どこにも送信されません。</p>
+  </section>
+
+  <div class="ad">
+    <p class="ad-label">広告</p>
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-format="autorelaxed"
+         data-ad-client="ca-pub-6151036058675874"
+         data-ad-slot="2183688121"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+
+  <footer class="site-footer">
+    <a href="https://search3958.github.io/">Sentaro</a>
+    <a href="https://search3958.github.io/tools/">ツール一覧</a>
+    <a href="https://search3958.github.io/i/products/">プロダクト</a>
+    <a href="https://search3958.github.io/policies/">利用規約と個人情報処理政策</a>
+    <a href="https://search3958.github.io/support/">サポート</a>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var PAGE_URL = 'https://search3958.github.io/tools/setup/';
+  var KEY = 'sentaro.setup.v1';
+  var W = 1200, H = 630;
+  var FONT = '-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Meiryo,system-ui,sans-serif';
+  var MONO = 'ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace';
+
+  var FIELDS = [
+    { key: 'name', label: 'NAME' },
+    { key: 'pc', label: 'PC' },
+    { key: 'cpu', label: 'CPU' },
+    { key: 'gpu', label: 'GPU' },
+    { key: 'mem', label: 'MEMORY' },
+    { key: 'keyboard', label: 'KEYBOARD' },
+    { key: 'mouse', label: 'MOUSE' },
+    { key: 'editor', label: 'EDITOR' },
+    { key: 'theme', label: 'THEME' },
+    { key: 'font', label: 'FONT' },
+    { key: 'shell', label: 'SHELL' }
+  ];
+
+  var canvas = document.getElementById('canvas');
+  var ctx = canvas.getContext('2d');
+  var toastEl = document.getElementById('toast');
+  var mdOut = document.getElementById('mdOut');
+  var specCount = document.getElementById('specCount');
+
+  var state = { name: '', pc: '', cpu: '', gpu: '', mem: '', keyboard: '', mouse: '', editor: '', theme: '', font: '', shell: '', bg: 'dark' };
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { toastEl.classList.remove('on'); }, 2400);
+  }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* 容量超過などは無視 */ }
+  }
+
+  function loadSaved() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      var v = JSON.parse(raw);
+      if (!v || typeof v !== 'object') return;
+      FIELDS.forEach(function (f) { if (typeof v[f.key] === 'string') state[f.key] = v[f.key].slice(0, 48); });
+      state.bg = v.bg === 'light' ? 'light' : 'dark';
+    } catch (e) { /* 壊れた保存値は無視 */ }
+  }
+
+  /* ---------- 描画ユーティリティ ---------- */
+  function roundRect(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r);
+    g.closePath();
+  }
+
+  function fitSize(g, text, maxWidth, start, min, weight, family) {
+    var size = start;
+    do {
+      g.font = (weight || 400) + ' ' + size + 'px ' + family;
+      if (g.measureText(text).width <= maxWidth) break;
+      size -= 1;
+    } while (size > min);
+    return size;
+  }
+
+  function ellipsize(g, text, maxWidth) {
+    if (g.measureText(text).width <= maxWidth) return text;
+    var chars = Array.from(text);
+    while (chars.length > 1) {
+      chars.pop();
+      var t = chars.join('') + '…';
+      if (g.measureText(t).width <= maxWidth) return t;
+    }
+    return '…';
+  }
+
+  function spaced(g, str, x, y, gap) {
+    var chars = Array.from(str);
+    for (var i = 0; i < chars.length; i++) {
+      g.fillText(chars[i], x, y);
+      x += g.measureText(chars[i]).width + gap;
+    }
+    return x;
+  }
+
+  /* ---------- カード描画 ---------- */
+  function draw() {
+    var g = ctx;
+    var light = state.bg === 'light';
+    var c = light
+      ? { bg1: '#F7F4ED', bg2: '#EDE7DA', ink: '#1B1A17', muted: '#6F675A', faint: '#9A9083', line: 'rgba(27,26,23,.16)', accent: '#8E6B33', mark: 'rgba(27,26,23,.34)' }
+      : { bg1: '#101318', bg2: '#0B0D10', ink: '#F3F4F6', muted: '#9AA1AB', faint: '#6B727C', line: 'rgba(255,255,255,.13)', accent: '#DFC08A', mark: 'rgba(243,244,246,.36)' };
+
+    g.clearRect(0, 0, W, H);
+    var grd = g.createLinearGradient(0, 0, W, H);
+    grd.addColorStop(0, c.bg1);
+    grd.addColorStop(1, c.bg2);
+    g.fillStyle = grd;
+    g.fillRect(0, 0, W, H);
+
+    if (!light) {
+      var glow = g.createRadialGradient(990, -60, 20, 990, -60, 620);
+      glow.addColorStop(0, 'rgba(223,192,138,.10)');
+      glow.addColorStop(1, 'rgba(223,192,138,0)');
+      g.fillStyle = glow;
+      g.fillRect(0, 0, W, H);
+    }
+
+    var P = 72;
+    var innerW = W - P * 2;
+
+    // 外枠の細線
+    g.strokeStyle = c.line;
+    g.lineWidth = 1;
+    roundRect(g, 22.5, 22.5, W - 45, H - 45, 18);
+    g.stroke();
+
+    // ヘッダー
+    g.textBaseline = 'alphabetic';
+    g.textAlign = 'left';
+    g.fillStyle = c.accent;
+    g.font = '600 17px ' + MONO;
+    spaced(g, 'DEVELOPMENT SETUP', P, 96, 4.5);
+
+    var name = (state.name || '').trim();
+    var title = name || 'MY SETUP';
+    g.fillStyle = name ? c.ink : c.faint;
+    var nameSize = fitSize(g, title, innerW - 120, 64, 26, 600, FONT);
+    g.font = '600 ' + nameSize + 'px ' + FONT;
+    g.fillText(title, P, 176);
+
+    // 右上の小さなラベル
+    g.textAlign = 'right';
+    g.fillStyle = c.mark;
+    g.font = '500 14px ' + MONO;
+    spacedRight(g, 'SPEC CARD', W - P, 96, 4);
+    g.textAlign = 'left';
+
+    // 罫線
+    g.strokeStyle = c.line;
+    g.beginPath();
+    g.moveTo(P, 208);
+    g.lineTo(W - P, 208);
+    g.stroke();
+
+    // 入力済みの項目（名前はヘッダーに出しているので除く）
+    var rows = FIELDS.filter(function (f) {
+      return f.key !== 'name' && (state[f.key] || '').trim();
+    });
+
+    specCount.textContent = rows.length + ' SPECS';
+
+    var top = 246;
+    var bottom = H - 84;
+    var availH = bottom - top;
+
+    if (!rows.length) {
+      g.fillStyle = c.faint;
+      g.font = '400 26px ' + FONT;
+      g.textAlign = 'center';
+      g.fillText('左のフォームに入力すると、ここにスペックが並びます', W / 2, top + availH / 2);
+      g.textAlign = 'left';
+    } else {
+      var colW = (innerW - 56) / 2;
+      var nCols = rows.length > 1 ? 2 : 1;
+      var nRows = Math.ceil(rows.length / nCols);
+      var rowH = Math.min(74, availH / nRows);
+
+      rows.forEach(function (f, i) {
+        var col = i % nCols;
+        var row = Math.floor(i / nCols);
+        var x = P + col * (colW + 56);
+        var y = top + row * rowH;
+
+        g.fillStyle = c.faint;
+        g.font = '500 14px ' + MONO;
+        spaced(g, f.label, x, y + 16, 2.6);
+
+        g.fillStyle = c.ink;
+        var value = state[f.key].trim();
+        var vSize = fitSize(g, value, colW, 30, 16, 500, MONO);
+        g.font = '500 ' + vSize + 'px ' + MONO;
+        g.fillText(ellipsize(g, value, colW), x, y + 16 + Math.min(46, rowH - 24));
+
+        if (row < nRows - 1) {
+          g.strokeStyle = c.line;
+          g.lineWidth = 1;
+          g.beginPath();
+          g.moveTo(x, y + rowH - 8);
+          g.lineTo(x + colW, y + rowH - 8);
+          g.stroke();
+        }
+      });
+    }
+
+    // フッター
+    g.strokeStyle = c.line;
+    g.beginPath();
+    g.moveTo(P, H - 62);
+    g.lineTo(W - P, H - 62);
+    g.stroke();
+
+    g.fillStyle = c.mark;
+    g.font = '500 14px ' + MONO;
+    spaced(g, 'TOOLS / SETUP', P, H - 34, 3.4);
+
+    if (name) {
+      g.textAlign = 'right';
+      g.fillStyle = c.faint;
+      g.font = '500 14px ' + MONO;
+      spacedRight(g, 'SETUP CARD', W - P, H - 34, 3.2);
+      g.textAlign = 'left';
+    }
+  }
+
+  function spacedRight(g, str, xRight, y, gap) {
+    var chars = Array.from(str);
+    var widths = chars.map(function (ch) { return g.measureText(ch).width; });
+    var total = widths.reduce(function (a, b) { return a + b; }, 0) + gap * (chars.length - 1);
+    var cx = xRight - total;
+    for (var i = 0; i < chars.length; i++) {
+      g.fillText(chars[i], cx, y);
+      cx += widths[i] + gap;
+    }
+  }
+
+  /* ---------- 入出力 ---------- */
+  var inputs = Array.prototype.slice.call(document.querySelectorAll('input[data-key]'));
+
+  inputs.forEach(function (el) {
+    el.addEventListener('input', function () {
+      state[el.getAttribute('data-key')] = el.value;
+      save();
+      draw();
+      renderMd();
+    });
+  });
+
+  document.querySelectorAll('[data-bg]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.bg = b.getAttribute('data-bg');
+      document.querySelectorAll('[data-bg]').forEach(function (o) {
+        o.setAttribute('aria-pressed', String(o === b));
+      });
+      save();
+      draw();
+    });
+  });
+
+  function fileName() {
+    var base = (state.name || '').trim().toLowerCase()
+      .replace(/[^a-z0-9\u3040-\u30ff\u4e00-\u9faf]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    return (base ? base + '-setup' : 'development-setup') + '.png';
+  }
+
+  function altText() {
+    var n = (state.name || '').trim();
+    return n ? n + ' の開発環境スペック' : 'マイ開発環境スペック';
+  }
+
+  function renderMd() {
+    mdOut.textContent = '[![' + altText() + '](' + fileName() + ')](' + PAGE_URL + ')';
+  }
+
+  function toBlob() {
+    return new Promise(function (resolve) { canvas.toBlob(function (b) { resolve(b); }, 'image/png'); });
+  }
+
+  document.getElementById('savePng').addEventListener('click', function () {
+    toBlob().then(function (blob) {
+      if (!blob) { toast('書き出しに失敗しました'); return; }
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = fileName();
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      toast('PNGを保存しました');
+    });
+  });
+
+  function shareText() {
+    var n = (state.name || '').trim();
+    var body = n ? n + 'の開発環境' : 'マイ開発環境';
+    return body + ' — スペックカードを作りました';
+  }
+
+  document.getElementById('shareX').addEventListener('click', function () {
+    var url = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText() + '\n') +
+              '&url=' + encodeURIComponent(PAGE_URL);
+    window.open(url, '_blank', 'noopener,noreferrer');
+  });
+
+  var shareRow = document.getElementById('shareImageRow');
+  var canShareFiles = false;
+  try {
+    canShareFiles = !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'a.png', { type: 'image/png' })] }));
+  } catch (e) { canShareFiles = false; }
+  if (canShareFiles) shareRow.hidden = false;
+
+  document.getElementById('shareImage').addEventListener('click', function () {
+    toBlob().then(function (blob) {
+      if (!blob) { toast('書き出しに失敗しました'); return; }
+      var file = new File([blob], fileName(), { type: 'image/png' });
+      if (navigator.share) {
+        navigator.share({ files: [file], text: shareText() }).catch(function () { /* キャンセルは無視 */ });
+      }
+    });
+  });
+
+  document.getElementById('copyMd').addEventListener('click', function () {
+    var text = mdOut.textContent;
+    function done() { toast('Markdownをコピーしました'); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { toast('コピーできませんでした'); }
+      ta.remove();
+    }
+  });
+
+  /* ---------- 起動 ---------- */
+  loadSaved();
+  inputs.forEach(function (el) {
+    var k = el.getAttribute('data-key');
+    if (state[k]) el.value = state[k];
+  });
+  document.querySelectorAll('[data-bg]').forEach(function (b) {
+    b.setAttribute('aria-pressed', String(b.getAttribute('data-bg') === state.bg));
+  });
+  renderMd();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(draw);
+  }
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>課題・提出物 締切ボード｜締切が近い順に並べて残り時間を表示</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://search3958.github.io/tools/shukudai/">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6151036058675874"
+     crossorigin="anonymous"></script>
+
+<meta name="description" content="課題名・締切・難易度を登録すると、締切が近い順に自動で並び、残り時間を「あと2日」「今日23:59」で表示する無料ツール。期限切れは赤で表示、完了チェックで完了欄へ。リストは画像（PNG）で書き出せます。">
+<meta name="keywords" content="課題 締切,提出物,レポート 締切,宿題 管理,締切 一覧,締切 カウントダウン,大学生 課題,無料ツール">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:title" content="課題・提出物 締切ボード｜締切が近い順に残り時間を表示">
+<meta property="og:description" content="課題名・締切・難易度を入れるだけ。締切が近い順に並び、残り時間を「あと2日」「今日23:59」で表示。完了チェックとPNG書き出しつき。">
+<meta property="og:url" content="https://search3958.github.io/tools/shukudai/">
+<meta property="og:site_name" content="Sentaro Tools">
+<meta property="og:image" content="https://search3958.github.io/tools/shukudai/icon.svg">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="課題・提出物 締切ボード">
+<meta name="twitter:description" content="締切が近い順に並べて、残り時間をひと目で。完了チェックとPNG書き出し。">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "課題・提出物 締切ボード",
+  "url": "https://search3958.github.io/tools/shukudai/",
+  "applicationCategory": "ProductivityApplication",
+  "operatingSystem": "Web",
+  "browserRequirements": "JavaScript 有効",
+  "inLanguage": "ja",
+  "description": "課題名・締切・難易度を登録して、締切が近い順に並べ替え、残り時間を表示する無料の締切管理ツール。完了チェックとPNG書き出しに対応。",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+  "isPartOf": { "@type": "WebSite", "name": "Sentaro Tools", "url": "https://search3958.github.io/tools/" },
+  "publisher": { "@type": "Organization", "name": "Sentaro", "url": "https://search3958.github.io" }
+}
+</script>
+
+<style>
+  :root{
+    --bg:#0A0B0D;
+    --bg-2:#0F1116;
+    --panel:#111318;
+    --line:rgba(255,255,255,.08);
+    --line-2:rgba(255,255,255,.16);
+    --text:#F2F3F5;
+    --muted:#A1A7AF;
+    --faint:#6E747D;
+    --sand:#DFC08A;
+    --sand-ink:#F3E3C6;
+    --sand-soft:rgba(223,192,138,.12);
+    --sage:#A9C7B6;
+    --rose:#E4A9AE;
+    --radius:20px;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic Medium","Yu Gothic",Meiryo,system-ui,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;background:var(--bg)}
+  body{
+    margin:0;min-width:320px;color:var(--text);font-family:var(--font);line-height:1.7;
+    font-feature-settings:"palt" 1;-webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(900px 460px at 84% -12%,rgba(223,192,138,.08),transparent 70%),
+      radial-gradient(700px 420px at 0% 104%,rgba(169,199,182,.05),transparent 70%),
+      var(--bg);
+  }
+  a{color:inherit}
+  button{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--sand);outline-offset:2px;border-radius:8px}
+
+  .topbar{
+    position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;
+    padding:12px clamp(14px,4vw,36px);background:rgba(10,11,13,.82);
+    -webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);
+    border-bottom:1px solid var(--line);
+  }
+  .back{
+    display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 13px;border-radius:999px;
+    border:1px solid var(--line-2);text-decoration:none;font-size:12.5px;
+    transition:border-color .18s,color .18s;
+  }
+  .back:hover{border-color:var(--sand);color:var(--sand-ink)}
+  .topbar .mark{
+    margin-left:auto;font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--faint);white-space:nowrap;
+  }
+  @media (max-width:430px){.topbar .mark{display:none}}
+
+  .wrap{width:100%;max-width:820px;margin:0 auto;padding:clamp(18px,4vw,36px) clamp(14px,4vw,28px) 56px}
+  .eyebrow{margin:0 0 10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--sand)}
+  .hero{padding-bottom:20px;border-bottom:1px solid var(--line);margin-bottom:20px}
+  .hero h1{margin:0 0 8px;font-size:clamp(22px,6vw,30px);font-weight:600;letter-spacing:-.01em;line-height:1.32}
+  .hero p{margin:0;color:var(--muted);font-size:13.5px}
+
+  .panel{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:16px}
+  .panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .panel-head h2{margin:0;font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .panel-head .hint{margin:0;font-size:11px;color:var(--faint)}
+
+  .field{display:flex;flex-direction:column;gap:6px;min-width:0;margin-bottom:12px}
+  .field label{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+  input[type=text],input[type=datetime-local]{
+    width:100%;min-height:48px;padding:10px 12px;border-radius:12px;
+    border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);
+    font-family:var(--font);font-size:16px;
+  }
+  input[type=text]::placeholder{color:#565c65;font-size:14px}
+  input[type=datetime-local]{font-family:var(--mono);font-size:15px;color-scheme:dark}
+  input:focus{border-color:var(--sand);outline:none;box-shadow:0 0 0 3px rgba(223,192,138,.12)}
+  .row-2{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+  @media (max-width:520px){.row-2{grid-template-columns:1fr}}
+
+  .seg{display:flex;gap:4px;padding:4px;border:1px solid var(--line-2);border-radius:12px;background:var(--bg-2)}
+  .seg button{
+    flex:1 1 0;min-height:42px;border:0;border-radius:9px;background:transparent;color:var(--muted);
+    font-size:13px;cursor:pointer;transition:background .15s,color .15s;
+  }
+  .seg button[aria-pressed="true"]{background:var(--sand-soft);color:var(--sand-ink);box-shadow:inset 0 0 0 1px rgba(223,192,138,.38)}
+  .seg button:hover{color:var(--sand-ink)}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    min-height:48px;padding:0 18px;border-radius:999px;border:1px solid var(--line-2);
+    background:transparent;color:var(--text);font-size:13.5px;cursor:pointer;
+    transition:border-color .16s,color .16s,background .16s;
+  }
+  .btn:hover{border-color:var(--sand);color:var(--sand-ink)}
+  .btn.primary{background:var(--sand);border-color:var(--sand);color:#1A1205;font-weight:600}
+  .btn.primary:hover{filter:brightness(1.05);color:#1A1205}
+  .btn.wide{width:100%}
+  .btn.big{min-height:56px;font-size:15px;border-radius:16px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+
+  /* ---------- 統計 ---------- */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0 14px}
+  .stat{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:12px 14px}
+  .stat .n{display:block;font-family:var(--mono);font-size:24px;font-weight:500;line-height:1.2;letter-spacing:-.02em}
+  .stat .l{display:block;margin-top:2px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+  .stat.over .n{color:var(--rose)}
+  .stat.done .n{color:var(--sage)}
+
+  /* ---------- 一覧 ---------- */
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:20px 0 8px}
+  .sec-head h2{margin:0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);font-weight:600}
+  .sec-head span{font-size:11px;color:var(--faint)}
+  .list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+
+  .task{
+    position:relative;display:grid;grid-template-columns:48px minmax(0,1fr) 34px;gap:12px;align-items:start;
+    padding:14px 12px 14px 14px;border:1px solid var(--line);border-radius:16px;
+    background:linear-gradient(180deg,#121419,#0D0F13);overflow:hidden;
+  }
+  .task::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--line-2)}
+  .task[data-level="hard"]::before{background:rgba(228,169,174,.5)}
+  .task.soon::before{background:rgba(223,192,138,.65)}
+  .task.today::before{background:var(--sand)}
+  .task.over::before{background:var(--rose)}
+
+  .check{
+    width:48px;height:48px;border-radius:14px;border:1.5px solid var(--line-2);background:transparent;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;
+    transition:border-color .15s,background .15s;
+  }
+  .check:hover{border-color:var(--sage)}
+  .check span{
+    width:20px;height:20px;border-radius:6px;border:1.5px solid rgba(255,255,255,.28);
+    transition:background .15s,border-color .15s;
+  }
+  .check[aria-pressed="true"]{border-color:rgba(169,199,182,.5);background:rgba(169,199,182,.1)}
+  .check[aria-pressed="true"] span{
+    background:var(--sage);border-color:var(--sage);
+    position:relative;
+  }
+  .check[aria-pressed="true"] span::after{
+    content:"";position:absolute;left:5px;top:2px;width:7px;height:11px;
+    border-right:2px solid #0A0B0D;border-bottom:2px solid #0A0B0D;transform:rotate(40deg);
+  }
+
+  .task-body{min-width:0}
+  .task-title{margin:2px 0 4px;font-size:15.5px;font-weight:600;line-height:1.5;word-break:break-word}
+  .task-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:11.5px;color:var(--faint)}
+  .rel{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.01em;color:var(--muted)}
+  .rel.soon{color:var(--sand-ink)}
+  .rel.today{color:#F0CF97}
+  .rel.over{color:var(--rose)}
+  .due{font-family:var(--mono)}
+  .pill{
+    display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;
+    border:1px solid var(--line-2);font-size:10px;letter-spacing:.06em;color:var(--faint);
+  }
+  .pill.hard{border-color:rgba(228,169,174,.4);color:#E9B6BA}
+
+  .del{
+    width:34px;height:34px;margin-top:4px;border-radius:10px;border:1px solid transparent;
+    background:transparent;color:var(--faint);font-size:17px;line-height:1;cursor:pointer;
+  }
+  .del:hover{border-color:var(--line-2);color:var(--rose)}
+
+  .task.done{opacity:.62}
+  .task.done .task-title{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.3)}
+  .task.done::before{background:rgba(169,199,182,.35)}
+  .task.done .del{display:none}
+  .restore{
+    border:1px solid var(--line-2);background:transparent;color:var(--faint);border-radius:999px;
+    min-height:32px;padding:0 10px;font-size:11px;cursor:pointer;
+  }
+  .restore:hover{color:var(--sage);border-color:rgba(169,199,182,.45)}
+
+  .empty{
+    padding:28px 16px;border:1px dashed var(--line-2);border-radius:16px;
+    color:var(--faint);font-size:13px;text-align:center;
+  }
+
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .actions .btn{flex:1 1 160px}
+
+  .preview-box{margin-top:22px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:12px}
+  .preview-box .ph{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:2px 2px 10px}
+  .preview-box h2{margin:0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:600}
+  .preview-box .ph span{font-size:11px;color:var(--faint);font-family:var(--mono)}
+  .preview-scroll{max-height:440px;overflow:auto;border-radius:12px;border:1px solid var(--line);background:var(--bg-2)}
+  canvas{display:block;width:100%;height:auto;background:#0C0E11}
+
+  .ad{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:12px;margin:26px 0 0}
+  .ad-label{margin:0 0 6px;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
+  .adsbygoogle{display:block;width:100%;min-height:100px}
+
+  .about{margin:28px 0 0;max-width:70ch;color:var(--muted);font-size:13px}
+  .about h2{margin:0 0 8px;font-size:12px;letter-spacing:.12em;color:var(--text);text-transform:uppercase;font-weight:600}
+  .about p{margin:0 0 8px}
+
+  .site-footer{
+    display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin-top:28px;
+    padding:20px 0 0;border-top:1px solid var(--line);font-size:11.5px;color:var(--faint);
+  }
+  .site-footer a{text-decoration:none}
+  .site-footer a:hover{color:var(--sand-ink);text-decoration:underline}
+
+  .toast{
+    position:fixed;z-index:60;left:50%;bottom:24px;padding:11px 18px;border-radius:999px;
+    background:#20252C;border:1px solid var(--line-2);color:#fff;font-size:12px;white-space:nowrap;
+    max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;
+    opacity:0;pointer-events:none;transform:translate(-50%,14px);transition:opacity .22s,transform .22s;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="https://search3958.github.io/tools/">← ツール一覧</a>
+  <span class="mark">Sentaro Tools</span>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Deadline Board</p>
+    <h1>課題・提出物 締切ボード</h1>
+    <p>課題名と締切を入れるだけ。締切が近い順に並び、残り時間を「あと2日」「今日23:59」で表示します。終わったものはチェックして完了へ。</p>
+  </section>
+
+  <form class="panel" id="form" novalidate>
+    <div class="panel-head">
+      <h2>課題を追加</h2>
+      <p class="hint">この端末に保存されます</p>
+    </div>
+
+    <div class="field">
+      <label for="f-title">課題名</label>
+      <input type="text" id="f-title" maxlength="80" autocomplete="off" placeholder="例：情報基礎 レポート第3回">
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <label for="f-due">締切</label>
+        <input type="datetime-local" id="f-due">
+      </div>
+      <div class="field">
+        <span class="label" id="levelLabel" style="font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)">難易度</span>
+        <div class="seg" role="group" aria-labelledby="levelLabel">
+          <button type="button" data-level="easy" aria-pressed="true">かんたん</button>
+          <button type="button" data-level="hard" aria-pressed="false">むずかしい</button>
+        </div>
+      </div>
+    </div>
+
+    <button type="submit" class="btn primary big wide" id="addBtn">＋ 追加する</button>
+  </form>
+
+  <div class="stats" aria-label="件数">
+    <div class="stat"><span class="n" id="statLeft">0</span><span class="l">残り</span></div>
+    <div class="stat over"><span class="n" id="statOver">0</span><span class="l">期限切れ</span></div>
+    <div class="stat done"><span class="n" id="statDone">0</span><span class="l">完了</span></div>
+  </div>
+
+  <div class="sec-head">
+    <h2>締切が近い順</h2>
+    <span id="sortNote">期限切れ → 今日 → あと2日</span>
+  </div>
+  <ul class="list" id="listPending" aria-live="polite"></ul>
+  <div class="empty" id="emptyPending">まだ課題がありません。上のフォームから追加してください。</div>
+
+  <div id="doneBlock" hidden>
+    <div class="sec-head">
+      <h2>完了</h2>
+      <span id="doneNote">チェックした課題</span>
+    </div>
+    <ul class="list" id="listDone"></ul>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="btn" id="savePng">一覧をPNGで保存</button>
+    <button type="button" class="btn" id="shareX">Xにシェア</button>
+  </div>
+  <div class="actions" id="shareImageRow" hidden>
+    <button type="button" class="btn wide" id="shareImage">画像をそのまま共有（スマホ）</button>
+  </div>
+
+  <div class="preview-box">
+    <div class="ph">
+      <h2>書き出しプレビュー</h2>
+      <span id="previewSize">1080 × —</span>
+    </div>
+    <div class="preview-scroll">
+      <canvas id="canvas" width="1080" height="1200" role="img" aria-label="書き出す一覧画像のプレビュー"></canvas>
+    </div>
+  </div>
+
+  <div class="ad">
+    <p class="ad-label">広告</p>
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-6151036058675874"
+         data-ad-slot="3412126734"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+
+  <section class="about">
+    <h2>このツールについて</h2>
+    <p>学校の課題や提出物の締切を、締切が近い順に並べて管理できる無料ツールです。課題名・締切の日時・難易度（かんたん／むずかしい）を登録すると、残り時間を「あと2日」「今日23:59」の形で表示し、期限が過ぎたものは赤で示します。提出が終わったらチェックを入れるだけで完了欄に移動します。</p>
+    <p>登録した内容はブラウザのlocalStorageに保存されるので、アプリを入れなくてもスマホで毎日開くだけで使えます。ボードは縦長の画像（PNG）として書き出せるので、提出物の一覧を友だちと共有したり、スクリーンショット代わりに残したりできます。</p>
+  </section>
+
+  <div class="ad">
+    <p class="ad-label">広告</p>
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-format="autorelaxed"
+         data-ad-client="ca-pub-6151036058675874"
+         data-ad-slot="2183688121"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+
+  <footer class="site-footer">
+    <a href="https://search3958.github.io/">Sentaro</a>
+    <a href="https://search3958.github.io/tools/">ツール一覧</a>
+    <a href="https://search3958.github.io/i/products/">プロダクト</a>
+    <a href="https://search3958.github.io/policies/">利用規約と個人情報処理政策</a>
+    <a href="https://search3958.github.io/support/">サポート</a>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var PAGE_URL = 'https://search3958.github.io/tools/shukudai/';
+  var KEY = 'sentaro.shukudai.v1';
+  var W = 1080;
+  var DAY = 86400000;
+  var FONT = '-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Meiryo,system-ui,sans-serif';
+  var MONO = 'ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace';
+  var WD = ['日', '月', '火', '水', '木', '金', '土'];
+
+  var canvas = document.getElementById('canvas');
+  var ctx = canvas.getContext('2d');
+  var toastEl = document.getElementById('toast');
+  var listPending = document.getElementById('listPending');
+  var listDone = document.getElementById('listDone');
+  var emptyPending = document.getElementById('emptyPending');
+  var doneBlock = document.getElementById('doneBlock');
+  var titleInput = document.getElementById('f-title');
+  var dueInput = document.getElementById('f-due');
+  var previewSize = document.getElementById('previewSize');
+
+  var state = { items: [], level: 'easy' };
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { toastEl.classList.remove('on'); }, 2400);
+  }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ items: state.items })); } catch (e) { /* 容量超過などは無視 */ }
+  }
+
+  function loadSaved() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      var v = JSON.parse(raw);
+      if (!v || !Array.isArray(v.items)) return;
+      state.items = v.items.filter(function (it) {
+        return it && typeof it.title === 'string' && typeof it.due === 'string' && !isNaN(new Date(it.due).getTime());
+      }).map(function (it) {
+        return {
+          id: String(it.id || ('t' + Math.random().toString(36).slice(2, 9))),
+          title: it.title.slice(0, 80),
+          due: it.due,
+          level: it.level === 'hard' ? 'hard' : 'easy',
+          done: !!it.done
+        };
+      });
+    } catch (e) { /* 壊れた保存値は無視 */ }
+  }
+
+  function uid() { return 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+  /* ---------- 日時ヘルパー ---------- */
+  function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function fmtDue(iso) {
+    var d = new Date(iso);
+    return (d.getMonth() + 1) + '/' + d.getDate() + ' (' + WD[d.getDay()] + ') ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  // 残り時間の表示（今日23:59 / あと2日 など）
+  function relInfo(iso, now) {
+    var d = new Date(iso);
+    var diff = d.getTime() - now.getTime();
+    if (diff <= 0) {
+      return { text: '期限切れ', cls: 'over', state: 'over' };
+    }
+    var dayDiff = Math.round((startOfDay(d).getTime() - startOfDay(now).getTime()) / DAY);
+    var hm = pad(d.getHours()) + ':' + pad(d.getMinutes());
+
+    if (diff < 3600000) {
+      var m = Math.max(1, Math.round(diff / 60000));
+      return { text: 'あと' + m + '分', cls: 'over', state: 'today' };
+    }
+    if (dayDiff === 0) return { text: '今日 ' + hm, cls: 'today', state: 'today' };
+    if (dayDiff === 1) return { text: '明日 ' + hm, cls: 'soon', state: 'soon' };
+    if (dayDiff <= 3) return { text: 'あと' + dayDiff + '日', cls: 'soon', state: 'soon' };
+    if (dayDiff < 7) return { text: 'あと' + dayDiff + '日', cls: '', state: '' };
+    var weeks = Math.floor(dayDiff / 7);
+    if (dayDiff >= 14) return { text: 'あと' + weeks + '週間', cls: '', state: '' };
+    return { text: 'あと' + dayDiff + '日', cls: '', state: '' };
+  }
+
+  /* ---------- 一覧の描画 ---------- */
+  function sortedPending() {
+    return state.items.filter(function (it) { return !it.done; }).slice().sort(function (a, b) {
+      return new Date(a.due).getTime() - new Date(b.due).getTime();
+    });
+  }
+
+  function sortedDone() {
+    return state.items.filter(function (it) { return it.done; }).slice().sort(function (a, b) {
+      return new Date(b.due).getTime() - new Date(a.due).getTime();
+    });
+  }
+
+  function buildRow(it, now) {
+    var rel = relInfo(it.due, now);
+    var li = document.createElement('li');
+    li.className = 'task' + (it.done ? ' done' : '') + (rel.state ? ' ' + rel.state : '');
+    li.setAttribute('data-level', it.level);
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'check';
+    btn.setAttribute('aria-pressed', String(!!it.done));
+    btn.setAttribute('aria-label', (it.done ? '未完了に戻す：' : '完了にする：') + it.title);
+    btn.innerHTML = '<span aria-hidden="true"></span>';
+    btn.addEventListener('click', function () { toggle(it.id); });
+
+    var body = document.createElement('div');
+    body.className = 'task-body';
+
+    var h = document.createElement('p');
+    h.className = 'task-title';
+    h.textContent = it.title;
+
+    var meta = document.createElement('div');
+    meta.className = 'task-meta';
+
+    var relEl = document.createElement('span');
+    relEl.className = 'rel ' + rel.cls;
+    relEl.textContent = it.done ? '完了' : rel.text;
+    meta.appendChild(relEl);
+
+    var dueEl = document.createElement('span');
+    dueEl.className = 'due';
+    dueEl.textContent = fmtDue(it.due);
+    meta.appendChild(dueEl);
+
+    var pill = document.createElement('span');
+    pill.className = 'pill' + (it.level === 'hard' ? ' hard' : '');
+    pill.textContent = it.level === 'hard' ? 'むずかしい' : 'かんたん';
+    meta.appendChild(pill);
+
+    body.appendChild(h);
+    body.appendChild(meta);
+
+    var side;
+    if (it.done) {
+      side = document.createElement('button');
+      side.type = 'button';
+      side.className = 'restore';
+      side.textContent = '戻す';
+      side.setAttribute('aria-label', it.title + 'を未完了に戻す');
+      side.addEventListener('click', function () { toggle(it.id); });
+    } else {
+      side = document.createElement('button');
+      side.type = 'button';
+      side.className = 'del';
+      side.setAttribute('aria-label', it.title + 'を削除');
+      side.innerHTML = '×';
+      side.addEventListener('click', function () {
+        var before = state.items.length;
+        state.items = state.items.filter(function (o) { return o.id !== it.id; });
+        if (state.items.length < before) { save(); render(); toast('削除しました'); }
+      });
+    }
+
+    li.appendChild(btn);
+    li.appendChild(body);
+    li.appendChild(side);
+    return li;
+  }
+
+  function render() {
+    var now = new Date();
+    var pending = sortedPending();
+    var done = sortedDone();
+
+    listPending.innerHTML = '';
+    pending.forEach(function (it) { listPending.appendChild(buildRow(it, now)); });
+    emptyPending.hidden = pending.length > 0;
+
+    listDone.innerHTML = '';
+    done.forEach(function (it) { listDone.appendChild(buildRow(it, now)); });
+    doneBlock.hidden = done.length === 0;
+
+    var over = pending.filter(function (it) { return new Date(it.due).getTime() <= now.getTime(); }).length;
+    document.getElementById('statLeft').textContent = pending.length - over;
+    document.getElementById('statOver').textContent = over;
+    document.getElementById('statDone').textContent = done.length;
+    document.getElementById('sortNote').textContent = pending.length ? '期限切れ → 今日 → あと2日' : '登録待ち';
+
+    renderCanvas(pending, done, now);
+  }
+
+  function toggle(id) {
+    var it = state.items.filter(function (o) { return o.id === id; })[0];
+    if (!it) return;
+    it.done = !it.done;
+    save();
+    render();
+    toast(it.done ? '完了にしました' : '未完了に戻しました');
+  }
+
+  /* ---------- 追加 ---------- */
+  document.querySelectorAll('[data-level]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.level = b.getAttribute('data-level');
+      document.querySelectorAll('[data-level]').forEach(function (o) {
+        o.setAttribute('aria-pressed', String(o === b));
+      });
+    });
+  });
+
+  function defaultDue() {
+    var d = new Date();
+    var h = d.getHours();
+    var target = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 0, 0);
+    if (h >= 23) target = new Date(target.getTime() + DAY);
+    return target;
+  }
+
+  function toLocalInputValue(d) {
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  document.getElementById('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var title = titleInput.value.trim();
+    var dueVal = dueInput.value;
+    if (!title) { toast('課題名を入れてください'); titleInput.focus(); return; }
+    if (!dueVal) { toast('締切を入れてください'); dueInput.focus(); return; }
+    var t = new Date(dueVal);
+    if (isNaN(t.getTime())) { toast('締切の日時が正しくありません'); dueInput.focus(); return; }
+
+    state.items.push({ id: uid(), title: title, due: t.toISOString(), level: state.level, done: false });
+    save();
+    titleInput.value = '';
+    dueInput.value = toLocalInputValue(defaultDue());
+    state.level = 'easy';
+    document.querySelectorAll('[data-level]').forEach(function (o) {
+      o.setAttribute('aria-pressed', String(o.getAttribute('data-level') === 'easy'));
+    });
+    render();
+    toast('追加しました');
+    titleInput.focus();
+  });
+
+  /* ---------- 画像描画 ---------- */
+  function roundRect(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r);
+    g.closePath();
+  }
+
+  function fitSize(g, text, maxWidth, start, min, weight, family) {
+    var size = start;
+    do {
+      g.font = (weight || 400) + ' ' + size + 'px ' + family;
+      if (g.measureText(text).width <= maxWidth) break;
+      size -= 1;
+    } while (size > min);
+    return size;
+  }
+
+  function ellipsize(g, text, maxWidth) {
+    if (g.measureText(text).width <= maxWidth) return text;
+    var chars = Array.from(text);
+    while (chars.length > 1) {
+      chars.pop();
+      var t = chars.join('') + '…';
+      if (g.measureText(t).width <= maxWidth) return t;
+    }
+    return '…';
+  }
+
+  function spaced(g, str, x, y, gap) {
+    var chars = Array.from(str);
+    for (var i = 0; i < chars.length; i++) {
+      g.fillText(chars[i], x, y);
+      x += g.measureText(chars[i]).width + gap;
+    }
+  }
+
+  function renderCanvas(pending, done, now) {
+    var P = 72;
+    var innerW = W - P * 2;
+    var show = pending.slice(0, 12);
+    var rowH = 108;
+    var H = 300 + Math.max(1, show.length) * rowH + (pending.length > 12 ? 52 : 0) + 132;
+
+    canvas.width = W;
+    canvas.height = H;
+    previewSize.textContent = W + ' × ' + H;
+
+    var g = ctx;
+    g.clearRect(0, 0, W, H);
+    var grd = g.createLinearGradient(0, 0, W, H);
+    grd.addColorStop(0, '#101318');
+    grd.addColorStop(1, '#0B0D10');
+    g.fillStyle = grd;
+    g.fillRect(0, 0, W, H);
+
+    var glow = g.createRadialGradient(960, -80, 20, 960, -80, 700);
+    glow.addColorStop(0, 'rgba(223,192,138,.09)');
+    glow.addColorStop(1, 'rgba(223,192,138,0)');
+    g.fillStyle = glow;
+    g.fillRect(0, 0, W, H);
+
+    g.strokeStyle = 'rgba(255,255,255,.13)';
+    g.lineWidth = 1;
+    roundRect(g, 22.5, 22.5, W - 45, H - 45, 18);
+    g.stroke();
+
+    g.textAlign = 'left';
+    g.textBaseline = 'alphabetic';
+
+    g.fillStyle = '#DFC08A';
+    g.font = '600 17px ' + MONO;
+    spaced(g, 'DEADLINE BOARD', P, 92, 4.5);
+
+    g.fillStyle = '#F3F4F6';
+    g.font = '600 46px ' + FONT;
+    g.fillText('課題・提出物の締切', P, 158);
+
+    g.fillStyle = '#8A919B';
+    g.font = '400 20px ' + MONO;
+    var sub = now.getFullYear() + '.' + pad(now.getMonth() + 1) + '.' + pad(now.getDate()) +
+              ' (' + WD[now.getDay()] + ') ' + pad(now.getHours()) + ':' + pad(now.getMinutes()) + ' 時点';
+    g.fillText(sub, P, 196);
+
+    // 件数のまとめ（右）
+    g.textAlign = 'right';
+    g.fillStyle = '#6E747D';
+    g.font = '500 16px ' + MONO;
+    g.fillText('残り ' + pending.length + ' / 完了 ' + done.length, W - P, 196);
+    g.textAlign = 'left';
+
+    g.strokeStyle = 'rgba(255,255,255,.13)';
+    g.beginPath();
+    g.moveTo(P, 232);
+    g.lineTo(W - P, 232);
+    g.stroke();
+
+    var y = 286;
+
+    if (!show.length) {
+      g.fillStyle = '#6E747D';
+      g.font = '400 26px ' + FONT;
+      g.textAlign = 'center';
+      g.fillText('締切の登録はありません', W / 2, y + 60);
+      g.textAlign = 'left';
+    }
+
+    show.forEach(function (it) {
+      var rel = relInfo(it.due, now);
+      var over = rel.state === 'over';
+      var accent = over ? '#E4A9AE' : rel.state === 'today' ? '#DFC08A' : rel.state === 'soon' ? '#C9B58E' : '#6E747D';
+
+      // チェック枠
+      g.strokeStyle = 'rgba(255,255,255,.22)';
+      g.lineWidth = 2;
+      roundRect(g, P, y - 4, 42, 42, 12);
+      g.stroke();
+
+      var titleX = P + 42 + 26;
+      var rightW = 250;
+      g.fillStyle = '#F3F4F6';
+      var tSize = fitSize(g, it.title, innerW - 42 - 26 - rightW, 30, 18, 500, FONT);
+      g.font = '500 ' + tSize + 'px ' + FONT;
+      g.fillText(ellipsize(g, it.title, innerW - 42 - 26 - rightW), titleX, y + 20);
+
+      g.fillStyle = '#7C838D';
+      g.font = '400 20px ' + MONO;
+      g.fillText(fmtDue(it.due), titleX, y + 56);
+
+      // 難易度
+      var pillText = it.level === 'hard' ? 'むずかしい' : 'かんたん';
+      g.font = '500 16px ' + FONT;
+      var pw = g.measureText(pillText).width + 26;
+      var px = P + 42 + 26 + innerW - 42 - 26 - pw - rightW + 0;
+      px = titleX + g.measureText(fmtDue(it.due)).width + 22;
+      g.strokeStyle = it.level === 'hard' ? 'rgba(228,169,174,.45)' : 'rgba(255,255,255,.18)';
+      g.lineWidth = 1.5;
+      roundRect(g, px, y + 36, pw, 30, 15);
+      g.stroke();
+      g.fillStyle = it.level === 'hard' ? '#E9B6BA' : '#8A919B';
+      g.fillText(pillText, px + 13, y + 57);
+
+      // 残り時間（右）
+      g.textAlign = 'right';
+      g.fillStyle = accent;
+      g.font = '500 26px ' + MONO;
+      g.fillText(rel.text, W - P, y + 34);
+      g.textAlign = 'left';
+
+      g.strokeStyle = 'rgba(255,255,255,.07)';
+      g.lineWidth = 1;
+      g.beginPath();
+      g.moveTo(P, y + 82);
+      g.lineTo(W - P, y + 82);
+      g.stroke();
+
+      y += rowH;
+    });
+
+    if (pending.length > 12) {
+      g.fillStyle = '#6E747D';
+      g.font = '400 20px ' + MONO;
+      g.fillText('＋ ほか ' + (pending.length - 12) + ' 件', P, y + 18);
+    }
+
+    g.strokeStyle = 'rgba(255,255,255,.13)';
+    g.beginPath();
+    g.moveTo(P, H - 78);
+    g.lineTo(W - P, H - 78);
+    g.stroke();
+
+    g.fillStyle = 'rgba(243,244,246,.36)';
+    g.font = '500 15px ' + MONO;
+    spaced(g, 'TOOLS / SHUKUDAI', P, H - 44, 3.4);
+
+    g.textAlign = 'right';
+    g.fillStyle = '#6E747D';
+    g.font = '500 15px ' + MONO;
+    g.fillText(pending.length + ' ITEMS', W - P, H - 44);
+    g.textAlign = 'left';
+  }
+
+  /* ---------- 保存・共有 ---------- */
+  function fileName() {
+    var d = new Date();
+    return 'shukudai-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.png';
+  }
+
+  function toBlob() {
+    return new Promise(function (resolve) { canvas.toBlob(function (b) { resolve(b); }, 'image/png'); });
+  }
+
+  document.getElementById('savePng').addEventListener('click', function () {
+    render();
+    toBlob().then(function (blob) {
+      if (!blob) { toast('書き出しに失敗しました'); return; }
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = fileName();
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      toast('PNGを保存しました');
+    });
+  });
+
+  function shareText() {
+    var pending = sortedPending();
+    var over = pending.filter(function (it) { return new Date(it.due).getTime() <= Date.now(); }).length;
+    if (!pending.length) return '課題の締切、いまはぜんぶ片付いています';
+    return '課題の締切 残り' + pending.length + '件' + (over ? '（期限切れ' + over + '件）' : '') + 'をまとめました';
+  }
+
+  document.getElementById('shareX').addEventListener('click', function () {
+    var url = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText() + '\n') +
+              '&url=' + encodeURIComponent(PAGE_URL);
+    window.open(url, '_blank', 'noopener,noreferrer');
+  });
+
+  var shareRow = document.getElementById('shareImageRow');
+  var canShareFiles = false;
+  try {
+    canShareFiles = !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'a.png', { type: 'image/png' })] }));
+  } catch (e) { canShareFiles = false; }
+  if (canShareFiles) shareRow.hidden = false;
+
+  document.getElementById('shareImage').addEventListener('click', function () {
+    render();
+    toBlob().then(function (blob) {
+      if (!blob) { toast('書き出しに失敗しました'); return; }
+      var file = new File([blob], fileName(), { type: 'image/png' });
+      if (navigator.share) {
+        navigator.share({ files: [file], text: shareText() }).catch(function () { /* キャンセルは無視 */ });
+      }
+    });
+  });
+
+  /* ---------- 起動 ---------- */
+  loadSaved();
+  dueInput.value = toLocalInputValue(defaultDue());
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(render);
+  }
+  render();
+  setInterval(render, 30000);
+})();
+</script>
+</body>
+</html>

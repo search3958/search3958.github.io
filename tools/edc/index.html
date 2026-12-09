@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>EDC配置メーカー｜毎日持ち歩くモノを1枚の画像に</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://search3958.github.io/tools/edc/">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6151036058675874"
+     crossorigin="anonymous"></script>
+
+<meta name="description" content="毎日持ち歩くモノ（EDC）の名前と画像を並べて、俯瞰風の1枚のカードを作る無料ツール。最大8点、グリッド／整列の2レイアウト、単色／紙風の背景。1080×1350のPNGで保存してXにシェアできます。">
+<meta name="keywords" content="EDC,毎日持ち歩くもの,持ち物,配置,レイアウト,カード作成,画像生成,PNG,シェア,無料ツール">
+<meta property="og:title" content="EDC配置メーカー｜毎日持ち歩くモノを1枚の画像に">
+<meta property="og:description" content="持ち歩くモノを名前と画像で並べて、俯瞰風のカードに。グリッド／整列、単色／紙風。PNG保存とXシェア。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://search3958.github.io/tools/edc/">
+<meta property="og:image" content="https://search3958.github.io/tools/edc/icon.svg">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="EDC配置メーカー｜毎日持ち歩くモノを1枚の画像に">
+<meta name="twitter:description" content="持ち歩くモノを並べて俯瞰風カードに。PNG保存とXシェア。">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "EDC配置メーカー",
+  "url": "https://search3958.github.io/tools/edc/",
+  "applicationCategory": "DesignApplication",
+  "operatingSystem": "Web",
+  "browserRequirements": "JavaScript 有効",
+  "inLanguage": "ja",
+  "description": "毎日持ち歩くモノ（EDC）を最大8点ならべ、俯瞰風の1枚のカードとしてPNGで書き出せる無料ツール。",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+  "isPartOf": { "@type": "WebSite", "name": "Sentaro", "url": "https://search3958.github.io" },
+  "publisher": { "@type": "Organization", "name": "Sentaro", "url": "https://search3958.github.io" }
+}
+</script>
+
+<style>
+  :root{
+    --bg:#0b0d10;
+    --bg-2:#0f1216;
+    --panel:#12161b;
+    --line:#232a33;
+    --line-2:#333c48;
+    --text:#e9ecf1;
+    --muted:#98a1ae;
+    --muted-2:#6d7683;
+    --accent:#c9a06a;
+    --accent-ink:#f1ddc1;
+    --accent-soft:rgba(201,160,106,.13);
+    --danger:#e26d5f;
+    --radius:18px;
+    --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,-apple-system,"Segoe UI","Noto Sans JP",sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1100px 520px at 82% -12%, rgba(201,160,106,.07), transparent 62%),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--font);
+    font-size:15px;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit}
+  button{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+
+  .topbar{
+    position:sticky;top:0;z-index:40;
+    display:flex;align-items:center;gap:12px;
+    padding:12px clamp(14px,4vw,40px);
+    background:rgba(11,13,16,.84);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .back{
+    display:inline-flex;align-items:center;gap:6px;
+    min-height:38px;padding:0 13px;border-radius:999px;
+    border:1px solid var(--line-2);text-decoration:none;
+    font-size:12.5px;letter-spacing:.02em;transition:border-color .18s,color .18s;
+  }
+  .back:hover{border-color:var(--accent);color:var(--accent-ink)}
+  .topbar .mark{
+    margin-left:auto;font-family:var(--mono);font-size:10.5px;
+    letter-spacing:.2em;text-transform:uppercase;color:var(--muted-2);white-space:nowrap;
+  }
+  @media (max-width:430px){ .topbar .mark{display:none} }
+
+  .wrap{width:100%;max-width:1140px;margin:0 auto;padding:clamp(20px,4vw,42px) clamp(14px,4vw,40px) 58px}
+  .eyebrow{
+    margin:0 0 12px;font-family:var(--mono);font-size:10.5px;
+    letter-spacing:.24em;text-transform:uppercase;color:var(--accent);
+  }
+  .hero{padding-bottom:26px;border-bottom:1px solid var(--line);margin-bottom:26px}
+  .hero h1{margin:0 0 10px;font-size:clamp(23px,3.4vw,33px);font-weight:650;letter-spacing:-.01em;line-height:1.28}
+  .hero p{margin:0;max-width:62ch;color:var(--muted);font-size:14px}
+
+  .studio{display:grid;gap:clamp(16px,2.2vw,26px);grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);align-items:start}
+  @media (max-width:920px){ .studio{grid-template-columns:minmax(0,1fr)} }
+
+  .panel{
+    border:1px solid var(--line);border-radius:var(--radius);
+    background:var(--panel);padding:18px;
+  }
+  .panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px}
+  .panel-head h2{margin:0;font-size:13px;font-weight:650;letter-spacing:.06em;text-transform:uppercase}
+  .panel-head .hint{margin:0;font-size:11.5px;color:var(--muted-2)}
+
+  .fields{display:grid;gap:14px}
+  .field{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .field > label, .label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  input[type=text],input[type=url]{
+    width:100%;min-height:44px;padding:10px 12px;border-radius:12px;
+    border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);
+    font:inherit;font-size:14px;
+  }
+  input::placeholder{color:var(--muted-2)}
+  input:focus{border-color:var(--accent)}
+  .hint-line{margin:0;font-size:11.5px;line-height:1.6;color:var(--muted-2)}
+
+  .row-2{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+  @media (max-width:560px){ .row-2{grid-template-columns:1fr} }
+
+  .seg{display:flex;gap:4px;padding:4px;border:1px solid var(--line-2);border-radius:12px;background:var(--bg-2)}
+  .seg button{
+    flex:1 1 0;min-height:38px;border:0;border-radius:9px;background:transparent;
+    color:var(--muted);font-size:12.5px;letter-spacing:.02em;cursor:pointer;transition:background .15s,color .15s;
+  }
+  .seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-ink);box-shadow:inset 0 0 0 1px rgba(201,160,106,.42)}
+  .seg button:hover{color:var(--accent-ink)}
+
+  .items{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+  .item{
+    display:grid;gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) auto;
+    align-items:end;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--bg-2);
+  }
+  @media (max-width:640px){ .item{grid-template-columns:minmax(0,1fr) auto} .item .f-url{grid-column:1/-1;grid-row:2} }
+  .item .f-name input,.item .f-url input{min-height:40px;font-size:13.5px}
+  .item .f-name label,.item .f-url label{font-size:10px}
+  .del{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:38px;height:38px;border-radius:10px;border:1px solid var(--line-2);
+    background:transparent;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;
+  }
+  .del:hover{border-color:var(--danger);color:var(--danger)}
+  .item-cap{
+    font-family:var(--mono);font-size:10px;color:var(--muted-2);
+    letter-spacing:.14em;margin-right:2px;
+  }
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    min-height:46px;padding:0 20px;border-radius:999px;
+    border:1px solid var(--line-2);background:transparent;color:var(--text);
+    font-size:13.5px;cursor:pointer;text-decoration:none;
+    transition:border-color .16s,color .16s,background .16s;
+  }
+  .btn:hover{border-color:var(--accent);color:var(--accent-ink)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#1b1206;font-weight:650}
+  .btn.primary:hover{filter:brightness(1.06);color:#1b1206}
+  .btn.wide{width:100%}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .actions .btn{flex:1 1 auto}
+
+  .stage{position:sticky;top:74px}
+  @media (max-width:920px){ .stage{position:static} }
+  .canvas-shell{
+    padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--bg-2);
+  }
+  canvas{display:block;width:100%;height:auto;border-radius:8px;background:#0f1216}
+  .stage-note{margin:10px 2px 0;font-size:11.5px;color:var(--muted-2);display:flex;justify-content:space-between;gap:10px}
+  .stage-note b{font-family:var(--mono);font-weight:500;letter-spacing:.1em}
+
+  .ad{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:12px;margin:26px 0 0}
+  .ad-label{margin:0 0 6px;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted-2)}
+  .adsbygoogle{display:block;width:100%;min-height:100px}
+
+  .about{margin:28px 0 0;max-width:68ch;color:var(--muted);font-size:13px}
+  .about h2{margin:0 0 8px;font-size:13px;letter-spacing:.06em;color:var(--text);text-transform:uppercase}
+  .about p{margin:0 0 8px}
+
+  .site-footer{
+    display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;
+    margin-top:28px;padding-top:18px;border-top:1px solid var(--line);
+    font-size:11.5px;color:var(--muted-2);
+  }
+  .site-footer a{text-decoration:none}
+  .site-footer a:hover{color:var(--accent-ink);text-decoration:underline}
+
+  .toast{
+    position:fixed;z-index:60;left:50%;bottom:24px;
+    padding:11px 18px;border-radius:999px;
+    background:#20252c;border:1px solid var(--line-2);color:#fff;
+    font-size:12px;white-space:nowrap;max-width:calc(100vw - 32px);
+    overflow:hidden;text-overflow:ellipsis;
+    opacity:0;pointer-events:none;transform:translate(-50%,14px);
+    transition:opacity .22s,transform .22s;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="https://search3958.github.io/tools/">← ツール一覧</a>
+  <span class="mark">Sentaro Tools</span>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Everyday Carry · Layout</p>
+    <h1>毎日持ち歩くモノ（EDC）配置メーカー</h1>
+    <p>持ち歩くモノの名前と画像を並べるだけで、俯瞰風の1枚のカードになります。グリッドか整列、背景は単色か紙風。1080×1350のPNGで保存して、Xやプロフィールの自己紹介に。</p>
+  </section>
+
+  <div class="studio">
+    <!-- 入力 -->
+    <form class="panel" id="form" novalidate>
+      <div class="panel-head">
+        <h2>カードの設定</h2>
+        <p class="hint">入力はこの端末に保存されます</p>
+      </div>
+
+      <div class="fields">
+        <div class="field">
+          <label for="cardTitle">タイトル</label>
+          <input type="text" id="cardTitle" value="MY EVERYDAY CARRY" maxlength="40" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="cardSub">サブテキスト（任意）</label>
+          <input type="text" id="cardSub" value="" maxlength="60" autocomplete="off" placeholder="例：2026 winter / daily bag">
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <span class="label" id="layoutLabel">レイアウト</span>
+            <div class="seg" role="group" aria-labelledby="layoutLabel">
+              <button type="button" data-layout="grid" aria-pressed="true">グリッド</button>
+              <button type="button" data-layout="row" aria-pressed="false">整列</button>
+            </div>
+          </div>
+          <div class="field">
+            <span class="label" id="bgLabel">背景</span>
+            <div class="seg" role="group" aria-labelledby="bgLabel">
+              <button type="button" data-bg="solid" aria-pressed="true">単色</button>
+              <button type="button" data-bg="paper" aria-pressed="false">紙風</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label">アイテム（最大8点）</span>
+          <ul class="items" id="itemList"></ul>
+          <p class="hint-line">画像URLは省略できます（その場合は頭文字のプレースホルダー）。外部サイトの画像は、読み込みを許可しているサイト（GitHub Pages など）でないと書き出しに反映されません。</p>
+          <button type="button" class="btn wide" id="addItem">＋ アイテムを追加</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn primary" id="savePng">PNGで保存</button>
+        <button type="button" class="btn" id="shareX">Xにシェア</button>
+      </div>
+      <div class="actions" id="shareImageRow" hidden>
+        <button type="button" class="btn wide" id="shareImage">画像をそのまま共有（スマホ）</button>
+      </div>
+    </form>
+
+    <!-- プレビュー -->
+    <section class="stage" aria-labelledby="previewHeading">
+      <h2 id="previewHeading" class="visually-hidden">プレビュー</h2>
+      <div class="canvas-shell">
+        <canvas id="canvas" width="1080" height="1350" role="img" aria-label="EDCカードのプレビュー"></canvas>
+      </div>
+      <p class="stage-note"><span>1080 × 1350 px</span><b id="itemCount">4 ITEMS</b></p>
+    </section>
+  </div>
+
+  <div class="ad">
+    <p class="ad-label">広告</p>
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-6151036058675874"
+         data-ad-slot="3412126734"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+
+  <section class="about">
+    <h2>このツールについて</h2>
+    <p>毎日持ち歩くモノ（EDC）を並べて1枚の画像にする無料ツールです。財布・スマホ・キーケース・カメラなど、よく持ち歩くアイテムの名前と画像URLを入れるだけで、俯瞰風の配置カードをその場で作れます。</p>
+    <p>仕上がりは1080×1350pxのPNG。Xのポスト、ブログの自己紹介、ノートの表紙などにそのまま使えます。入力内容はブラウザのlocalStorageに保存されるので、次に開いたときも同じ配置から編集できます。画像のアップロードは行いません。</p>
+  </section>
+
+  <div class="ad">
+    <p class="ad-label">広告</p>
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-format="autorelaxed"
+         data-ad-client="ca-pub-6151036058675874"
+         data-ad-slot="2183688121"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+
+  <footer class="site-footer">
+    <a href="https://search3958.github.io/">Sentaro</a>
+    <a href="https://search3958.github.io/i/products/">プロダクト</a>
+    <a href="https://search3958.github.io/tools/toolboard/toolboard.html">ToolBoard</a>
+    <a href="https://search3958.github.io/policies/">利用規約と個人情報処理政策</a>
+    <a href="https://search3958.github.io/support/">サポート</a>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var PAGE_URL = 'https://search3958.github.io/tools/edc/';
+  var KEY = 'sentaro.edc.v1';
+  var MAX_ITEMS = 8;
+  var W = 1080, H = 1350;
+  var FONT_STACK = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,-apple-system,"Noto Sans JP",sans-serif';
+  var MONO_STACK = 'ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace';
+
+  var canvas = document.getElementById('canvas');
+  var ctx = canvas.getContext('2d');
+  var listEl = document.getElementById('itemList');
+  var addBtn = document.getElementById('addItem');
+  var countEl = document.getElementById('itemCount');
+  var toastEl = document.getElementById('toast');
+  var titleEl = document.getElementById('cardTitle');
+  var subEl = document.getElementById('cardSub');
+
+  var state = {
+    title: 'MY EVERYDAY CARRY',
+    sub: '',
+    layout: 'grid',
+    bg: 'solid',
+    items: []
+  };
+
+  var images = Object.create(null);   // url -> HTMLImageElement | 'error'
+  var seq = 0;
+
+  /* ---------- ユーティリティ ---------- */
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { toastEl.classList.remove('on'); }, 2600);
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function uid() { seq += 1; return 'i' + seq + '_' + Math.random().toString(36).slice(2, 7); }
+
+  function load(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      var v = JSON.parse(raw);
+      return (v && typeof v === 'object') ? v : fallback;
+    } catch (e) { return fallback; }
+  }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* 容量超過などは無視 */ }
+  }
+
+  /* ---------- アイテム入力 ---------- */
+  function defaultItems() {
+    return [
+      { id: uid(), name: 'スマートフォン', url: '' },
+      { id: uid(), name: '財布', url: '' },
+      { id: uid(), name: 'キーケース', url: '' },
+      { id: uid(), name: 'カメラ', url: '' }
+    ];
+  }
+
+  function renderItems() {
+    listEl.innerHTML = '';
+    state.items.forEach(function (it, i) {
+      var li = document.createElement('li');
+      li.className = 'item';
+      li.innerHTML =
+        '<div class="field f-name">' +
+          '<label for="n_' + it.id + '"><span class="item-cap">' + String(i + 1).padStart(2, '0') + '</span> 名前</label>' +
+          '<input type="text" id="n_' + it.id + '" data-id="' + it.id + '" data-role="name" maxlength="24" autocomplete="off" spellcheck="false" placeholder="例：モバイルバッテリー" value="' + esc(it.name) + '">' +
+        '</div>' +
+        '<div class="field f-url">' +
+          '<label for="u_' + it.id + '">画像URL（任意）</label>' +
+          '<input type="url" id="u_' + it.id + '" data-id="' + it.id + '" data-role="url" autocomplete="off" spellcheck="false" placeholder="https://…" value="' + esc(it.url) + '">' +
+        '</div>' +
+        '<button type="button" class="del" data-id="' + it.id + '" data-role="del" aria-label="' + esc(it.name || 'アイテム') + 'を削除">×</button>';
+      listEl.appendChild(li);
+    });
+    addBtn.disabled = state.items.length >= MAX_ITEMS;
+    addBtn.textContent = state.items.length >= MAX_ITEMS ? 'アイテムは8点まで' : '＋ アイテムを追加';
+    countEl.textContent = state.items.length + ' ITEMS';
+  }
+
+  function itemById(id) {
+    for (var i = 0; i < state.items.length; i++) if (state.items[i].id === id) return state.items[i];
+    return null;
+  }
+
+  listEl.addEventListener('input', function (e) {
+    var t = e.target;
+    var id = t.getAttribute('data-id');
+    var role = t.getAttribute('data-role');
+    var it = itemById(id);
+    if (!it) return;
+    if (role === 'name') it.name = t.value;
+    else if (role === 'url') { it.url = t.value.trim(); ensureImage(it.url); }
+    save();
+    draw();
+  });
+
+  listEl.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-role="del"]');
+    if (!btn) return;
+    var id = btn.getAttribute('data-id');
+    if (state.items.length <= 1) { toast('アイテムは1つ以上必要です'); return; }
+    state.items = state.items.filter(function (it) { return it.id !== id; });
+    save(); renderItems(); draw();
+  });
+
+  addBtn.addEventListener('click', function () {
+    if (state.items.length >= MAX_ITEMS) return;
+    state.items.push({ id: uid(), name: '', url: '' });
+    save(); renderItems(); draw();
+    var inputs = listEl.querySelectorAll('input[data-role="name"]');
+    if (inputs.length) inputs[inputs.length - 1].focus();
+  });
+
+  /* ---------- 画像の読み込み ---------- */
+  function ensureImage(url) {
+    if (!url) return;
+    if (url in images) return;
+    images[url] = null;
+    var img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.decoding = 'async';
+    img.onload = function () { images[url] = img; draw(); };
+    img.onerror = function () {
+      images[url] = 'error';
+      draw();
+      toast('画像を読み込めませんでした（CORS非対応の可能性）');
+    };
+    img.src = url;
+  }
+
+  /* ---------- 描画 ---------- */
+  function fitText(g, text, maxWidth, startSize, family, weight) {
+    var size = startSize;
+    do {
+      g.font = (weight || 600) + ' ' + size + 'px ' + family;
+      if (g.measureText(text).width <= maxWidth) break;
+      size -= 2;
+    } while (size > 12);
+    return size;
+  }
+
+  function textSpaced(g, str, x, y, spacing, align) {
+    var chars = Array.from(str);
+    var widths = chars.map(function (c) { return g.measureText(c).width; });
+    var total = widths.reduce(function (a, b) { return a + b; }, 0) + spacing * Math.max(0, chars.length - 1);
+    var cx = align === 'center' ? x - total / 2 : align === 'right' ? x - total : x;
+    for (var i = 0; i < chars.length; i++) {
+      g.fillText(chars[i], cx, y);
+      cx += widths[i] + spacing;
+    }
+    return total;
+  }
+
+  function roundRect(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r);
+    g.closePath();
+  }
+
+  function ellipsize(g, text, maxWidth) {
+    if (g.measureText(text).width <= maxWidth) return text;
+    var chars = Array.from(text);
+    while (chars.length > 1) {
+      chars.pop();
+      var t = chars.join('') + '…';
+      if (g.measureText(t).width <= maxWidth) return t;
+    }
+    return '…';
+  }
+
+  function paperTexture(g) {
+    // 紙風の細かな粒子（毎回同じ模様になるよう乱数は固定）
+    var seed = 1337;
+    function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+    for (var i = 0; i < 5200; i++) {
+      var x = rnd() * W, y = rnd() * H, a = rnd();
+      g.fillStyle = 'rgba(90,74,50,' + (0.014 + a * 0.03).toFixed(3) + ')';
+      g.fillRect(x, y, 1 + (a > 0.85 ? 1 : 0), 1);
+    }
+    g.strokeStyle = 'rgba(120,100,72,.10)';
+    g.lineWidth = 1;
+    for (var j = 0; j < 26; j++) {
+      var yy = (j + 1) * (H / 27) + (rnd() - 0.5) * 6;
+      g.beginPath();
+      g.moveTo(0, yy);
+      g.lineTo(W, yy + (rnd() - 0.5) * 3);
+      g.stroke();
+    }
+  }
+
+  function drawPlaceholder(g, x, y, size, name, color, isPaper) {
+    // 正方形の枠と頭文字
+    g.save();
+    g.strokeStyle = color.line;
+    g.lineWidth = 2;
+    roundRect(g, x + 0.5, y + 0.5, size - 1, size - 1, 22);
+    g.stroke();
+    var ch = name ? Array.from(name.trim())[0] : '?';
+    g.fillStyle = color.ghost;
+    g.font = '600 ' + Math.round(size * 0.36) + 'px ' + FONT_STACK;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(ch, x + size / 2, y + size / 2 + 2);
+    g.restore();
+  }
+
+  function drawImageContain(g, img, x, y, size, pad) {
+    var iw = img.naturalWidth || img.width;
+    var ih = img.naturalHeight || img.height;
+    if (!iw || !ih) return false;
+    var box = size - pad * 2;
+    var s = Math.min(box / iw, box / ih);
+    var dw = iw * s, dh = ih * s;
+    g.save();
+    g.drawImage(img, x + pad + (box - dw) / 2, y + pad + (box - dh) / 2, dw, dh);
+    g.restore();
+    return true;
+  }
+
+  function draw() {
+    var g = ctx;
+    var isPaper = state.bg === 'paper';
+    var col = isPaper
+      ? { ink: '#272219', muted: '#7d7362', line: 'rgba(39,34,25,.22)', ghost: 'rgba(122,101,68,.55)', accent: '#9a6a30', hair: 'rgba(39,34,25,.16)' }
+      : { ink: '#eef0f4', muted: '#949caa', line: 'rgba(238,240,244,.18)', ghost: 'rgba(233,236,241,.32)', accent: '#c9a06a', hair: 'rgba(238,240,244,.14)' };
+
+    g.clearRect(0, 0, W, H);
+    if (isPaper) { g.fillStyle = '#efe9dd'; g.fillRect(0, 0, W, H); paperTexture(g); }
+    else {
+      var grd = g.createLinearGradient(0, 0, W, H);
+      grd.addColorStop(0, '#0f1216');
+      grd.addColorStop(1, '#141820');
+      g.fillStyle = grd;
+      g.fillRect(0, 0, W, H);
+    }
+
+    var P = 88;
+    var innerW = W - P * 2;
+
+    // ヘッダー
+    g.textAlign = 'left';
+    g.textBaseline = 'alphabetic';
+    g.fillStyle = col.accent;
+    g.font = '600 22px ' + MONO_STACK;
+    textSpaced(g, 'EVERYDAY CARRY', P, 118, 6);
+
+    g.fillStyle = col.ink;
+    var titleText = (state.title || '').trim() || 'MY EVERYDAY CARRY';
+    var tSize = fitText(g, titleText, innerW, 74, FONT_STACK, 650);
+    g.font = '650 ' + tSize + 'px ' + FONT_STACK;
+    g.fillText(titleText, P, 118 + 92);
+
+    var subY = 118 + 92 + 46;
+    var sub = (state.sub || '').trim();
+    if (sub) {
+      g.fillStyle = col.muted;
+      g.font = '400 26px ' + FONT_STACK;
+      g.fillText(ellipsize(g, sub, innerW), P, subY + 6);
+    }
+
+    // 罫線
+    var hairY = sub ? subY + 46 : 118 + 92 + 46;
+    g.strokeStyle = col.hair;
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.moveTo(P, hairY);
+    g.lineTo(W - P, hairY);
+    g.stroke();
+
+    // アイテム
+    var items = state.items.filter(function (it) { return (it.name || '').trim() || it.url; });
+    var top = hairY + 62;
+    var bottom = H - 150;
+    var availH = bottom - top;
+
+    if (!items.length) {
+      g.fillStyle = col.muted;
+      g.font = '400 26px ' + FONT_STACK;
+      g.textAlign = 'center';
+      g.fillText('アイテムを追加してください', W / 2, top + availH / 2);
+      g.textAlign = 'left';
+    } else if (state.layout === 'grid') {
+      drawGrid(g, items, col, P, top, innerW, availH);
+    } else {
+      drawRows(g, items, col, P, top, innerW, availH);
+    }
+
+    // フッター
+    g.strokeStyle = col.hair;
+    g.beginPath();
+    g.moveTo(P, H - 116);
+    g.lineTo(W - P, H - 116);
+    g.stroke();
+
+    g.fillStyle = col.muted;
+    g.font = '500 20px ' + MONO_STACK;
+    textSpaced(g, 'EDC / DAILY CARRY', P, H - 74, 3);
+    g.textAlign = 'right';
+    g.font = '500 20px ' + MONO_STACK;
+    g.fillText(String(items.length).padStart(2, '0') + ' ITEMS', W - P, H - 74);
+    g.textAlign = 'left';
+  }
+
+  function drawGrid(g, items, col, P, top, innerW, availH) {
+    var n = items.length;
+    var cols = n <= 4 ? 2 : (n <= 6 ? 3 : 4);
+    var rows = Math.ceil(n / cols);
+    var gapX = cols === 2 ? 56 : 34;
+    var gapY = rows > 2 ? 34 : 52;
+    var cellW = (innerW - gapX * (cols - 1)) / cols;
+    var cellH = (availH - gapY * (rows - 1)) / rows;
+    var capH = 62;
+    var boxSize = Math.min(cellW, Math.max(120, cellH - capH));
+    var blockH = boxSize + capH;
+    var offsetY = top + Math.max(0, (availH - (blockH * rows + gapY * (rows - 1))) / 2);
+
+    for (var i = 0; i < n; i++) {
+      var it = items[i];
+      var r = Math.floor(i / cols), c = i % cols;
+      var cx = P + c * (cellW + gapX) + cellW / 2;
+      var bx = cx - boxSize / 2;
+      var by = offsetY + r * (blockH + gapY);
+      var img = it.url ? images[it.url] : null;
+
+      if (img && img !== 'error') {
+        g.save();
+        roundRect(g, bx, by, boxSize, boxSize, 22);
+        g.clip();
+        g.fillStyle = state.bg === 'paper' ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,.03)';
+        g.fillRect(bx, by, boxSize, boxSize);
+        drawImageContain(g, img, bx, by, boxSize, Math.round(boxSize * 0.09));
+        g.restore();
+        g.strokeStyle = col.line;
+        g.lineWidth = 2;
+        roundRect(g, bx + 1, by + 1, boxSize - 2, boxSize - 2, 22);
+        g.stroke();
+      } else {
+        drawPlaceholder(g, bx, by, boxSize, it.name, col, state.bg === 'paper');
+      }
+
+      // キャプション
+      g.fillStyle = col.ink;
+      g.font = '500 24px ' + FONT_STACK;
+      g.textAlign = 'center';
+      var name = (it.name || '').trim() || 'NO NAME';
+      g.fillText(ellipsize(g, name, cellW - 6), cx, by + boxSize + 44);
+    }
+    g.textAlign = 'left';
+  }
+
+  function drawRows(g, items, col, P, top, innerW, availH) {
+    var n = items.length;
+    var perRow = n <= 4 ? n : 4;
+    var rows = Math.ceil(n / perRow);
+    var boxSize = n <= 2 ? 300 : (perRow === 4 ? 208 : 240);
+    var capH = 58;
+    var rowH = boxSize + capH;
+    var totalH = rowH * rows + (rows - 1) * (rows > 1 ? 76 : 0);
+    var offsetY = top + Math.max(0, (availH - totalH) / 2);
+
+    for (var i = 0; i < n; i++) {
+      var it = items[i];
+      var r = Math.floor(i / perRow);
+      var inRow = Math.min(perRow, n - r * perRow);
+      var cInRow = i % perRow;
+      var slotW = innerW / inRow;
+      var cx = P + slotW * (cInRow + 0.5);
+      var by = offsetY + r * (rowH + 76);
+      var img = it.url ? images[it.url] : null;
+
+      if (img && img !== 'error') {
+        drawImageContain(g, img, cx - boxSize / 2, by, boxSize, 0);
+      } else {
+        drawPlaceholder(g, cx - boxSize / 2, by, boxSize, it.name, col, state.bg === 'paper');
+      }
+
+      g.fillStyle = col.ink;
+      g.font = '500 23px ' + FONT_STACK;
+      g.textAlign = 'center';
+      g.fillText(ellipsize(g, (it.name || '').trim() || 'NO NAME', slotW - 18), cx, by + boxSize + 42);
+    }
+    g.textAlign = 'left';
+  }
+
+  /* ---------- 操作 ---------- */
+  function syncSegs() {
+    document.querySelectorAll('[data-layout]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-layout') === state.layout));
+    });
+    document.querySelectorAll('[data-bg]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-bg') === state.bg));
+    });
+  }
+
+  document.querySelectorAll('[data-layout]').forEach(function (b) {
+    b.addEventListener('click', function () { state.layout = b.getAttribute('data-layout'); syncSegs(); save(); draw(); });
+  });
+  document.querySelectorAll('[data-bg]').forEach(function (b) {
+    b.addEventListener('click', function () { state.bg = b.getAttribute('data-bg'); syncSegs(); save(); draw(); });
+  });
+
+  titleEl.addEventListener('input', function () { state.title = titleEl.value; save(); draw(); });
+  subEl.addEventListener('input', function () { state.sub = subEl.value; save(); draw(); });
+
+  function fileName() {
+    var base = (state.title || 'everyday-carry').toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    return (base || 'edc') + '-card.png';
+  }
+
+  function toBlob() {
+    return new Promise(function (resolve) {
+      canvas.toBlob(function (b) { resolve(b); }, 'image/png');
+    });
+  }
+
+  document.getElementById('savePng').addEventListener('click', function () {
+    toBlob().then(function (blob) {
+      if (!blob) { toast('書き出しに失敗しました'); return; }
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = fileName();
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      toast('PNGを保存しました');
+    });
+  });
+
+  function shareText() {
+    var n = state.items.filter(function (it) { return (it.name || '').trim() || it.url; }).length;
+    var t = (state.title || 'MY EVERYDAY CARRY').trim() + ' — 毎日持ち歩くモノ ' + n + '点を並べました';
+    return t;
+  }
+
+  document.getElementById('shareX').addEventListener('click', function () {
+    var url = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText()) +
+              '&url=' + encodeURIComponent(PAGE_URL);
+    window.open(url, '_blank', 'noopener,noreferrer');
+  });
+
+  var shareRow = document.getElementById('shareImageRow');
+  var canShareFiles = false;
+  try {
+    canShareFiles = !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'a.png', { type: 'image/png' })] }));
+  } catch (e) { canShareFiles = false; }
+  if (canShareFiles) shareRow.hidden = false;
+
+  document.getElementById('shareImage').addEventListener('click', function () {
+    toBlob().then(function (blob) {
+      if (!blob) { toast('書き出しに失敗しました'); return; }
+      var file = new File([blob], fileName(), { type: 'image/png' });
+      navigator.share({ files: [file], text: shareText() }).catch(function () { /* キャンセルは無視 */ });
+    });
+  });
+
+  /* ---------- 起動 ---------- */
+  var saved = load(KEY, null);
+  if (saved && Array.isArray(saved.items) && saved.items.length) {
+    state.title = typeof saved.title === 'string' ? saved.title : state.title;
+    state.sub = typeof saved.sub === 'string' ? saved.sub : '';
+    state.layout = saved.layout === 'row' ? 'row' : 'grid';
+    state.bg = saved.bg === 'paper' ? 'paper' : 'solid';
+    state.items = saved.items.slice(0, MAX_ITEMS).map(function (it) {
+      return { id: uid(), name: String(it.name || ''), url: String(it.url || '') };
+    });
+  } else {
+    state.items = defaultItems();
+  }
+
+  titleEl.value = state.title;
+  subEl.value = state.sub;
+  syncSegs();
+  renderItems();
+  state.items.forEach(function (it) { if (it.url) ensureImage(it.url); });
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(draw);
+  }
+  draw();
+})();
+</script>
+</body>
+</html>

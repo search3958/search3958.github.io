@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="課題・提出物 締切ボード">
+  <rect width="64" height="64" rx="16" fill="#0C0E11"/>
+  <rect x="0.5" y="0.5" width="63" height="63" rx="15.5" fill="none" stroke="#ffffff" stroke-opacity="0.10"/>
+  <rect x="15" y="17" width="34" height="31" rx="4" fill="none" stroke="#DFC08A" stroke-width="1.5"/>
+  <path d="M15 25h34" stroke="#DFC08A" stroke-width="1.5"/>
+  <path d="M22 13.5v6M42 13.5v6" stroke="#DFC08A" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M22 32.5h12M22 38h9M22 43.5h6" stroke="#DFC08A" stroke-opacity=".65" stroke-width="1.5" stroke-linecap="round"/>
+  <circle cx="42" cy="39" r="4.6" fill="none" stroke="#E4A9AE" stroke-width="1.5"/>
+  <path d="M42 36.4V39l1.8 1.2" stroke="#E4A9AE" stroke-width="1.4" stroke-linecap="round"/>
+</svg>

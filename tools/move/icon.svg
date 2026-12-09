@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="参戦服・持ち物チェッカー">
+  <rect width="64" height="64" rx="16" fill="#0C0E11"/>
+  <rect x="0.5" y="0.5" width="63" height="63" rx="15.5" fill="none" stroke="#ffffff" stroke-opacity="0.10"/>
+  <path d="M24 17h16l3 6-5 3v21H22V26l-5-3 3-6h4Z" fill="none" stroke="#DFC08A" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M28 17v5a4 4 0 0 0 8 0v-5" fill="none" stroke="#DFC08A" stroke-width="1.4" stroke-linejoin="round"/>
+  <circle cx="44" cy="45" r="7.5" fill="#0C0E11" stroke="#A9C7B6" stroke-width="1.5"/>
+  <path d="M40.6 45.2l2.3 2.4 4.2-4.6" fill="none" stroke="#A9C7B6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
