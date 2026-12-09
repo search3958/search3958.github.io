@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<title>ui width check</title>
+<style>
+  html,body{margin:0;background:#5A5F5C;color:#fff;font:12px/1.4 monospace}
+  #frame{border:0;background:#fff;display:block;margin:0}
+  #cap{padding:4px 8px}
+</style></head>
+<body>
+<div id="cap">—</div>
+<iframe id="frame" title="preview"></iframe>
+<script>
+var q = new URLSearchParams(location.search);
+var u = q.get('u') || 'palette';
+var w = parseInt(q.get('w') || '375', 10);
+var h = parseInt(q.get('h') || '860', 10);
+var y = parseInt(q.get('y') || '0', 10);
+var base = q.get('b') || '/tools/';
+var f = document.getElementById('frame');
+f.style.width = w + 'px';
+f.style.height = h + 'px';
+document.getElementById('cap').textContent = u + ' · ' + w + 'px · y=' + y;
+f.src = base + u + '/';
+f.addEventListener('load', function () {
+  try { f.contentWindow.scrollTo(0, y); } catch (e) {}
+});
+</script>
+</body></html>
