@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<title>width test</title>
+<style>
+  body{margin:0;background:#2a2a2a;font:12px/1.4 monospace;color:#ccc;display:flex;gap:20px;padding:12px;align-items:flex-start}
+  figure{margin:0}
+  figcaption{padding:2px 0 6px}
+  iframe{border:0;background:#000;display:block}
+  #m{width:375px;height:900px}
+  #d{width:1280px;height:900px}
+</style></head>
+<body>
+<figure><figcaption id="cm">375</figcaption><iframe id="m" title="mobile"></iframe></figure>
+<figure><figcaption id="cd">1280</figcaption><iframe id="d" title="desktop"></iframe></figure>
+<script>
+var p=new URLSearchParams(location.search).get('u')||'setup';
+document.getElementById('cm').textContent='375 · '+p;
+document.getElementById('cd').textContent='1280 · '+p;
+document.getElementById('m').src='/tools/'+p+'/?w=m';
+document.getElementById('d').src='/tools/'+p+'/?w=d';
+</script>
+</body></html>
