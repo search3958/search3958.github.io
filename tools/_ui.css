@@ -1,0 +1,313 @@
+/* =============================================================================
+   search3958 共通 UI キット v1 (2026-12)
+   Android アプリ（EasyPhone / calc4pro）の見た目に合わせた、静かな紙のトーン。
+   - 色は緑1色。面は白、区切りは 1px の罫線。影はほぼ使わない。
+   - 見出しは左揃え。アイコンは 20px の線画 SVG（絵文字は使わない）。
+   - 読み込み: <link rel="stylesheet" href="/tools/_ui.css">
+   ============================================================================= */
+
+/* ---------- トークン ---------- */
+:root{
+  --bg:#EEF2F0;
+  --surface:#FFFFFF;
+  --surface-2:#F8FAF9;
+  --line:#DCE4DF;
+  --line-2:#B9C4BE;
+
+  --ink:#111513;
+  --ink-2:#3D4441;
+  --muted:#6B7270;      /* 本文の補助。白地で 4.9:1 */
+  --faint:#858B88;      /* 3.5:1。装飾・大きい文字だけに使う */
+
+  --accent:#449966;
+  --accent-ink:#2F7550; /* 白地で 5.6:1 */
+  --accent-soft:#E8F3EC;
+
+  --btn:#111513;
+  --btn-ink:#FFFFFF;
+  --btn-hover:#242A27;
+
+  --ok-text:#0A6B43;
+  --warn-text:#7A5300;
+  --danger:#A73736;
+  --danger-soft:#FBECEA;
+
+  --code-bg:#111513;
+  --code-ink:#E2E2E9;
+
+  --r1:8px; --r2:12px; --r3:16px; --r4:20px;
+  --w:880px;
+
+  --sans:system-ui,-apple-system,"Segoe UI","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Roboto Mono","Courier New",monospace;
+
+  --focus:0 0 0 3px color-mix(in srgb, var(--accent) 26%, transparent);
+  color-scheme:light dark;
+}
+
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#111318;
+    --surface:#171A20;
+    --surface-2:#1D2128;
+    --line:#2A2F38;
+    --line-2:#3B424C;
+
+    --ink:#E2E2E9;
+    --ink-2:#C3C7CE;
+    --muted:#9AA1AC;
+    --faint:#858C96;
+
+    --accent:#77DD99;
+    --accent-ink:#8FE8AC;
+    --accent-soft:#182B21;
+
+    --btn:#E2E2E9;
+    --btn-ink:#111318;
+    --btn-hover:#F2F2F6;
+
+    --ok-text:#7EE2B0;
+    --warn-text:#F2CE7A;
+    --danger:#FF9D97;
+    --danger-soft:#2A1618;
+
+    --code-bg:#0C0E12;
+    --code-ink:#E2E2E9;
+  }
+}
+
+/* ---------- ベース ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  min-width:320px;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:15.5px;
+  line-height:1.7;
+  letter-spacing:.01em;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent-ink);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font:inherit;color:inherit}
+img,svg{max-width:100%}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::selection{background:color-mix(in srgb,var(--accent) 26%,transparent)}
+
+[hidden]{display:none !important}
+.ui-vh{
+  position:absolute !important;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
+
+/* ---------- ヘッダー ---------- */
+.ui-top{border-bottom:1px solid var(--line);background:var(--bg)}
+.ui-top__in{
+  max-width:var(--w);margin:0 auto;padding:0 20px;min-height:56px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;
+}
+.ui-brand{
+  font-size:14px;font-weight:600;letter-spacing:.08em;
+  color:var(--ink);text-decoration:none;padding:14px 0;
+}
+.ui-brand:hover{color:var(--accent-ink);text-decoration:none}
+.ui-topnav{display:flex;align-items:center;gap:4px}
+.ui-topnav a{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 10px;border-radius:var(--r1);
+  font-size:13px;color:var(--muted);text-decoration:none;
+}
+.ui-topnav a:hover{color:var(--ink);background:var(--surface);text-decoration:none}
+
+/* ---------- 本文の枠 ---------- */
+.ui-main{max-width:var(--w);margin:0 auto;padding:36px 20px 0}
+.ui-kicker{
+  margin:0 0 10px;font-family:var(--mono);
+  font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);
+}
+.ui-h1{
+  margin:0 0 12px;
+  font-size:clamp(23px,3.2vw,28px);font-weight:600;line-height:1.35;letter-spacing:.005em;
+}
+.ui-lede{margin:0;max-width:660px;font-size:15px;line-height:1.8;color:var(--ink-2)}
+.ui-lede strong{font-weight:600;color:var(--ink)}
+.ui-note{margin:12px 0 0;max-width:660px;font-size:12.5px;line-height:1.75;color:var(--muted)}
+
+/* ---------- カード（罫線で区切る面） ---------- */
+.ui-card{
+  margin-top:20px;padding:24px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--r3);
+}
+.ui-card__head{
+  display:flex;align-items:baseline;justify-content:space-between;
+  gap:6px 16px;flex-wrap:wrap;margin-bottom:18px;
+}
+.ui-card__head h2{margin:0;font-size:15px;font-weight:600;letter-spacing:.02em}
+.ui-hint{margin:0;font-size:12.5px;color:var(--muted)}
+.ui-sub{margin:0 0 10px;font-size:11.5px;letter-spacing:.08em;color:var(--muted)}
+
+/* ---------- ボタン ---------- */
+.ui-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  height:44px;padding:0 18px;
+  border:1px solid var(--line-2);border-radius:var(--r2);
+  background:var(--surface);color:var(--ink);
+  font-size:14px;font-weight:500;letter-spacing:.02em;text-decoration:none;
+  cursor:pointer;
+  transition:background-color .15s ease,border-color .15s ease,transform .08s ease;
+}
+.ui-btn:hover{background:var(--surface-2);text-decoration:none}
+.ui-btn:active{transform:translateY(1px)}
+.ui-btn[disabled]{opacity:.45;cursor:default;transform:none}
+.ui-btn--primary{
+  height:48px;padding:0 22px;border-color:transparent;
+  background:var(--btn);color:var(--btn-ink);font-weight:600;
+}
+.ui-btn--primary:hover{background:var(--btn-hover)}
+.ui-btn--quiet{
+  height:36px;padding:0 12px;border-color:transparent;background:transparent;color:var(--muted);
+}
+.ui-btn--quiet:hover{background:var(--surface-2);color:var(--ink)}
+.ui-btn--sm{height:34px;padding:0 12px;border-radius:10px;font-size:13px}
+.ui-ico{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ui-ico--sm{width:15px;height:15px}
+.ui-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+
+/* ---------- フォーム ---------- */
+.ui-flabel{display:block;margin-bottom:6px;font-size:11.5px;letter-spacing:.06em;color:var(--muted)}
+.ui-input,.ui-textarea,.ui-select{
+  display:block;width:100%;min-height:44px;padding:10px 12px;
+  border:1px solid var(--line-2);border-radius:10px;
+  background:var(--surface);color:var(--ink);
+  font:inherit;font-size:14.5px;line-height:1.6;
+}
+.ui-input:focus,.ui-textarea:focus,.ui-select:focus{
+  outline:none;border-color:var(--accent);box-shadow:var(--focus);
+}
+.ui-mono{font-family:var(--mono);letter-spacing:0}
+.ui-check{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer}
+.ui-check input{width:16px;height:16px;margin:0;accent-color:var(--accent)}
+.ui-help{margin:8px 0 0;font-size:12px;line-height:1.7;color:var(--muted)}
+.ui-help code,.ui-inline-code{
+  font-family:var(--mono);font-size:11.5px;padding:1px 5px;border-radius:4px;
+  background:var(--surface-2);border:1px solid var(--line);
+}
+
+/* ---------- セグメント / タブ ---------- */
+.ui-seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
+.ui-seg button{
+  border:0;border-radius:8px;padding:0 14px;height:32px;cursor:pointer;
+  background:transparent;color:var(--muted);font-size:12.5px;font-weight:500;
+}
+.ui-seg button[aria-pressed="true"]{
+  background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);
+}
+.ui-seg button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+
+/* ---------- バッジ / ピル ---------- */
+.ui-badge,.badge,.pill{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:2px 9px;border:1px solid var(--line);border-radius:6px;
+  background:var(--surface-2);color:var(--muted);
+  font-size:11.5px;font-weight:500;letter-spacing:.02em;
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.badge.pass,.pill.ok,.ui-badge--ok{
+  color:var(--ok-text);border-color:color-mix(in srgb,var(--accent) 40%,var(--line));
+  background:var(--accent-soft);
+}
+.badge.mid,.pill.warn,.ui-badge--warn{
+  color:var(--warn-text);border-color:color-mix(in srgb,#C79A3A 40%,var(--line));
+  background:color-mix(in srgb,#C79A3A 12%,var(--surface));
+}
+.badge.fail,.pill.bad,.ui-badge--bad{
+  color:var(--danger);border-color:color-mix(in srgb,var(--danger) 34%,var(--line));
+  background:var(--danger-soft);
+}
+
+/* ---------- 空状態 ---------- */
+.ui-empty{
+  margin:0;padding:26px 16px;
+  border:1px dashed var(--line-2);border-radius:var(--r2);
+  text-align:center;font-size:13px;color:var(--muted);
+}
+
+/* ---------- コード表示 ---------- */
+.ui-code{
+  margin:0;padding:16px;
+  border-radius:var(--r2);
+  background:var(--code-bg);color:var(--code-ink);
+  font-family:var(--mono);font-size:12.5px;line-height:1.8;letter-spacing:0;
+  overflow:auto;white-space:pre;tab-size:2;
+}
+.ui-code--wrap{white-space:pre-wrap;overflow-wrap:anywhere}
+.ui-code-shell{position:relative}
+.ui-code-shell .ui-code-tools{position:absolute;top:10px;right:10px;display:flex;gap:6px}
+.ui-oncode{
+  display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;
+  border:1px solid rgba(255,255,255,.24);border-radius:8px;
+  background:rgba(255,255,255,.06);color:#fff;
+  font-size:12px;font-weight:500;cursor:pointer;
+  transition:background-color .15s ease;
+}
+.ui-oncode:hover{background:rgba(255,255,255,.16)}
+
+/* ---------- 表 ---------- */
+.ui-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.ui-table th{
+  padding:0 8px 8px;text-align:left;font-size:11px;font-weight:500;
+  letter-spacing:.06em;color:var(--muted);border-bottom:1px solid var(--line);
+}
+.ui-table td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.ui-table tr:last-child td{border-bottom:0}
+.ui-table .num{text-align:right;font-variant-numeric:tabular-nums}
+
+/* ---------- 広告 ---------- */
+.ui-ad{margin-top:20px;padding:10px 12px 12px;border:1px solid var(--line);border-radius:var(--r2);background:var(--surface)}
+.ui-ad__label{
+  margin:0 0 8px;font-family:var(--mono);font-size:10px;letter-spacing:.16em;
+  color:var(--muted);
+}
+.ui-ad .adsbygoogle{display:block;width:100%;min-height:100px}
+
+/* ---------- フッター ---------- */
+.ui-foot{margin-top:48px;border-top:1px solid var(--line)}
+.ui-foot__in{
+  max-width:var(--w);margin:0 auto;padding:22px 20px;
+  display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;
+  font-size:12.5px;color:var(--muted);
+}
+.ui-foot__copy{margin:0;font-size:12px;letter-spacing:.04em;color:var(--muted)}
+.ui-foot__links{display:flex;flex-wrap:wrap;gap:6px 16px}
+.ui-foot__links a{color:var(--muted);text-decoration:none}
+.ui-foot__links a:hover{color:var(--ink);text-decoration:underline}
+
+/* ---------- トースト ---------- */
+.ui-toast{
+  position:fixed;z-index:90;left:50%;bottom:24px;
+  transform:translate(-50%,10px);
+  padding:10px 16px;border-radius:10px;
+  background:var(--ink);color:var(--bg);
+  font-size:13px;letter-spacing:.02em;white-space:nowrap;
+  opacity:0;pointer-events:none;
+  transition:opacity .18s ease,transform .18s ease;
+}
+.ui-toast.is-on,.ui-toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- 狭い画面 ---------- */
+@media (max-width:600px){
+  body{font-size:15px}
+  .ui-main{padding:28px 16px 0}
+  .ui-card{padding:18px 16px}
+  .ui-actions .ui-btn{flex:1 1 auto}
+  .ui-foot__in{padding:18px 16px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important}
+}

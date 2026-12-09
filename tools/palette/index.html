@@ -7,6 +7,8 @@
 <title>配色スタジオ｜カラーパレット・コントラスト比・Material 3 カラー生成</title>
 <link rel="icon" href="https://search3958.github.io/project/logos/3958logo_main.svg">
 <link rel="canonical" href="https://search3958.github.io/tools/palette/">
+<meta name="theme-color" content="#EEF2F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
 
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6151036058675874"
      crossorigin="anonymous"></script>
@@ -40,620 +42,376 @@
 }
 </script>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;600&family=M+PLUS+1p:wght@400;500;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,300,0,0" rel="stylesheet">
-
+<link rel="stylesheet" href="/tools/_ui.css">
 <style>
-  :root{
-    --md-sys-color-primary:color(display-p3 0.126 0 0.797 / 1);
-    --md-sys-color-primary-hover:color(display-p3 0.252 0.157 1 / 1);
-    --md-sys-color-error:color(display-p3 0.677 0 0.021 / 1);
-    --md-ripple-hover-color:#0000;
-    --sys-color-background:#f4f6f5;
-    --sys-color-surface:#ffffff;
-    --sys-color-surface-container:#fffb;
-    --sys-color-outline:#e2e2e6;
-    --sys-color-outline-strong:#cfd0d6;
-    --sys-color-on-background:#090909;
-    --sys-color-on-surface:#22262e;
-    --sys-color-muted:#6a6f78;
-    --sys-color-input-background:#ffffff;
-    --sys-color-placeholder:#6c757d;
-    --sys-color-inactive-button:#e9e9ee;
-    --sys-color-inactive-button-hover:#dcdce2;
-    --sys-color-soft:#f6f6f9;
-    --sys-color-code-bg:#14171c;
-    --sys-color-code-text:#e3e9f2;
-  }
-  @media (prefers-color-scheme:dark){
-    :root{
-      --md-sys-color-primary:color(display-p3 0.201 0.249 1 / 1);
-      --md-sys-color-primary-hover:color(display-p3 0.045 0.152 0.814 / 1);
-      --md-sys-color-error:color(display-p3 0.9 0.2 0.1 / 1);
-      --sys-color-background:#121214;
-      --sys-color-surface:#1c1c20;
-      --sys-color-surface-container:#1c1c20e6;
-      --sys-color-outline:#33333a;
-      --sys-color-outline-strong:#4a4a54;
-      --sys-color-on-background:#f4f4f6;
-      --sys-color-on-surface:#d8dae0;
-      --sys-color-muted:#9a9da6;
-      --sys-color-input-background:#26262c;
-      --sys-color-placeholder:#868a93;
-      --sys-color-inactive-button:#2c2c33;
-      --sys-color-inactive-button-hover:#3a3a43;
-      --sys-color-soft:#232329;
-      --sys-color-code-bg:#101216;
-      --sys-color-code-text:#e3e9f2;
-    }
-  }
-
-  *,*::before,*::after{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{
-    margin:0;
-    padding:96px 16px 40px;
-    min-height:100vh;
-    background:var(--sys-color-background);
-    color:var(--sys-color-on-background);
-    /* M PLUS 1p は各ウェイトが静的なファイルなので、どのブラウザでも400/500/700が正しく出る。 */
-    font-family:"M PLUS 1p","M PLUS 2",sans-serif;
-    line-height:1.6;
-  }
-  ::-webkit-scrollbar{width:9px;height:9px}
-  ::-webkit-scrollbar-thumb{background:var(--sys-color-outline-strong);border-radius:99px}
-  a{color:inherit}
-  button{font:inherit;color:inherit}
-
-  .msym{
-    font-family:"Material Symbols Outlined";
-    font-size:18px;line-height:1;font-weight:400;
-    font-variation-settings:"FILL" 0,"wght" 300,"GRAD" 0,"opsz" 24;
-    vertical-align:middle;
-  }
-  .visually-hidden{
-    position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;
-    overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
-  }
-
-  /* ---------- レイアウト ---------- */
-  .wrap{width:100%;max-width:1180px;margin:0 auto}
-  .intro{padding:6px 6px 22px}
-  .intro h1{
-    margin:0 0 8px;
-    font-size:clamp(26px,3.4vw,38px);
-    font-weight:700;letter-spacing:-.035em;line-height:1.15;
-  }
-  .intro .lead{margin:0;max-width:760px;font-size:13.5px;color:var(--sys-color-on-surface)}
-  .intro .lead strong{font-weight:700}
-  .intro .note{
-    margin:10px 0 0;max-width:760px;
-    font-size:11px;line-height:1.7;color:var(--sys-color-muted);
-  }
-
-  .layout{display:grid;grid-template-columns:minmax(0,1fr) 356px;gap:16px;align-items:start}
-  .col-main,.col-side{min-width:0;display:flex;flex-direction:column}
-
-  /* ---------- カード（squircle） ---------- */
-  .card{
-    position:relative;
-    margin-bottom:16px;padding:20px;
-    background:var(--sys-color-surface);
-    box-shadow:0 3px 16px #00000005;
-    border-radius:32px;
-    corner-shape:superellipse(1.5);
-  }
-  .card--tight{padding:16px}
-  .card-head{
-    display:flex;align-items:baseline;justify-content:center;
-    gap:10px;flex-wrap:wrap;margin-bottom:14px;
-  }
-  .card-head h2{margin:0;font-size:15px;font-weight:700;letter-spacing:-.01em}
-  .card-head .hint{margin:0;font-size:10.5px;color:var(--sys-color-muted);line-height:1.5}
-
   /* ---------- シードカラー ---------- */
-  .seed-row{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap}
+  .seed-row{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
   .seed-chip{
-    position:relative;flex:0 0 auto;width:92px;height:92px;
-    padding:0;border:0;overflow:hidden;cursor:pointer;
-    background:#6750A4;
-    border-radius:99px;corner-shape:superellipse(1.6);
-    box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);
+    position:relative;flex:0 0 auto;width:76px;height:76px;
+    border:1px solid var(--line-2);border-radius:var(--r2);
+    overflow:hidden;cursor:pointer;background:#6750A4;
   }
   .seed-chip input{
     position:absolute;inset:0;width:100%;height:100%;
     margin:0;padding:0;border:0;opacity:0;cursor:pointer;
   }
   .seed-chip .chip-label{
-    position:absolute;left:0;right:0;bottom:0;
-    padding:3px 4px;background:rgba(0,0,0,.38);color:#fff;
-    font-size:9px;font-weight:600;text-align:center;letter-spacing:.02em;
+    position:absolute;left:0;right:0;bottom:0;padding:2px 0;
+    background:rgba(0,0,0,.45);color:#fff;
+    font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-align:center;
     pointer-events:none;
   }
-  .seed-field{flex:1 1 190px;min-width:0;display:flex;flex-direction:column;gap:6px;justify-content:center}
-  .seed-field label{font-size:9.5px;font-weight:700;letter-spacing:.12em;color:var(--sys-color-muted)}
-  #seedHex{
-    width:100%;padding:11px 0px;
-    font-family:"Google Sans Code",monospace;font-size:19px;font-weight:400;letter-spacing:.02em;
-    color:var(--sys-color-on-background);
-    background:transparent;
-    border:none;
-    border-bottom:1.5px solid var(--sys-color-outline-strong);
-    outline:none;transition:border-color .15s ease;
-  }
-  #seedHex:focus{border-color:var(--md-sys-color-primary)}
-  #seedHex[aria-invalid="true"]{border-color:var(--md-sys-color-error)}
-  .seed-error{margin:0;min-height:14px;font-size:10.5px;color:var(--md-sys-color-error)}
+  .seed-field{flex:1 1 220px;min-width:0}
+  #seedHex{min-height:46px;padding:10px 12px;font-family:var(--mono);font-size:17px;letter-spacing:.04em;text-transform:uppercase}
+  #seedHex[aria-invalid="true"]{border-color:var(--danger)}
+  .seed-error{margin:6px 0 0;min-height:16px;font-size:12px;color:var(--danger)}
 
-  .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
-  .btn{
-    display:inline-flex;align-items:center;justify-content:center;gap:6px;
-    min-height:40px;padding:0 16px;
-    border:0;border-radius:100px;cursor:pointer;
-    background:var(--sys-color-inactive-button);color:var(--sys-color-on-surface);
-    font-size:12.5px;font-weight:600;
-    transition:background .18s ease,transform .18s ease,color .18s ease;
-  }
-  .btn:hover{background:var(--sys-color-inactive-button-hover)}
-  .btn:active{transform:scale(.97)}
-  .btn .msym{font-size:17px}
-  .btn.primary{background:var(--md-sys-color-primary);color:#fff}
-  .btn.primary:hover{background:var(--md-sys-color-primary-hover)}
-  .btn.tonal{background:#ece9fb;color:#2a1a63}
-  .btn.tonal:hover{background:#e0dbf8}
-  @media (prefers-color-scheme:dark){
-    .btn.tonal{background:#2c2a44;color:#d9d3ff}
-    .btn.tonal:hover{background:#383553}
-  }
-
-  .presets{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+  .presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
   .preset{
-    width:32px;height:32px;padding:0;border:0;cursor:pointer;
-    border-radius:11px;corner-shape:superellipse(1.3);
-    box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);
-    transition:transform .16s ease,box-shadow .16s ease;
+    width:28px;height:28px;padding:0;
+    border:1px solid rgba(0,0,0,.16);border-radius:8px;cursor:pointer;
+    transition:box-shadow .15s ease,transform .1s ease;
   }
-  .preset:hover{transform:translateY(-2px)}
-  .preset.is-active{box-shadow:0 0 0 2px var(--sys-color-surface),0 0 0 4px var(--md-sys-color-primary)}
+  .preset:hover{transform:translateY(-1px)}
+  .preset.is-active{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
 
   .seed-meta{
-    display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;
-    font-family:"Google Sans Code",monospace;font-size:10px;color:var(--sys-color-muted);
+    display:flex;gap:6px 22px;flex-wrap:wrap;
+    margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
+    font-family:var(--mono);font-size:11.5px;color:var(--muted);
   }
-  .seed-meta b{color:var(--sys-color-on-surface);font-weight:600}
+  .seed-meta b{color:var(--ink);font-weight:500}
 
   /* ---------- トーンパレット ---------- */
-  .palette{margin-top:16px}
-  .palette:first-of-type{margin-top:0}
-  .palette-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
-  .palette-name{font-size:11.5px;font-weight:700;letter-spacing:-.01em}
-  .palette-name span{font-weight:500;color:var(--sys-color-muted);margin-left:5px;font-size:9.5px}
-  .palette-hex{font-family:"Google Sans Code",monospace;font-size:10px;color:var(--sys-color-muted)}
-  .tones{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px}
+  .palette + .palette{margin-top:24px;padding-top:22px;border-top:1px solid var(--line)}
+  .palette-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .palette-name{font-size:12.5px;font-weight:600;letter-spacing:.02em}
+  .palette-name span{margin-left:8px;font-size:11.5px;font-weight:400;color:var(--muted)}
+  .palette-hex{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+  .tones{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px}
   .tone{
     display:flex;flex-direction:column;align-items:center;justify-content:space-between;
-    aspect-ratio:1/1.16;min-width:0;padding:3px 0;
-    border:0;border-radius:9px;cursor:pointer;overflow:hidden;
-    font-family:"Google Sans Code",monospace;
-    transition:transform .14s ease;
+    aspect-ratio:1/1.05;min-width:0;padding:6px 0 5px;
+    border:0;border-radius:6px;cursor:pointer;overflow:hidden;
+    font-family:var(--mono);
   }
-  .tone:hover{transform:translateY(-2px)}
-  .tone:active{transform:scale(.96)}
-  .tone .n{font-size:8px;font-weight:600;opacity:.72;letter-spacing:-.04em}
-  .tone .h{font-size:7.5px;font-weight:400;opacity:.85;letter-spacing:-.05em}
-  @media (max-width:640px){
-    .tones{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
-    .tone{aspect-ratio:1/1}
-    .tone .h{display:none}
-  }
+  .tone .n{font-size:9px;font-weight:600;opacity:.8}
+  .tone .h{font-size:8px;opacity:.85}
   .tone-legend{
-    display:flex;justify-content:space-between;margin-top:6px;
-    font-family:"Google Sans Code",monospace;font-size:8.5px;color:var(--sys-color-muted);
+    display:flex;justify-content:space-between;margin-top:8px;
+    font-family:var(--mono);font-size:10px;color:var(--muted);
   }
+
+  /* ---------- スキーム ---------- */
+  .role-group{margin:18px 0 2px;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;color:var(--muted)}
+  .role-group:first-child{margin-top:0}
+  .roles{list-style:none;margin:0;padding:0}
+  .role{
+    display:flex;align-items:center;gap:10px;width:100%;
+    padding:7px 6px;border:0;border-radius:6px;background:transparent;
+    cursor:pointer;text-align:left;
+  }
+  .role:hover{background:var(--surface-2)}
+  .role .chip{
+    width:14px;height:14px;flex:0 0 auto;border-radius:4px;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.2);
+  }
+  .role .name{
+    flex:1;min-width:0;font-family:var(--mono);font-size:12px;color:var(--ink);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .role .hex{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
 
   /* ---------- プレビュー ---------- */
   .preview{
-    overflow:hidden;border-radius:26px;
-    border:1px solid rgba(0,0,0,.08);
+    border:1px solid var(--line);border-radius:var(--r2);overflow:hidden;
     background:var(--pv-surface);color:var(--pv-on-surface);
-    font-size:12px;
-  }
-  .pv-bar{
-    display:flex;align-items:center;gap:8px;
-    padding:13px 15px;background:var(--pv-surface-container);
-    font-weight:700;font-size:12px;
-  }
-  .pv-bar .dot{width:18px;height:18px;border-radius:50%;background:var(--pv-primary)}
-  .pv-bar .msym{margin-left:auto;color:var(--pv-on-surface-variant)}
-  .pv-hero{padding:18px 16px 16px}
-  .pv-hero h3{margin:0 0 4px;font-size:17px;font-weight:700;letter-spacing:-.02em;line-height:1.25}
-  .pv-hero p{margin:0;font-size:11px;line-height:1.6;color:var(--pv-on-surface-variant)}
-  .pv-actions{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
-  .pv-btn{
-    display:inline-flex;align-items:center;gap:5px;
-    padding:8px 15px;border:0;border-radius:100px;
-    background:var(--pv-primary);color:var(--pv-on-primary);
-    font-size:11px;font-weight:700;
-  }
-  .pv-btn .msym{font-size:15px}
-  .pv-btn.tonal{background:var(--pv-secondary-container);color:var(--pv-on-secondary-container)}
-  .pv-btn.outline{background:transparent;color:var(--pv-primary);box-shadow:inset 0 0 0 1px var(--pv-outline)}
-  .pv-list{display:flex;flex-direction:column;gap:7px;padding:0 16px 16px}
-  .pv-item{
-    display:flex;align-items:center;gap:10px;
-    padding:10px 12px;border-radius:14px;
-    background:var(--pv-surface-container);
-  }
-  .pv-item .avatar{width:26px;height:26px;border-radius:9px;flex:0 0 auto;background:var(--pv-tertiary-container);color:var(--pv-on-tertiary-container);display:grid;place-items:center;font-size:10px;font-weight:700}
-  .pv-item .txt{min-width:0;flex:1}
-  .pv-item strong{display:block;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .pv-item span{display:block;font-size:9.5px;color:var(--pv-on-surface-variant);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .pv-chip{
-    flex:0 0 auto;padding:3px 8px;border-radius:100px;
-    background:var(--pv-primary-container);color:var(--pv-on-primary-container);
-    font-size:9px;font-weight:700;
-  }
-  .pv-nav{
-    display:flex;justify-content:space-around;
-    padding:10px 8px;background:var(--pv-surface-container);
-    font-size:9.5px;font-weight:600;color:var(--pv-on-surface-variant);
-  }
-  .pv-nav span{display:inline-flex;flex-direction:column;align-items:center;gap:2px}
-  .pv-nav .msym{font-size:17px}
-  .pv-nav .on{color:var(--pv-primary)}
-
-  /* ---------- スキーム ---------- */
-  .seg{display:inline-flex;gap:2px;padding:3px;border-radius:100px;background:var(--sys-color-inactive-button)}
-  .seg button{
-    border:0;border-radius:100px;padding:6px 13px;cursor:pointer;
-    background:transparent;color:var(--sys-color-muted);
-    font-size:11px;font-weight:700;
-  }
-  .seg button[aria-pressed="true"]{background:var(--sys-color-surface);color:var(--sys-color-on-background);box-shadow:0 1px 3px rgba(0,0,0,.14)}
-  .role-group{margin:0 0 4px;font-size:9px;font-weight:700;letter-spacing:.1em;color:var(--sys-color-muted)}
-  .roles{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:1px}
-  .role{
-    display:flex;align-items:center;gap:8px;width:100%;
-    padding:5px 6px;border:0;border-radius:9px;
-    background:transparent;cursor:pointer;text-align:left;
-    transition:background .15s ease;
-  }
-  .role:hover{background:var(--sys-color-soft)}
-  .role .chip{width:18px;height:18px;flex:0 0 auto;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.16)}
-  .role .name{flex:1;min-width:0;font-family:"Google Sans Code",monospace;font-size:10.5px;color:var(--sys-color-on-surface);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .role .hex{font-family:"Google Sans Code",monospace;font-size:10px;color:var(--sys-color-muted)}
-
-  /* ---------- コントラスト ---------- */
-  .ctable{width:100%;border-collapse:collapse;font-size:10.5px}
-  .ctable th{
-    padding:0 4px 5px;text-align:left;
-    font-size:8.5px;font-weight:700;letter-spacing:.08em;color:var(--sys-color-muted);
-  }
-  .ctable th.num,.ctable td.num{text-align:right}
-  .ctable td{padding:5px 4px;border-top:1px solid var(--sys-color-outline);vertical-align:middle}
-  .ctable .label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
-  .sample{
-    display:inline-block;min-width:46px;padding:3px 6px;border-radius:7px;
-    font-family:"Google Sans Code",monospace;font-size:10px;font-weight:600;text-align:center;
-  }
-  .ratio{font-family:"Google Sans Code",monospace;font-size:10.5px;font-weight:600}
-  .badge{
-    display:inline-block;min-width:38px;padding:2px 6px;border-radius:100px;
-    font-size:8.5px;font-weight:700;text-align:center;letter-spacing:.02em;
-  }
-  .badge.pass{background:#dcf5e7;color:#0a6b43}
-  .badge.mid{background:#fdf0cf;color:#7a5300}
-  .badge.fail{background:#fbe3e3;color:#a11717}
-  @media (prefers-color-scheme:dark){
-    .badge.pass{background:#0f3527;color:#7ee2b0}
-    .badge.mid{background:#3a2c0c;color:#f2ce7a}
-    .badge.fail{background:#3d1618;color:#ff9d97}
-  }
-  .ctable-note{margin:8px 0 0;font-size:9.5px;line-height:1.6;color:var(--sys-color-muted)}
-
-  /* ---------- 書き出し ---------- */
-  .tabs{display:inline-flex;gap:2px;padding:3px;border-radius:100px;background:var(--sys-color-inactive-button);margin-bottom:12px}
-  .tabs button{
-    border:0;border-radius:100px;padding:7px 15px;cursor:pointer;
-    background:transparent;color:var(--sys-color-muted);
-    font-size:11px;font-weight:700;
-  }
-  .tabs button[aria-pressed="true"]{background:var(--sys-color-surface);color:var(--sys-color-on-background);box-shadow:0 1px 3px rgba(0,0,0,.14)}
-  .code-shell{position:relative}
-  pre.code{
-    margin:0;padding:18px 16px;max-height:400px;overflow:auto;
-    background:var(--sys-color-code-bg);color:var(--sys-color-code-text);
-    border-radius:20px;corner-shape:superellipse(1.5);
-    font-family:"Google Sans Code",monospace;font-size:11px;line-height:1.7;
-    tab-size:2;white-space:pre;
-  }
-  .code-tools{position:absolute;top:10px;right:10px;display:flex;gap:6px}
-  .code-tools .btn{min-height:30px;padding:0 12px;font-size:10.5px;background:#ffffff1f;color:#fff}
-  .code-tools .btn:hover{background:#ffffff33}
-  .export-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
-
-  /* ---------- コントラストチェッカー ---------- */
-  .checker{display:grid;grid-template-columns:1fr 1fr 150px;gap:12px;align-items:end}
-  .field{display:flex;flex-direction:column;gap:6px;min-width:0}
-  .field label{font-size:9.5px;font-weight:700;letter-spacing:.1em;color:var(--sys-color-muted)}
-  .field input[type="color"]{
-    width:100%;height:44px;padding:0;border:1px solid var(--sys-color-outline-strong);
-    border-radius:14px;background:var(--sys-color-input-background);cursor:pointer;
-  }
-  .field input[type="color"]::-webkit-color-swatch-wrapper{padding:3px}
-  .field input[type="color"]::-webkit-color-swatch{border:0;border-radius:11px}
-  .hex-mini{
-    width:100%;padding:7px 10px;margin-top:2px;
-    border:1px solid var(--sys-color-outline-strong);border-radius:10px;outline:none;
-    background:var(--sys-color-input-background);color:var(--sys-color-on-background);
-    font-family:"Google Sans Code",monospace;font-size:11.5px;letter-spacing:.02em;
-  }
-  .hex-mini:focus{border-color:var(--md-sys-color-primary)}
-  .checker-result{display:flex;flex-direction:column;gap:2px;justify-content:center;height:44px}
-  .checker-result b{font-family:"Google Sans Code",monospace;font-size:20px;font-weight:600;line-height:1.1}
-  .checker-result small{font-size:9px;color:var(--sys-color-muted)}
-  .checker-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
-  .checker-sample{
-    margin-top:14px;padding:14px 16px;border-radius:18px;corner-shape:superellipse(1.4);
     font-size:13px;line-height:1.6;
   }
-  .checker-sample strong{display:block;font-size:21px;font-weight:700;line-height:1.3;margin-bottom:2px}
+  .pv-bar{
+    display:flex;align-items:center;gap:8px;padding:12px 14px;
+    border-bottom:1px solid color-mix(in srgb,var(--pv-on-surface) 12%,transparent);
+    font-size:12.5px;font-weight:600;
+  }
+  .pv-bar .dot{width:10px;height:10px;border-radius:50%;background:var(--pv-primary)}
+  .pv-bar .pv-dots{margin-left:auto;width:16px;height:16px;fill:var(--pv-on-surface-variant);opacity:.7}
+  .pv-hero{padding:18px 16px 16px}
+  .pv-hero h3{margin:0 0 6px;font-size:17px;font-weight:600;line-height:1.4}
+  .pv-hero p{margin:0;font-size:12px;line-height:1.7;color:var(--pv-on-surface-variant)}
+  .pv-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .pv-btn{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:8px 14px;border-radius:8px;
+    background:var(--pv-primary);color:var(--pv-on-primary);
+    font-size:12px;font-weight:600;
+  }
+  .pv-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .pv-btn.tonal{background:var(--pv-secondary-container);color:var(--pv-on-secondary-container)}
+  .pv-btn.outline{background:transparent;color:var(--pv-primary);box-shadow:inset 0 0 0 1px var(--pv-outline)}
+  .pv-list{display:flex;flex-direction:column;gap:8px;padding:0 16px 16px}
+  .pv-item{
+    display:flex;align-items:center;gap:10px;padding:10px 12px;
+    border-radius:10px;background:var(--pv-surface-container);
+  }
+  .pv-item .avatar{
+    width:26px;height:26px;border-radius:6px;flex:0 0 auto;
+    background:var(--pv-tertiary-container);color:var(--pv-on-tertiary-container);
+    display:grid;place-items:center;font-size:11px;font-weight:600;
+  }
+  .pv-item .txt{min-width:0;flex:1}
+  .pv-item strong{display:block;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pv-item span{display:block;font-size:11px;color:var(--pv-on-surface-variant);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pv-chip{
+    flex:0 0 auto;padding:2px 8px;border-radius:6px;
+    background:var(--pv-primary-container);color:var(--pv-on-primary-container);
+    font-size:10.5px;font-weight:600;
+  }
+  .pv-nav{
+    display:flex;justify-content:space-around;padding:10px 8px;
+    border-top:1px solid color-mix(in srgb,var(--pv-on-surface) 10%,transparent);
+    font-size:10.5px;font-weight:500;color:var(--pv-on-surface-variant);
+  }
+  .pv-nav span{display:inline-flex;flex-direction:column;align-items:center;gap:3px}
+  .pv-nav svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  .pv-nav .on{color:var(--pv-primary)}
+
+  /* ---------- コントラスト ---------- */
+  .ctable .sample{
+    display:inline-block;min-width:44px;padding:2px 6px;border-radius:5px;
+    font-family:var(--mono);font-size:11px;text-align:center;
+  }
+  .ratio{font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums}
+  .ctable-note{margin:12px 0 0;font-size:11.5px;line-height:1.7;color:var(--muted)}
+
+  /* ---------- 書き出し ---------- */
+  #exportCode{max-height:420px}
+  .export-foot{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}
+  .export-foot .ui-hint{font-family:var(--mono)}
+
+  /* ---------- コントラストチェッカー ---------- */
+  .checker{display:grid;grid-template-columns:1fr 1fr 160px;gap:16px;align-items:end}
+  .checker .field{min-width:0}
+  .checker input[type="color"]{
+    display:block;width:100%;height:44px;padding:2px;
+    border:1px solid var(--line-2);border-radius:10px;
+    background:var(--surface);cursor:pointer;
+  }
+  .checker input[type="color"]::-webkit-color-swatch-wrapper{padding:2px}
+  .checker input[type="color"]::-webkit-color-swatch{border:0;border-radius:7px}
+  .hex-mini{margin-top:8px;min-height:38px;font-family:var(--mono);font-size:12.5px;text-transform:uppercase}
+  .checker-result{display:flex;flex-direction:column;justify-content:center;height:44px}
+  .checker-result b{font-family:var(--mono);font-size:19px;font-weight:600;line-height:1.2}
+  .checker-result small{font-size:10.5px;color:var(--muted)}
+  .checker-badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .checker-sample{
+    margin-top:16px;padding:16px;
+    border:1px solid var(--line);border-radius:var(--r2);
+    font-size:14px;line-height:1.7;
+  }
+  .checker-sample strong{display:block;margin-bottom:4px;font-size:18px;font-weight:600}
+
   @media (max-width:720px){
+    .tones{grid-template-columns:repeat(7,minmax(0,1fr))}
+    .tone{aspect-ratio:1/1}
+    .tone .h{display:none}
+  }
+  @media (max-width:600px){
     .checker{grid-template-columns:1fr 1fr}
     .checker-result{grid-column:1/-1;height:auto}
   }
-
-  /* ---------- 広告 ---------- */
-  .ad-card{
-    position:relative;overflow:hidden;margin-bottom:16px;padding:12px;
-    background:var(--sys-color-surface);
-    border:1px solid var(--sys-color-outline);
-    border-radius:26px;corner-shape:superellipse(1.5);
-  }
-  .ad-label{
-    margin:0 0 6px;font-size:8.5px;font-weight:700;letter-spacing:.14em;
-    color:var(--sys-color-muted);text-transform:uppercase;
-  }
-  .adsbygoogle{display:block;width:100%;min-height:100px}
-  .ad-bottom{max-width:980px;margin:8px auto 0;padding:14px 16px}
-
-  /* ---------- フッター ---------- */
-  .site-footer{
-    max-width:1180px;margin:26px auto 0;padding:18px 6px 8px;
-    display:flex;gap:8px 16px;justify-content:center;flex-wrap:wrap;
-    font-size:11px;color:var(--sys-color-muted);
-  }
-  .site-footer a{text-decoration:none;color:inherit}
-  .site-footer a:hover{text-decoration:underline}
-
-  /* ---------- トースト ---------- */
-  .toast{
-    position:fixed;z-index:100;left:50%;bottom:26px;
-    padding:10px 18px;border-radius:100px;
-    background:#20242b;color:#fff;
-    font-size:11.5px;font-weight:600;white-space:nowrap;
-    box-shadow:0 8px 24px rgba(0,0,0,.24);
-    opacity:0;pointer-events:none;transform:translate(-50%,14px);
-    transition:opacity .2s ease,transform .2s ease;
-  }
-  .toast.is-on{opacity:1;transform:translate(-50%,0)}
-
-  @media (prefers-reduced-motion:reduce){
-    *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
-  }
-
-  /* ---------- モバイル：カードの並び替え ---------- */
-  @media (max-width:1000px){
-    .layout{display:flex;flex-direction:column}
-    .col-main,.col-side{display:contents}
-    .card--seed{order:1;width:100%;}
-    .card--scheme{order:2;width:100%;}
-    .card--tones{order:3;width:100%;}
-    .card--preview{order:4;width:100%;}
-    .card--contrast{order:5;width:100%;}
-    .card--export{order:6;width:100%;}
-    .card--checker{order:7;width:100%;}
-    .ad-card{order:8;width:100%;}
-  }
 </style>
-
-
 </head>
 <body>
 
 <noscript>
-  <p style="max-width:720px;margin:0 auto 16px;padding:14px 16px;border-radius:16px;background:#fde8e8;color:#a11616;font-size:13px">
+  <p style="max-width:720px;margin:16px auto;padding:12px 14px;border:1px solid var(--danger);border-radius:12px;color:var(--danger);font-size:13px">
     配色を計算するには JavaScript を有効にしてください。
   </p>
 </noscript>
 
-<div class="wrap">
-  <div class="intro">
-    <h1>配色スタジオ</h1>
-    <p class="lead">
-      1つの<strong>シードカラー</strong>から、明度0–100の13段階のトーンと、ライト／ダークの配色（スキーム）を作ります。
-      文字と背景の<strong>コントラスト比は WCAG 2.1</strong> で判定し、CSS 変数・Kotlin Compose の <code>Color</code>・JSON にそのまま書き出せます。
-    </p>
-    <p class="note">
-      Material 3 のスキームに近いロール配分を、OKLCH と CIELAB の明度（トーン）で再現しています。公式の Material Theme Builder とは色味が少し異なります。
-      すべての色はブラウザの中だけで計算され、入力した色はどこにも送信されません。
-    </p>
+<header class="ui-top">
+  <div class="ui-top__in">
+    <a class="ui-brand" href="https://search3958.github.io/">search3958</a>
+    <nav class="ui-topnav" aria-label="サイト内">
+      <a href="https://search3958.github.io/tools/">ツール一覧</a>
+    </nav>
   </div>
+</header>
 
-  <div class="layout">
-    <div class="col-main">
+<main class="ui-main">
+  <p class="ui-kicker">TOOL / 01</p>
+  <h1 class="ui-h1">配色スタジオ</h1>
+  <p class="ui-lede">
+    1つの<strong>シードカラー</strong>から、明度0–100の13段階のトーンと、ライト／ダークの配色（スキーム）を作ります。
+    文字と背景の<strong>コントラスト比は WCAG 2.1</strong> で判定し、CSS 変数・Kotlin Compose の <code>Color</code>・JSON にそのまま書き出せます。
+  </p>
+  <p class="ui-note">
+    Material 3 のスキームに近いロール配分を、OKLCH と CIELAB の明度（トーン）で再現しています。公式の Material Theme Builder とは色味が少し異なります。
+    すべての色はブラウザの中だけで計算され、入力した色はどこにも送信されません。
+  </p>
 
-      <!-- シードカラー -->
-      <section class="card card--seed" aria-labelledby="seedHeading">
-        <div class="card-head">
-          <h2 id="seedHeading">シードカラー</h2>
-          <p class="hint">HEX・カラーピッカー・プリセットから1色選ぶ</p>
-        </div>
-
-        <div class="seed-row">
-          <label class="seed-chip" id="seedChip" title="クリックして色を選ぶ">
-            <input type="color" id="seedPicker" value="#6750A4" aria-label="シードカラーをカラーピッカーで選ぶ">
-            <span class="chip-label">PICK</span>
-          </label>
-          <div class="seed-field">
-            <label for="seedHex">HEX</label>
-            <p class="seed-error" id="seedError" aria-live="polite"></p>
-            <input id="seedHex" type="text" value="#6750A4" maxlength="7" spellcheck="false" autocomplete="off" inputmode="text" aria-describedby="seedError">
-            </div>
-        </div>
-
-        <div class="btn-row">
-          <button class="btn tonal" type="button" id="randomSeed">
-            <span class="msym" aria-hidden="true">casino</span>ランダム
-          </button>
-          <button class="btn" type="button" id="copyLink">
-            <span class="msym" aria-hidden="true">link</span>この配色のリンクをコピー
-          </button>
-        </div>
-
-        <div class="presets" id="presets" aria-label="プリセットの色"></div>
-
-        <div class="seed-meta" id="seedMeta"></div>
-      </section>
-
-      <!-- トーンパレット -->
-      <section class="card card--tones" aria-labelledby="tonesHeading">
-        <div class="card-head">
-          <h2 id="tonesHeading">トーンパレット</h2>
-          <p class="hint">タップでHEXをコピー</p>
-        </div>
-        <div id="palettes"></div>
-      </section>
-
-      <!-- プレビュー -->
-      <section class="card card--preview" aria-labelledby="previewHeading">
-        <div class="card-head">
-          <h2 id="previewHeading">プレビュー</h2>
-          <p class="hint" id="previewModeLabel">ライトの見え方</p>
-        </div>
-        <div class="preview" id="preview">
-          <div class="pv-bar"><span class="dot" aria-hidden="true"></span>配色スタジオ<span class="msym" aria-hidden="true">more_horiz</span></div>
-          <div class="pv-hero">
-            <h3>今日の記録</h3>
-            <p>生成した配色で、見出し・本文・ボタン・カードがどう見えるかを確かめられます。</p>
-            <div class="pv-actions">
-              <span class="pv-btn"><span class="msym" aria-hidden="true">check</span>保存する</span>
-              <span class="pv-btn tonal">共有</span>
-              <span class="pv-btn outline">あとで</span>
-            </div>
-          </div>
-          <div class="pv-list">
-            <div class="pv-item">
-              <span class="avatar" aria-hidden="true">A</span>
-              <span class="txt"><strong>剪定ノート</strong><span>庭の記録をまとめました</span></span>
-              <span class="pv-chip">進行中</span>
-            </div>
-            <div class="pv-item">
-              <span class="avatar" aria-hidden="true">B</span>
-              <span class="txt"><strong>calc4pro</strong><span>テーマを更新しました</span></span>
-              <span class="pv-chip">完了</span>
-            </div>
-          </div>
-          <div class="pv-nav">
-            <span class="on"><span class="msym" aria-hidden="true">home</span>ホーム</span>
-            <span><span class="msym" aria-hidden="true">list</span>記録</span>
-            <span><span class="msym" aria-hidden="true">settings</span>設定</span>
-          </div>
-        </div>
-      </section>
+  <!-- シードカラー -->
+  <section class="ui-card" aria-labelledby="seedHeading">
+    <div class="ui-card__head">
+      <h2 id="seedHeading">シードカラー</h2>
+      <p class="ui-hint">HEX・カラーピッカー・プリセットから1色選ぶ</p>
     </div>
 
-    <aside class="col-side">
-      <!-- スキーム -->
-      <section class="card card--scheme" aria-labelledby="schemeHeading">
-        <div class="card-head">
-          <h2 id="schemeHeading">スキーム</h2>
-          <div class="seg" role="group" aria-label="ライトとダーク">
-            <button type="button" id="modeLight" aria-pressed="true">ライト</button>
-            <button type="button" id="modeDark" aria-pressed="false">ダーク</button>
-          </div>
-        </div>
-        <div id="roleList"></div>
-      </section>
-
-      <!-- コントラスト -->
-      <section class="card card--contrast" aria-labelledby="contrastHeading">
-        <div class="card-head">
-          <h2 id="contrastHeading">コントラスト</h2>
-          <p class="hint">WCAG 2.1</p>
-        </div>
-        <table class="ctable">
-          <caption class="visually-hidden">主要なロールの組み合わせのコントラスト比</caption>
-          <thead>
-            <tr>
-              <th scope="col">組み合わせ</th>
-              <th scope="col">見本</th>
-              <th scope="col" class="num">比</th>
-              <th scope="col">判定</th>
-            </tr>
-          </thead>
-          <tbody id="contrastBody"></tbody>
-        </table>
-        <p class="ctable-note">比は 1:1〜21:1。AAA は 7:1 以上、AA は 4.5:1 以上、AA 大は 3:1 以上（18pt以上の文字・UI部品）。</p>
-      </section>
-
-      <!-- 広告（サイド） -->
-      <div class="ad-card">
-        <p class="ad-label">広告</p>
-        <ins class="adsbygoogle"
-             style="display:block"
-             data-ad-client="ca-pub-6151036058675874"
-             data-ad-slot="3412126734"
-             data-ad-format="auto"
-             data-full-width-responsive="true"></ins>
-        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    <div class="seed-row">
+      <label class="seed-chip" id="seedChip" title="クリックして色を選ぶ">
+        <input type="color" id="seedPicker" value="#6750A4" aria-label="シードカラーをカラーピッカーで選ぶ">
+        <span class="chip-label">PICK</span>
+      </label>
+      <div class="seed-field">
+        <label class="ui-flabel" for="seedHex">HEX</label>
+        <input id="seedHex" class="ui-input" type="text" value="#6750A4" maxlength="7" spellcheck="false" autocomplete="off" inputmode="text" aria-describedby="seedError">
+        <p class="seed-error" id="seedError" aria-live="polite"></p>
       </div>
-    </aside>
-  </div>
+    </div>
+
+    <div class="ui-actions">
+      <button class="ui-btn" type="button" id="randomSeed">
+        <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+        ランダム
+      </button>
+      <button class="ui-btn" type="button" id="copyLink">
+        <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        この配色のリンクをコピー
+      </button>
+    </div>
+
+    <div class="presets" id="presets" aria-label="プリセットの色"></div>
+
+    <div class="seed-meta" id="seedMeta"></div>
+  </section>
+
+  <!-- トーンパレット -->
+  <section class="ui-card" aria-labelledby="tonesHeading">
+    <div class="ui-card__head">
+      <h2 id="tonesHeading">トーンパレット</h2>
+      <p class="ui-hint">タップでHEXをコピー</p>
+    </div>
+    <div id="palettes"></div>
+  </section>
+
+  <!-- スキーム -->
+  <section class="ui-card" aria-labelledby="schemeHeading">
+    <div class="ui-card__head">
+      <h2 id="schemeHeading">スキーム</h2>
+      <div class="ui-seg" role="group" aria-label="ライトとダーク">
+        <button type="button" id="modeLight" aria-pressed="true">ライト</button>
+        <button type="button" id="modeDark" aria-pressed="false">ダーク</button>
+      </div>
+    </div>
+    <div id="roleList"></div>
+  </section>
+
+  <!-- プレビュー -->
+  <section class="ui-card" aria-labelledby="previewHeading">
+    <div class="ui-card__head">
+      <h2 id="previewHeading">プレビュー</h2>
+      <p class="ui-hint" id="previewModeLabel">ライトの見え方</p>
+    </div>
+    <div class="preview" id="preview">
+      <div class="pv-bar">
+        <span class="dot" aria-hidden="true"></span>配色スタジオ
+        <svg class="pv-dots" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+      </div>
+      <div class="pv-hero">
+        <h3>今日の記録</h3>
+        <p>生成した配色で、見出し・本文・ボタン・カードがどう見えるかを確かめられます。</p>
+        <div class="pv-actions">
+          <span class="pv-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>保存する</span>
+          <span class="pv-btn tonal">共有</span>
+          <span class="pv-btn outline">あとで</span>
+        </div>
+      </div>
+      <div class="pv-list">
+        <div class="pv-item">
+          <span class="avatar" aria-hidden="true">A</span>
+          <span class="txt"><strong>剪定ノート</strong><span>庭の記録をまとめました</span></span>
+          <span class="pv-chip">進行中</span>
+        </div>
+        <div class="pv-item">
+          <span class="avatar" aria-hidden="true">B</span>
+          <span class="txt"><strong>calc4pro</strong><span>テーマを更新しました</span></span>
+          <span class="pv-chip">完了</span>
+        </div>
+      </div>
+      <div class="pv-nav">
+        <span class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.6 12 3l9 6.6V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>ホーム</span>
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>記録</span>
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="8" x2="20" y2="8"/><circle cx="9" cy="8" r="2.2"/><line x1="4" y1="16" x2="20" y2="16"/><circle cx="15" cy="16" r="2.2"/></svg>設定</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- コントラスト -->
+  <section class="ui-card" aria-labelledby="contrastHeading">
+    <div class="ui-card__head">
+      <h2 id="contrastHeading">コントラスト</h2>
+      <p class="ui-hint">WCAG 2.1</p>
+    </div>
+    <table class="ui-table ctable">
+      <caption class="ui-vh">主要なロールの組み合わせのコントラスト比</caption>
+      <thead>
+        <tr>
+          <th scope="col">組み合わせ</th>
+          <th scope="col">見本</th>
+          <th scope="col" class="num">比</th>
+          <th scope="col">判定</th>
+        </tr>
+      </thead>
+      <tbody id="contrastBody"></tbody>
+    </table>
+    <p class="ctable-note">比は 1:1〜21:1。AAA は 7:1 以上、AA は 4.5:1 以上、AA 大は 3:1 以上（18pt以上の文字・UI部品）。</p>
+  </section>
 
   <!-- 書き出し -->
-  <section class="card card--export" aria-labelledby="exportHeading">
-    <div class="card-head">
+  <section class="ui-card" aria-labelledby="exportHeading">
+    <div class="ui-card__head">
       <h2 id="exportHeading">書き出し</h2>
-      <p class="hint">ライトとダークの両方をまとめて出力します</p>
+      <p class="ui-hint">ライトとダークの両方をまとめて出力します</p>
     </div>
-    <div class="tabs" role="group" aria-label="書き出しの形式">
+    <div class="ui-seg tabs" role="group" aria-label="書き出しの形式" id="formatSeg" style="margin-bottom:14px">
       <button type="button" id="tabCss" data-format="css" aria-pressed="true">CSS</button>
       <button type="button" id="tabCompose" data-format="compose" aria-pressed="false">Compose</button>
       <button type="button" id="tabJson" data-format="json" aria-pressed="false">JSON</button>
     </div>
-    <div class="code-shell">
-      <pre class="code" id="exportCode" tabindex="0" aria-label="書き出したコード"></pre>
-      <div class="code-tools">
-        <button class="btn" type="button" id="copyCode">コピー</button>
+    <div class="ui-code-shell">
+      <pre class="ui-code" id="exportCode" tabindex="0" aria-label="書き出したコード"></pre>
+      <div class="ui-code-tools">
+        <button class="ui-oncode" type="button" id="copyCode">
+          <svg class="ui-ico ui-ico--sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          コピー
+        </button>
       </div>
     </div>
     <div class="export-foot">
-      <button class="btn primary" type="button" id="downloadCode">
-        <span class="msym" aria-hidden="true">download</span>ファイルで保存
+      <button class="ui-btn ui-btn--primary" type="button" id="downloadCode">
+        <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        ファイルで保存
       </button>
-      <span class="hint" id="exportName"></span>
+      <span class="ui-hint" id="exportName"></span>
     </div>
   </section>
 
   <!-- コントラストチェッカー -->
-  <section class="card card--checker" aria-labelledby="checkerHeading">
-    <div class="card-head">
+  <section class="ui-card" aria-labelledby="checkerHeading">
+    <div class="ui-card__head">
       <h2 id="checkerHeading">コントラストチェッカー</h2>
-      <p class="hint">好きな2色をその場で比べる</p>
+      <p class="ui-hint">好きな2色をその場で比べる</p>
     </div>
     <div class="checker">
       <div class="field">
-        <label for="fgColor">文字の色</label>
+        <label class="ui-flabel" for="fgColor">文字の色</label>
         <input type="color" id="fgColor" value="#22262E">
-        <input type="text" id="fgHex" class="hex-mini" value="#22262E" maxlength="7" spellcheck="false" autocomplete="off" aria-label="文字の色のHEXコード">
+        <input type="text" id="fgHex" class="ui-input hex-mini" value="#22262E" maxlength="7" spellcheck="false" autocomplete="off" aria-label="文字の色のHEXコード">
       </div>
       <div class="field">
-        <label for="bgColor">背景の色</label>
+        <label class="ui-flabel" for="bgColor">背景の色</label>
         <input type="color" id="bgColor" value="#FFFFFF">
-        <input type="text" id="bgHex" class="hex-mini" value="#FFFFFF" maxlength="7" spellcheck="false" autocomplete="off" aria-label="背景の色のHEXコード">
+        <input type="text" id="bgHex" class="ui-input hex-mini" value="#FFFFFF" maxlength="7" spellcheck="false" autocomplete="off" aria-label="背景の色のHEXコード">
       </div>
       <div class="checker-result" aria-live="polite">
         <b id="checkerRatio">—</b>
@@ -667,9 +425,21 @@
     </div>
   </section>
 
-  <!-- 広告（下部） -->
-  <div class="ad-card ad-bottom">
-    <p class="ad-label">広告</p>
+  <!-- 広告（コンテンツ下） -->
+  <div class="ui-ad">
+    <p class="ui-ad__label">広告</p>
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-6151036058675874"
+         data-ad-slot="3412126734"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+
+  <!-- 広告（ページ下部） -->
+  <div class="ui-ad">
+    <p class="ui-ad__label">広告</p>
     <ins class="adsbygoogle"
          style="display:block"
          data-ad-format="autorelaxed"
@@ -677,17 +447,20 @@
          data-ad-slot="2183688121"></ins>
     <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
   </div>
+</main>
 
-  <footer class="site-footer">
-    <a href="https://search3958.github.io/">Sentaro</a>
-    <a href="https://search3958.github.io/i/products/">プロダクト</a>
-    <a href="https://search3958.github.io/tools/toolboard/toolboard.html">ToolBoard</a>
-    <a href="https://search3958.github.io/policies/">利用規約と個人情報処理政策</a>
-    <a href="https://search3958.github.io/support/">サポート</a>
-  </footer>
-</div>
+<footer class="ui-foot">
+  <div class="ui-foot__in">
+    <p class="ui-foot__copy">© 2026 search3958</p>
+    <nav class="ui-foot__links" aria-label="フッター">
+      <a href="https://search3958.github.io/tools/">ツール一覧</a>
+      <a href="https://search3958.github.io/policies/">利用規約と個人情報処理政策</a>
+      <a href="https://search3958.github.io/support/">サポート</a>
+    </nav>
+  </div>
+</footer>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="ui-toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function () {
@@ -1465,6 +1238,5 @@
 </script>
 
 <script src="https://search3958.github.io/check.js"></script>
-<script src="../../frameworks/headerv2.js"></script>
 </body>
 </html>
