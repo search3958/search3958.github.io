@@ -3,33 +3,38 @@
 <title>ui width check</title>
 <style>
   html,body{margin:0;background:#5A5F5C;color:#fff;font:12px/1.4 monospace}
-  .row{display:flex;gap:16px;align-items:flex-start;padding:8px 10px}
-  figure{margin:0}
-  figcaption{padding:2px 0 6px;white-space:pre}
+  .panel{padding:8px 10px 14px}
+  .cap{margin:0 0 6px;white-space:pre}
   iframe{border:0;background:#fff;display:block}
 </style></head>
 <body>
-<div class="row">
-  <figure><figcaption id="c1">—</figcaption><iframe id="f1" title="p1" aria-hidden="true"></iframe></figure>
-  <figure><figcaption id="c2">—</figcaption><iframe id="f2" title="p2" aria-hidden="true"></iframe></figure>
-</div>
+<div id="host"></div>
 <script>
 var q = new URLSearchParams(location.search);
 var u = q.get('u') || 'palette';
 var base = q.get('b') || '/tools/';
-var w1 = parseInt(q.get('w1') || '375', 10);
-var h1 = parseInt(q.get('h1') || '880', 10);
-var y1 = parseInt(q.get('y1') || '0', 10);
-var w2 = parseInt(q.get('w2') || '1280', 10);
-var h2 = parseInt(q.get('h2') || '880', 10);
-var y2 = parseInt(q.get('y2') || '0', 10);
 var v = q.get('t') || Date.now();
+var PANELS = [
+  [375, 0], [375, 1000], [1280, 0], [1280, 1000], [768, 0], [768, 1000]
+];
+var host = document.getElementById('host');
+var results = [];
 
-function setup(id, capId, w, h, y) {
-  var f = document.getElementById(id);
-  var cap = document.getElementById(capId);
+PANELS.forEach(function (spec, i) {
+  var w = spec[0], y = spec[1];
+  var box = document.createElement('div');
+  box.className = 'panel';
+  var cap = document.createElement('p');
+  cap.className = 'cap';
+  cap.id = 'cap' + i;
+  cap.textContent = u + ' · ' + w + 'px · y=' + y + '  計測中…';
+  var f = document.createElement('iframe');
+  f.id = 'f' + i;
+  f.title = 'p' + i;
+  f.setAttribute('aria-hidden', 'true');
+  f.setAttribute('tabindex', '-1');
   f.style.width = w + 'px';
-  f.style.height = h + 'px';
+  f.style.height = (w === 768 ? 900 : 880) + 'px';
   f.src = base + u + '/?v=' + v + '-' + w;
   f.addEventListener('load', function () {
     try { f.contentWindow.scrollTo(0, y); } catch (e) {}
@@ -37,14 +42,17 @@ function setup(id, capId, w, h, y) {
       try {
         var d = f.contentDocument.documentElement;
         var over = d.scrollWidth - d.clientWidth;
-        cap.textContent = u + ' · ' + w + 'px · y=' + y +
-          '\nscrollWidth ' + d.scrollWidth + ' / clientWidth ' + d.clientWidth +
-          (over > 0 ? '  !! 横スクロール ' + over + 'px' : '  OK 横スクロールなし');
-      } catch (e) { cap.textContent = u + ' · ' + w + 'px (measure failed)'; }
-    }, 600);
+        results[i] = w + 'px y=' + y + ': scrollW ' + d.scrollWidth + ' clientW ' + d.clientWidth + (over > 0 ? ' !!OVER ' + over : ' OK');
+        cap.textContent = u + ' · ' + w + 'px · y=' + y + '\n' + results[i];
+        document.title = 'ui width check | ' + results.join(' | ');
+      } catch (e) {
+        cap.textContent = u + ' · ' + w + 'px (measure failed)';
+      }
+    }, 700);
   });
-}
-setup('f1', 'c1', w1, h1, y1);
-setup('f2', 'c2', w2, h2, y2);
+  box.appendChild(cap);
+  box.appendChild(f);
+  host.appendChild(box);
+});
 </script>
 </body></html>
