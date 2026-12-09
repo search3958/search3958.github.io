@@ -441,7 +441,6 @@
     g.font = '500 14px ' + MONO;
     spacedRight(g, 'SPEC CARD', W - P, 96, 4);
     g.textAlign = 'left';
-
     // 罫線
     g.strokeStyle = c.line;
     g.beginPath();
@@ -456,8 +455,8 @@
 
     specCount.textContent = rows.length + ' SPECS';
 
-    var top = 246;
-    var bottom = H - 84;
+    var top = 236;
+    var bottom = H - 88;
     var availH = bottom - top;
 
     if (!rows.length) {
@@ -470,30 +469,33 @@
       var colW = (innerW - 56) / 2;
       var nCols = rows.length > 1 ? 2 : 1;
       var nRows = Math.ceil(rows.length / nCols);
-      var rowH = Math.min(74, availH / nRows);
+      var rowH = Math.min(58, availH / nRows);
 
       rows.forEach(function (f, i) {
         var col = i % nCols;
         var row = Math.floor(i / nCols);
+        var w = nCols === 2 ? colW : innerW;
         var x = P + col * (colW + 56);
         var y = top + row * rowH;
+        var labelW = 92;
 
         g.fillStyle = c.faint;
-        g.font = '500 14px ' + MONO;
-        spaced(g, f.label, x, y + 16, 2.6);
+        g.font = '500 13px ' + MONO;
+        spaced(g, f.label, x, y + 34, 1.8);
 
         g.fillStyle = c.ink;
         var value = state[f.key].trim();
-        var vSize = fitSize(g, value, colW, 30, 16, 500, MONO);
+        var vW = w - labelW;
+        var vSize = fitSize(g, value, vW, 24, 14, 500, MONO);
         g.font = '500 ' + vSize + 'px ' + MONO;
-        g.fillText(ellipsize(g, value, colW), x, y + 16 + Math.min(46, rowH - 24));
+        g.fillText(ellipsize(g, value, vW), x + labelW, y + 34);
 
         if (row < nRows - 1) {
           g.strokeStyle = c.line;
           g.lineWidth = 1;
           g.beginPath();
-          g.moveTo(x, y + rowH - 8);
-          g.lineTo(x + colW, y + rowH - 8);
+          g.moveTo(x, y + rowH - 6);
+          g.lineTo(x + w, y + rowH - 6);
           g.stroke();
         }
       });
@@ -516,8 +518,7 @@
       g.font = '500 14px ' + MONO;
       spacedRight(g, 'SETUP CARD', W - P, H - 34, 3.2);
       g.textAlign = 'left';
-    }
-  }
+    }  }
 
   function spacedRight(g, str, xRight, y, gap) {
     var chars = Array.from(str);

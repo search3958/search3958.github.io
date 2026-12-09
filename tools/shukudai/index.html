@@ -666,7 +666,7 @@
     var innerW = W - P * 2;
     var show = pending.slice(0, 12);
     var rowH = 108;
-    var H = 300 + Math.max(1, show.length) * rowH + (pending.length > 12 ? 52 : 0) + 132;
+    var H = 372 + Math.max(1, show.length) * rowH + (pending.length > 12 ? 52 : 0);
 
     canvas.width = W;
     canvas.height = H;
@@ -752,13 +752,13 @@
       g.fillStyle = '#7C838D';
       g.font = '400 20px ' + MONO;
       g.fillText(fmtDue(it.due), titleX, y + 56);
+      var dueW = g.measureText(fmtDue(it.due)).width;
 
       // 難易度
       var pillText = it.level === 'hard' ? 'むずかしい' : 'かんたん';
       g.font = '500 16px ' + FONT;
       var pw = g.measureText(pillText).width + 26;
-      var px = P + 42 + 26 + innerW - 42 - 26 - pw - rightW + 0;
-      px = titleX + g.measureText(fmtDue(it.due)).width + 22;
+      var px = titleX + dueW + 22;
       g.strokeStyle = it.level === 'hard' ? 'rgba(228,169,174,.45)' : 'rgba(255,255,255,.18)';
       g.lineWidth = 1.5;
       roundRect(g, px, y + 36, pw, 30, 15);
