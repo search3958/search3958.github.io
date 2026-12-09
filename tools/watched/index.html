@@ -583,10 +583,11 @@
 
     /* レビュー */
     var review = (state.review || "").trim();
+    var rLines = [];
     if (review) {
       setFont(400, 27);
       ctx.fillStyle = "rgba(224,227,231,.82)";
-      var rLines = wrapText(review, right - left).slice(0, 5);
+      rLines = wrapText(review, right - left).slice(0, 5);
       rLines.forEach(function (ln, i) {
         ctx.fillText(ln, left, 900 + i * 46);
       });
@@ -594,6 +595,15 @@
       ctx.fillStyle = "rgba(224,227,231,.28)";
       setFont(400, 24);
       ctx.fillText("ひとことは、あとから書き足せます。", left, 900);
+    }
+
+    /* 余白に種別を淡く置く（レビューが短いときだけ） */
+    if (rLines.length <= 2) {
+      ctx.textAlign = "right";
+      setFont(200, 132);
+      ctx.fillStyle = "rgba(255,255,255,.05)";
+      ctx.fillText(state.type || "映画", right, 1182);
+      ctx.textAlign = "left";
     }
 
     /* フッター */

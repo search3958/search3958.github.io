@@ -583,25 +583,25 @@
     ctx.fillText("%", x0 + wNum + 8, cy + 26);
 
     var totalLabel = "TOTAL";
-    setFont(600, 11);
+    setFont(600, 12);
     var lw = 0;
-    for (var li = 0; li < totalLabel.length; li++) lw += ctx.measureText(totalLabel.charAt(li)).width + 3.6;
-    ctx.fillStyle = "rgba(244,245,247,.38)";
-    tracking(totalLabel, cx - (lw - 3.6) / 2, cy - 38, 3.6);
+    for (var li = 0; li < totalLabel.length; li++) lw += ctx.measureText(totalLabel.charAt(li)).width + 4;
+    ctx.fillStyle = "rgba(244,245,247,.45)";
+    tracking(totalLabel, cx - (lw - 4) / 2, cy - 40, 4);
 
     /* 凡例 */
-    var top = 920, rowH = 68, barW = 380;
+    var top = 912, rowH = 70;
     var legend = norm.rows.slice(0, 5);
     legend.forEach(function (r, i) {
       var y = top + i * rowH;
       ctx.fillStyle = r.color;
-      ctx.fillRect(left, y - 12, 18, 2.5);
+      ctx.fillRect(left, y - 13, 22, 2.5);
 
       ctx.fillStyle = "#E9EBEE";
       setFont(400, 30);
       var name = r.name;
-      while (ctx.measureText(name).width > 430 && name.length > 1) name = name.slice(0, -1);
-      ctx.fillText(name, left + 34, y);
+      while (ctx.measureText(name).width > 560 && name.length > 1) name = name.slice(0, -1);
+      ctx.fillText(name, left + 38, y);
 
       ctx.textAlign = "right";
       ctx.fillStyle = "#F4F5F7";
@@ -610,15 +610,16 @@
       ctx.textAlign = "left";
 
       ctx.fillStyle = "rgba(255,255,255,.07)";
-      ctx.fillRect(left + 34, y + 18, barW, 2);
-      ctx.fillStyle = rgba(r.color, 0.85);
-      ctx.fillRect(left + 34, y + 18, Math.max(2, barW * (r.pct / 100)), 2);
+      ctx.fillRect(left, y + 26, right - left, 2);
+      ctx.fillStyle = rgba(r.color, 0.9);
+      ctx.fillRect(left, y + 26, Math.max(3, (right - left) * (r.pct / 100)), 2);
     });
 
     drawFooter(right);
   }
 
   function drawFooter(right) {
+    ctx.lineWidth = 1;
     ctx.strokeStyle = "rgba(255,255,255,.08)";
     ctx.beginPath(); ctx.moveTo(88, 1244); ctx.lineTo(right, 1244); ctx.stroke();
 

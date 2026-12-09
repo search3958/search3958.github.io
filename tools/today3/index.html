@@ -221,17 +221,17 @@
 
       <div class="tasks">
         <div class="task">
-          <input type="checkbox" id="c0" data-i="0" aria-labelledby="t0">
+          <input type="checkbox" id="c0" data-i="0" aria-label="1つめのタスクを完了にする">
           <label class="visually-hidden" for="t0">1つめのタスク</label>
           <input type="text" id="t0" data-i="0" maxlength="40" placeholder="1つめのタスク" spellcheck="false">
         </div>
         <div class="task">
-          <input type="checkbox" id="c1" data-i="1" aria-labelledby="t1">
+          <input type="checkbox" id="c1" data-i="1" aria-label="2つめのタスクを完了にする">
           <label class="visually-hidden" for="t1">2つめのタスク</label>
           <input type="text" id="t1" data-i="1" maxlength="40" placeholder="2つめのタスク" spellcheck="false">
         </div>
         <div class="task">
-          <input type="checkbox" id="c2" data-i="2" aria-labelledby="t2">
+          <input type="checkbox" id="c2" data-i="2" aria-label="3つめのタスクを完了にする">
           <label class="visually-hidden" for="t2">3つめのタスク</label>
           <input type="text" id="t2" data-i="2" maxlength="40" placeholder="3つめのタスク" spellcheck="false">
         </div>
@@ -475,7 +475,7 @@
     ctx.textAlign = "left";
 
     /* 3行 */
-    var top = 388, rowH = 150;
+    var top = 430, rowH = 190;
     for (var i = 0; i < 3; i++) {
       var t = state.tasks[i];
       var y = top + i * rowH;
@@ -533,8 +533,8 @@
       ctx.strokeStyle = "rgba(255,255,255,.07)";
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(left, y + 56);
-      ctx.lineTo(right, y + 56);
+      ctx.moveTo(left, y + 62);
+      ctx.lineTo(right, y + 62);
       ctx.stroke();
     }
 
@@ -544,7 +544,7 @@
       setFont(500, 30);
       var lw = ctx.measureText(label).width;
       var bw = lw + 76, bh = 62;
-      var bxx = left, byy = 1010;
+      var bxx = left, byy = 948;
       roundRect(ctx, bxx, byy, bw, bh, bh / 2);
       ctx.fillStyle = "rgba(169,199,182,.12)";
       ctx.fill();
@@ -574,7 +574,7 @@
     } else {
       ctx.fillStyle = "rgba(244,245,247,.36)";
       setFont(400, 22);
-      ctx.fillText(s.filled ? "あと " + Math.max(0, s.filled - s.done) + " つ。" : "3つ書いたら、始めどきです。", left, 1046);
+      ctx.fillText(s.filled ? "あと " + Math.max(0, s.filled - s.done) + " つ。" : "3つ書いたら、始めどきです。", left, 1000);
     }
 
     /* フッター */

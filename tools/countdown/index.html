@@ -549,15 +549,33 @@
     setFont(600, 12);
     tracking("BIRTHDAY COUNTDOWN", left, 122, 4.2);
 
+    /* 右側の環（飾り） */
+    var ringX = 942, ringY = 296, ringR = 158;
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = "rgba(255,255,255,.07)";
+    ctx.beginPath();
+    ctx.arc(ringX, ringY, ringR, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = rgba(accent, 0.55);
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(ringX, ringY, ringR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 0.62);
+    ctx.stroke();
+    ctx.fillStyle = rgba(accent, 0.9);
+    ctx.beginPath();
+    ctx.arc(ringX, ringY, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = 1;
+
     ctx.fillStyle = "#F2F3F5";
-    var nSize = fitSize(s.name, 900, 50, 300, 26);
+    var nSize = fitSize(s.name, 860, 62, 300, 26);
     ctx.fillText(s.name, left, 204);
 
     if (state.sub.trim()) {
       ctx.fillStyle = "rgba(242,243,245,.62)";
       setFont(400, 19);
       var subText = state.sub.trim();
-      while (ctx.measureText(subText).width > 900 && subText.length > 1) subText = subText.slice(0, -1);
+      while (ctx.measureText(subText).width > 660 && subText.length > 1) subText = subText.slice(0, -1);
       ctx.fillText(subText, left, 244);
     }
 
@@ -583,7 +601,7 @@
     ctx.fillText(numText, left, 466);
 
     ctx.fillStyle = accent;
-    setFont(400, 34);
+    setFont(400, 44);
     var unitX = left + numWidth + 14;
     ctx.fillText("日", unitX, 466);
     if (s.mode === "after") {
@@ -622,9 +640,9 @@
     var el = $("#status");
     var text = "";
     if (s.mode === "empty") text = "名前と日付を入れるとカードができます。";
-    else if (s.mode === "today") text = "今日は " + s.name + " の日です。HAPPY BIRTHDAY。";
-    else if (s.mode === "countdown") text = s.name + " の生誕祭まで、あと " + s.days + "日" + (s.h > 0 ? " " + s.h + "時間" : "");
-    else text = s.name + " の生誕祭から " + s.days + "日 経ちました。";
+    else if (s.mode === "today") text = "今日は" + s.name + "の日です。HAPPY BIRTHDAY。";
+    else if (s.mode === "countdown") text = s.name + "の生誕祭まで、あと " + s.days + "日" + (s.h > 0 ? " " + s.h + "時間" : "");
+    else text = s.name + "の生誕祭から " + s.days + "日 経ちました。";
     if (text !== lastSummary) {
       el.textContent = text;
       lastSummary = text;
@@ -650,8 +668,8 @@
   function canvasLabel(s) {
     if (s.mode === "empty") return "生誕祭カウントダウンのカード画像プレビュー（名前と日付を入れると表示されます）";
     if (s.mode === "today") return "カード画像：" + s.name + "、本日 HAPPY BIRTHDAY";
-    if (s.mode === "countdown") return "カード画像：" + s.name + " の生誕祭まで あと " + s.days + "日";
-    return "カード画像：" + s.name + " の生誕祭から " + s.days + "日前";
+    if (s.mode === "countdown") return "カード画像：" + s.name + "の生誕祭まで あと " + s.days + "日";
+    return "カード画像：" + s.name + "の生誕祭から " + s.days + "日前";
   }
 
   /* ---------- 操作 ---------- */
