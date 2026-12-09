@@ -3,56 +3,35 @@
 <title>ui width check</title>
 <style>
   html,body{margin:0;background:#5A5F5C;color:#fff;font:12px/1.4 monospace}
-  .panel{padding:8px 10px 14px}
-  .cap{margin:0 0 6px;white-space:pre}
+  #cap{margin:0;padding:6px 10px;white-space:pre}
   iframe{border:0;background:#fff;display:block}
 </style></head>
 <body>
-<div id="host"></div>
+<p id="cap">—</p>
+<iframe id="f" title="preview"></iframe>
 <script>
 var q = new URLSearchParams(location.search);
 var u = q.get('u') || 'palette';
 var base = q.get('b') || '/tools/';
-var v = q.get('t') || Date.now();
-var PANELS = [
-  [375, 0], [375, 1000], [1280, 0], [1280, 1000], [768, 0], [768, 1000]
-];
-var host = document.getElementById('host');
-var results = [];
-
-PANELS.forEach(function (spec, i) {
-  var w = spec[0], y = spec[1];
-  var box = document.createElement('div');
-  box.className = 'panel';
-  var cap = document.createElement('p');
-  cap.className = 'cap';
-  cap.id = 'cap' + i;
-  cap.textContent = u + ' · ' + w + 'px · y=' + y + '  計測中…';
-  var f = document.createElement('iframe');
-  f.id = 'f' + i;
-  f.title = 'p' + i;
-  f.setAttribute('aria-hidden', 'true');
-  f.setAttribute('tabindex', '-1');
-  f.style.width = w + 'px';
-  f.style.height = (w === 768 ? 900 : 880) + 'px';
-  f.src = base + u + '/?v=' + v + '-' + w;
-  f.addEventListener('load', function () {
-    try { f.contentWindow.scrollTo(0, y); } catch (e) {}
-    setTimeout(function () {
-      try {
-        var d = f.contentDocument.documentElement;
-        var over = d.scrollWidth - d.clientWidth;
-        results[i] = w + 'px y=' + y + ': scrollW ' + d.scrollWidth + ' clientW ' + d.clientWidth + (over > 0 ? ' !!OVER ' + over : ' OK');
-        cap.textContent = u + ' · ' + w + 'px · y=' + y + '\n' + results[i];
-        document.title = 'ui width check | ' + results.join(' | ');
-      } catch (e) {
-        cap.textContent = u + ' · ' + w + 'px (measure failed)';
-      }
-    }, 700);
-  });
-  box.appendChild(cap);
-  box.appendChild(f);
-  host.appendChild(box);
+var w = parseInt(q.get('w') || '1280', 10);
+var h = parseInt(q.get('h') || '880', 10);
+var y = parseInt(q.get('y') || '0', 10);
+var f = document.getElementById('f');
+var cap = document.getElementById('cap');
+f.style.width = w + 'px';
+f.style.height = h + 'px';
+f.src = base + u + '/?v=' + (q.get('t') || Date.now()) + '-' + w;
+f.addEventListener('load', function () {
+  try { f.contentWindow.scrollTo(0, y); } catch (e) {}
+  setTimeout(function () {
+    try {
+      var d = f.contentDocument.documentElement;
+      var over = d.scrollWidth - d.clientWidth;
+      var t = u + ' ' + w + 'px y=' + y + ' scrollW ' + d.scrollWidth + ' clientW ' + d.clientWidth + (over > 0 ? ' OVER ' + over : ' OK');
+      cap.textContent = t;
+      document.title = t;
+    } catch (e) { cap.textContent = 'measure failed'; }
+  }, 700);
 });
 </script>
 </body></html>
