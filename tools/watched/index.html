@@ -155,6 +155,7 @@
   @media (max-width:980px){.preview{position:static}}
   .preview-inner{border:1px solid var(--line);border-radius:22px;padding:13px;background:#0A0B0E}
   .canvas-holder{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#08090B;line-height:0}
+  a.btn{text-decoration:none}
   canvas{display:block;width:100%;height:auto}
   .actions{display:flex;flex-wrap:wrap;gap:9px;margin:13px 2px 0}
   .status{margin:11px 2px 0;font-size:11.5px;color:var(--faint);min-height:18px;line-height:1.6}
@@ -270,10 +271,10 @@
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11m0 0 4.2-4.2M12 15 7.8 10.8M5 19h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
             PNGで保存
           </button>
-          <button class="btn" type="button" id="share">
+          <a class="btn" id="share" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18.5 3.5h-11a1.5 1.5 0 0 0-1.5 1.5v14l6-3.4 6 3.4V5a1.5 1.5 0 0 0-1.5-1.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 6.6v6.2M9.2 9.6l2.8-3 2.8 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
             Xでシェア
-          </button>
+          </a>
           <button class="btn" type="button" id="copy">文面をコピー</button>
         </div>
         <p class="status" id="status" role="status" aria-live="polite"></p>
@@ -475,6 +476,7 @@
 
   /* ---------- カード ---------- */
   function draw() {
+    updateShare();
     ctx.clearRect(0, 0, W, H);
 
     var bg = ctx.createLinearGradient(0, 0, W * 0.4, H);
@@ -741,17 +743,10 @@
     return base;
   }
 
-  $("#share").addEventListener("click", function () {
+  function updateShare() {
     var body = shareBody() || "観た・読んだ記録をカードにしています。";
-    var intent = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(body) + "&url=" + encodeURIComponent(PAGE_URL);
-    var a = document.createElement("a");
-    a.href = intent;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-  });
+    $("#share").setAttribute("href", "https://twitter.com/intent/tweet?text=" + encodeURIComponent(body) + "&url=" + encodeURIComponent(PAGE_URL));
+  }
 
   $("#copy").addEventListener("click", function () {
     var text = (shareBody() || "観た・読んだ記録") + " " + PAGE_URL;
