@@ -170,6 +170,7 @@
   .btn.primary:hover{filter:brightness(1.06);color:#1b1206}
   .btn.wide{width:100%}
   .btn:disabled{opacity:.45;cursor:not-allowed}
+  a.btn{text-decoration:none}
 
   .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
   .actions .btn{flex:1 1 auto}
@@ -271,7 +272,7 @@
 
       <div class="actions">
         <button type="button" class="btn primary" id="savePng">PNGで保存</button>
-        <button type="button" class="btn" id="shareX">Xにシェア</button>
+        <a class="btn" id="shareX" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fsearch3958.github.io%2Ftools%2Fedc%2F" target="_blank" rel="noopener noreferrer">Xにシェア</a>
       </div>
       <div class="actions" id="shareImageRow" hidden>
         <button type="button" class="btn wide" id="shareImage">画像をそのまま共有（スマホ）</button>
@@ -644,6 +645,8 @@
     g.font = '500 20px ' + MONO_STACK;
     g.fillText(String(items.length).padStart(2, '0') + ' ITEMS', W - P, H - 74);
     g.textAlign = 'left';
+
+    updateShare();
   }
 
   function drawGrid(g, items, col, P, top, innerW, availH) {
@@ -759,6 +762,13 @@
     });
   }
 
+  var shareLink = document.getElementById('shareX');
+  function updateShare() {
+    shareLink.href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText()) +
+                     '&url=' + encodeURIComponent(PAGE_URL);
+  }
+
+  updateShare();
   document.getElementById('savePng').addEventListener('click', function () {
     toBlob().then(function (blob) {
       if (!blob) { toast('書き出しに失敗しました'); return; }
@@ -779,12 +789,6 @@
     var t = (state.title || 'MY EVERYDAY CARRY').trim() + ' — 毎日持ち歩くモノ ' + n + '点を並べました';
     return t;
   }
-
-  document.getElementById('shareX').addEventListener('click', function () {
-    var url = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText()) +
-              '&url=' + encodeURIComponent(PAGE_URL);
-    window.open(url, '_blank', 'noopener,noreferrer');
-  });
 
   var shareRow = document.getElementById('shareImageRow');
   var canShareFiles = false;

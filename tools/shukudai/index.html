@@ -51,7 +51,7 @@
     --line-2:rgba(255,255,255,.16);
     --text:#F2F3F5;
     --muted:#A1A7AF;
-    --faint:#6E747D;
+    --faint:#7C838D;
     --sand:#DFC08A;
     --sand-ink:#F3E3C6;
     --sand-soft:rgba(223,192,138,.12);
@@ -137,6 +137,7 @@
   .btn.wide{width:100%}
   .btn.big{min-height:56px;font-size:15px;border-radius:16px}
   .btn:disabled{opacity:.45;cursor:not-allowed}
+  a.btn{text-decoration:none}
 
   /* ---------- 統計 ---------- */
   .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0 14px}
@@ -321,7 +322,7 @@
 
   <div class="actions">
     <button type="button" class="btn" id="savePng">一覧をPNGで保存</button>
-    <button type="button" class="btn" id="shareX">Xにシェア</button>
+    <a class="btn" id="shareX" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fsearch3958.github.io%2Ftools%2Fshukudai%2F" target="_blank" rel="noopener noreferrer">Xにシェア</a>
   </div>
   <div class="actions" id="shareImageRow" hidden>
     <button type="button" class="btn wide" id="shareImage">画像をそのまま共有（スマホ）</button>
@@ -567,6 +568,7 @@
     document.getElementById('statDone').textContent = done.length;
     document.getElementById('sortNote').textContent = pending.length ? '期限切れ → 今日 → あと2日' : '登録待ち';
 
+    updateShare();
     renderCanvas(pending, done, now);
   }
 
@@ -843,11 +845,11 @@
     return '課題の締切 残り' + pending.length + '件' + (over ? '（期限切れ' + over + '件）' : '') + 'をまとめました';
   }
 
-  document.getElementById('shareX').addEventListener('click', function () {
-    var url = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText() + '\n') +
-              '&url=' + encodeURIComponent(PAGE_URL);
-    window.open(url, '_blank', 'noopener,noreferrer');
-  });
+  var shareLink = document.getElementById('shareX');
+  function updateShare() {
+    shareLink.href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText() + '\n') +
+                     '&url=' + encodeURIComponent(PAGE_URL);
+  }
 
   var shareRow = document.getElementById('shareImageRow');
   var canShareFiles = false;

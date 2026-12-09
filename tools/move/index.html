@@ -51,7 +51,7 @@
     --line-2:rgba(255,255,255,.16);
     --text:#F2F3F5;
     --muted:#A1A7AF;
-    --faint:#6E747D;
+    --faint:#7C838D;
     --sand:#DFC08A;
     --sand-ink:#F3E3C6;
     --sand-soft:rgba(223,192,138,.12);
@@ -132,6 +132,7 @@
   .btn.wide{width:100%}
   .btn:disabled{opacity:.45;cursor:not-allowed}
   .btn.ghost{min-height:40px;font-size:12px;color:var(--faint)}
+  a.btn{text-decoration:none}
 
   /* ---------- 進捗 ---------- */
   .progress-card{
@@ -287,7 +288,7 @@
 
       <div class="actions">
         <button type="button" class="btn primary" id="savePng">PNGで保存</button>
-        <button type="button" class="btn" id="shareX">Xにシェア</button>
+        <a class="btn" id="shareX" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fsearch3958.github.io%2Ftools%2Fmove%2F" target="_blank" rel="noopener noreferrer">Xにシェア</a>
       </div>
       <div class="actions" id="shareImageRow" hidden>
         <button type="button" class="btn wide" id="shareImage">画像をそのまま共有（スマホ）</button>
@@ -494,16 +495,18 @@
       readySub.textContent = done + ' / ' + total + ' チェック済み';
     }
     countLabel.textContent = done + '/' + total + ' ITEMS';
+    updateShare();
   }
 
   function renderAll() {
     renderList();
     renderProgress();
+    updateShare();
     draw();
   }
 
   /* ---------- 入力 ---------- */
-  eventInput.addEventListener('input', function () { state.event = eventInput.value; save(); draw(); });
+  eventInput.addEventListener('input', function () { state.event = eventInput.value; save(); updateShare(); draw(); });
   dateInput.addEventListener('change', function () { state.date = dateInput.value; save(); draw(); });
   outfitInput.addEventListener('input', function () { state.outfit = outfitInput.value; save(); draw(); });
 
@@ -784,11 +787,11 @@
     return head + ' の持ち物 ' + done + '/' + total + ' 準備しました';
   }
 
-  document.getElementById('shareX').addEventListener('click', function () {
-    var url = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText() + '\n') +
-              '&url=' + encodeURIComponent(PAGE_URL);
-    window.open(url, '_blank', 'noopener,noreferrer');
-  });
+  var shareLink = document.getElementById('shareX');
+  function updateShare() {
+    shareLink.href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText() + '\n') +
+                     '&url=' + encodeURIComponent(PAGE_URL);
+  }
 
   var shareRow = document.getElementById('shareImageRow');
   var canShareFiles = false;
