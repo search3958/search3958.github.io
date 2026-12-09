@@ -80,7 +80,7 @@
   .brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;flex:0 0 auto}
   .brand svg{display:block;width:22px;height:22px}
   .brand span{font-size:11px;letter-spacing:.18em;color:var(--faint);text-transform:uppercase}
-  .bar-name{margin-left:10px;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar-name{margin-left:10px;min-width:0;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .bar-nav{margin-left:auto;display:flex;gap:8px;flex:0 0 auto}
   .bar-nav a{
     display:inline-flex;align-items:center;height:32px;padding:0 13px;border-radius:100px;
@@ -88,7 +88,7 @@
     transition:color .18s ease,border-color .18s ease,background .18s ease;
   }
   .bar-nav a:hover{color:var(--text);border-color:var(--line-2);background:rgba(255,255,255,.03)}
-  @media (max-width:520px){.brand span{display:none}.bar{padding:0 14px}}
+  @media (max-width:520px){.brand span{display:none}.bar{padding:0 14px}.bar-nav a:first-child{display:none}}
 
   .wrap{position:relative;z-index:1;width:100%;max-width:1120px;margin:0 auto;padding:0 20px}
   .hero{padding:54px 0 30px}
@@ -507,9 +507,10 @@
       var dw = loadedImage.width * scale;
       var dh = loadedImage.height * scale;
       ctx.drawImage(loadedImage, imgX + (imgW - dw) / 2, imgY + (imgH - dh) / 2, dw, dh);
-      var shade = ctx.createLinearGradient(0, imgY + imgH * 0.55, 0, imgY + imgH);
-      shade.addColorStop(0, "rgba(8,9,11,0)");
-      shade.addColorStop(1, "rgba(8,9,11,.92)");
+      var shade = ctx.createLinearGradient(0, imgY + imgH * 0.45, 0, imgY + imgH);
+      shade.addColorStop(0, "rgba(10,12,15,0)");
+      shade.addColorStop(0.6, "rgba(10,12,15,.55)");
+      shade.addColorStop(1, "rgba(10,12,15,1)");
       ctx.fillStyle = shade;
       ctx.fillRect(imgX, imgY, imgW, imgH);
     } else {
@@ -598,11 +599,11 @@
     }
 
     /* 余白に種別を淡く置く（レビューが短いときだけ） */
-    if (rLines.length <= 2) {
+    if (rLines.length <= 1) {
       ctx.textAlign = "right";
-      setFont(200, 132);
-      ctx.fillStyle = "rgba(255,255,255,.05)";
-      ctx.fillText(state.type || "映画", right, 1182);
+      setFont(200, 118);
+      ctx.fillStyle = "rgba(255,255,255,.04)";
+      ctx.fillText(state.type || "映画", right, 1150);
       ctx.textAlign = "left";
     }
 

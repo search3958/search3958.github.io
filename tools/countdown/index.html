@@ -88,7 +88,7 @@
   .brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;flex:0 0 auto}
   .brand svg{display:block;width:22px;height:22px}
   .brand span{font-size:11px;letter-spacing:.18em;color:var(--faint);text-transform:uppercase}
-  .bar-name{margin-left:10px;font-size:13px;font-weight:600;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar-name{margin-left:10px;min-width:0;font-size:13px;font-weight:600;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .bar-nav{margin-left:auto;display:flex;gap:8px;flex:0 0 auto}
   .bar-nav a{
     display:inline-flex;align-items:center;height:32px;padding:0 13px;border-radius:100px;
@@ -96,7 +96,7 @@
     transition:color .18s ease,border-color .18s ease,background .18s ease;
   }
   .bar-nav a:hover{color:var(--text);border-color:var(--line-2);background:rgba(255,255,255,.03)}
-  @media (max-width:520px){.brand span{display:none}.bar{padding:0 14px}}
+  @media (max-width:520px){.brand span{display:none}.bar{padding:0 14px}.bar-nav a:first-child{display:none}}
 
   /* ---------- レイアウト ---------- */
   .wrap{position:relative;z-index:1;width:100%;max-width:1120px;margin:0 auto;padding:0 20px}
@@ -548,24 +548,6 @@
     ctx.fillStyle = accent;
     setFont(600, 12);
     tracking("BIRTHDAY COUNTDOWN", left, 122, 4.2);
-
-    /* 右側の環（飾り） */
-    var ringX = 942, ringY = 296, ringR = 158;
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = "rgba(255,255,255,.07)";
-    ctx.beginPath();
-    ctx.arc(ringX, ringY, ringR, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.strokeStyle = rgba(accent, 0.55);
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.arc(ringX, ringY, ringR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 0.62);
-    ctx.stroke();
-    ctx.fillStyle = rgba(accent, 0.9);
-    ctx.beginPath();
-    ctx.arc(ringX, ringY, 3.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.lineWidth = 1;
 
     ctx.fillStyle = "#F2F3F5";
     var nSize = fitSize(s.name, 860, 62, 300, 26);
