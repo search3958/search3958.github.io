@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="生誕祭カウントダウン">
+  <rect width="64" height="64" rx="16" fill="#0C0E11"/>
+  <rect x="0.5" y="0.5" width="63" height="63" rx="15.5" fill="none" stroke="#ffffff" stroke-opacity="0.10"/>
+  <circle cx="32" cy="33" r="17" fill="none" stroke="#E7C08B" stroke-width="1.6" stroke-opacity="0.9"/>
+  <path d="M32 22.5V33l7 4.4" fill="none" stroke="#E7C08B" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="32" cy="33" r="2" fill="#E7C08B"/>
+  <circle cx="32" cy="33" r="23.5" fill="none" stroke="#E7C08B" stroke-opacity="0.18" stroke-width="1"/>
+</svg>

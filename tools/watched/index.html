@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>観た・読んだカード｜映画・アニメ・小説の記録を1枚の画像に</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://search3958.github.io/tools/watched/">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6151036058675874"
+     crossorigin="anonymous"></script>
+
+<meta name="description" content="観た映画・アニメ・ドラマ、読んだ小説・漫画のタイトルと星評価、一言レビューを入れるだけで、縦長の記録カード（1080×1350）を作れます。PNG保存してXでシェア。">
+<meta name="keywords" content="観た,読んだ,映画 記録,アニメ 感想,星評価,レビューカード,画像生成,SNS,無料ツール">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:title" content="観た・読んだカード｜映画・アニメ・小説の記録を1枚の画像に">
+<meta property="og:description" content="タイトル・種別・星評価・一言レビューから、縦長の記録カードを作ってPNGで保存できます。">
+<meta property="og:url" content="https://search3958.github.io/tools/watched/">
+<meta property="og:site_name" content="Sentaro Tools">
+<meta property="og:image" content="https://search3958.github.io/tools/watched/icon.svg">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="観た・読んだカード｜映画・アニメ・小説の記録を1枚の画像に">
+<meta name="twitter:description" content="タイトル・種別・星評価・一言レビューから、縦長の記録カードを作ってPNGで保存できます。">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "観た・読んだカード",
+  "url": "https://search3958.github.io/tools/watched/",
+  "applicationCategory": "LifestyleApplication",
+  "operatingSystem": "Web",
+  "browserRequirements": "JavaScript 有効",
+  "inLanguage": "ja",
+  "description": "観た映画や読んだ本のタイトル、星評価、一言レビューから縦長の記録カードを作り、PNGで保存できる無料ツール。",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+  "isPartOf": { "@type": "WebSite", "name": "Sentaro Tools", "url": "https://search3958.github.io/tools/" },
+  "publisher": { "@type": "Organization", "name": "Sentaro", "url": "https://search3958.github.io" }
+}
+</script>
+
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    color-scheme:dark;
+    --bg:#0A0B0D;
+    --bg-soft:#0D0F12;
+    --panel:#111318;
+    --line:rgba(255,255,255,.08);
+    --line-2:rgba(255,255,255,.15);
+    --text:#F2F3F5;
+    --muted:#A1A7AF;
+    --faint:#6E747D;
+    --accent:#DFC08A;
+    --accent-ink:#0A0B0D;
+    --glow:rgba(223,192,138,.10);
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic Medium","Yu Gothic",Meiryo,system-ui,sans-serif;
+  }
+  html{-webkit-text-size-adjust:100%;background:var(--bg)}
+  body{margin:0;min-width:320px;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.7;font-feature-settings:"palt" 1}
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(820px 440px at 82% -12%,var(--glow),transparent 72%),
+      radial-gradient(620px 420px at 4% 106%,rgba(150,170,210,.05),transparent 72%);
+  }
+  a{color:inherit}
+  button{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+  .visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+  .bar{
+    position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;height:60px;padding:0 18px;
+    background:rgba(10,11,13,.74);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;flex:0 0 auto}
+  .brand svg{display:block;width:22px;height:22px}
+  .brand span{font-size:11px;letter-spacing:.18em;color:var(--faint);text-transform:uppercase}
+  .bar-name{margin-left:10px;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar-nav{margin-left:auto;display:flex;gap:8px;flex:0 0 auto}
+  .bar-nav a{
+    display:inline-flex;align-items:center;height:32px;padding:0 13px;border-radius:100px;
+    border:1px solid var(--line);font-size:11.5px;color:var(--muted);text-decoration:none;
+    transition:color .18s ease,border-color .18s ease,background .18s ease;
+  }
+  .bar-nav a:hover{color:var(--text);border-color:var(--line-2);background:rgba(255,255,255,.03)}
+  @media (max-width:520px){.brand span{display:none}.bar{padding:0 14px}}
+
+  .wrap{position:relative;z-index:1;width:100%;max-width:1120px;margin:0 auto;padding:0 20px}
+  .hero{padding:54px 0 30px}
+  .eyebrow{margin:0 0 16px;font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  h1{margin:0 0 14px;font-size:clamp(28px,4.4vw,44px);font-weight:500;letter-spacing:-.035em;line-height:1.16}
+  .lede{margin:0;max-width:600px;font-size:14px;color:var(--muted);line-height:1.95}
+
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,470px);gap:24px;align-items:start}
+  @media (max-width:980px){.grid{grid-template-columns:1fr}}
+
+  .panel{background:linear-gradient(180deg,var(--panel),var(--bg-soft));border:1px solid var(--line);border-radius:22px;padding:22px}
+  .field{margin:0 0 18px}
+  .field:last-child{margin-bottom:0}
+  .lbl{
+    display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 9px;
+    font-size:11px;letter-spacing:.14em;color:var(--faint);text-transform:uppercase;font-weight:600;
+  }
+  .lbl .opt{letter-spacing:0;text-transform:none;font-size:10.5px;font-weight:400}
+  input[type=text],input[type=url],textarea,select{
+    width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--line-2);
+    background:#0B0D10;color:var(--text);font-size:15px;font-family:inherit;line-height:1.6;
+    transition:border-color .18s ease,background .18s ease;
+  }
+  input[type=text],input[type=url]{height:46px;padding-top:0;padding-bottom:0}
+  textarea{resize:vertical;min-height:88px}
+  select{height:46px;padding-top:0;padding-bottom:0;appearance:none;-webkit-appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+    background-position:calc(100% - 18px) 20px,calc(100% - 13px) 20px;
+    background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:36px;
+  }
+  input:hover,textarea:hover,select:hover{border-color:rgba(255,255,255,.22)}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);background:#0E1014}
+  ::placeholder{color:#5B616A}
+
+  .rating{display:flex;align-items:center;gap:14px}
+  .stars{position:relative;display:inline-block;font-size:26px;line-height:1;letter-spacing:3px;color:rgba(255,255,255,.14);white-space:nowrap}
+  .stars .fg{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;color:var(--accent)}
+  .rating output{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:2.6em}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;margin:6px 0 0;
+  }
+  input[type=range]::-webkit-slider-runnable-track{height:2px;background:rgba(255,255,255,.16);border-radius:2px}
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;
+    background:var(--accent);margin-top:-7px;border:0;
+  }
+  input[type=range]::-moz-range-track{height:2px;background:rgba(255,255,255,.16);border-radius:2px}
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--accent)}
+
+  .imgrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 18px;
+    border-radius:100px;border:1px solid var(--line-2);background:transparent;color:var(--text);
+    font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;
+    transition:background .18s ease,border-color .18s ease,filter .18s ease;
+  }
+  .btn:hover{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.24)}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .btn-primary:hover{background:var(--accent);filter:brightness(1.06)}
+  .btn svg{width:16px;height:16px;flex:0 0 auto}
+  .btn-quiet{height:40px;padding:0 14px;font-size:12px;color:var(--muted)}
+
+  .preview{position:sticky;top:80px}
+  @media (max-width:980px){.preview{position:static}}
+  .preview-inner{border:1px solid var(--line);border-radius:22px;padding:13px;background:#0A0B0E}
+  .canvas-holder{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#08090B;line-height:0}
+  canvas{display:block;width:100%;height:auto}
+  .actions{display:flex;flex-wrap:wrap;gap:9px;margin:13px 2px 0}
+  .status{margin:11px 2px 0;font-size:11.5px;color:var(--faint);min-height:18px;line-height:1.6}
+  .status.is-error{color:#F0A2A2}
+  .hintline{margin:14px 2px 0;font-size:11px;color:var(--faint);line-height:1.75}
+
+  .ad{margin:34px 0 0;padding:12px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+  .ad-label{margin:0 0 6px;font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+  .adsbygoogle{display:block;width:100%;min-height:100px}
+
+  .about{display:grid;grid-template-columns:190px minmax(0,1fr);gap:24px;margin:44px 0 0;padding:30px 0 0;border-top:1px solid var(--line)}
+  @media (max-width:760px){.about{grid-template-columns:1fr;gap:12px}}
+  .about h2{margin:0;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint);font-weight:600}
+  .about p{margin:0 0 12px;font-size:13px;color:var(--muted);line-height:2;max-width:700px}
+  .about p:last-child{margin-bottom:0}
+  .about strong{color:var(--text);font-weight:600}
+
+  .site-footer{
+    display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin:40px 0 0;
+    padding:22px 0 44px;border-top:1px solid var(--line);font-size:11.5px;color:var(--faint);
+  }
+  .site-footer a{text-decoration:none}
+  .site-footer a:hover{text-decoration:underline;color:var(--muted)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a class="brand" href="https://search3958.github.io/tools/" aria-label="ツール一覧へ">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="m12 3.8 2.5 5.1 5.6.8-4.05 3.95.96 5.55L12 16.5l-5.01 2.7.96-5.55L3.9 9.7l5.6-.8L12 3.8Z" stroke="#DFC08A" stroke-width="1.35" stroke-linejoin="round"/>
+    </svg>
+    <span>Sentaro Tools</span>
+  </a>
+  <div class="bar-name">観た・読んだカード</div>
+  <nav class="bar-nav" aria-label="サイト内のリンク">
+    <a href="https://search3958.github.io/tools/toolboard/toolboard.html">ToolBoard</a>
+    <a href="https://search3958.github.io/tools/">← ツール一覧</a>
+  </nav>
+</header>
+
+<noscript>
+  <p style="max-width:720px;margin:20px auto;padding:14px 16px;border:1px solid #5b2b2b;border-radius:12px;background:#1d1113;color:#f0b4b4;font-size:13px">
+    カード画像の作成には JavaScript を有効にしてください。
+  </p>
+</noscript>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Watched &amp; Read</p>
+    <h1>観た・読んだカード</h1>
+    <p class="lede">
+      観た映画も、読み終えた小説も、1枚にまとめておく。タイトルと星、ひとことだけ。
+      縦長のカードにして、そのまま投稿できます。
+    </p>
+  </section>
+
+  <div class="grid">
+    <form class="panel" id="form" autocomplete="off">
+      <div class="field">
+        <label class="lbl" for="title">タイトル <span class="opt">必須</span></label>
+        <input id="title" type="text" maxlength="40" placeholder="夜に駆ける" spellcheck="false">
+      </div>
+
+      <div class="field">
+        <label class="lbl" for="type">種別 <span class="opt">カードに表示されます</span></label>
+        <select id="type">
+          <option value="映画">映画</option>
+          <option value="アニメ">アニメ</option>
+          <option value="ドラマ">ドラマ</option>
+          <option value="小説">小説</option>
+          <option value="漫画">漫画</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <span class="lbl">星評価 <span class="opt">0.5 きざみ・★5まで</span></span>
+        <div class="rating">
+          <span class="stars" id="starsView" aria-hidden="true">★★★★★<span class="fg" id="starsFill" style="width:80%">★★★★★</span></span>
+          <output id="ratingOut" for="rating">4.0</output>
+        </div>
+        <label class="visually-hidden" for="rating">星評価（0.5きざみ、0〜5）</label>
+        <input id="rating" type="range" min="0" max="5" step="0.5" value="4">
+      </div>
+
+      <div class="field">
+        <label class="lbl" for="review">ひとことレビュー <span class="opt">任意・120字まで</span></label>
+        <textarea id="review" maxlength="120" rows="3" placeholder="映像がきれいで、最後の10分で全部持っていかれた。"></textarea>
+      </div>
+
+      <div class="field">
+        <label class="lbl" for="image">作品画像のURL <span class="opt">任意・読み込むだけ</span></label>
+        <div class="imgrow">
+          <input id="image" type="url" placeholder="https://example.com/poster.jpg" spellcheck="false" inputmode="url">
+          <button class="btn" type="button" id="loadImage">読み込む</button>
+        </div>
+        <p class="status" id="imgStatus" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="field">
+        <button class="btn btn-quiet" type="button" id="reset">入力をクリアして次のカードへ</button>
+      </div>
+    </form>
+
+    <aside class="preview" aria-label="カードのプレビューと保存">
+      <div class="preview-inner">
+        <div class="canvas-holder">
+          <canvas id="card" width="1080" height="1350" role="img" aria-label="観た・読んだカードのプレビュー"></canvas>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" type="button" id="save">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11m0 0 4.2-4.2M12 15 7.8 10.8M5 19h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            PNGで保存
+          </button>
+          <button class="btn" type="button" id="share">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18.5 3.5h-11a1.5 1.5 0 0 0-1.5 1.5v14l6-3.4 6 3.4V5a1.5 1.5 0 0 0-1.5-1.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 6.6v6.2M9.2 9.6l2.8-3 2.8 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Xでシェア
+          </button>
+          <button class="btn" type="button" id="copy">文面をコピー</button>
+        </div>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+        <p class="hintline">カードは 1080×1350 の縦長。X では画像を保存して、ポストに添付してください。</p>
+      </div>
+    </aside>
+  </div>
+
+  <div class="ad">
+    <p class="ad-label">広告</p>
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-6151036058675874"
+         data-ad-slot="2183688121"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+
+  <section class="about" aria-labelledby="aboutHeading">
+    <h2 id="aboutHeading">このツールについて</h2>
+    <div>
+      <p>
+        <strong>観た・読んだカード</strong>は、映画・アニメ・ドラマ・小説・漫画の記録を1枚の画像にまとめる無料ツールです。
+        タイトル、種別、星評価（0.5きざみ）、ひとことレビューを入れるだけで、縦長の<strong>レビューカード</strong>ができます。
+      </p>
+      <p>
+        作品画像のURLを入れると、ポスターを上部に読み込んでカードに貼れます（画像のアップロードはしません）。
+        観た映画の記録をまとめて投稿したいときは、保存したあと「入力をクリア」で次の作品へ。
+        <strong>1080×1350 の PNG</strong> なので、X（Twitter）やInstagramにそのまま載せられます。
+      </p>
+    </div>
+  </section>
+
+  <div class="ad">
+    <p class="ad-label">広告</p>
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-6151036058675874"
+         data-ad-slot="3412126734"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+
+  <footer class="site-footer">
+    <a href="https://search3958.github.io/">Sentaro</a>
+    <a href="https://search3958.github.io/i/products/">プロダクト</a>
+    <a href="https://search3958.github.io/tools/">ツール一覧</a>
+    <a href="https://search3958.github.io/policies/">利用規約と個人情報処理政策</a>
+    <a href="https://search3958.github.io/support/">サポート</a>
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var KEY = "sentaro.tools.watched.v1";
+  var W = 1080, H = 1350;
+  var FAMILY = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic Medium","Yu Gothic",system-ui,sans-serif';
+  var PAGE_URL = "https://search3958.github.io/tools/watched/";
+  var ACCENT = "#DFC08A";
+
+  var state = { title: "", type: "映画", rating: 4, review: "", image: "" };
+  var loadedImage = null;
+  var canvas = $("#card");
+  var ctx = canvas.getContext("2d");
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return false;
+      var d = JSON.parse(raw);
+      if (!d || typeof d !== "object") return false;
+      if (typeof d.title === "string") state.title = d.title;
+      if (typeof d.type === "string") state.type = d.type;
+      if (typeof d.rating === "number") state.rating = d.rating;
+      if (typeof d.review === "string") state.review = d.review;
+      if (typeof d.image === "string") state.image = d.image;
+      return true;
+    } catch (e) { return false; }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  /* ---------- 描画ヘルパー ---------- */
+  function roundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+  function setFont(weight, size) { ctx.font = weight + " " + size + "px " + FAMILY; }
+  function tracking(text, x, y, gap) {
+    var cur = x;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text.charAt(i);
+      ctx.fillText(ch, cur, y);
+      cur += ctx.measureText(ch).width + gap;
+    }
+    return cur;
+  }
+  function fitText(text, maxWidth, base, weight, min) {
+    var size = base;
+    while (size > (min || 12)) {
+      setFont(weight, size);
+      if (ctx.measureText(text).width <= maxWidth) break;
+      size -= 2;
+    }
+    setFont(weight, size);
+    return size;
+  }
+  function fmtISO(d) {
+    var p = function (n) { return (n < 10 ? "0" : "") + n; };
+    return d.getFullYear() + "." + p(d.getMonth() + 1) + "." + p(d.getDate());
+  }
+
+  function splitTokens(str) {
+    var out = [], buf = "";
+    for (var i = 0; i < str.length; i++) {
+      var ch = str.charAt(i);
+      if (ch === " ") {
+        if (buf) { out.push(buf); buf = ""; }
+        out.push(" ");
+      } else if (/[\x00-\x7F]/.test(ch)) {
+        buf += ch;
+      } else {
+        if (buf) { out.push(buf); buf = ""; }
+        out.push(ch);
+      }
+    }
+    if (buf) out.push(buf);
+    return out;
+  }
+  function wrapText(text, maxWidth) {
+    var tokens = splitTokens(String(text).replace(/\r/g, ""));
+    var lines = [], line = "";
+    for (var i = 0; i < tokens.length; i++) {
+      var t = tokens[i];
+      if (t === "\n") { lines.push(line); line = ""; continue; }
+      var test = line + t;
+      if (ctx.measureText(test).width > maxWidth && line !== "") {
+        lines.push(line);
+        line = (t === " ") ? "" : t;
+      } else {
+        line = test;
+      }
+      if (ctx.measureText(line).width > maxWidth && line.length > 1) {
+        while (ctx.measureText(line).width > maxWidth && line.length > 1) {
+          lines.push(line.slice(0, -1));
+          line = line.slice(-1);
+        }
+      }
+    }
+    if (line !== "") lines.push(line);
+    return lines;
+  }
+
+  function star(cx, cy, r) {
+    ctx.beginPath();
+    for (var i = 0; i < 10; i++) {
+      var ang = -Math.PI / 2 + i * Math.PI / 5;
+      var rad = (i % 2 === 0) ? r : r * 0.45;
+      var x = cx + Math.cos(ang) * rad;
+      var y = cy + Math.sin(ang) * rad;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+  }
+
+  function drawStars(x, y, rating, r) {
+    var gap = r * 2.7;
+    for (var i = 0; i < 5; i++) {
+      var cx = x + i * gap;
+      star(cx, y, r);
+      ctx.fillStyle = "rgba(255,255,255,.13)";
+      ctx.fill();
+      var fill = Math.max(0, Math.min(1, rating - i));
+      if (fill > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(cx - r, y - r, r * 2 * fill, r * 2);
+        ctx.clip();
+        star(cx, y, r);
+        ctx.fillStyle = ACCENT;
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+    ctx.strokeStyle = "rgba(255,255,255,.06)";
+    ctx.lineWidth = 1;
+  }
+
+  /* ---------- カード ---------- */
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    var bg = ctx.createLinearGradient(0, 0, W * 0.4, H);
+    bg.addColorStop(0, "#0E1013");
+    bg.addColorStop(1, "#08090B");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    var g = ctx.createRadialGradient(860, -60, 0, 860, -60, 780);
+    g.addColorStop(0, "rgba(223,192,138,.13)");
+    g.addColorStop(1, "rgba(223,192,138,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = "rgba(255,255,255,.09)";
+    ctx.lineWidth = 1;
+    roundRect(ctx, 28.5, 28.5, W - 57, H - 57, 26);
+    ctx.stroke();
+
+    var left = 88, right = W - 88;
+    var imgX = 64, imgY = 64, imgW = W - 128, imgH = 586;
+
+    /* 画像 or プレースホルダー */
+    ctx.save();
+    roundRect(ctx, imgX, imgY, imgW, imgH, 18);
+    ctx.clip();
+
+    if (loadedImage && loadedImage.width > 0) {
+      var scale = Math.max(imgW / loadedImage.width, imgH / loadedImage.height);
+      var dw = loadedImage.width * scale;
+      var dh = loadedImage.height * scale;
+      ctx.drawImage(loadedImage, imgX + (imgW - dw) / 2, imgY + (imgH - dh) / 2, dw, dh);
+      var shade = ctx.createLinearGradient(0, imgY + imgH * 0.55, 0, imgY + imgH);
+      shade.addColorStop(0, "rgba(8,9,11,0)");
+      shade.addColorStop(1, "rgba(8,9,11,.92)");
+      ctx.fillStyle = shade;
+      ctx.fillRect(imgX, imgY, imgW, imgH);
+    } else {
+      var ph = ctx.createLinearGradient(imgX, imgY, imgX + imgW, imgY + imgH);
+      ph.addColorStop(0, "#14171C");
+      ph.addColorStop(1, "#0C0E12");
+      ctx.fillStyle = ph;
+      ctx.fillRect(imgX, imgY, imgW, imgH);
+
+      var mark = (state.title || "").trim().charAt(0) || "観";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      setFont(200, 300);
+      ctx.fillStyle = "rgba(255,255,255,.045)";
+      ctx.fillText(mark, imgX + 42, imgY + imgH - 60);
+
+      ctx.strokeStyle = "rgba(255,255,255,.07)";
+      ctx.beginPath();
+      ctx.moveTo(imgX + 42, imgY + imgH - 110);
+      ctx.lineTo(imgX + imgW - 42, imgY + imgH - 110);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+
+    /* 種別チップ */
+    ctx.fillStyle = "rgba(8,9,11,.62)";
+    var chipText = state.type || "映画";
+    setFont(500, 20);
+    var chipW = ctx.measureText(chipText).width + 44;
+    roundRect(ctx, imgX + 26, imgY + 24, chipW, 46, 23);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.18)";
+    ctx.lineWidth = 1;
+    roundRect(ctx, imgX + 26.5, imgY + 24.5, chipW - 1, 45, 22.5);
+    ctx.stroke();
+    ctx.fillStyle = "#EDEEF0";
+    ctx.fillText(chipText, imgX + 26 + 22, imgY + 24 + 32);
+
+    /* タイトル */
+    var title = (state.title || "").trim();
+    var titleY = 716;
+    if (!title) {
+      ctx.fillStyle = "rgba(244,245,247,.38)";
+      setFont(400, 40);
+      ctx.fillText("タイトルを入れてください", left, titleY);
+    } else {
+      setFont(500, 50);
+      var lines = wrapText(title, right - left).slice(0, 2);
+      if (lines.length === 1) {
+        fitText(lines[0], right - left, 50, 500, 26);
+      }
+      ctx.fillStyle = "#F4F5F7";
+      lines.forEach(function (ln, i) {
+        if (lines.length === 1) fitText(ln, right - left, 50, 500, 26);
+        ctx.fillText(ln, left, titleY + i * 64);
+      });
+    }
+
+    /* 星 */
+    var starY = 828;
+    drawStars(left + 20, starY, Number(state.rating) || 0, 17);
+
+    ctx.fillStyle = ACCENT;
+    setFont(500, 22);
+    ctx.textAlign = "right";
+    ctx.fillText((Number(state.rating) || 0).toFixed(1), right, starY + 8);
+    ctx.textAlign = "left";
+
+    /* レビュー */
+    var review = (state.review || "").trim();
+    if (review) {
+      setFont(400, 27);
+      ctx.fillStyle = "rgba(224,227,231,.82)";
+      var rLines = wrapText(review, right - left).slice(0, 5);
+      rLines.forEach(function (ln, i) {
+        ctx.fillText(ln, left, 900 + i * 46);
+      });
+    } else {
+      ctx.fillStyle = "rgba(224,227,231,.28)";
+      setFont(400, 24);
+      ctx.fillText("ひとことは、あとから書き足せます。", left, 900);
+    }
+
+    /* フッター */
+    ctx.strokeStyle = "rgba(255,255,255,.08)";
+    ctx.beginPath(); ctx.moveTo(left, 1244); ctx.lineTo(right, 1244); ctx.stroke();
+
+    ctx.fillStyle = "rgba(244,245,247,.42)";
+    setFont(400, 15);
+    ctx.fillText(fmtISO(new Date()), left, 1290);
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = "rgba(244,245,247,.28)";
+    setFont(400, 13);
+    ctx.fillText("search3958.github.io/tools/watched", right, 1290);
+    ctx.textAlign = "left";
+  }
+
+  /* ---------- UI ---------- */
+  var titleInput = $("#title"), typeSelect = $("#type"), ratingInput = $("#rating"),
+      reviewInput = $("#review"), imageInput = $("#image");
+
+  function syncForm() {
+    titleInput.value = state.title;
+    typeSelect.value = state.type;
+    ratingInput.value = String(state.rating);
+    reviewInput.value = state.review;
+    imageInput.value = state.image;
+    updateStars();
+  }
+
+  function updateStars() {
+    var r = Number(state.rating) || 0;
+    $("#starsFill").style.width = (r / 5 * 100) + "%";
+    $("#ratingOut").textContent = r.toFixed(1);
+  }
+
+  function setStatus(msg, isError) {
+    var el = $("#status");
+    el.textContent = msg || "";
+    if (isError) el.classList.add("is-error"); else el.classList.remove("is-error");
+  }
+
+  titleInput.addEventListener("input", function () { state.title = titleInput.value; save(); draw(); });
+  typeSelect.addEventListener("change", function () { state.type = typeSelect.value; save(); draw(); });
+  ratingInput.addEventListener("input", function () {
+    state.rating = Number(ratingInput.value);
+    updateStars(); save(); draw();
+  });
+  reviewInput.addEventListener("input", function () { state.review = reviewInput.value; save(); draw(); });
+
+  function loadImageFromUrl() {
+    var url = (imageInput.value || "").trim();
+    var imgStatus = $("#imgStatus");
+    state.image = url;
+    save();
+    loadedImage = null;
+    if (!url) {
+      imgStatus.textContent = "";
+      imgStatus.classList.remove("is-error");
+      draw();
+      return;
+    }
+    if (!/^https?:\/\//i.test(url)) {
+      imgStatus.textContent = "http:// または https:// で始まるURLを入れてください。";
+      imgStatus.classList.add("is-error");
+      draw();
+      return;
+    }
+    imgStatus.classList.remove("is-error");
+    imgStatus.textContent = "読み込んでいます…";
+    var img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = function () {
+      loadedImage = img;
+      imgStatus.textContent = "画像を読み込みました（" + img.naturalWidth + "×" + img.naturalHeight + "）";
+      draw();
+    };
+    img.onerror = function () {
+      loadedImage = null;
+      imgStatus.classList.add("is-error");
+      imgStatus.textContent = "この画像は読み込めませんでした。画像なしで保存できます。";
+      draw();
+    };
+    img.src = url;
+  }
+
+  $("#loadImage").addEventListener("click", loadImageFromUrl);
+  imageInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); loadImageFromUrl(); }
+  });
+
+  $("#reset").addEventListener("click", function () {
+    state = { title: "", type: "映画", rating: 4, review: "", image: "" };
+    loadedImage = null;
+    save();
+    syncForm();
+    $("#imgStatus").textContent = "";
+    $("#imgStatus").classList.remove("is-error");
+    setStatus("次のカードをどうぞ。");
+    draw();
+    titleInput.focus();
+  });
+
+  $("#save").addEventListener("click", function () {
+    if (!canvas.toBlob) { setStatus("このブラウザでは画像を保存できません。", true); return; }
+    try {
+      canvas.toBlob(function (blob) {
+        if (!blob) { setStatus("画像の生成に失敗しました。", true); return; }
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "watched-" + fmtISO(new Date()).replace(/\./g, "") + ".png";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+        setStatus("PNG を保存しました。X に添付してポストできます。");
+      }, "image/png");
+    } catch (e) {
+      setStatus("画像を書き出せませんでした。作品画像なしでもう一度お試しください。", true);
+    }
+  });
+
+  function shareBody() {
+    var title = (state.title || "").trim();
+    if (!title) return "";
+    var stars = (Number(state.rating) || 0) > 0 ? " ★" + (Number(state.rating) || 0).toFixed(1) : "";
+    var review = (state.review || "").trim();
+    var base = "『" + title + "』（" + (state.type || "映画") + "）" + stars;
+    if (review) {
+      var short = review.length > 60 ? review.slice(0, 60) + "…" : review;
+      return base + " — " + short;
+    }
+    return base;
+  }
+
+  $("#share").addEventListener("click", function () {
+    var body = shareBody() || "観た・読んだ記録をカードにしています。";
+    var intent = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(body) + "&url=" + encodeURIComponent(PAGE_URL);
+    window.open(intent, "_blank", "noopener,noreferrer");
+  });
+
+  $("#copy").addEventListener("click", function () {
+    var text = (shareBody() || "観た・読んだ記録") + " " + PAGE_URL;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        setStatus("文面をコピーしました：" + text);
+      }, function () { setStatus("コピーできませんでした。", true); });
+    } else {
+      setStatus("このブラウザではコピーできません。", true);
+    }
+  });
+
+  /* ---------- 起動 ---------- */
+  if (!load()) save();
+  syncForm();
+  draw();
+
+  if (state.image) {
+    var probe = new Image();
+    probe.crossOrigin = "anonymous";
+    probe.onload = function () { loadedImage = probe; draw(); };
+    probe.onerror = function () {
+      var s = $("#imgStatus");
+      s.classList.add("is-error");
+      s.textContent = "前回の画像は読み込めませんでした。画像なしで保存できます。";
+      draw();
+    };
+    probe.src = state.image;
+  }
+})();
+</script>
+</body>
+</html>
