@@ -20,7 +20,7 @@ var f = document.getElementById('frame');
 f.style.width = w + 'px';
 f.style.height = h + 'px';
 document.getElementById('cap').textContent = u + ' · ' + w + 'px · y=' + y;
-f.src = base + u + '/';
+f.src = base + u + '/?v=' + (q.get('t') || Date.now());
 f.addEventListener('load', function () {
   try { f.contentWindow.scrollTo(0, y); } catch (e) {}
 });
