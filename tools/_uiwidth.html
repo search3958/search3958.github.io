@@ -2,36 +2,47 @@
 <html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
 <title>ui width check</title>
 <style>
-  html,body{margin:0;background:#5A5F5C;color:#fff;font:12px/1.4 monospace}
-  #cap{margin:0;padding:6px 10px;white-space:pre}
-  iframe{border:0;background:#fff;display:block}
+  html,body{margin:0;background:#5A5F5C;color:#fff;font:12px/1.5 monospace}
+  #cap{margin:0;padding:8px 10px;white-space:pre}
+  iframe{border:0;background:#fff;display:block;margin:6px 0}
 </style></head>
 <body>
-<p id="cap">—</p>
-<iframe id="f" title="preview"></iframe>
+<p id="cap">measuring…</p>
+<div id="frames"></div>
 <script>
 var q = new URLSearchParams(location.search);
 var u = q.get('u') || 'palette';
 var base = q.get('b') || '/tools/';
-var w = parseInt(q.get('w') || '1280', 10);
-var h = parseInt(q.get('h') || '880', 10);
-var y = parseInt(q.get('y') || '0', 10);
-var f = document.getElementById('f');
+var widths = (q.get('w') || '375,768,1280').split(',').map(Number);
+var h = parseInt(q.get('h') || '900', 10);
+var out = [];
+var done = 0;
 var cap = document.getElementById('cap');
-f.style.width = w + 'px';
-f.style.height = h + 'px';
-f.src = base + u + '/?v=' + (q.get('t') || Date.now()) + '-' + w;
-f.addEventListener('load', function () {
-  try { f.contentWindow.scrollTo(0, y); } catch (e) {}
-  setTimeout(function () {
+var host = document.getElementById('frames');
+var t0 = Date.now();
+
+widths.forEach(function (w, i) {
+  var f = document.createElement('iframe');
+  f.title = 'w' + w;
+  f.style.width = w + 'px';
+  f.style.height = h + 'px';
+  f.src = base + u + '/?w=' + w + '-' + Date.now();
+  host.appendChild(f);
+  out[i] = u + ' ' + w + 'px …';
+  function report() {
     try {
       var d = f.contentDocument.documentElement;
       var over = d.scrollWidth - d.clientWidth;
-      var t = u + ' ' + w + 'px y=' + y + ' scrollW ' + d.scrollWidth + ' clientW ' + d.clientWidth + (over > 0 ? ' OVER ' + over : ' OK');
-      cap.textContent = t;
-      document.title = t;
-    } catch (e) { cap.textContent = 'measure failed'; }
-  }, 900);
+      out[i] = u + ' w=' + w + ' scrollW=' + d.scrollWidth + ' clientW=' + d.clientWidth + (over > 0 ? ' OVER=' + over : ' OK');
+    } catch (e) { out[i] = u + ' w=' + w + ' measure failed'; }
+    cap.textContent = out.join('\n');
+  }
+  f.addEventListener('load', function () { setTimeout(report, 1200); });
+  setTimeout(report, 5000);
 });
+setTimeout(function () {
+  cap.textContent = out.join('\n') + '\n--done--';
+  document.title = out.join(' | ');
+}, 6500);
 </script>
 </body></html>
