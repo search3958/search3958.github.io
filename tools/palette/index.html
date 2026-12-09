@@ -51,7 +51,7 @@
     --md-sys-color-primary-hover:color(display-p3 0.252 0.157 1 / 1);
     --md-sys-color-error:color(display-p3 0.677 0 0.021 / 1);
     --md-ripple-hover-color:#0000;
-    --sys-color-background:#f2f2f2;
+    --sys-color-background:#f4f6f5;
     --sys-color-surface:#ffffff;
     --sys-color-surface-container:#fffb;
     --sys-color-outline:#e2e2e6;
@@ -118,38 +118,6 @@
     overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
   }
 
-  /* ---------- ヘッダー（既存ツールと同じ固定バー） ---------- */
-  .app-header{
-    position:fixed;z-index:60;top:0;left:0;right:0;
-    display:flex;align-items:center;gap:12px;
-    height:72px;padding:0 18px;
-    background:var(--sys-color-surface-container);
-    -webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);
-    box-shadow:0 1px 0 var(--sys-color-outline);
-  }
-  .app-header .brand{display:inline-flex;flex:0 0 auto;align-items:center;text-decoration:none}
-  .app-header .brand svg{display:block;width:44px;height:44px}
-  .app-title{
-    display:flex;flex-direction:column;min-width:0;
-    font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1.25;
-  }
-  .app-title small{
-    font-size:10px;font-weight:600;letter-spacing:.08em;
-    color:var(--sys-color-muted);text-transform:uppercase;
-  }
-  .app-nav{margin-left:auto;display:flex;gap:6px;flex:0 0 auto}
-  .app-nav a{
-    display:inline-flex;align-items:center;height:34px;padding:0 13px;
-    border-radius:100px;background:var(--sys-color-soft);
-    font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap;
-    transition:background .18s ease;
-  }
-  .app-nav a:hover{background:var(--sys-color-inactive-button-hover)}
-  @media (max-width:520px){
-    .app-nav a:first-child{display:none}
-    .app-title{font-size:16px}
-  }
-
   /* ---------- レイアウト ---------- */
   .wrap{width:100%;max-width:1180px;margin:0 auto}
   .intro{padding:6px 6px 22px}
@@ -173,14 +141,13 @@
     position:relative;
     margin-bottom:16px;padding:20px;
     background:var(--sys-color-surface);
-    border:1px solid var(--sys-color-outline);
-    /* 角丸は border-radius と corner-shape で描く（paint worklet の読み込み待ちで中身が消えないように）。 */
+    box-shadow:0 3px 16px #00000005;
     border-radius:32px;
     corner-shape:superellipse(1.5);
   }
   .card--tight{padding:16px}
   .card-head{
-    display:flex;align-items:baseline;justify-content:space-between;
+    display:flex;align-items:baseline;justify-content:center;
     gap:10px;flex-wrap:wrap;margin-bottom:14px;
   }
   .card-head h2{margin:0;font-size:15px;font-weight:700;letter-spacing:-.01em}
@@ -192,7 +159,7 @@
     position:relative;flex:0 0 auto;width:92px;height:92px;
     padding:0;border:0;overflow:hidden;cursor:pointer;
     background:#6750A4;
-    border-radius:26px;corner-shape:superellipse(1.4);
+    border-radius:99px;corner-shape:superellipse(1.6);
     box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);
   }
   .seed-chip input{
@@ -208,11 +175,12 @@
   .seed-field{flex:1 1 190px;min-width:0;display:flex;flex-direction:column;gap:6px;justify-content:center}
   .seed-field label{font-size:9.5px;font-weight:700;letter-spacing:.12em;color:var(--sys-color-muted)}
   #seedHex{
-    width:100%;padding:11px 14px;
-    font-family:"Google Sans Code",monospace;font-size:19px;font-weight:600;letter-spacing:.02em;
+    width:100%;padding:11px 0px;
+    font-family:"Google Sans Code",monospace;font-size:19px;font-weight:400;letter-spacing:.02em;
     color:var(--sys-color-on-background);
-    background:var(--sys-color-input-background);
-    border:1.5px solid var(--sys-color-outline-strong);border-radius:16px;
+    background:transparent;
+    border:none;
+    border-bottom:1.5px solid var(--sys-color-outline-strong);
     outline:none;transition:border-color .15s ease;
   }
   #seedHex:focus{border-color:var(--md-sys-color-primary)}
@@ -480,40 +448,20 @@
   @media (max-width:1000px){
     .layout{display:flex;flex-direction:column}
     .col-main,.col-side{display:contents}
-    .card--seed{order:1}
-    .card--scheme{order:2}
-    .card--tones{order:3}
-    .card--preview{order:4}
-    .card--contrast{order:5}
-    .card--export{order:6}
-    .card--checker{order:7}
-    .ad-card{order:8}
+    .card--seed{order:1;width:100%;}
+    .card--scheme{order:2;width:100%;}
+    .card--tones{order:3;width:100%;}
+    .card--preview{order:4;width:100%;}
+    .card--contrast{order:5;width:100%;}
+    .card--export{order:6;width:100%;}
+    .card--checker{order:7;width:100%;}
+    .ad-card{order:8;width:100%;}
   }
 </style>
 
 
 </head>
 <body>
-
-<header class="app-header">
-  <a class="brand" href="https://search3958.github.io/" aria-label="Sentaro ホーム">
-    <svg viewBox="0 0 14 19" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <g clip-path="url(#pal0)"><g transform="matrix(4.17232e-10 -0.009 -0.009 -4.17232e-10 7 14)"><foreignObject x="-1111.11" y="-1111.11" width="2222.22" height="2222.22"><div xmlns="http://www.w3.org/1999/xhtml" style="background:conic-gradient(from 90deg,rgba(0,17,88,1) 0deg,rgba(0,38,190,1) 181.711deg,rgba(0,95,255,1) 290.751deg,rgba(145,216,255,1) 349.598deg,rgba(255,255,255,1) 360deg);height:100%;width:100%"></div></foreignObject></g></g>
-      <rect width="14" height="14" rx="7" transform="matrix(0 1 1 0 0 5)" fill="url(#pal2)" fill-opacity="0.9" style="mix-blend-mode:screen"/>
-      <defs>
-        <clipPath id="pal0"><rect width="14" height="14" rx="7" transform="matrix(0 1 1 0 0 5)"/></clipPath>
-        <radialGradient id="pal2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(7.5 7) rotate(180) scale(7.5)">
-          <stop offset="0.504753"/><stop offset="0.692311" stop-color="#001B4A"/><stop offset="0.807642" stop-color="#0043B2"/><stop offset="0.971105" stop-color="#92D9FF"/><stop offset="1" stop-color="#F3FFBF"/>
-        </radialGradient>
-      </defs>
-    </svg>
-  </a>
-  <div class="app-title">配色スタジオ<small>Palette Studio</small></div>
-  <nav class="app-nav" aria-label="サイト内のリンク">
-    <a href="https://search3958.github.io/">ホーム</a>
-    <a href="https://search3958.github.io/i/products/">プロダクト</a>
-  </nav>
-</header>
 
 <noscript>
   <p style="max-width:720px;margin:0 auto 16px;padding:14px 16px;border-radius:16px;background:#fde8e8;color:#a11616;font-size:13px">
@@ -551,9 +499,9 @@
           </label>
           <div class="seed-field">
             <label for="seedHex">HEX</label>
-            <input id="seedHex" type="text" value="#6750A4" maxlength="7" spellcheck="false" autocomplete="off" inputmode="text" aria-describedby="seedError">
             <p class="seed-error" id="seedError" aria-live="polite"></p>
-          </div>
+            <input id="seedHex" type="text" value="#6750A4" maxlength="7" spellcheck="false" autocomplete="off" inputmode="text" aria-describedby="seedError">
+            </div>
         </div>
 
         <div class="btn-row">
@@ -1517,5 +1465,6 @@
 </script>
 
 <script src="https://search3958.github.io/check.js"></script>
+<script src="../../frameworks/headerv2.js"></script>
 </body>
 </html>
