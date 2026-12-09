@@ -3,10 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
 <title>ツール｜Sentaro Tools</title>
 <link rel="icon" href="https://search3958.github.io/favicon-tools.svg" type="image/svg+xml">
 <link rel="canonical" href="https://search3958.github.io/tools/">
+<meta name="theme-color" content="#EEF2F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
 
 <meta name="description" content="ブラウザだけで動く無料の小さなツール集。SNS用の画像が作れるカード系ツールから、配色・辞書・時計・変換まで、Sentaro のツールをまとめています。">
 <meta name="keywords" content="無料ツール,Webツール,ブラウザ,画像生成,SNS,カード作成,配色,時計,変換,Sentaro">
@@ -44,295 +46,142 @@
 }
 </script>
 
+<link rel="stylesheet" href="/tools/_ui.css">
 <style>
-  *,*::before,*::after{box-sizing:border-box}
-  :root{
-    color-scheme:dark;
-    --bg:#0A0B0D;
-    --panel:#111318;
-    --line:rgba(255,255,255,.08);
-    --line-2:rgba(255,255,255,.15);
-    --text:#F2F3F5;
-    --muted:#A1A7AF;
-    --faint:#6E747D;
-    --sand:#DFC08A;
-    --sage:#A9C7B6;
-    --blue:#B9C6DC;
-    --rose:#E4A9AE;
-    --font:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic Medium","Yu Gothic",Meiryo,system-ui,sans-serif;
-  }
-  html{-webkit-text-size-adjust:100%;background:var(--bg)}
-  body{margin:0;min-width:320px;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.7;font-feature-settings:"palt" 1}
-  body::before{
-    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
-    background:
-      radial-gradient(900px 460px at 80% -14%,rgba(223,192,138,.09),transparent 72%),
-      radial-gradient(700px 460px at 2% 108%,rgba(169,199,182,.06),transparent 72%);
-  }
-  a{color:inherit}
-  :focus-visible{outline:2px solid var(--sand);outline-offset:3px;border-radius:8px}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:30px 0 8px;padding-top:22px;border-top:1px solid var(--line)}
+  .sec-head h2{margin:0;font-size:13px;font-weight:600;letter-spacing:.04em}
+  .sec-head p{margin:0;font-size:11.5px;color:var(--muted)}
 
-  .bar{
-    position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;height:60px;padding:0 18px;
-    background:rgba(10,11,13,.74);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);
-    border-bottom:1px solid var(--line);
+  /* ---------- 新着（罫線ベース） ---------- */
+  .new{display:grid;grid-template-columns:1fr 1fr;gap:0 36px;margin:0 0 8px}
+  @media (max-width:760px){.new{grid-template-columns:1fr}}
+  .new a{
+    display:grid;grid-template-columns:26px minmax(0,1fr) 16px;gap:12px;align-items:baseline;
+    padding:15px 0 16px;border-bottom:1px solid var(--line);
+    text-decoration:none;color:var(--ink);
   }
-  .brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;flex:0 0 auto}
-  .brand svg{display:block;width:22px;height:22px}
-  .brand span{font-size:11px;letter-spacing:.18em;color:var(--faint);text-transform:uppercase}
-  .bar-name{margin-left:10px;font-size:13px;font-weight:600}
-  .bar-nav{margin-left:auto;display:flex;gap:8px}
-  .bar-nav a{
-    display:inline-flex;align-items:center;height:32px;padding:0 13px;border-radius:100px;
-    border:1px solid var(--line);font-size:11.5px;color:var(--muted);text-decoration:none;
-    transition:color .18s ease,border-color .18s ease,background .18s ease;
-  }
-  .bar-nav a:hover{color:var(--text);border-color:var(--line-2);background:rgba(255,255,255,.03)}
-  @media (max-width:520px){.brand span{display:none}.bar{padding:0 14px}}
+  .new a:hover{background:var(--surface);text-decoration:none}
+  .new .num{font-family:var(--mono);font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .new .name{display:block;font-size:14.5px;font-weight:600;line-height:1.5}
+  .new .desc{display:block;margin-top:3px;font-size:12px;line-height:1.7;color:var(--muted)}
+  .new .go{justify-self:end;align-self:center;color:var(--muted)}
+  .new a:hover .go{color:var(--accent-ink)}
 
-  .wrap{position:relative;z-index:1;width:100%;max-width:1120px;margin:0 auto;padding:0 20px}
-  .hero{padding:58px 0 40px}
-  .eyebrow{margin:0 0 16px;font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--sand);font-weight:600}
-  h1{margin:0 0 16px;font-size:clamp(32px,5vw,52px);font-weight:500;letter-spacing:-.04em;line-height:1.1}
-  .lede{margin:0;max-width:620px;font-size:14px;color:var(--muted);line-height:2}
-
-  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:0 0 16px}
-  .sec-head h2{margin:0;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint);font-weight:600}
-  .sec-head p{margin:0;font-size:11.5px;color:var(--faint)}
-
-  .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 52px}
-  @media (max-width:760px){.cards{grid-template-columns:1fr}}
-  .card{
-    position:relative;display:flex;flex-direction:column;gap:14px;padding:24px 24px 22px;
-    border:1px solid var(--line);border-radius:22px;text-decoration:none;
-    background:linear-gradient(180deg,#121419,#0C0E11);
-    transition:border-color .2s ease,transform .2s ease,background .2s ease;
+  /* ---------- すべてのツール ---------- */
+  .all{display:grid;grid-template-columns:1fr 1fr;gap:0 36px;margin:0}
+  @media (max-width:760px){.all{grid-template-columns:1fr}}
+  .all a{
+    display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr) 14px;gap:12px;align-items:baseline;
+    padding:12px 0;border-bottom:1px solid var(--line);
+    text-decoration:none;color:var(--ink);
   }
-  .card:hover{border-color:rgba(255,255,255,.2);transform:translateY(-2px)}
-  .card .num{font-size:10.5px;letter-spacing:.2em;color:var(--faint);font-variant-numeric:tabular-nums}
-  .card .art{
-    display:flex;align-items:center;justify-content:center;height:104px;border-radius:16px;
-    border:1px solid var(--line);background:radial-gradient(120% 120% at 20% 0%,rgba(255,255,255,.05),transparent 60%);
+  .all a:hover{background:var(--surface);text-decoration:none}
+  .all .name{font-size:14px;font-weight:500;white-space:nowrap}
+  .all .desc{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .all .go{justify-self:end;align-self:center;color:var(--muted)}
+  .all a:hover .go{color:var(--accent-ink)}
+  @media (max-width:520px){
+    .all a{grid-template-columns:minmax(0,1fr) 14px;gap:4px 10px}
+    .all .desc{grid-column:1/-1;white-space:normal}
   }
-  .card .art svg{width:52px;height:52px}
-  .card h3{margin:0;font-size:19px;font-weight:600;letter-spacing:-.01em}
-  .card p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.85}
-  .card .go{
-    display:inline-flex;align-items:center;gap:6px;margin-top:2px;
-    font-size:11.5px;color:var(--faint);letter-spacing:.06em;
-  }
-  .card:hover .go{color:var(--text)}
-  .card .go svg{width:13px;height:13px}
-  .card .tag{
-    position:absolute;top:22px;right:22px;padding:3px 9px;border-radius:100px;
-    border:1px solid var(--line);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);
-  }
-
-  .list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin:0 0 40px}
-  @media (max-width:760px){.list{grid-template-columns:1fr}}
-  .row{
-    display:flex;align-items:center;gap:14px;padding:15px 2px;text-decoration:none;
-    border-bottom:1px solid var(--line);
-  }
-  .row:hover{background:rgba(255,255,255,.02)}
-  .row .name{font-size:14.5px;font-weight:500;white-space:nowrap}
-  .row .desc{font-size:11.5px;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .row .arrow{margin-left:auto;color:var(--faint);flex:0 0 auto}
-  .row .arrow svg{width:14px;height:14px;display:block}
-  .row:hover .arrow{color:var(--text)}
-  @media (max-width:520px){.row .desc{display:none}}
-
-  .about{display:grid;grid-template-columns:190px minmax(0,1fr);gap:24px;padding:30px 0 0;border-top:1px solid var(--line)}
-  @media (max-width:760px){.about{grid-template-columns:1fr;gap:12px}}
-  .about h2{margin:0;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint);font-weight:600}
-  .about p{margin:0 0 12px;font-size:13px;color:var(--muted);line-height:2;max-width:700px}
-  .about p:last-child{margin-bottom:0}
-
-  .site-footer{
-    display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin:44px 0 0;
-    padding:22px 0 44px;border-top:1px solid var(--line);font-size:11.5px;color:var(--faint);
-  }
-  .site-footer a{text-decoration:none}
-  .site-footer a:hover{text-decoration:underline;color:var(--muted)}
-  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 
-<header class="bar">
-  <a class="brand" href="https://search3958.github.io/" aria-label="Sentaro ホーム">
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="11" cy="11" r="6.6" stroke="#DFC08A" stroke-width="1.35"/>
-      <path d="m16 16 4.2 4.2" stroke="#DFC08A" stroke-width="1.35" stroke-linecap="round"/>
-      <path d="M8.6 11h4.8M11 8.6v4.8" stroke="#DFC08A" stroke-width="1.1" stroke-linecap="round" opacity=".6"/>
-    </svg>
-    <span>Sentaro Tools</span>
-  </a>
-  <div class="bar-name">ツール</div>
-  <nav class="bar-nav" aria-label="サイト内のリンク">
-    <a href="https://search3958.github.io/">ホーム</a>
-    <a href="https://search3958.github.io/i/products/">プロダクト</a>
-  </nav>
+<header class="ui-top">
+  <div class="ui-top__in">
+    <a class="ui-brand" href="https://search3958.github.io/">search3958</a>
+    <nav class="ui-topnav" aria-label="サイト内">
+      <a href="https://search3958.github.io/">ホーム</a>
+      <a href="https://search3958.github.io/i/products/">プロダクト</a>
+    </nav>
+  </div>
 </header>
 
-<main class="wrap">
-  <section class="hero">
-    <p class="eyebrow">Tools</p>
-    <h1>ツール</h1>
-    <p class="lede">
-      ブラウザだけで動く、小さな道具たち。登録もログインもいらない。
-      入力した内容はその場で処理され、どこにも送信されません。
-    </p>
-  </section>
+<main class="ui-main">
+  <p class="ui-kicker">TOOLS / 一覧</p>
+  <h1 class="ui-h1">ツール</h1>
+  <p class="ui-lede">
+    ブラウザだけで動く、小さな道具たち。登録もログインもいらない。
+    入力した内容はその場で処理され、どこにも送信されません。
+  </p>
 
   <div class="sec-head">
     <h2>新着</h2>
     <p>SNS用の画像がつくれる8本</p>
   </div>
 
-  <div class="cards">
-    <a class="card" href="https://search3958.github.io/tools/countdown/">
-      <span class="tag">New</span>
+  <div class="new">
+    <a href="https://search3958.github.io/tools/countdown/">
       <span class="num">01</span>
-      <span class="art" aria-hidden="true">
-        <svg viewBox="0 0 64 64" fill="none">
-          <circle cx="32" cy="32" r="18" stroke="#DFC08A" stroke-width="1.4" stroke-opacity=".9"/>
-          <path d="M32 20v12l7.6 4.8" stroke="#DFC08A" stroke-width="1.4" stroke-linecap="round"/>
-          <circle cx="32" cy="32" r="2" fill="#DFC08A"/>
-        </svg>
+      <span class="txt">
+        <span class="name">生誕祭カウントダウン</span>
+        <span class="desc">推しの名前と日付から、誕生日までの残り時間を毎秒カウント。1200×630 のカードで保存。</span>
       </span>
-      <h3>生誕祭カウントダウン</h3>
-      <p>推しの名前と日付を入れると、残り時間を毎秒カウント。当日は HAPPY BIRTHDAY に。1200×630 のカードで保存できます。</p>
-      <span class="go">ひらく
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13m0 0-5-5m5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </span>
+      <svg class="ui-ico ui-ico--sm go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </a>
 
-    <a class="card" href="https://search3958.github.io/tools/nounai/">
-      <span class="tag">New</span>
+    <a href="https://search3958.github.io/tools/nounai/">
       <span class="num">02</span>
-      <span class="art" aria-hidden="true">
-        <svg viewBox="0 0 64 64" fill="none">
-          <circle cx="32" cy="32" r="15" stroke="#fff" stroke-opacity=".1" stroke-width="8"/>
-          <path d="M32 17a15 15 0 0 1 13 22.5" stroke="#B9C6DC" stroke-width="8"/>
-          <path d="M45 39.5A15 15 0 0 1 21.4 43.6" stroke="#DFC08A" stroke-width="8"/>
-        </svg>
+      <span class="txt">
+        <span class="name">脳内パーセンテージ</span>
+        <span class="desc">「眠気50%」のような割合をドーナツグラフに。合計は自動で100%に。1080×1350。</span>
       </span>
-      <h3>脳内パーセンテージ</h3>
-      <p>「眠気50%」「課題30%」のような割合をドーナツグラフに。合計は自動で100%に正規化。1080×1350 の縦長カード。</p>
-      <span class="go">ひらく
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13m0 0-5-5m5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </span>
+      <svg class="ui-ico ui-ico--sm go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </a>
 
-    <a class="card" href="https://search3958.github.io/tools/watched/">
-      <span class="tag">New</span>
+    <a href="https://search3958.github.io/tools/watched/">
       <span class="num">03</span>
-      <span class="art" aria-hidden="true">
-        <svg viewBox="0 0 64 64" fill="none">
-          <path d="m32 15.5 4.6 9.4 10.4 1.5-7.5 7.3 1.8 10.3L32 39.1l-9.3 4.9 1.8-10.3-7.5-7.3 10.4-1.5L32 15.5Z" stroke="#DFC08A" stroke-width="1.5" stroke-linejoin="round"/>
-          <path d="M18 52h28" stroke="#DFC08A" stroke-opacity=".45" stroke-width="1.2" stroke-linecap="round"/>
-        </svg>
+      <span class="txt">
+        <span class="name">観た・読んだカード</span>
+        <span class="desc">映画・アニメ・小説の記録を1枚に。星評価とひとことレビュー、作品画像つき。</span>
       </span>
-      <h3>観た・読んだカード</h3>
-      <p>映画・アニメ・小説の記録を1枚に。星評価とひとことレビュー、作品画像から縦長カードを作れます。</p>
-      <span class="go">ひらく
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13m0 0-5-5m5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </span>
+      <svg class="ui-ico ui-ico--sm go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </a>
 
-    <a class="card" href="https://search3958.github.io/tools/today3/">
-      <span class="tag">New</span>
+    <a href="https://search3958.github.io/tools/today3/">
       <span class="num">04</span>
-      <span class="art" aria-hidden="true">
-        <svg viewBox="0 0 64 64" fill="none">
-          <rect x="14.5" y="16.5" width="14" height="14" rx="4" fill="#A9C7B6"/>
-          <path d="m18.2 23.4 2.4 2.5 4-4.4" stroke="#0A0B0D" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M34 23.5h15" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>
-          <rect x="14.5" y="35.5" width="14" height="14" rx="4" stroke="#fff" stroke-opacity=".28" stroke-width="1.6"/>
-          <path d="M34 42.5h15" stroke="#fff" stroke-opacity=".4" stroke-width="2" stroke-linecap="round"/>
-        </svg>
+      <span class="txt">
+        <span class="name">今日絶対やる3つ</span>
+        <span class="desc">今日やることを3つ書いて、終わったらチェック。達成したら日付入りのカードに。</span>
       </span>
-      <h3>今日絶対やる3つ</h3>
-      <p>今日やることを3つ書いて、終わったらチェック。達成したら日付入りのカードに。記録は日付が変わるとリセット。</p>
-      <span class="go">ひらく
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13m0 0-5-5m5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </span>
+      <svg class="ui-ico ui-ico--sm go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </a>
 
-    <a class="card" href="https://search3958.github.io/tools/edc/">
-      <span class="tag">New</span>
+    <a href="https://search3958.github.io/tools/edc/">
       <span class="num">05</span>
-      <span class="art" aria-hidden="true">
-        <svg viewBox="0 0 64 64" fill="none">
-          <rect x="15" y="15" width="15" height="15" rx="4" stroke="#DFC08A" stroke-width="1.5"/>
-          <rect x="34" y="15" width="15" height="15" rx="4" stroke="#DFC08A" stroke-opacity=".55" stroke-width="1.5"/>
-          <rect x="15" y="34" width="15" height="15" rx="4" stroke="#DFC08A" stroke-opacity=".55" stroke-width="1.5"/>
-          <rect x="34" y="34" width="15" height="15" rx="4" fill="#DFC08A" fill-opacity=".22" stroke="#DFC08A" stroke-width="1.5"/>
-          <path d="M39 41.5l2.2 2.3 4-4.4" stroke="#DFC08A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+      <span class="txt">
+        <span class="name">EDC配置メーカー</span>
+        <span class="desc">毎日持ち歩くモノを名前と画像で並べて、俯瞰風のカードに。グリッド／整列。</span>
       </span>
-      <h3>EDC配置メーカー</h3>
-      <p>毎日持ち歩くモノを名前と画像で並べて、俯瞰風のカードに。グリッド／整列、単色／紙風の背景。</p>
-      <span class="go">ひらく
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13m0 0-5-5m5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </span>
+      <svg class="ui-ico ui-ico--sm go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </a>
 
-    <a class="card" href="https://search3958.github.io/tools/setup/">
-      <span class="tag">New</span>
+    <a href="https://search3958.github.io/tools/setup/">
       <span class="num">06</span>
-      <span class="art" aria-hidden="true">
-        <svg viewBox="0 0 64 64" fill="none">
-          <rect x="14" y="18" width="36" height="28" rx="4" stroke="#DFC08A" stroke-width="1.5"/>
-          <path d="M14 25h36" stroke="#DFC08A" stroke-width="1.5"/>
-          <path d="M20 32h10M20 37h16M20 42h7" stroke="#DFC08A" stroke-opacity=".65" stroke-width="1.4" stroke-linecap="round"/>
-          <path d="M36 33.5l7 6.5M43 33.5l-7 6.5" stroke="#DFC08A" stroke-opacity=".35" stroke-width="1.2" stroke-linecap="round"/>
-        </svg>
+      <span class="txt">
+        <span class="name">マイ開発環境スペックカード</span>
+        <span class="desc">PC・CPU・キーボード・エディタを1枚に。1200×630のPNGとREADME用Markdown。</span>
       </span>
-      <h3>マイ開発環境スペックカード</h3>
-      <p>PC・CPU・キーボード・エディタなどを1枚のカードに。1200×630のPNGとREADME用Markdownを出力。</p>
-      <span class="go">ひらく
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13m0 0-5-5m5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </span>
+      <svg class="ui-ico ui-ico--sm go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </a>
 
-    <a class="card" href="https://search3958.github.io/tools/shukudai/">
-      <span class="tag">New</span>
+    <a href="https://search3958.github.io/tools/shukudai/">
       <span class="num">07</span>
-      <span class="art" aria-hidden="true">
-        <svg viewBox="0 0 64 64" fill="none">
-          <rect x="15" y="17" width="34" height="31" rx="4" stroke="#DFC08A" stroke-width="1.5"/>
-          <path d="M15 25h34" stroke="#DFC08A" stroke-width="1.5"/>
-          <path d="M22 13.5v6M42 13.5v6" stroke="#DFC08A" stroke-width="1.6" stroke-linecap="round"/>
-          <path d="M22 32.5h12M22 38h9M22 43.5h6" stroke="#DFC08A" stroke-opacity=".65" stroke-width="1.5" stroke-linecap="round"/>
-          <circle cx="42" cy="39" r="4.6" stroke="#E4A9AE" stroke-width="1.5"/>
-          <path d="M42 36.4V39l1.8 1.2" stroke="#E4A9AE" stroke-width="1.4" stroke-linecap="round"/>
-        </svg>
+      <span class="txt">
+        <span class="name">課題・提出物 締切ボード</span>
+        <span class="desc">締切が近い順に自動で整列。「あと2日」「今日23:59」で残り時間を表示。</span>
       </span>
-      <h3>課題・提出物 締切ボード</h3>
-      <p>締切が近い順に自動で整列。「あと2日」「今日23:59」で残り時間を出し、完了チェックで完了欄へ。</p>
-      <span class="go">ひらく
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13m0 0-5-5m5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </span>
+      <svg class="ui-ico ui-ico--sm go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </a>
 
-    <a class="card" href="https://search3958.github.io/tools/move/">
-      <span class="tag">New</span>
+    <a href="https://search3958.github.io/tools/move/">
       <span class="num">08</span>
-      <span class="art" aria-hidden="true">
-        <svg viewBox="0 0 64 64" fill="none">
-          <path d="M24 17h16l3 6-5 3v21H22V26l-5-3 3-6h4Z" stroke="#DFC08A" stroke-width="1.5" stroke-linejoin="round"/>
-          <path d="M28 17v5a4 4 0 0 0 8 0v-5" stroke="#DFC08A" stroke-width="1.4" stroke-linejoin="round"/>
-          <circle cx="44" cy="45" r="7.5" fill="#0A0B0D" stroke="#A9C7B6" stroke-width="1.5"/>
-          <path d="M40.6 45.2l2.3 2.4 4.2-4.6" stroke="#A9C7B6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+      <span class="txt">
+        <span class="name">参戦服・持ち物チェッカー</span>
+        <span class="desc">ライブの持ち物をプリセットからチェック。全部そろえば「準備OK」。</span>
       </span>
-      <h3>参戦服・持ち物チェッカー</h3>
-      <p>ライブの持ち物をプリセットからチェック。全部そろえば「準備OK」。服のメモと一緒にPNGで保存。</p>
-      <span class="go">ひらく
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13m0 0-5-5m5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </span>
+      <svg class="ui-ico ui-ico--sm go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </a>
   </div>
 
@@ -341,132 +190,136 @@
     <p>色・時間・文字・画像</p>
   </div>
 
-  <div class="list">
-    <a class="row" href="https://search3958.github.io/tools/palette/">
+  <div class="all">
+    <a href="https://search3958.github.io/tools/palette/">
       <span class="name">配色スタジオ</span>
       <span class="desc">1色から13段階のトーンと配色、コントラスト比の判定</span>
-      <span class="arrow"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <svg class="ui-ico ui-ico--sm go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </a>
-    <a class="row" href="https://search3958.github.io/tools/sajon/">
+    <a href="https://search3958.github.io/tools/sajon/">
       <span class="name">千里辞書</span>
       <span class="desc">複数の辞書をまとめて引けるマルチ辞書検索</span>
-      <span class="arrow"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <svg class="ui-ico ui-ico--sm go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </a>
-    <a class="row" href="https://search3958.github.io/tools/girog/">
+    <a href="https://search3958.github.io/tools/girog/">
       <span class="name">記録メモ</span>
       <span class="desc">思いついたことをその場で残すメモ</span>
-      <span class="arrow"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <svg class="ui-ico ui-ico--sm go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </a>
-    <a class="row" href="https://search3958.github.io/tools/stopwatch/">
+    <a href="https://search3958.github.io/tools/stopwatch/">
       <span class="name">シンプルストップウォッチ</span>
       <span class="desc">ラップ付き。開いた瞬間からはかれます</span>
-      <span class="arrow"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <svg class="ui-ico ui-ico--sm go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </a>
-    <a class="row" href="https://search3958.github.io/tools/timer/">
+    <a href="https://search3958.github.io/tools/timer/">
       <span class="name">シンプルタイマー</span>
       <span class="desc">時間をはかって音で知らせるタイマー</span>
-      <span class="arrow"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <svg class="ui-ico ui-ico--sm go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </a>
-    <a class="row" href="https://search3958.github.io/tools/aclock/ja.html">
+    <a href="https://search3958.github.io/tools/aclock/ja.html">
       <span class="name">アナログ時計</span>
       <span class="desc">おしゃれで高機能なアナログ時計</span>
-      <span class="arrow"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <svg class="ui-ico ui-ico--sm go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </a>
-    <a class="row" href="https://search3958.github.io/tools/dclock/ja.html">
+    <a href="https://search3958.github.io/tools/dclock/ja.html">
       <span class="name">デジタル時計</span>
       <span class="desc">大きく見やすいデジタル時計</span>
-      <span class="arrow"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <svg class="ui-ico ui-ico--sm go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </a>
-    <a class="row" href="https://search3958.github.io/tools/counter.html">
+    <a href="https://search3958.github.io/tools/counter.html">
       <span class="name">文字数カウンター</span>
       <span class="desc">文字数・行数をその場で数える</span>
-      <span class="arrow"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <svg class="ui-ico ui-ico--sm go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </a>
-    <a class="row" href="https://search3958.github.io/tools/smallcode.html">
+    <a href="https://search3958.github.io/tools/smallcode.html">
       <span class="name">コード軽量化</span>
       <span class="desc">JavaScript / CSS の圧縮と整形</span>
-      <span class="arrow"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <svg class="ui-ico ui-ico--sm go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </a>
-    <a class="row" href="https://search3958.github.io/tools/font2dot.html">
+    <a href="https://search3958.github.io/tools/font2dot.html">
       <span class="name">BDFフォントプレビューア</span>
       <span class="desc">ドットフォントを確認してC言語へ出力</span>
-      <span class="arrow"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <svg class="ui-ico ui-ico--sm go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </a>
-    <a class="row" href="https://search3958.github.io/tools/webp.html">
+    <a href="https://search3958.github.io/tools/webp.html">
       <span class="name">画像WebP変換</span>
       <span class="desc">画像をブラウザ内でWebPに変換</span>
-      <span class="arrow"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <svg class="ui-ico ui-ico--sm go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </a>
-    <a class="row" href="https://search3958.github.io/tools/webm.html">
+    <a href="https://search3958.github.io/tools/webm.html">
       <span class="name">動画変換</span>
       <span class="desc">動画をWebMに変換（No-Header版）</span>
-      <span class="arrow"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <svg class="ui-ico ui-ico--sm go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </a>
-    <a class="row" href="https://search3958.github.io/tools/xrviewer.html">
+    <a href="https://search3958.github.io/tools/xrviewer.html">
       <span class="name">ARモデルビューア</span>
       <span class="desc">3DモデルをARでその場に置いて見る</span>
-      <span class="arrow"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <svg class="ui-ico ui-ico--sm go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </a>
-    <a class="row" href="https://search3958.github.io/tools/redflag-1/">
+    <a href="https://search3958.github.io/tools/redflag-1/">
       <span class="name">電子署名ツール</span>
       <span class="desc">ECDSA P-256 で署名と検証</span>
-      <span class="arrow"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <svg class="ui-ico ui-ico--sm go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </a>
-    <a class="row" href="https://search3958.github.io/tools/toolboard/toolboard.html">
+    <a href="https://search3958.github.io/tools/toolboard/toolboard.html">
       <span class="name">ToolBoard</span>
       <span class="desc">よく使う道具を1画面にまとめたボード</span>
-      <span class="arrow"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <svg class="ui-ico ui-ico--sm go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </a>
-    <a class="row" href="https://search3958.github.io/tools/edc/">
+    <a href="https://search3958.github.io/tools/edc/">
       <span class="name">EDC配置メーカー</span>
       <span class="desc">持ち歩くモノを並べて俯瞰風のカードに</span>
-      <span class="arrow"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <svg class="ui-ico ui-ico--sm go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </a>
-    <a class="row" href="https://search3958.github.io/tools/setup/">
+    <a href="https://search3958.github.io/tools/setup/">
       <span class="name">開発環境スペックカード</span>
       <span class="desc">PC・エディタ・キーボードを1枚のカードに</span>
-      <span class="arrow"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <svg class="ui-ico ui-ico--sm go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </a>
-    <a class="row" href="https://search3958.github.io/tools/shukudai/">
+    <a href="https://search3958.github.io/tools/shukudai/">
       <span class="name">課題・提出物 締切ボード</span>
       <span class="desc">締切が近い順に並べて残り時間を表示</span>
-      <span class="arrow"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <svg class="ui-ico ui-ico--sm go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </a>
-    <a class="row" href="https://search3958.github.io/tools/move/">
+    <a href="https://search3958.github.io/tools/move/">
       <span class="name">参戦服・持ち物チェッカー</span>
       <span class="desc">ライブの持ち物をチェックして準備OKに</span>
-      <span class="arrow"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <svg class="ui-ico ui-ico--sm go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </a>
   </div>
 
-  <section class="about" aria-labelledby="aboutHeading">
-    <h2 id="aboutHeading">このページについて</h2>
-    <div>
-      <p>
-        ここに並んでいるのは、すべてブラウザの中だけで動く無料のツールです。インストールもアカウントもいらず、
-        入力した内容がサーバーに送られることはありません。
-      </p>
-      <p>
-        新着のうち、SNSにそのまま投稿できる画像をつくる4本は
-        <strong>生誕祭カウントダウン</strong>・<strong>脳内パーセンテージ</strong>・<strong>観た・読んだカード</strong>・<strong>今日絶対やる3つ</strong>。
-        どれも入力して、プレビューを見て、PNGで保存するだけの3ステップで使えます。
-      </p>
-      <p>
-        <strong>EDC配置メーカー</strong>は毎日持ち歩くモノを、<strong>開発環境スペックカード</strong>はPCやエディタの構成を、
-        <strong>課題・提出物 締切ボード</strong>は締切までの残り時間を、<strong>参戦服・持ち物チェッカー</strong>はイベントの持ち物を1枚にまとめます。
-        どれも入力はこの端末の中だけに保存され、画像はブラウザで描いています。
-      </p>
+  <section class="ui-card" aria-labelledby="aboutHeading">
+    <div class="ui-card__head">
+      <h2 id="aboutHeading">このページについて</h2>
     </div>
+    <p class="ui-lede" style="font-size:14px">
+      ここに並んでいるのは、すべてブラウザの中だけで動く無料のツールです。インストールもアカウントもいらず、
+      入力した内容がサーバーに送られることはありません。
+    </p>
+    <p class="ui-note">
+      新着のうち、SNSにそのまま投稿できる画像をつくる4本は<strong>生誕祭カウントダウン</strong>・<strong>脳内パーセンテージ</strong>・<strong>観た・読んだカード</strong>・<strong>今日絶対やる3つ</strong>。
+      どれも入力して、プレビューを見て、PNGで保存するだけの3ステップで使えます。
+    </p>
+    <p class="ui-note">
+      <strong>EDC配置メーカー</strong>は毎日持ち歩くモノを、<strong>開発環境スペックカード</strong>はPCやエディタの構成を、
+      <strong>課題・提出物 締切ボード</strong>は締切までの残り時間を、<strong>参戦服・持ち物チェッカー</strong>はイベントの持ち物を1枚にまとめます。
+      どれも入力はこの端末の中だけに保存され、画像はブラウザで描いています。
+    </p>
   </section>
-
-  <footer class="site-footer">
-    <a href="https://search3958.github.io/">Sentaro</a>
-    <a href="https://search3958.github.io/i/products/">プロダクト</a>
-    <a href="https://search3958.github.io/tools/toolboard/toolboard.html">ToolBoard</a>
-    <a href="https://search3958.github.io/policies/">利用規約と個人情報処理政策</a>
-    <a href="https://search3958.github.io/support/">サポート</a>
-  </footer>
 </main>
+
+<footer class="ui-foot">
+  <div class="ui-foot__in">
+    <p class="ui-foot__copy">© 2026 search3958</p>
+    <nav class="ui-foot__links" aria-label="フッター">
+      <a href="https://search3958.github.io/">Sentaro</a>
+      <a href="https://search3958.github.io/i/products/">プロダクト</a>
+      <a href="https://search3958.github.io/tools/toolboard/toolboard.html">ToolBoard</a>
+      <a href="https://search3958.github.io/policies/">利用規約と個人情報処理政策</a>
+      <a href="https://search3958.github.io/support/">サポート</a>
+    </nav>
+  </div>
+</footer>
 
 </body>
 </html>

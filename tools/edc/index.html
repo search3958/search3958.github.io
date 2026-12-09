@@ -3,10 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
 <title>EDC配置メーカー｜毎日持ち歩くモノを1枚の画像に</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://search3958.github.io/tools/edc/">
+<meta name="theme-color" content="#EEF2F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
 
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6151036058675874"
      crossorigin="anonymous"></script>
@@ -40,257 +42,149 @@
 }
 </script>
 
+<link rel="stylesheet" href="/tools/_ui.css">
 <style>
-  :root{
-    --bg:#0b0d10;
-    --bg-2:#0f1216;
-    --panel:#12161b;
-    --line:#232a33;
-    --line-2:#333c48;
-    --text:#e9ecf1;
-    --muted:#98a1ae;
-    --muted-2:#6d7683;
-    --accent:#c9a06a;
-    --accent-ink:#f1ddc1;
-    --accent-soft:rgba(201,160,106,.13);
-    --danger:#e26d5f;
-    --radius:18px;
-    --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,-apple-system,"Segoe UI","Noto Sans JP",sans-serif;
-    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;
-  }
-  *,*::before,*::after{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
-  body{
-    margin:0;
-    background:
-      radial-gradient(1100px 520px at 82% -12%, rgba(201,160,106,.07), transparent 62%),
-      var(--bg);
-    color:var(--text);
-    font-family:var(--font);
-    font-size:15px;
-    line-height:1.7;
-    -webkit-font-smoothing:antialiased;
-  }
-  a{color:inherit}
-  button{font:inherit;color:inherit}
-  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+  /* ---------- 2カラム ---------- */
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:20px;align-items:start;margin-top:20px}
+  .layout > .ui-card{margin-top:0}
+  @media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
 
-  .topbar{
-    position:sticky;top:0;z-index:40;
-    display:flex;align-items:center;gap:12px;
-    padding:12px clamp(14px,4vw,40px);
-    background:rgba(11,13,16,.84);
-    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
-    border-bottom:1px solid var(--line);
-  }
-  .back{
-    display:inline-flex;align-items:center;gap:6px;
-    min-height:38px;padding:0 13px;border-radius:999px;
-    border:1px solid var(--line-2);text-decoration:none;
-    font-size:12.5px;letter-spacing:.02em;transition:border-color .18s,color .18s;
-  }
-  .back:hover{border-color:var(--accent);color:var(--accent-ink)}
-  .topbar .mark{
-    margin-left:auto;font-family:var(--mono);font-size:10.5px;
-    letter-spacing:.2em;text-transform:uppercase;color:var(--muted-2);white-space:nowrap;
-  }
-  @media (max-width:430px){ .topbar .mark{display:none} }
+  .field{margin:0 0 16px;display:block}
+  .field:last-child{margin-bottom:0}
+  .row-2{display:grid;gap:14px;grid-template-columns:1fr 1fr;margin-bottom:16px}
+  @media (max-width:520px){.row-2{grid-template-columns:1fr}}
 
-  .wrap{width:100%;max-width:1140px;margin:0 auto;padding:clamp(20px,4vw,42px) clamp(14px,4vw,40px) 58px}
-  .eyebrow{
-    margin:0 0 12px;font-family:var(--mono);font-size:10.5px;
-    letter-spacing:.24em;text-transform:uppercase;color:var(--accent);
-  }
-  .hero{padding-bottom:26px;border-bottom:1px solid var(--line);margin-bottom:26px}
-  .hero h1{margin:0 0 10px;font-size:clamp(23px,3.4vw,33px);font-weight:650;letter-spacing:-.01em;line-height:1.28}
-  .hero p{margin:0;max-width:62ch;color:var(--muted);font-size:14px}
-
-  .studio{display:grid;gap:clamp(16px,2.2vw,26px);grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);align-items:start}
-  @media (max-width:920px){ .studio{grid-template-columns:minmax(0,1fr)} }
-
-  .panel{
-    border:1px solid var(--line);border-radius:var(--radius);
-    background:var(--panel);padding:18px;
-  }
-  .panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px}
-  .panel-head h2{margin:0;font-size:13px;font-weight:650;letter-spacing:.06em;text-transform:uppercase}
-  .panel-head .hint{margin:0;font-size:11.5px;color:var(--muted-2)}
-
-  .fields{display:grid;gap:14px}
-  .field{display:flex;flex-direction:column;gap:6px;min-width:0}
-  .field > label, .label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-  input[type=text],input[type=url]{
-    width:100%;min-height:44px;padding:10px 12px;border-radius:12px;
-    border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);
-    font:inherit;font-size:14px;
-  }
-  input::placeholder{color:var(--muted-2)}
-  input:focus{border-color:var(--accent)}
-  .hint-line{margin:0;font-size:11.5px;line-height:1.6;color:var(--muted-2)}
-
-  .row-2{display:grid;gap:14px;grid-template-columns:1fr 1fr}
-  @media (max-width:560px){ .row-2{grid-template-columns:1fr} }
-
-  .seg{display:flex;gap:4px;padding:4px;border:1px solid var(--line-2);border-radius:12px;background:var(--bg-2)}
-  .seg button{
-    flex:1 1 0;min-height:38px;border:0;border-radius:9px;background:transparent;
-    color:var(--muted);font-size:12.5px;letter-spacing:.02em;cursor:pointer;transition:background .15s,color .15s;
-  }
-  .seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-ink);box-shadow:inset 0 0 0 1px rgba(201,160,106,.42)}
-  .seg button:hover{color:var(--accent-ink)}
-
-  .items{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+  /* ---------- アイテム ---------- */
+  .items{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:10px}
   .item{
-    display:grid;gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) auto;
-    align-items:end;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--bg-2);
+    display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) auto;
+    align-items:end;padding:12px;border:1px solid var(--line);border-radius:var(--r2);background:var(--surface-2);
   }
-  @media (max-width:640px){ .item{grid-template-columns:minmax(0,1fr) auto} .item .f-url{grid-column:1/-1;grid-row:2} }
-  .item .f-name input,.item .f-url input{min-height:40px;font-size:13.5px}
-  .item .f-name label,.item .f-url label{font-size:10px}
+  @media (max-width:640px){
+    .item{grid-template-columns:minmax(0,1fr) auto}
+    .item .f-url{grid-column:1/-1;grid-row:2}
+  }
+  .item .field{margin:0;display:flex;flex-direction:column;gap:6px;min-width:0}
+  .item label{font-size:11px;letter-spacing:.04em;color:var(--muted)}
+  .item input{
+    width:100%;min-height:38px;padding:7px 10px;
+    border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--ink);
+    font:inherit;font-size:13.5px;
+  }
+  .item input:focus{outline:none;border-color:var(--accent);box-shadow:var(--focus)}
+  .item-cap{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-right:4px;font-variant-numeric:tabular-nums}
   .del{
-    display:inline-flex;align-items:center;justify-content:center;
-    width:38px;height:38px;border-radius:10px;border:1px solid var(--line-2);
-    background:transparent;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;
+    width:36px;height:36px;margin-bottom:1px;border:1px solid var(--line-2);border-radius:8px;
+    background:var(--surface);color:var(--muted);font-size:15px;line-height:1;cursor:pointer;
   }
   .del:hover{border-color:var(--danger);color:var(--danger)}
-  .item-cap{
-    font-family:var(--mono);font-size:10px;color:var(--muted-2);
-    letter-spacing:.14em;margin-right:2px;
+
+  /* ---------- プレビュー ---------- */
+  .pv{
+    margin-top:20px;padding:16px;
+    border:1px solid var(--line);border-radius:var(--r3);background:var(--surface);
+    position:sticky;top:20px;
   }
-
-  .btn{
-    display:inline-flex;align-items:center;justify-content:center;gap:8px;
-    min-height:46px;padding:0 20px;border-radius:999px;
-    border:1px solid var(--line-2);background:transparent;color:var(--text);
-    font-size:13.5px;cursor:pointer;text-decoration:none;
-    transition:border-color .16s,color .16s,background .16s;
+  @media (max-width:900px){.pv{position:static;margin-top:0}}
+  .pv-canvas{padding:10px;border:1px solid var(--line);border-radius:var(--r2);background:var(--surface-2);line-height:0}
+  #canvas{display:block;width:100%;height:auto;border-radius:6px;background:#0F1216}
+  .stage-note{
+    display:flex;justify-content:space-between;gap:10px;align-items:baseline;
+    margin:10px 2px 0;font-size:11.5px;color:var(--muted);
   }
-  .btn:hover{border-color:var(--accent);color:var(--accent-ink)}
-  .btn.primary{background:var(--accent);border-color:var(--accent);color:#1b1206;font-weight:650}
-  .btn.primary:hover{filter:brightness(1.06);color:#1b1206}
-  .btn.wide{width:100%}
-  .btn:disabled{opacity:.45;cursor:not-allowed}
-  a.btn{text-decoration:none}
+  .stage-note b{font-family:var(--mono);font-weight:500;letter-spacing:.08em;color:var(--ink-2)}
+  .pv .ui-actions{margin-top:16px}
 
-  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-  .actions .btn{flex:1 1 auto}
-
-  .stage{position:sticky;top:74px}
-  @media (max-width:920px){ .stage{position:static} }
-  .canvas-shell{
-    padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--bg-2);
-  }
-  canvas{display:block;width:100%;height:auto;border-radius:8px;background:#0f1216}
-  .stage-note{margin:10px 2px 0;font-size:11.5px;color:var(--muted-2);display:flex;justify-content:space-between;gap:10px}
-  .stage-note b{font-family:var(--mono);font-weight:500;letter-spacing:.1em}
-
-  .ad{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:12px;margin:26px 0 0}
-  .ad-label{margin:0 0 6px;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted-2)}
-  .adsbygoogle{display:block;width:100%;min-height:100px}
-
-  .about{margin:28px 0 0;max-width:68ch;color:var(--muted);font-size:13px}
-  .about h2{margin:0 0 8px;font-size:13px;letter-spacing:.06em;color:var(--text);text-transform:uppercase}
-  .about p{margin:0 0 8px}
-
-  .site-footer{
-    display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;
-    margin-top:28px;padding-top:18px;border-top:1px solid var(--line);
-    font-size:11.5px;color:var(--muted-2);
-  }
-  .site-footer a{text-decoration:none}
-  .site-footer a:hover{color:var(--accent-ink);text-decoration:underline}
-
-  .toast{
-    position:fixed;z-index:60;left:50%;bottom:24px;
-    padding:11px 18px;border-radius:999px;
-    background:#20252c;border:1px solid var(--line-2);color:#fff;
-    font-size:12px;white-space:nowrap;max-width:calc(100vw - 32px);
-    overflow:hidden;text-overflow:ellipsis;
-    opacity:0;pointer-events:none;transform:translate(-50%,14px);
-    transition:opacity .22s,transform .22s;
-  }
   .toast.on{opacity:1;transform:translate(-50%,0)}
-  .visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 </style>
 </head>
 <body>
 
-<header class="topbar">
-  <a class="back" href="https://search3958.github.io/tools/">← ツール一覧</a>
-  <span class="mark">Sentaro Tools</span>
+<header class="ui-top">
+  <div class="ui-top__in">
+    <a class="ui-brand" href="https://search3958.github.io/">search3958</a>
+    <nav class="ui-topnav" aria-label="サイト内">
+      <a href="https://search3958.github.io/tools/">ツール一覧</a>
+    </nav>
+  </div>
 </header>
 
-<main class="wrap">
-  <section class="hero">
-    <p class="eyebrow">Everyday Carry · Layout</p>
-    <h1>毎日持ち歩くモノ（EDC）配置メーカー</h1>
-    <p>持ち歩くモノの名前と画像を並べるだけで、俯瞰風の1枚のカードになります。グリッドか整列、背景は単色か紙風。1080×1350のPNGで保存して、Xやプロフィールの自己紹介に。</p>
-  </section>
+<main class="ui-main">
+  <p class="ui-kicker">TOOL / 08</p>
+  <h1 class="ui-h1">毎日持ち歩くモノ（EDC）配置メーカー</h1>
+  <p class="ui-lede">
+    持ち歩くモノの名前と画像を並べるだけで、俯瞰風の1枚のカードになります。
+    グリッドか整列、背景は単色か紙風。1080×1350 の PNG で保存して、X やプロフィールの自己紹介に。
+  </p>
 
-  <div class="studio">
-    <!-- 入力 -->
-    <form class="panel" id="form" novalidate>
-      <div class="panel-head">
+  <div class="layout">
+    <form class="ui-card" id="form" novalidate>
+      <div class="ui-card__head">
         <h2>カードの設定</h2>
-        <p class="hint">入力はこの端末に保存されます</p>
+        <p class="ui-hint">入力はこの端末に保存されます</p>
       </div>
 
-      <div class="fields">
-        <div class="field">
-          <label for="cardTitle">タイトル</label>
-          <input type="text" id="cardTitle" value="MY EVERYDAY CARRY" maxlength="40" autocomplete="off" spellcheck="false">
-        </div>
-        <div class="field">
-          <label for="cardSub">サブテキスト（任意）</label>
-          <input type="text" id="cardSub" value="" maxlength="60" autocomplete="off" placeholder="例：2026 winter / daily bag">
-        </div>
+      <div class="field">
+        <label class="ui-flabel" for="cardTitle">タイトル</label>
+        <input class="ui-input" type="text" id="cardTitle" value="MY EVERYDAY CARRY" maxlength="40" autocomplete="off" spellcheck="false">
+      </div>
 
-        <div class="row-2">
-          <div class="field">
-            <span class="label" id="layoutLabel">レイアウト</span>
-            <div class="seg" role="group" aria-labelledby="layoutLabel">
-              <button type="button" data-layout="grid" aria-pressed="true">グリッド</button>
-              <button type="button" data-layout="row" aria-pressed="false">整列</button>
-            </div>
-          </div>
-          <div class="field">
-            <span class="label" id="bgLabel">背景</span>
-            <div class="seg" role="group" aria-labelledby="bgLabel">
-              <button type="button" data-bg="solid" aria-pressed="true">単色</button>
-              <button type="button" data-bg="paper" aria-pressed="false">紙風</button>
-            </div>
+      <div class="field">
+        <label class="ui-flabel" for="cardSub">サブテキスト（任意）</label>
+        <input class="ui-input" type="text" id="cardSub" value="" maxlength="60" autocomplete="off" placeholder="例：2026 winter / daily bag">
+      </div>
+
+      <div class="row-2">
+        <div>
+          <span class="ui-flabel" id="layoutLabel">レイアウト</span>
+          <div class="ui-seg" role="group" aria-labelledby="layoutLabel">
+            <button type="button" data-layout="grid" aria-pressed="true">グリッド</button>
+            <button type="button" data-layout="row" aria-pressed="false">整列</button>
           </div>
         </div>
-
-        <div class="field">
-          <span class="label">アイテム（最大8点）</span>
-          <ul class="items" id="itemList"></ul>
-          <p class="hint-line">画像URLは省略できます（その場合は頭文字のプレースホルダー）。外部サイトの画像は、読み込みを許可しているサイト（GitHub Pages など）でないと書き出しに反映されません。</p>
-          <button type="button" class="btn wide" id="addItem">＋ アイテムを追加</button>
+        <div>
+          <span class="ui-flabel" id="bgLabel">背景</span>
+          <div class="ui-seg" role="group" aria-labelledby="bgLabel">
+            <button type="button" data-bg="solid" aria-pressed="true">単色</button>
+            <button type="button" data-bg="paper" aria-pressed="false">紙風</button>
+          </div>
         </div>
       </div>
 
-      <div class="actions">
-        <button type="button" class="btn primary" id="savePng">PNGで保存</button>
-        <a class="btn" id="shareX" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fsearch3958.github.io%2Ftools%2Fedc%2F" target="_blank" rel="noopener noreferrer">Xにシェア</a>
-      </div>
-      <div class="actions" id="shareImageRow" hidden>
-        <button type="button" class="btn wide" id="shareImage">画像をそのまま共有（スマホ）</button>
+      <div class="field">
+        <span class="ui-flabel">アイテム（最大8点）</span>
+        <ul class="items" id="itemList"></ul>
+        <p class="ui-help">画像URLは省略できます（その場合は頭文字のプレースホルダー）。外部サイトの画像は、読み込みを許可しているサイト（GitHub Pages など）でないと書き出しに反映されません。</p>
+        <div class="ui-actions">
+          <button type="button" class="ui-btn" id="addItem">アイテムを追加</button>
+        </div>
       </div>
     </form>
 
-    <!-- プレビュー -->
-    <section class="stage" aria-labelledby="previewHeading">
-      <h2 id="previewHeading" class="visually-hidden">プレビュー</h2>
-      <div class="canvas-shell">
+    <aside class="pv" aria-labelledby="previewHeading">
+      <h2 class="ui-vh" id="previewHeading">プレビュー</h2>
+      <div class="pv-canvas">
         <canvas id="canvas" width="1080" height="1350" role="img" aria-label="EDCカードのプレビュー"></canvas>
       </div>
       <p class="stage-note"><span>1080 × 1350 px</span><b id="itemCount">4 ITEMS</b></p>
-    </section>
+      <div class="ui-actions">
+        <button type="button" class="ui-btn ui-btn--primary" id="savePng">
+          <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          PNGで保存
+        </button>
+        <a class="ui-btn" id="shareX" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fsearch3958.github.io%2Ftools%2Fedc%2F" target="_blank" rel="noopener noreferrer">
+          <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4"/><polyline points="7 9 12 4 17 9"/><path d="M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg>
+          Xにシェア
+        </a>
+      </div>
+      <div class="ui-actions" id="shareImageRow" hidden>
+        <button type="button" class="ui-btn" id="shareImage">画像をそのまま共有（スマホ）</button>
+      </div>
+    </aside>
   </div>
 
-  <div class="ad">
-    <p class="ad-label">広告</p>
+  <div class="ui-ad">
+    <p class="ui-ad__label">広告</p>
     <ins class="adsbygoogle"
          style="display:block"
          data-ad-client="ca-pub-6151036058675874"
@@ -300,14 +194,21 @@
     <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
   </div>
 
-  <section class="about">
-    <h2>このツールについて</h2>
-    <p>毎日持ち歩くモノ（EDC）を並べて1枚の画像にする無料ツールです。財布・スマホ・キーケース・カメラなど、よく持ち歩くアイテムの名前と画像URLを入れるだけで、俯瞰風の配置カードをその場で作れます。</p>
-    <p>仕上がりは1080×1350pxのPNG。Xのポスト、ブログの自己紹介、ノートの表紙などにそのまま使えます。入力内容はブラウザのlocalStorageに保存されるので、次に開いたときも同じ配置から編集できます。画像のアップロードは行いません。</p>
+  <section class="ui-card" aria-labelledby="aboutHeading">
+    <div class="ui-card__head">
+      <h2 id="aboutHeading">このツールについて</h2>
+    </div>
+    <p class="ui-lede" style="font-size:14px">
+      毎日持ち歩くモノ（EDC）を並べて1枚の画像にする無料ツールです。財布・スマホ・キーケース・カメラなど、よく持ち歩くアイテムの名前と画像URLを入れるだけで、俯瞰風の配置カードをその場で作れます。
+    </p>
+    <p class="ui-note">
+      仕上がりは1080×1350pxのPNG。Xのポスト、ブログの自己紹介、ノートの表紙などにそのまま使えます。
+      入力内容はブラウザのlocalStorageに保存されるので、次に開いたときも同じ配置から編集できます。画像のアップロードは行いません。
+    </p>
   </section>
 
-  <div class="ad">
-    <p class="ad-label">広告</p>
+  <div class="ui-ad">
+    <p class="ui-ad__label">広告</p>
     <ins class="adsbygoogle"
          style="display:block"
          data-ad-format="autorelaxed"
@@ -315,17 +216,22 @@
          data-ad-slot="2183688121"></ins>
     <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
   </div>
-
-  <footer class="site-footer">
-    <a href="https://search3958.github.io/">Sentaro</a>
-    <a href="https://search3958.github.io/i/products/">プロダクト</a>
-    <a href="https://search3958.github.io/tools/toolboard/toolboard.html">ToolBoard</a>
-    <a href="https://search3958.github.io/policies/">利用規約と個人情報処理政策</a>
-    <a href="https://search3958.github.io/support/">サポート</a>
-  </footer>
 </main>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<footer class="ui-foot">
+  <div class="ui-foot__in">
+    <p class="ui-foot__copy">© 2026 search3958</p>
+    <nav class="ui-foot__links" aria-label="フッター">
+      <a href="https://search3958.github.io/">Sentaro</a>
+      <a href="https://search3958.github.io/tools/">ツール一覧</a>
+      <a href="https://search3958.github.io/i/products/">プロダクト</a>
+      <a href="https://search3958.github.io/policies/">利用規約と個人情報処理政策</a>
+      <a href="https://search3958.github.io/support/">サポート</a>
+    </nav>
+  </div>
+</footer>
+
+<div class="ui-toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function () {

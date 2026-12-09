@@ -3,10 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
 <title>課題・提出物 締切ボード｜締切が近い順に並べて残り時間を表示</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://search3958.github.io/tools/shukudai/">
+<meta name="theme-color" content="#EEF2F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
 
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6151036058675874"
      crossorigin="anonymous"></script>
@@ -42,261 +44,145 @@
 }
 </script>
 
+<link rel="stylesheet" href="/tools/_ui.css">
 <style>
-  :root{
-    --bg:#0A0B0D;
-    --bg-2:#0F1116;
-    --panel:#111318;
-    --line:rgba(255,255,255,.08);
-    --line-2:rgba(255,255,255,.16);
-    --text:#F2F3F5;
-    --muted:#A1A7AF;
-    --faint:#7C838D;
-    --sand:#DFC08A;
-    --sand-ink:#F3E3C6;
-    --sand-soft:rgba(223,192,138,.12);
-    --sage:#A9C7B6;
-    --rose:#E4A9AE;
-    --radius:20px;
-    --font:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic Medium","Yu Gothic",Meiryo,system-ui,sans-serif;
-    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;
-  }
-  *,*::before,*::after{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%;background:var(--bg)}
-  body{
-    margin:0;min-width:320px;color:var(--text);font-family:var(--font);line-height:1.7;
-    font-feature-settings:"palt" 1;-webkit-font-smoothing:antialiased;
-    background:
-      radial-gradient(900px 460px at 84% -12%,rgba(223,192,138,.08),transparent 70%),
-      radial-gradient(700px 420px at 0% 104%,rgba(169,199,182,.05),transparent 70%),
-      var(--bg);
-  }
-  a{color:inherit}
-  button{font:inherit;color:inherit}
-  :focus-visible{outline:2px solid var(--sand);outline-offset:2px;border-radius:8px}
-
-  .topbar{
-    position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;
-    padding:12px clamp(14px,4vw,36px);background:rgba(10,11,13,.82);
-    -webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);
-    border-bottom:1px solid var(--line);
-  }
-  .back{
-    display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 13px;border-radius:999px;
-    border:1px solid var(--line-2);text-decoration:none;font-size:12.5px;
-    transition:border-color .18s,color .18s;
-  }
-  .back:hover{border-color:var(--sand);color:var(--sand-ink)}
-  .topbar .mark{
-    margin-left:auto;font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;
-    text-transform:uppercase;color:var(--faint);white-space:nowrap;
-  }
-  @media (max-width:430px){.topbar .mark{display:none}}
-
-  .wrap{width:100%;max-width:820px;margin:0 auto;padding:clamp(18px,4vw,36px) clamp(14px,4vw,28px) 56px}
-  .eyebrow{margin:0 0 10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--sand)}
-  .hero{padding-bottom:20px;border-bottom:1px solid var(--line);margin-bottom:20px}
-  .hero h1{margin:0 0 8px;font-size:clamp(22px,6vw,30px);font-weight:600;letter-spacing:-.01em;line-height:1.32}
-  .hero p{margin:0;color:var(--muted);font-size:13.5px}
-
-  .panel{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:16px}
-  .panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
-  .panel-head h2{margin:0;font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-  .panel-head .hint{margin:0;font-size:11px;color:var(--faint)}
-
-  .field{display:flex;flex-direction:column;gap:6px;min-width:0;margin-bottom:12px}
-  .field label{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
-  input[type=text],input[type=datetime-local]{
-    width:100%;min-height:48px;padding:10px 12px;border-radius:12px;
-    border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);
-    font-family:var(--font);font-size:16px;
-  }
-  input[type=text]::placeholder{color:#565c65;font-size:14px}
-  input[type=datetime-local]{font-family:var(--mono);font-size:15px;color-scheme:dark}
-  input:focus{border-color:var(--sand);outline:none;box-shadow:0 0 0 3px rgba(223,192,138,.12)}
-  .row-2{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+  .field{margin:0 0 14px}
+  .row-2{display:grid;gap:14px;grid-template-columns:1fr 1fr}
   @media (max-width:520px){.row-2{grid-template-columns:1fr}}
+  .ui-btn--block{width:100%;margin-top:4px}
 
-  .seg{display:flex;gap:4px;padding:4px;border:1px solid var(--line-2);border-radius:12px;background:var(--bg-2)}
-  .seg button{
-    flex:1 1 0;min-height:42px;border:0;border-radius:9px;background:transparent;color:var(--muted);
-    font-size:13px;cursor:pointer;transition:background .15s,color .15s;
-  }
-  .seg button[aria-pressed="true"]{background:var(--sand-soft);color:var(--sand-ink);box-shadow:inset 0 0 0 1px rgba(223,192,138,.38)}
-  .seg button:hover{color:var(--sand-ink)}
-
-  .btn{
-    display:inline-flex;align-items:center;justify-content:center;gap:8px;
-    min-height:48px;padding:0 18px;border-radius:999px;border:1px solid var(--line-2);
-    background:transparent;color:var(--text);font-size:13.5px;cursor:pointer;
-    transition:border-color .16s,color .16s,background .16s;
-  }
-  .btn:hover{border-color:var(--sand);color:var(--sand-ink)}
-  .btn.primary{background:var(--sand);border-color:var(--sand);color:#1A1205;font-weight:600}
-  .btn.primary:hover{filter:brightness(1.05);color:#1A1205}
-  .btn.wide{width:100%}
-  .btn.big{min-height:56px;font-size:15px;border-radius:16px}
-  .btn:disabled{opacity:.45;cursor:not-allowed}
-  a.btn{text-decoration:none}
-
-  /* ---------- 統計 ---------- */
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0 14px}
-  .stat{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:12px 14px}
-  .stat .n{display:block;font-family:var(--mono);font-size:24px;font-weight:500;line-height:1.2;letter-spacing:-.02em}
-  .stat .l{display:block;margin-top:2px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
-  .stat.over .n{color:var(--rose)}
-  .stat.done .n{color:var(--sage)}
+  /* ---------- 件数 ---------- */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+  .stat{border:1px solid var(--line);border-radius:var(--r2);background:var(--surface);padding:12px 14px}
+  .stat .n{display:block;font-family:var(--mono);font-size:23px;font-weight:500;line-height:1.2;letter-spacing:-.02em}
+  .stat .l{display:block;margin-top:2px;font-size:11px;letter-spacing:.06em;color:var(--muted)}
+  .stat.over .n{color:var(--danger)}
+  .stat.done .n{color:var(--accent-ink)}
 
   /* ---------- 一覧 ---------- */
-  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:20px 0 8px}
-  .sec-head h2{margin:0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);font-weight:600}
-  .sec-head span{font-size:11px;color:var(--faint)}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:22px 0 10px}
+  .sec-head h2{margin:0;font-size:13px;font-weight:600;letter-spacing:.04em}
+  .sec-head span{font-size:11.5px;color:var(--muted)}
   .list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 
   .task{
-    position:relative;display:grid;grid-template-columns:48px minmax(0,1fr) 34px;gap:12px;align-items:start;
-    padding:14px 12px 14px 14px;border:1px solid var(--line);border-radius:16px;
-    background:linear-gradient(180deg,#121419,#0D0F13);overflow:hidden;
+    position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) 32px;gap:12px;align-items:start;
+    padding:14px 12px 14px 16px;border:1px solid var(--line);border-radius:var(--r2);
+    background:var(--surface);overflow:hidden;
   }
   .task::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--line-2)}
-  .task[data-level="hard"]::before{background:rgba(228,169,174,.5)}
-  .task.soon::before{background:rgba(223,192,138,.65)}
-  .task.today::before{background:var(--sand)}
-  .task.over::before{background:var(--rose)}
-  .task.urgent::before{background:var(--rose)}
+  .task[data-level="hard"]::before{background:color-mix(in srgb,var(--danger) 45%,var(--line))}
+  .task.soon::before{background:color-mix(in srgb,#C79A3A 60%,var(--line))}
+  .task.today::before{background:#C79A3A}
+  .task.over::before,.task.urgent::before{background:var(--danger)}
 
   .check{
-    width:48px;height:48px;border-radius:14px;border:1.5px solid var(--line-2);background:transparent;
+    width:44px;height:44px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);
     display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;
-    transition:border-color .15s,background .15s;
   }
-  .check:hover{border-color:var(--sage)}
-  .check span{
-    width:20px;height:20px;border-radius:6px;border:1.5px solid rgba(255,255,255,.28);
-    transition:background .15s,border-color .15s;
-  }
-  .check[aria-pressed="true"]{border-color:rgba(169,199,182,.5);background:rgba(169,199,182,.1)}
+  .check:hover{border-color:var(--accent)}
+  .check span{width:18px;height:18px;border-radius:5px;border:1px solid var(--line-2)}
+  .check[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
   .check[aria-pressed="true"] span{
-    background:var(--sage);border-color:var(--sage);
-    position:relative;
+    position:relative;background:var(--accent);border-color:var(--accent);
   }
   .check[aria-pressed="true"] span::after{
-    content:"";position:absolute;left:5px;top:2px;width:7px;height:11px;
-    border-right:2px solid #0A0B0D;border-bottom:2px solid #0A0B0D;transform:rotate(40deg);
+    content:"";position:absolute;left:5px;top:2px;width:6px;height:10px;
+    border-right:2px solid var(--btn-ink);border-bottom:2px solid var(--btn-ink);transform:rotate(40deg);
   }
 
   .task-body{min-width:0}
-  .task-title{margin:2px 0 4px;font-size:15.5px;font-weight:600;line-height:1.5;word-break:break-word}
-  .task-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:11.5px;color:var(--faint)}
-  .rel{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.01em;color:var(--muted)}
-  .rel.soon{color:var(--sand-ink)}
-  .rel.today{color:#F0CF97}
-  .rel.over{color:var(--rose)}
-  .rel.urgent{color:var(--rose)}
-  .due{font-family:var(--mono)}
-  .pill{
-    display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;
-    border:1px solid var(--line-2);font-size:10px;letter-spacing:.06em;color:var(--faint);
+  .task-title{margin:2px 0 5px;font-size:15px;font-weight:600;line-height:1.55;word-break:break-word}
+  .task-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:11.5px;color:var(--muted)}
+  .rel{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--ink-2)}
+  .rel.soon{color:var(--warn-text)}
+  .rel.today{color:var(--warn-text)}
+  .rel.over,.rel.urgent{color:var(--danger)}
+  .due{font-family:var(--mono);color:var(--muted)}
+  .task .pill{
+    display:inline-flex;align-items:center;padding:1px 8px;border-radius:5px;
+    border:1px solid var(--line);background:var(--surface-2);color:var(--muted);
+    font-size:10.5px;letter-spacing:.02em;
   }
-  .pill.hard{border-color:rgba(228,169,174,.4);color:#E9B6BA}
+  .task .pill.hard{border-color:color-mix(in srgb,var(--danger) 34%,var(--line));color:var(--danger)}
 
   .del{
-    width:34px;height:34px;margin-top:4px;border-radius:10px;border:1px solid transparent;
-    background:transparent;color:var(--faint);font-size:17px;line-height:1;cursor:pointer;
+    width:32px;height:32px;margin-top:4px;border:1px solid transparent;border-radius:8px;
+    background:transparent;color:var(--muted);font-size:16px;line-height:1;cursor:pointer;
   }
-  .del:hover{border-color:var(--line-2);color:var(--rose)}
+  .del:hover{border-color:var(--line-2);color:var(--danger)}
 
-  .task.done{opacity:.62}
-  .task.done .task-title{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.3)}
-  .task.done::before{background:rgba(169,199,182,.35)}
+  .task.done{opacity:.6}
+  .task.done .task-title{text-decoration:line-through}
+  .task.done::before{background:var(--accent-soft)}
   .task.done .del{display:none}
   .restore{
-    border:1px solid var(--line-2);background:transparent;color:var(--faint);border-radius:999px;
-    min-height:32px;padding:0 10px;font-size:11px;cursor:pointer;
+    border:1px solid var(--line-2);background:var(--surface);color:var(--muted);border-radius:8px;
+    min-height:30px;padding:0 9px;font-size:11px;cursor:pointer;
   }
-  .restore:hover{color:var(--sage);border-color:rgba(169,199,182,.45)}
+  .restore:hover{color:var(--accent-ink);border-color:var(--accent)}
 
   .empty{
-    padding:28px 16px;border:1px dashed var(--line-2);border-radius:16px;
-    color:var(--faint);font-size:13px;text-align:center;
+    margin:0;padding:24px 16px;border:1px dashed var(--line-2);border-radius:var(--r2);
+    color:var(--muted);font-size:12.5px;text-align:center;
   }
 
-  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-  .actions .btn{flex:1 1 160px}
+  /* ---------- プレビュー ---------- */
+  .preview-box{margin-top:24px;padding:16px;border:1px solid var(--line);border-radius:var(--r3);background:var(--surface)}
+  .preview-box .ph{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 10px}
+  .preview-box h2{margin:0;font-size:13px;font-weight:600;letter-spacing:.04em}
+  .preview-box .ph span{font-size:11px;color:var(--muted);font-family:var(--mono)}
+  .preview-scroll{max-height:440px;overflow:auto;border:1px solid var(--line);border-radius:var(--r2);background:var(--surface-2)}
+  #canvas{display:block;width:100%;height:auto;background:#0C0E11}
 
-  .preview-box{margin-top:22px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:12px}
-  .preview-box .ph{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:2px 2px 10px}
-  .preview-box h2{margin:0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:600}
-  .preview-box .ph span{font-size:11px;color:var(--faint);font-family:var(--mono)}
-  .preview-scroll{max-height:440px;overflow:auto;border-radius:12px;border:1px solid var(--line);background:var(--bg-2)}
-  canvas{display:block;width:100%;height:auto;background:#0C0E11}
-
-  .ad{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:12px;margin:26px 0 0}
-  .ad-label{margin:0 0 6px;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
-  .adsbygoogle{display:block;width:100%;min-height:100px}
-
-  .about{margin:28px 0 0;max-width:70ch;color:var(--muted);font-size:13px}
-  .about h2{margin:0 0 8px;font-size:12px;letter-spacing:.12em;color:var(--text);text-transform:uppercase;font-weight:600}
-  .about p{margin:0 0 8px}
-
-  .site-footer{
-    display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin-top:28px;
-    padding:20px 0 0;border-top:1px solid var(--line);font-size:11.5px;color:var(--faint);
-  }
-  .site-footer a{text-decoration:none}
-  .site-footer a:hover{color:var(--sand-ink);text-decoration:underline}
-
-  .toast{
-    position:fixed;z-index:60;left:50%;bottom:24px;padding:11px 18px;border-radius:999px;
-    background:#20252C;border:1px solid var(--line-2);color:#fff;font-size:12px;white-space:nowrap;
-    max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;
-    opacity:0;pointer-events:none;transform:translate(-50%,14px);transition:opacity .22s,transform .22s;
-  }
   .toast.on{opacity:1;transform:translate(-50%,0)}
-  .visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 
-<header class="topbar">
-  <a class="back" href="https://search3958.github.io/tools/">← ツール一覧</a>
-  <span class="mark">Sentaro Tools</span>
+<header class="ui-top">
+  <div class="ui-top__in">
+    <a class="ui-brand" href="https://search3958.github.io/">search3958</a>
+    <nav class="ui-topnav" aria-label="サイト内">
+      <a href="https://search3958.github.io/tools/">ツール一覧</a>
+    </nav>
+  </div>
 </header>
 
-<main class="wrap">
-  <section class="hero">
-    <p class="eyebrow">Deadline Board</p>
-    <h1>課題・提出物 締切ボード</h1>
-    <p>課題名と締切を入れるだけ。締切が近い順に並び、残り時間を「あと2日」「今日23:59」で表示します。終わったものはチェックして完了へ。</p>
-  </section>
+<main class="ui-main">
+  <p class="ui-kicker">TOOL / 10</p>
+  <h1 class="ui-h1">課題・提出物 締切ボード</h1>
+  <p class="ui-lede">
+    課題名と締切を入れるだけ。締切が近い順に並び、残り時間を「あと2日」「今日23:59」で表示します。
+    終わったものはチェックして完了へ。
+  </p>
 
-  <form class="panel" id="form" novalidate>
-    <div class="panel-head">
+  <form class="ui-card" id="form" novalidate>
+    <div class="ui-card__head">
       <h2>課題を追加</h2>
-      <p class="hint">この端末に保存されます</p>
+      <p class="ui-hint">この端末に保存されます</p>
     </div>
 
     <div class="field">
-      <label for="f-title">課題名</label>
-      <input type="text" id="f-title" maxlength="80" autocomplete="off" placeholder="例：情報基礎 レポート第3回">
+      <label class="ui-flabel" for="f-title">課題名</label>
+      <input class="ui-input" type="text" id="f-title" maxlength="80" autocomplete="off" placeholder="例：情報基礎 レポート第3回">
     </div>
 
     <div class="row-2">
       <div class="field">
-        <label for="f-due">締切</label>
-        <input type="datetime-local" id="f-due">
+        <label class="ui-flabel" for="f-due">締切</label>
+        <input class="ui-input" type="datetime-local" id="f-due">
       </div>
       <div class="field">
-        <span class="label" id="levelLabel" style="font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)">難易度</span>
-        <div class="seg" role="group" aria-labelledby="levelLabel">
+        <span class="ui-flabel" id="levelLabel">難易度</span>
+        <div class="ui-seg" role="group" aria-labelledby="levelLabel">
           <button type="button" data-level="easy" aria-pressed="true">かんたん</button>
           <button type="button" data-level="hard" aria-pressed="false">むずかしい</button>
         </div>
       </div>
     </div>
 
-    <button type="submit" class="btn primary big wide" id="addBtn">＋ 追加する</button>
+    <button type="submit" class="ui-btn ui-btn--primary ui-btn--block" id="addBtn">追加する</button>
   </form>
 
   <div class="stats" aria-label="件数">
@@ -310,7 +196,7 @@
     <span id="sortNote">期限切れ → 今日 → あと2日</span>
   </div>
   <ul class="list" id="listPending" aria-live="polite"></ul>
-  <div class="empty" id="emptyPending">まだ課題がありません。上のフォームから追加してください。</div>
+  <p class="empty" id="emptyPending">まだ課題がありません。上のフォームから追加してください。</p>
 
   <div id="doneBlock" hidden>
     <div class="sec-head">
@@ -320,12 +206,18 @@
     <ul class="list" id="listDone"></ul>
   </div>
 
-  <div class="actions">
-    <button type="button" class="btn" id="savePng">一覧をPNGで保存</button>
-    <a class="btn" id="shareX" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fsearch3958.github.io%2Ftools%2Fshukudai%2F" target="_blank" rel="noopener noreferrer">Xにシェア</a>
+  <div class="ui-actions">
+    <button type="button" class="ui-btn ui-btn--primary" id="savePng">
+      <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      一覧をPNGで保存
+    </button>
+    <a class="ui-btn" id="shareX" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fsearch3958.github.io%2Ftools%2Fshukudai%2F" target="_blank" rel="noopener noreferrer">
+      <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4"/><polyline points="7 9 12 4 17 9"/><path d="M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg>
+      Xにシェア
+    </a>
   </div>
-  <div class="actions" id="shareImageRow" hidden>
-    <button type="button" class="btn wide" id="shareImage">画像をそのまま共有（スマホ）</button>
+  <div class="ui-actions" id="shareImageRow" hidden>
+    <button type="button" class="ui-btn" id="shareImage">画像をそのまま共有（スマホ）</button>
   </div>
 
   <div class="preview-box">
@@ -338,8 +230,8 @@
     </div>
   </div>
 
-  <div class="ad">
-    <p class="ad-label">広告</p>
+  <div class="ui-ad">
+    <p class="ui-ad__label">広告</p>
     <ins class="adsbygoogle"
          style="display:block"
          data-ad-client="ca-pub-6151036058675874"
@@ -349,14 +241,21 @@
     <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
   </div>
 
-  <section class="about">
-    <h2>このツールについて</h2>
-    <p>学校の課題や提出物の締切を、締切が近い順に並べて管理できる無料ツールです。課題名・締切の日時・難易度（かんたん／むずかしい）を登録すると、残り時間を「あと2日」「今日23:59」の形で表示し、期限が過ぎたものは赤で示します。提出が終わったらチェックを入れるだけで完了欄に移動します。</p>
-    <p>登録した内容はブラウザのlocalStorageに保存されるので、アプリを入れなくてもスマホで毎日開くだけで使えます。ボードは縦長の画像（PNG）として書き出せるので、提出物の一覧を友だちと共有したり、スクリーンショット代わりに残したりできます。</p>
+  <section class="ui-card" aria-labelledby="aboutHeading">
+    <div class="ui-card__head">
+      <h2 id="aboutHeading">このツールについて</h2>
+    </div>
+    <p class="ui-lede" style="font-size:14px">
+      学校の課題や提出物の締切を、締切が近い順に並べて管理できる無料ツールです。課題名・締切の日時・難易度（かんたん／むずかしい）を登録すると、残り時間を「あと2日」「今日23:59」の形で表示し、期限が過ぎたものは赤で示します。提出が終わったらチェックを入れるだけで完了欄に移動します。
+    </p>
+    <p class="ui-note">
+      登録した内容はブラウザのlocalStorageに保存されるので、アプリを入れなくてもスマホで毎日開くだけで使えます。
+      ボードは縦長の画像（PNG）として書き出せるので、提出物の一覧を友だちと共有したり、スクリーンショット代わりに残したりできます。
+    </p>
   </section>
 
-  <div class="ad">
-    <p class="ad-label">広告</p>
+  <div class="ui-ad">
+    <p class="ui-ad__label">広告</p>
     <ins class="adsbygoogle"
          style="display:block"
          data-ad-format="autorelaxed"
@@ -364,17 +263,22 @@
          data-ad-slot="2183688121"></ins>
     <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
   </div>
-
-  <footer class="site-footer">
-    <a href="https://search3958.github.io/">Sentaro</a>
-    <a href="https://search3958.github.io/tools/">ツール一覧</a>
-    <a href="https://search3958.github.io/i/products/">プロダクト</a>
-    <a href="https://search3958.github.io/policies/">利用規約と個人情報処理政策</a>
-    <a href="https://search3958.github.io/support/">サポート</a>
-  </footer>
 </main>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<footer class="ui-foot">
+  <div class="ui-foot__in">
+    <p class="ui-foot__copy">© 2026 search3958</p>
+    <nav class="ui-foot__links" aria-label="フッター">
+      <a href="https://search3958.github.io/">Sentaro</a>
+      <a href="https://search3958.github.io/tools/">ツール一覧</a>
+      <a href="https://search3958.github.io/i/products/">プロダクト</a>
+      <a href="https://search3958.github.io/policies/">利用規約と個人情報処理政策</a>
+      <a href="https://search3958.github.io/support/">サポート</a>
+    </nav>
+  </div>
+</footer>
+
+<div class="ui-toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function () {

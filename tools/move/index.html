@@ -3,10 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
 <title>参戦服・持ち物チェッカー｜ライブ・イベントの持ち物を忘れずに</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://search3958.github.io/tools/move/">
+<meta name="theme-color" content="#EEF2F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
 
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6151036058675874"
      crossorigin="anonymous"></script>
@@ -42,231 +44,139 @@
 }
 </script>
 
+<link rel="stylesheet" href="/tools/_ui.css">
 <style>
-  :root{
-    --bg:#0A0B0D;
-    --bg-2:#0F1116;
-    --panel:#111318;
-    --line:rgba(255,255,255,.08);
-    --line-2:rgba(255,255,255,.16);
-    --text:#F2F3F5;
-    --muted:#A1A7AF;
-    --faint:#7C838D;
-    --sand:#DFC08A;
-    --sand-ink:#F3E3C6;
-    --sand-soft:rgba(223,192,138,.12);
-    --sage:#A9C7B6;
-    --rose:#E4A9AE;
-    --radius:20px;
-    --font:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic Medium","Yu Gothic",Meiryo,system-ui,sans-serif;
-    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;
-  }
-  *,*::before,*::after{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%;background:var(--bg)}
-  body{
-    margin:0;min-width:320px;color:var(--text);font-family:var(--font);line-height:1.7;
-    font-feature-settings:"palt" 1;-webkit-font-smoothing:antialiased;
-    background:
-      radial-gradient(900px 460px at 84% -12%,rgba(223,192,138,.08),transparent 70%),
-      radial-gradient(700px 420px at 0% 104%,rgba(228,169,174,.05),transparent 70%),
-      var(--bg);
-  }
-  a{color:inherit}
-  button{font:inherit;color:inherit}
-  :focus-visible{outline:2px solid var(--sand);outline-offset:2px;border-radius:8px}
+  /* ---------- 2カラム ---------- */
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:20px;align-items:start;margin-top:20px}
+  .layout > .ui-card{margin-top:0}
+  .col{display:grid;gap:16px;min-width:0}
+  @media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
 
-  .topbar{
-    position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;
-    padding:12px clamp(14px,4vw,36px);background:rgba(10,11,13,.82);
-    -webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);
-    border-bottom:1px solid var(--line);
-  }
-  .back{
-    display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 13px;border-radius:999px;
-    border:1px solid var(--line-2);text-decoration:none;font-size:12.5px;
-    transition:border-color .18s,color .18s;
-  }
-  .back:hover{border-color:var(--sand);color:var(--sand-ink)}
-  .topbar .mark{
-    margin-left:auto;font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;
-    text-transform:uppercase;color:var(--faint);white-space:nowrap;
-  }
-  @media (max-width:430px){.topbar .mark{display:none}}
-
-  .wrap{width:100%;max-width:1120px;margin:0 auto;padding:clamp(18px,4vw,36px) clamp(14px,4vw,32px) 56px}
-  .eyebrow{margin:0 0 10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--sand)}
-  .hero{padding-bottom:20px;border-bottom:1px solid var(--line);margin-bottom:22px}
-  .hero h1{margin:0 0 8px;font-size:clamp(22px,4.6vw,31px);font-weight:600;letter-spacing:-.01em;line-height:1.32}
-  .hero p{margin:0;max-width:64ch;color:var(--muted);font-size:13.5px}
-
-  .studio{display:grid;gap:clamp(16px,2.4vw,26px);grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}
-  @media (max-width:940px){.studio{grid-template-columns:minmax(0,1fr)}}
-
-  .panel{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:16px}
-  .panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px}
-  .panel-head h2{margin:0;font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-  .panel-head .hint{margin:0;font-size:11px;color:var(--faint)}
-
-  .field{display:flex;flex-direction:column;gap:6px;min-width:0;margin-bottom:12px}
-  .field label,.field .label{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
-  input[type=text],input[type=date]{
-    width:100%;min-height:48px;padding:10px 12px;border-radius:12px;
-    border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);
-    font-family:var(--font);font-size:16px;
-  }
-  input[type=text]::placeholder{color:#565c65;font-size:14px}
-  input[type=date]{font-family:var(--mono);font-size:15px;color-scheme:dark}
-  input:focus{border-color:var(--sand);outline:none;box-shadow:0 0 0 3px rgba(223,192,138,.12)}
-  .row-2{display:grid;gap:12px;grid-template-columns:1.4fr 1fr}
+  .field{margin:0 0 14px}
+  .field:last-child{margin-bottom:0}
+  .row-2{display:grid;gap:12px;grid-template-columns:1.35fr 1fr}
   @media (max-width:520px){.row-2{grid-template-columns:1fr}}
-
-  .btn{
-    display:inline-flex;align-items:center;justify-content:center;gap:8px;
-    min-height:48px;padding:0 18px;border-radius:999px;border:1px solid var(--line-2);
-    background:transparent;color:var(--text);font-size:13.5px;cursor:pointer;
-    transition:border-color .16s,color .16s,background .16s;
-  }
-  .btn:hover{border-color:var(--sand);color:var(--sand-ink)}
-  .btn.primary{background:var(--sand);border-color:var(--sand);color:#1A1205;font-weight:600}
-  .btn.primary:hover{filter:brightness(1.05);color:#1A1205}
-  .btn.wide{width:100%}
-  .btn:disabled{opacity:.45;cursor:not-allowed}
-  .btn.ghost{min-height:40px;font-size:12px;color:var(--faint)}
-  a.btn{text-decoration:none}
 
   /* ---------- 進捗 ---------- */
   .progress-card{
     display:flex;align-items:center;gap:14px;margin:0 0 14px;padding:14px 16px;
-    border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#121419,#0D0F13);
+    border:1px solid var(--line);border-radius:var(--r2);background:var(--surface-2);
   }
-  .progress-card.ready{border-color:rgba(169,199,182,.42);background:linear-gradient(180deg,rgba(169,199,182,.09),rgba(169,199,182,.03))}
+  .progress-card.ready{border-color:var(--accent);background:var(--accent-soft)}
   .ring{position:relative;width:52px;height:52px;flex:0 0 auto}
   .ring svg{display:block;width:52px;height:52px;transform:rotate(-90deg)}
   .ring .val{
     position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-    font-family:var(--mono);font-size:12px;color:var(--text);
+    font-family:var(--mono);font-size:12px;color:var(--ink);
   }
   .progress-text{min-width:0;flex:1}
-  .progress-text strong{display:block;font-size:15px;font-weight:600}
-  .progress-text span{display:block;font-size:11.5px;color:var(--faint)}
-  .ready .progress-text strong{color:var(--sage)}
+  .progress-text strong{display:block;font-size:14.5px;font-weight:600}
+  .progress-text span{display:block;font-size:11.5px;color:var(--muted)}
+  .ready .progress-text strong{color:var(--accent-ink)}
 
   /* ---------- チェックリスト ---------- */
   .items{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
   .item{
-    display:grid;grid-template-columns:minmax(0,1fr) 36px;align-items:center;
-    border:1px solid var(--line);border-radius:14px;background:var(--bg-2);overflow:hidden;
+    display:grid;grid-template-columns:minmax(0,1fr) 34px;align-items:center;
+    border:1px solid var(--line);border-radius:var(--r2);background:var(--surface);overflow:hidden;
   }
-  .item.on{border-color:rgba(169,199,182,.32);background:rgba(169,199,182,.05)}
+  .item.on{border-color:var(--accent);background:var(--accent-soft)}
   .item-btn{
-    display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 4px 8px 14px;
+    display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 4px 8px 14px;
     border:0;background:transparent;text-align:left;cursor:pointer;width:100%;
   }
   .box{
-    width:24px;height:24px;flex:0 0 auto;border-radius:8px;border:1.5px solid rgba(255,255,255,.26);
-    position:relative;transition:background .15s,border-color .15s;
+    width:22px;height:22px;flex:0 0 auto;border-radius:6px;border:1px solid var(--line-2);
+    background:var(--surface);position:relative;
   }
-  .item.on .box{background:var(--sage);border-color:var(--sage)}
+  .item.on .box{background:var(--accent);border-color:var(--accent)}
   .item.on .box::after{
-    content:"";position:absolute;left:7px;top:3px;width:7px;height:12px;
-    border-right:2px solid #0A0B0D;border-bottom:2px solid #0A0B0D;transform:rotate(40deg);
+    content:"";position:absolute;left:7px;top:3px;width:6px;height:11px;
+    border-right:2px solid var(--btn-ink);border-bottom:2px solid var(--btn-ink);transform:rotate(40deg);
   }
-  .item-name{font-size:15px;font-weight:500;word-break:break-word}
-  .item.on .item-name{color:var(--muted)}
+  .item-name{font-size:14.5px;font-weight:500;word-break:break-word}
+  .item.on .item-name{color:var(--ink-2)}
   .item-del{
-    width:36px;height:36px;margin-right:4px;border:1px solid transparent;border-radius:10px;
-    background:transparent;color:var(--faint);font-size:16px;line-height:1;cursor:pointer;
+    width:34px;height:34px;margin-right:2px;border:1px solid transparent;border-radius:8px;
+    background:transparent;color:var(--muted);font-size:15px;line-height:1;cursor:pointer;
   }
-  .item-del:hover{border-color:var(--line-2);color:var(--rose)}
+  .item-del:hover{border-color:var(--line-2);color:var(--danger)}
 
-  .add-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:4px}
-  .add-row input{min-height:46px;font-size:15px}
-  .add-row .btn{min-height:46px;padding:0 16px;border-radius:12px;white-space:nowrap}
+  .add-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  .add-row .ui-btn{height:44px;padding:0 14px}
 
-  .stage{position:sticky;top:74px}
-  @media (max-width:940px){.stage{position:static}}
-  .canvas-shell{padding:10px;border:1px solid var(--line);border-radius:16px;background:var(--bg-2)}
-  canvas{display:block;width:100%;height:auto;border-radius:10px;background:#0C0E11}
-  .stage-note{margin:10px 2px 0;font-size:11.5px;color:var(--faint);display:flex;justify-content:space-between;gap:10px}
-  .stage-note b{font-family:var(--mono);font-weight:500;letter-spacing:.1em}
-
-  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
-  .actions .btn{flex:1 1 150px}
-
-  .ad{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:12px;margin:26px 0 0}
-  .ad-label{margin:0 0 6px;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
-  .adsbygoogle{display:block;width:100%;min-height:100px}
-
-  .about{margin:28px 0 0;max-width:70ch;color:var(--muted);font-size:13px}
-  .about h2{margin:0 0 8px;font-size:12px;letter-spacing:.12em;color:var(--text);text-transform:uppercase;font-weight:600}
-  .about p{margin:0 0 8px}
-
-  .site-footer{
-    display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin-top:28px;
-    padding:20px 0 0;border-top:1px solid var(--line);font-size:11.5px;color:var(--faint);
+  /* ---------- プレビュー ---------- */
+  .pv{
+    margin-top:20px;padding:16px;
+    border:1px solid var(--line);border-radius:var(--r3);background:var(--surface);
+    position:sticky;top:20px;
   }
-  .site-footer a{text-decoration:none}
-  .site-footer a:hover{color:var(--sand-ink);text-decoration:underline}
-
-  .toast{
-    position:fixed;z-index:60;left:50%;bottom:24px;padding:11px 18px;border-radius:999px;
-    background:#20252C;border:1px solid var(--line-2);color:#fff;font-size:12px;white-space:nowrap;
-    max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;
-    opacity:0;pointer-events:none;transform:translate(-50%,14px);transition:opacity .22s,transform .22s;
+  @media (max-width:900px){.pv{position:static;margin-top:0}}
+  .pv-canvas{padding:10px;border:1px solid var(--line);border-radius:var(--r2);background:var(--surface-2);line-height:0}
+  #canvas{display:block;width:100%;height:auto;border-radius:6px;background:#0C0E11}
+  .stage-note{
+    display:flex;justify-content:space-between;gap:10px;align-items:baseline;
+    margin:10px 2px 0;font-size:11.5px;color:var(--muted);
   }
+  .stage-note b{font-family:var(--mono);font-weight:500;letter-spacing:.08em;color:var(--ink-2)}
+  .pv .ui-actions{margin-top:16px}
+
   .toast.on{opacity:1;transform:translate(-50%,0)}
-  .visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 
-<header class="topbar">
-  <a class="back" href="https://search3958.github.io/tools/">← ツール一覧</a>
-  <span class="mark">Sentaro Tools</span>
+<header class="ui-top">
+  <div class="ui-top__in">
+    <a class="ui-brand" href="https://search3958.github.io/">search3958</a>
+    <nav class="ui-topnav" aria-label="サイト内">
+      <a href="https://search3958.github.io/tools/">ツール一覧</a>
+    </nav>
+  </div>
 </header>
 
-<main class="wrap">
-  <section class="hero">
-    <p class="eyebrow">Live Prep</p>
-    <h1>参戦服・持ち物チェッカー</h1>
-    <p>ライブやイベントの持ち物を、チェックしながら用意するためのリストです。チケット・身分証・モバイルバッテリーなどは最初から入っています。服のメモも1行で。全部そろえば「準備OK」。</p>
-  </section>
+<main class="ui-main">
+  <p class="ui-kicker">TOOL / 11</p>
+  <h1 class="ui-h1">参戦服・持ち物チェッカー</h1>
+  <p class="ui-lede">
+    ライブやイベントの持ち物を、チェックしながら用意するためのリストです。
+    チケット・身分証・モバイルバッテリーなどは最初から入っています。服のメモも1行で。全部そろえば「準備OK」。
+  </p>
 
-  <div class="studio">
-    <div>
-      <section class="panel" aria-labelledby="eventHeading">
-        <div class="panel-head">
+  <div class="layout">
+    <div class="col">
+      <section class="ui-card" aria-labelledby="eventHeading">
+        <div class="ui-card__head">
           <h2 id="eventHeading">イベント</h2>
-          <p class="hint">この端末に保存</p>
+          <p class="ui-hint">この端末に保存されます</p>
         </div>
         <div class="field">
-          <label for="f-event">イベント名</label>
-          <input type="text" id="f-event" maxlength="48" autocomplete="off" placeholder="例：◯◯ LIVE 2026 大阪">
+          <label class="ui-flabel" for="f-event">イベント名</label>
+          <input class="ui-input" type="text" id="f-event" maxlength="48" autocomplete="off" placeholder="例：◯◯ LIVE 2026 大阪">
         </div>
         <div class="row-2">
           <div class="field">
-            <label for="f-date">日付</label>
-            <input type="date" id="f-date">
+            <label class="ui-flabel" for="f-date">日付</label>
+            <input class="ui-input" type="date" id="f-date">
           </div>
           <div class="field">
-            <label for="f-outfit">服のメモ</label>
-            <input type="text" id="f-outfit" maxlength="60" autocomplete="off" placeholder="例：黒T + デニム">
+            <label class="ui-flabel" for="f-outfit">服のメモ</label>
+            <input class="ui-input" type="text" id="f-outfit" maxlength="60" autocomplete="off" placeholder="黒T + デニム">
           </div>
         </div>
       </section>
 
-      <section class="panel" style="margin-top:14px" aria-labelledby="listHeading">
-        <div class="panel-head">
+      <section class="ui-card" aria-labelledby="listHeading">
+        <div class="ui-card__head">
           <h2 id="listHeading">持ち物</h2>
-          <p class="hint">タップでチェック</p>
+          <p class="ui-hint">タップでチェック</p>
         </div>
 
         <div class="progress-card" id="progressCard">
           <div class="ring" aria-hidden="true">
             <svg viewBox="0 0 52 52" fill="none">
-              <circle cx="26" cy="26" r="22" stroke="rgba(255,255,255,.12)" stroke-width="3"/>
-              <circle id="ringArc" cx="26" cy="26" r="22" stroke="#A9C7B6" stroke-width="3" stroke-linecap="round"
+              <circle cx="26" cy="26" r="22" stroke="var(--line-2)" stroke-width="3"/>
+              <circle id="ringArc" cx="26" cy="26" r="22" stroke="#449966" stroke-width="3" stroke-linecap="round"
                       stroke-dasharray="138.2" stroke-dashoffset="138.2"/>
             </svg>
             <span class="val" id="ringVal">0/0</span>
@@ -275,37 +185,42 @@
             <strong id="readyText">まだ準備中</strong>
             <span id="readySub">チェックすると、ここに進み具合が出ます</span>
           </div>
-          <button type="button" class="btn ghost" id="resetChecks">外す</button>
+          <button type="button" class="ui-btn ui-btn--sm" id="resetChecks">外す</button>
         </div>
 
         <ul class="items" id="itemList"></ul>
 
         <div class="add-row">
-          <input type="text" id="f-newitem" maxlength="30" autocomplete="off" placeholder="持ち物を追加（例：銀テープ）" aria-label="追加する持ち物">
-          <button type="button" class="btn" id="addItem">追加</button>
+          <input class="ui-input" type="text" id="f-newitem" maxlength="30" autocomplete="off" placeholder="持ち物を追加（例：銀テープ）" aria-label="追加する持ち物">
+          <button type="button" class="ui-btn" id="addItem">追加</button>
         </div>
       </section>
-
-      <div class="actions">
-        <button type="button" class="btn primary" id="savePng">PNGで保存</button>
-        <a class="btn" id="shareX" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fsearch3958.github.io%2Ftools%2Fmove%2F" target="_blank" rel="noopener noreferrer">Xにシェア</a>
-      </div>
-      <div class="actions" id="shareImageRow" hidden>
-        <button type="button" class="btn wide" id="shareImage">画像をそのまま共有（スマホ）</button>
-      </div>
     </div>
 
-    <section class="stage" aria-labelledby="previewHeading">
-      <h2 id="previewHeading" class="visually-hidden">プレビュー</h2>
-      <div class="canvas-shell">
+    <aside class="pv" aria-labelledby="previewHeading">
+      <h2 class="ui-vh" id="previewHeading">プレビュー</h2>
+      <div class="pv-canvas">
         <canvas id="canvas" width="1080" height="1350" role="img" aria-label="持ち物リストのカードのプレビュー"></canvas>
       </div>
       <p class="stage-note"><span>1080 × 1350 px</span><b id="countLabel">0 ITEMS</b></p>
-    </section>
+      <div class="ui-actions">
+        <button type="button" class="ui-btn ui-btn--primary" id="savePng">
+          <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          PNGで保存
+        </button>
+        <a class="ui-btn" id="shareX" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fsearch3958.github.io%2Ftools%2Fmove%2F" target="_blank" rel="noopener noreferrer">
+          <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4"/><polyline points="7 9 12 4 17 9"/><path d="M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg>
+          Xにシェア
+        </a>
+      </div>
+      <div class="ui-actions" id="shareImageRow" hidden>
+        <button type="button" class="ui-btn" id="shareImage">画像をそのまま共有（スマホ）</button>
+      </div>
+    </aside>
   </div>
 
-  <div class="ad">
-    <p class="ad-label">広告</p>
+  <div class="ui-ad">
+    <p class="ui-ad__label">広告</p>
     <ins class="adsbygoogle"
          style="display:block"
          data-ad-client="ca-pub-6151036058675874"
@@ -315,14 +230,20 @@
     <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
   </div>
 
-  <section class="about">
-    <h2>このツールについて</h2>
-    <p>ライブ・フェス・イベントに持っていくものを、忘れないようにチェックできる無料ツールです。チケット・身分証・モバイルバッテリー・タオル・飲み物・ペンライト・傘の7つが最初から入っていて、足りないものは追加、いらないものは削除できます。チェックした状態はブラウザに保存されるので、会場に着くまで何度開いても続きから確認できます。</p>
-    <p>全部チェックすると「準備OK」になります。参戦服のメモと一緒に縦長のカード（PNG）へ書き出せるので、遠征の同行者に送ったり、Xにポストしたり、前日の夜にスクリーンショットで残しておく使い方も。入力内容はどこにも送信されません。</p>
+  <section class="ui-card" aria-labelledby="aboutHeading">
+    <div class="ui-card__head">
+      <h2 id="aboutHeading">このツールについて</h2>
+    </div>
+    <p class="ui-lede" style="font-size:14px">
+      ライブ・フェス・イベントに持っていくものを、忘れないようにチェックできる無料ツールです。チケット・身分証・モバイルバッテリー・タオル・飲み物・ペンライト・傘の7つが最初から入っていて、足りないものは追加、いらないものは削除できます。チェックした状態はブラウザに保存されるので、会場に着くまで何度開いても続きから確認できます。
+    </p>
+    <p class="ui-note">
+      全部チェックすると「準備OK」になります。参戦服のメモと一緒に縦長のカード（PNG）へ書き出せるので、遠征の同行者に送ったり、Xにポストしたり、前日の夜にスクリーンショットで残しておく使い方も。入力内容はどこにも送信されません。
+    </p>
   </section>
 
-  <div class="ad">
-    <p class="ad-label">広告</p>
+  <div class="ui-ad">
+    <p class="ui-ad__label">広告</p>
     <ins class="adsbygoogle"
          style="display:block"
          data-ad-format="autorelaxed"
@@ -330,17 +251,22 @@
          data-ad-slot="2183688121"></ins>
     <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
   </div>
-
-  <footer class="site-footer">
-    <a href="https://search3958.github.io/">Sentaro</a>
-    <a href="https://search3958.github.io/tools/">ツール一覧</a>
-    <a href="https://search3958.github.io/i/products/">プロダクト</a>
-    <a href="https://search3958.github.io/policies/">利用規約と個人情報処理政策</a>
-    <a href="https://search3958.github.io/support/">サポート</a>
-  </footer>
 </main>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<footer class="ui-foot">
+  <div class="ui-foot__in">
+    <p class="ui-foot__copy">© 2026 search3958</p>
+    <nav class="ui-foot__links" aria-label="フッター">
+      <a href="https://search3958.github.io/">Sentaro</a>
+      <a href="https://search3958.github.io/tools/">ツール一覧</a>
+      <a href="https://search3958.github.io/i/products/">プロダクト</a>
+      <a href="https://search3958.github.io/policies/">利用規約と個人情報処理政策</a>
+      <a href="https://search3958.github.io/support/">サポート</a>
+    </nav>
+  </div>
+</footer>
+
+<div class="ui-toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function () {
