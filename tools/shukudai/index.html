@@ -162,6 +162,7 @@
   .task.soon::before{background:rgba(223,192,138,.65)}
   .task.today::before{background:var(--sand)}
   .task.over::before{background:var(--rose)}
+  .task.urgent::before{background:var(--rose)}
 
   .check{
     width:48px;height:48px;border-radius:14px;border:1.5px solid var(--line-2);background:transparent;
@@ -190,6 +191,7 @@
   .rel.soon{color:var(--sand-ink)}
   .rel.today{color:#F0CF97}
   .rel.over{color:var(--rose)}
+  .rel.urgent{color:var(--rose)}
   .due{font-family:var(--mono)}
   .pill{
     display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;
@@ -453,7 +455,7 @@
 
     if (diff < 3600000) {
       var m = Math.max(1, Math.round(diff / 60000));
-      return { text: 'あと' + m + '分', cls: 'over', state: 'today' };
+      return { text: 'あと' + m + '分', cls: 'urgent', state: 'urgent' };
     }
     if (dayDiff === 0) return { text: '今日 ' + hm, cls: 'today', state: 'today' };
     if (dayDiff === 1) return { text: '明日 ' + hm, cls: 'soon', state: 'soon' };
@@ -731,10 +733,10 @@
       g.textAlign = 'left';
     }
 
-    show.forEach(function (it) {
+    show.forEach(function (it, idx) {
       var rel = relInfo(it.due, now);
       var over = rel.state === 'over';
-      var accent = over ? '#E4A9AE' : rel.state === 'today' ? '#DFC08A' : rel.state === 'soon' ? '#C9B58E' : '#6E747D';
+      var accent = (rel.state === 'over' || rel.state === 'urgent') ? '#E4A9AE' : rel.state === 'today' ? '#DFC08A' : rel.state === 'soon' ? '#C9B58E' : '#6E747D';
 
       // チェック枠
       g.strokeStyle = 'rgba(255,255,255,.22)';
@@ -773,12 +775,14 @@
       g.fillText(rel.text, W - P, y + 34);
       g.textAlign = 'left';
 
-      g.strokeStyle = 'rgba(255,255,255,.07)';
-      g.lineWidth = 1;
-      g.beginPath();
-      g.moveTo(P, y + 82);
-      g.lineTo(W - P, y + 82);
-      g.stroke();
+      if (idx < show.length - 1) {
+        g.strokeStyle = 'rgba(255,255,255,.07)';
+        g.lineWidth = 1;
+        g.beginPath();
+        g.moveTo(P, y + 82);
+        g.lineTo(W - P, y + 82);
+        g.stroke();
+      }
 
       y += rowH;
     });

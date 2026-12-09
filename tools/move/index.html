@@ -648,7 +648,28 @@
     g.lineTo(W - P, outfit ? 318 : 286);
     g.stroke();
 
-    var top = (outfit ? 318 : 286) + 62;
+    var hairY = outfit ? 318 : 286;
+
+    // 進捗
+    g.fillStyle = '#8A919B';
+    g.font = '500 15px ' + MONO;
+    spaced(g, 'PACKING', P, hairY + 44, 2.8);
+    g.textAlign = 'right';
+    g.fillStyle = ready ? '#A9C7B6' : '#9AA1AB';
+    g.fillText(done + ' / ' + total, W - P, hairY + 44);
+    g.textAlign = 'left';
+
+    var trackY = hairY + 64;
+    g.fillStyle = 'rgba(255,255,255,.08)';
+    roundRect(g, P, trackY, innerW, 4, 2);
+    g.fill();
+    if (total) {
+      g.fillStyle = ready ? '#A9C7B6' : '#DFC08A';
+      roundRect(g, P, trackY, Math.max(4, innerW * (done / total)), 4, 2);
+      g.fill();
+    }
+
+    var top = trackY + 62;
     var bottom = H - 150;
     var availH = bottom - top;
     var n = state.items.length;
@@ -660,12 +681,12 @@
       g.fillText('持ち物がありません', W / 2, top + availH / 2);
       g.textAlign = 'left';
     } else {
-      // 2列に並べる（読み順は行方向）
-      var cols = n > 1 ? 2 : 1;
+      // 8点までは1列、それ以上は2列（読み順は行方向）
+      var cols = n > 8 ? 2 : 1;
       var rows = Math.ceil(n / cols);
-      var colGap = 30;
-      var colW = (innerW - colGap) / 2;
-      var rowH = Math.min(96, availH / Math.max(rows, 1));
+      var colGap = 40;
+      var colW = cols === 2 ? (innerW - colGap) / 2 : innerW;
+      var rowH = Math.min(112, availH / Math.max(rows, 1));
       var box = 34;
       var startY = top + Math.max(0, (availH - rowH * rows) / 2);
 
@@ -673,34 +694,36 @@
         var col = i % cols;
         var row = Math.floor(i / cols);
         var x = P + col * (colW + colGap);
-        var y = startY + row * rowH;
+        var cy = startY + row * rowH + rowH / 2;
+        var by = cy - box / 2;
 
         // チェックボックス
         if (it.checked) {
           g.fillStyle = '#A9C7B6';
-          roundRect(g, x, y, box, box, 9);
+          roundRect(g, x, by, box, box, 9);
           g.fill();
           g.strokeStyle = '#0A0C0F';
           g.lineWidth = 3.4;
           g.lineCap = 'round';
           g.beginPath();
-          g.moveTo(x + 9, y + box / 2);
-          g.lineTo(x + 15, y + box - 10);
-          g.lineTo(x + box - 8, y + 11);
+          g.moveTo(x + 9, by + box / 2);
+          g.lineTo(x + 15, by + box - 10);
+          g.lineTo(x + box - 8, by + 11);
           g.stroke();
+          g.lineCap = 'butt';
         } else {
           g.strokeStyle = 'rgba(255,255,255,.26)';
           g.lineWidth = 2;
-          roundRect(g, x + 1, y + 1, box - 2, box - 2, 9);
+          roundRect(g, x + 1, by + 1, box - 2, box - 2, 9);
           g.stroke();
         }
 
-        var tx = x + box + 18;
-        var tw = colW - box - 18;
+        var tx = x + box + 20;
+        var tw = colW - box - 20;
         g.fillStyle = it.checked ? '#8A919B' : '#EDEFF2';
-        var size = fitSize(g, it.name, tw, 28, 16, 500, FONT);
+        var size = fitSize(g, it.name, tw, 30, 16, 500, FONT);
         g.font = '500 ' + size + 'px ' + FONT;
-        g.fillText(ellipsize(g, it.name, tw), tx, y + box / 2 + size * 0.36);
+        g.fillText(ellipsize(g, it.name, tw), tx, cy + size * 0.35);
       });
     }
 
@@ -717,9 +740,11 @@
     spaced(g, 'TOOLS / MOVE', P, H - 54, 3.4);
 
     g.textAlign = 'right';
-    g.fillStyle = ready ? '#A9C7B6' : '#6E747D';
-    g.font = '500 16px ' + MONO;
-    g.fillText(ready ? 'READY ' + done + '/' + total : 'PACKING ' + done + '/' + total, W - P, H - 54);
+    if (ready) {
+      g.fillStyle = '#A9C7B6';
+      g.font = '500 16px ' + MONO;
+      g.fillText('READY', W - P, H - 54);
+    }
     g.textAlign = 'left';
   }
 

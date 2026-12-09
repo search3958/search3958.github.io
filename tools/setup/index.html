@@ -394,8 +394,8 @@
     var g = ctx;
     var light = state.bg === 'light';
     var c = light
-      ? { bg1: '#F7F4ED', bg2: '#EDE7DA', ink: '#1B1A17', muted: '#6F675A', faint: '#9A9083', line: 'rgba(27,26,23,.16)', accent: '#8E6B33', mark: 'rgba(27,26,23,.34)' }
-      : { bg1: '#101318', bg2: '#0B0D10', ink: '#F3F4F6', muted: '#9AA1AB', faint: '#6B727C', line: 'rgba(255,255,255,.13)', accent: '#DFC08A', mark: 'rgba(243,244,246,.36)' };
+      ? { bg1: '#F7F4ED', bg2: '#EDE7DA', ink: '#1B1A17', muted: '#6F675A', faint: '#9A9083', label: '#7B7263', line: 'rgba(27,26,23,.16)', accent: '#8E6B33', mark: 'rgba(27,26,23,.34)' }
+      : { bg1: '#101318', bg2: '#0B0D10', ink: '#F3F4F6', muted: '#9AA1AB', faint: '#6B727C', label: '#8A919B', line: 'rgba(255,255,255,.13)', accent: '#DFC08A', mark: 'rgba(243,244,246,.36)' };
 
     g.clearRect(0, 0, W, H);
     var grd = g.createLinearGradient(0, 0, W, H);
@@ -441,6 +441,7 @@
     g.font = '500 14px ' + MONO;
     spacedRight(g, 'SPEC CARD', W - P, 96, 4);
     g.textAlign = 'left';
+
     // 罫線
     g.strokeStyle = c.line;
     g.beginPath();
@@ -479,7 +480,7 @@
         var y = top + row * rowH;
         var labelW = 92;
 
-        g.fillStyle = c.faint;
+        g.fillStyle = c.label;
         g.font = '500 13px ' + MONO;
         spaced(g, f.label, x, y + 34, 1.8);
 
