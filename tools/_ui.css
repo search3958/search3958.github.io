@@ -38,7 +38,7 @@
   --r1:8px; --r2:12px; --r3:16px; --r4:20px;
   --w:880px;
 
-  --sans:system-ui,-apple-system,"Segoe UI","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;
+  --sans:system-ui,-apple-system,"Segoe UI","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Roboto Mono","Courier New",monospace;
 
   --focus:0 0 0 3px color-mix(in srgb, var(--accent) 26%, transparent);
