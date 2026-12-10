@@ -157,6 +157,12 @@
         document.getElementById("page-title").textContent = document.title;
       }
 
+      function reportFailure(error) {
+        if (window.console) console.error("[Sentaro Newsroom] Failed to load the article.", error);
+        errorBox.setAttribute("data-error", String((error && error.message) || error));
+        showError((NR.LANGS[lang] || NR.LANGS.ja).articleLoadError);
+      }
+
       async function fetchArticle(candidates) {
         var found = null;
         var sawResponse = false;
@@ -297,7 +303,7 @@
         window.location.href = CONTACT_FORM_URL;
       });
 
-      init();
+      init().catch(reportFailure);
     })();
   </script>
 

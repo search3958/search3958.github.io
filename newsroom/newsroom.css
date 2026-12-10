@@ -44,6 +44,11 @@ img {
   max-width: 100%;
 }
 
+/* hidden 属性は display を持つ要素でも必ず効かせる */
+[hidden] {
+  display: none !important;
+}
+
 main {
   width: var(--page-width);
   margin: 0 auto;
