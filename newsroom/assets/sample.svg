@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="480" viewBox="0 0 960 480" role="img" aria-label="Sentaro Newsroom">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6f6f7"/>
+      <stop offset="0.55" stop-color="#eafbf2"/>
+      <stop offset="1" stop-color="#e2fbfa"/>
+    </linearGradient>
+    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#111" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#111" stop-opacity="0.35"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="480" fill="url(#bg)"/>
+  <g fill="none" stroke="#111" stroke-opacity="0.08" stroke-width="2">
+    <rect x="40" y="40" width="880" height="400" rx="56"/>
+  </g>
+
+  <g transform="translate(96 168)" fill="url(#mark)">
+    <path d="M0 0h44v44L0 26V0Z"/>
+    <path d="M88 88H44V44L88 62V88Z"/>
+    <path d="M44 0l44 18v26L44 26V0Z"/>
+    <path d="M44 88L0 70V44l44 18V88Z"/>
+  </g>
+
+  <text x="96" y="300" fill="#111" font-family="'Google Sans Flex','Noto Sans',sans-serif" font-size="56" font-weight="400" letter-spacing="-1">Sentaro Newsroom</text>
+  <text x="96" y="344" fill="#111" fill-opacity="0.55" font-family="'Google Sans Flex','Noto Sans',sans-serif" font-size="22" font-weight="400">Markdown · 7 languages</text>
+</svg>

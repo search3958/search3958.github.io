@@ -1,0 +1,59 @@
+# Sentaro Newsroom - 記事インデックス
+#
+# 記事を追加する手順:
+#   1. articles/<言語>/<slug>.md を置く（例: articles/ja/2026-12-launch.md）
+#   2. 下の `posts:` に 1 件追加する（slug は拡張子を除いたファイル名）
+#   3. titles / summaries を言語ごとに書く（無い言語は ja → en の順で代替表示）
+#
+# slug に使える文字: 英数字・ハイフン・アンダースコア・ピリオド（先頭は英数字）
+# date は "YYYY-MM-DD"。一覧は新しい順（同じ日付はファイル内の順）に並ぶ。
+# sample: true を付けた記事には一覧と記事ページに「サンプル」の表示が出る。
+# hidden: true を付けると一覧から隠れる（記事ページ自体は開ける）。
+
+languages:
+  - ja
+  - en
+  - ko
+  - kp
+  - zh
+  - zh-hk
+  - ru
+
+posts:
+  - slug: sample
+    date: "2026-12-10"
+    sample: true
+    titles:
+      ja: "ニュースルームをはじめました"
+      en: "The newsroom is now open"
+      ko: "뉴스룸을 시작했습니다"
+      kp: "소식방을 시작하였습니다"
+      zh: "新闻中心上线"
+      zh-hk: "新聞中心上線"
+      ru: "Мы открыли раздел новостей"
+    summaries:
+      ja: "Markdown で書いた記事を、7言語で読めるニュースルームのサンプルです。"
+      en: "A sample post for the Markdown-powered newsroom, available in seven languages."
+      ko: "Markdown으로 쓴 글을 7개 언어로 읽을 수 있는 뉴스룸의 샘플입니다."
+      kp: "Markdown으로 쓴 글을 7개 언어로 읽을수 있는 소식방의 본보기입니다."
+      zh: "这是新闻中心的示例文章：用 Markdown 写作，支持七种语言。"
+      zh-hk: "這是新聞中心的示例文章：以 Markdown 撰寫，支援七種語言。"
+      ru: "Пример статьи в новом разделе новостей: текст в Markdown на семи языках."
+
+  # --- 実際の記事はこう追加します -------------------------------
+  # - slug: 2026-12-launch
+  #   date: "2026-12-20"
+  #   titles:
+  #     ja: "新しいアプリを公開しました"
+  #     en: "A new app is out"
+  #     ko: "새 앱을 공개했습니다"
+  #     kp: "새 앱을 공개하였습니다"
+  #     zh: "新应用已上线"
+  #     zh-hk: "新應用已上線"
+  #     ru: "Вышло новое приложение"
+  #   summaries:
+  #     ja: "1行の概要。"
+  #     en: "A one-line summary."
+  #     ru: "Краткое описание в одну строку."
+  #   source: "https://example.com/original"   # 元の文書（任意）
+  # -------------------------------------------------------------
