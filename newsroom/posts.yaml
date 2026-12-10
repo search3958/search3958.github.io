@@ -20,27 +20,27 @@ languages:
   - ru
 
 posts:
-  - slug: sample
-    date: "2026-12-10"
-    sample: true
+  - slug: 0f8-sk-hub-id
+    date: "2026-12-06"
     titles:
-      ja: "ニュースルームをはじめました"
-      en: "The newsroom is now open"
-      ko: "뉴스룸을 시작했습니다"
-      kp: "소식방을 시작하였습니다"
-      zh: "新闻中心上线"
-      zh-hk: "新聞中心上線"
-      ru: "Мы открыли раздел новостей"
+      ja: "0F8 アカウントを「SK Hub ID」として統合"
+      en: "0F8 accounts become “SK Hub ID”"
+      ko: "0F8 계정을 「SK Hub ID」로 통합"
+      kp: "0F8 계정을 《SK Hub ID》로 통합"
+      zh: "0F8 账户整合为「SK Hub ID」"
+      zh-hk: "0F8 帳戶整合為「SK Hub ID」"
+      ru: "Аккаунты 0F8 объединены с «SK Hub ID»"
     summaries:
-      ja: "Markdown で書いた記事を、7言語で読めるニュースルームのサンプルです。"
-      en: "A sample post for the Markdown-powered newsroom, available in seven languages."
-      ko: "Markdown으로 쓴 글을 7개 언어로 읽을 수 있는 뉴스룸의 샘플입니다."
-      kp: "Markdown으로 쓴 글을 7개 언어로 읽을수 있는 소식방의 본보기입니다."
-      zh: "这是新闻中心的示例文章：用 Markdown 写作，支持七种语言。"
-      zh-hk: "這是新聞中心的示例文章：以 Markdown 撰寫，支援七種語言。"
-      ru: "Пример статьи в новом разделе новостей: текст в Markdown на семи языках."
+      ja: "Search3958 の 0F8 アカウントを SK Hub Systems アカウントに統合し、名称を「SK Hub ID」に変更しました。ID とパスワードはこれまでどおり使えます。"
+      en: "0F8 accounts from Search3958 have been merged into SK Hub Systems accounts and renamed “SK Hub ID”. Your existing ID and password keep working."
+      ko: "Search3958의 0F8 계정을 SK Hub Systems 계정으로 통합하고 「SK Hub ID」로 이름을 바꿨습니다. 기존 ID와 비밀번호는 그대로 사용할 수 있습니다."
+      kp: "Search3958의 0F8 계정을 SK Hub Systems 계정으로 통합하고 《SK Hub ID》로 이름을 바꾸었습니다. 기존 ID와 비밀번호는 그대로 리용할수 있습니다."
+      zh: "已将 Search3958 的 0F8 账户整合到 SK Hub Systems 账户，并更名为「SK Hub ID」。原有 ID 与密码可继续使用。"
+      zh-hk: "已將 Search3958 的 0F8 帳戶整合至 SK Hub Systems 帳戶，並更名為「SK Hub ID」。原有 ID 與密碼可繼續使用。"
+      ru: "Аккаунты 0F8 от Search3958 объединены с аккаунтами SK Hub Systems и получили название «SK Hub ID». Прежние ID и пароли продолжают работать."
+    source: "https://sk-hub.jp/press/0f8-sk-hub-id/"
 
-  # --- 実際の記事はこう追加します -------------------------------
+  # --- 次の記事はこう追加します ---------------------------------
   # - slug: 2026-12-launch
   #   date: "2026-12-20"
   #   titles:
@@ -55,5 +55,4 @@ posts:
   #     ja: "1行の概要。"
   #     en: "A one-line summary."
   #     ru: "Краткое описание в одну строку."
-  #   source: "https://example.com/original"   # 元の文書（任意）
   # -------------------------------------------------------------

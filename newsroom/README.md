@@ -9,24 +9,22 @@
 
 ```
 newsroom/
-├── index.html            記事一覧（/newsroom/ で開くページ）
-├── article.html          記事ビューア（?slug=<slug>&lang=<lang>）
-├── newsroom.js          多言語 UI・Markdown レンダラ・posts.yaml パーサ
-├── newsroom.css         サポートページと揃えたスタイル
-├── posts.yaml           記事インデックス（タイトル・日付・概要）
-├── assets/
-│   └── sample.svg       サンプル記事で使う画像
+├── index.html                 記事一覧（/newsroom/ で開くページ）
+├── article.html               記事ビューア（?slug=<slug>&lang=<lang>）
+├── newsroom.js                多言語 UI・Markdown レンダラ・posts.yaml パーサ
+├── newsroom.css               サポートページと揃えたスタイル
+├── posts.yaml                 記事インデックス（タイトル・日付・概要）
 └── articles/
-    ├── ja/sample.md     日本語
-    ├── en/sample.md     英語
-    ├── ko/sample.md     韓国語
-    ├── kp/sample.md     朝鮮語
-    ├── zh/sample.md     簡体字
-    ├── zh-hk/sample.md  繁体字
-    └── ru/sample.md     ロシア語
+    ├── ja/0f8-sk-hub-id.md    日本語
+    ├── en/0f8-sk-hub-id.md    英語
+    ├── ko/0f8-sk-hub-id.md    韓国語
+    ├── kp/0f8-sk-hub-id.md    朝鮮語
+    ├── zh/0f8-sk-hub-id.md    簡体字
+    ├── zh-hk/0f8-sk-hub-id.md 繁体字
+    └── ru/0f8-sk-hub-id.md    ロシア語
 ```
 
-- URL: 一覧 `./` / 記事 `./article.html?slug=sample&lang=ru`
+- URL: 一覧 `./` / 記事 `./article.html?slug=0f8-sk-hub-id&lang=ru`
 - すべて `./` の相対パスなので、`i/sentaro/newsroom/` など別の場所へフォルダごと移しても動きます。
   共通ヘッダー・フッターだけは `https://search3958.github.io/frameworks/headerv2.js` を絶対 URL で読んでいます。
 
@@ -49,6 +47,8 @@ newsroom/
    - `title` / `date` / `summary` / `source` / `sample` は省略できます。
      省略した項目は `posts.yaml` の同じ slug の内容が使われます。
    - `source` を書くと、記事の末尾に「原文: <URL>」のリンクが付きます（元の文書へのリンク用）。
+   - 本文に見出しを書く場合、ページの大見出しは `title` が使われるので、
+     本文の先頭に同じ `#` 見出しを重ねる必要はありません。
 
 2. **一覧に登録する** — `posts.yaml` の `posts:` に1件追加する
 
@@ -90,6 +90,8 @@ newsroom/
 - 生の HTML は常にエスケープされ、`javascript:` などの危険な URL は無効化されます（XSS 対策）。
 - 段落内の改行は、日本語などの全角文字どうしなら空白を挟まずにつながります。
   強制改行は行末に半角スペース2つ、または `\`。
+- 画像を置くときは `newsroom/assets/` などを作り、`![説明](./assets/name.png)` のように
+  `article.html` からの相対パスで書きます。
 
 ## 言語の決まり方
 
@@ -105,16 +107,17 @@ newsroom/
 cd newsroom
 python3 -m http.server 8000
 # http://localhost:8000/?lang=ru
-# http://localhost:8000/article.html?slug=sample&lang=ru
+# http://localhost:8000/article.html?slug=0f8-sk-hub-id&lang=ru
 ```
 
 `file://` で開くと `fetch` が使えないため、必ず HTTP 経由で確認してください。
 
 ## メモ
 
+- 共通ヘッダー（`frameworks/headerv2.js`）は、ページ内に既にある `<header>` 要素を削除して
+  自分のヘッダーを差し込みます。記事ページの見出しブロックは `<header>` ではなく `<div>` で
+  組んでください（消えてしまいます）。
 - `check.js`（RedCheck）は読み込んでいません。`check.js` は `selectedLang` を
   `ja / en / zh / ko / kp / zh-tw` にしか正規化しないため、`ru` を選ぶと `en` などに上書きされてしまいます。
   ニュースルームでロシア語を選んだあと他ページへ移ると、他ページ側で言語が戻ることがあります。
   サイト全体でロシア語を維持したい場合は `check.js` の言語リストに `ru` を足す必要があります。
-- サンプル記事（`slug: sample`）は記事を書き始めたら `posts.yaml` から `sample` の項目を消すか、
-  `hidden: true` を付けて一覧から外してください（`articles/*/sample.md` は残しておいても構いません）。
