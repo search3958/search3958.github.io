@@ -23,13 +23,14 @@
         var raw = new URLSearchParams(location.search).get("lang");
         if (!raw) return;
         var value = String(raw).trim().toLowerCase().replace(/_/g, "-");
+        /* 他のページ（headerv2.js など）が読む表記で保存する */
         var map = {
           ja: "ja", "ja-jp": "ja",
           en: "en", "en-us": "en", "en-gb": "en",
           ko: "ko", "ko-kr": "ko",
-          kp: "kp", "ko-kp": "kp",
+          kp: "ko-kp", "ko-kp": "ko-kp",
           zh: "zh", "zh-cn": "zh", "zh-hans": "zh",
-          "zh-hk": "zh-hk", "zh-tw": "zh-hk", "zh-hant": "zh-hk",
+          "zh-hk": "zh-tw", "zh-tw": "zh-tw", "zh-hant": "zh-tw",
           ru: "ru", "ru-ru": "ru"
         };
         if (map[value]) localStorage.setItem("selectedLang", map[value]);

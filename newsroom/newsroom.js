@@ -294,6 +294,25 @@
     }
   }
 
+  /*
+   * サイトの他のページ（headerv2.js・lang.js・check.js）が読む selectedLang の表記。
+   * 内部の短い符号（kp / zh-hk）ではなく、サイト全体で使われている表記で保存する。
+   */
+  var STORAGE_CODES = {
+    ja: "ja",
+    en: "en",
+    ko: "ko",
+    kp: "ko-kp",
+    zh: "zh",
+    "zh-hk": "zh-tw",
+    ru: "ru"
+  };
+
+  function storageCode(lang) {
+    var code = normalizeLang(lang);
+    return (code && STORAGE_CODES[code]) || "ja";
+  }
+
   function browserLang() {
     var list = [];
     try {
@@ -323,10 +342,9 @@
   }
 
   function storeLang(lang) {
-    var code = normalizeLang(lang);
-    if (!code) return;
+    var value = storageCode(lang);
     try {
-      global.localStorage.setItem("selectedLang", code);
+      global.localStorage.setItem("selectedLang", value);
     } catch (error) {
       /* ストレージが使えなくても表示は続ける */
     }
@@ -1090,6 +1108,7 @@
     browserLang: browserLang,
     resolveLang: resolveLang,
     storeLang: storeLang,
+    storageCode: storageCode,
     formatDate: formatDate,
     languageName: languageName,
     parseYaml: parseYaml,

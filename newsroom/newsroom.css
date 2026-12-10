@@ -134,7 +134,8 @@ h2 {
 
 .docs {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* 記事が1件のときは横幅いっぱい、増えると自動で2列以上に分かれる */
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
   gap: 12px;
 }
 
