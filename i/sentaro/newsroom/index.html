@@ -208,7 +208,7 @@
     
     <section class="home-section" aria-labelledby="aboutHeading">
       <div class="section-heading scroll-reveal"><div><h2 class="section-title" id="partnerHeading">最新消息をご確認ください</h2></div></div>
-      <div class="about-grid split-grid">
+      <div class="about-grid split-grid" id="news-list">
         <p>現在、ニュースはありません</p>
       
       
@@ -224,5 +224,57 @@
   <script src="../../../frameworks/lang.js" data-xml="../../../xml/index.xml"></script>
   <script src="../../../check.js?check=none"></script>
   <script src="../../../frameworks/headerv2.js"></script>
+  <script src="./newsroom.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      var NR = window.SentaroNewsroom;
+      var list = document.getElementById("news-list");
+      if (!NR || !list) return;
+
+      var lang = NR.resolveLang();
+      fetch("./posts.yaml", { cache: "no-cache" })
+        .then(function (res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.text();
+        })
+        .then(function (text) {
+          var parsed = NR.parsePosts(text);
+          if (!parsed.posts.length) return;
+          list.textContent = "";
+          var fragment = document.createDocumentFragment();
+          parsed.posts.forEach(function (post) {
+            var title = NR.pickLocalized(post.titles, lang) || post.slug;
+            var summary = NR.pickLocalized(post.summaries, lang);
+            var card = document.createElement("a");
+            card.className = "home-card home-card--about";
+            card.href = "./article.html?slug=" + encodeURIComponent(post.slug) + "&lang=" + encodeURIComponent(lang);
+
+            if (post.date) {
+              var dateEl = document.createElement("p");
+              dateEl.className = "home-card__description";
+              dateEl.textContent = NR.formatDate(post.date, lang);
+              card.appendChild(dateEl);
+            }
+            var h3 = document.createElement("h3");
+            h3.className = "home-card__title";
+            h3.textContent = title;
+            card.appendChild(h3);
+
+            if (summary) {
+              var desc = document.createElement("p");
+              desc.className = "home-card__description";
+              desc.textContent = summary;
+              card.appendChild(desc);
+            }
+            fragment.appendChild(card);
+          });
+          list.appendChild(fragment);
+        })
+        .catch(function (error) {
+          if (window.console) console.error("[Newsroom] Failed to load posts.yaml.", error);
+        });
+    })();
+  </script>
   </body>
 </html>

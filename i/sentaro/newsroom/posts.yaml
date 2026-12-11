@@ -1,0 +1,58 @@
+# Sentaro Newsroom - 記事インデックス
+#
+# 記事を追加する手順:
+#   1. articles/<言語>/<slug>.md を置く（例: articles/ja/2026-12-launch.md）
+#   2. 下の `posts:` に 1 件追加する（slug は拡張子を除いたファイル名）
+#   3. titles / summaries を言語ごとに書く（無い言語は ja → en の順で代替表示）
+#
+# slug に使える文字: 英数字・ハイフン・アンダースコア・ピリオド（先頭は英数字）
+# date は "YYYY-MM-DD"。一覧は新しい順（同じ日付はファイル内の順）に並ぶ。
+# sample: true を付けた記事には一覧と記事ページに「サンプル」の表示が出る。
+# hidden: true を付けると一覧から隠れる（記事ページ自体は開ける）。
+
+languages:
+  - ja
+  - en
+  - ko
+  - kp
+  - zh
+  - zh-hk
+  - ru
+
+posts:
+  - slug: 0f8-sk-hub-id
+    date: "2026-12-06"
+    titles:
+      ja: "0F8 アカウントを「SK Hub ID」として統合"
+      en: "0F8 accounts become “SK Hub ID”"
+      ko: "0F8 계정을 「SK Hub ID」로 통합"
+      kp: "0F8 계정을 《SK Hub ID》로 통합"
+      zh: "0F8 账户整合为「SK Hub ID」"
+      zh-hk: "0F8 帳戶整合為「SK Hub ID」"
+      ru: "Аккаунты 0F8 объединены с «SK Hub ID»"
+    summaries:
+      ja: "Search3958 の 0F8 アカウントを SK Hub Systems アカウントに統合し、名称を「SK Hub ID」に変更しました。ID とパスワードはこれまでどおり使えます。"
+      en: "0F8 accounts from Search3958 have been merged into SK Hub Systems accounts and renamed “SK Hub ID”. Your existing ID and password keep working."
+      ko: "Search3958의 0F8 계정을 SK Hub Systems 계정으로 통합하고 「SK Hub ID」로 이름을 바꿨습니다. 기존 ID와 비밀번호는 그대로 사용할 수 있습니다."
+      kp: "Search3958의 0F8 계정을 SK Hub Systems 계정으로 통합하고 《SK Hub ID》로 이름을 바꾸었습니다. 기존 ID와 비밀번호는 그대로 리용할수 있습니다."
+      zh: "已将 Search3958 的 0F8 账户整合到 SK Hub Systems 账户，并更名为「SK Hub ID」。原有 ID 与密码可继续使用。"
+      zh-hk: "已將 Search3958 的 0F8 帳戶整合至 SK Hub Systems 帳戶，並更名為「SK Hub ID」。原有 ID 與密碼可繼續使用。"
+      ru: "Аккаунты 0F8 от Search3958 объединены с аккаунтами SK Hub Systems и получили название «SK Hub ID». Прежние ID и пароли продолжают работать."
+    source: "https://sk-hub.jp/press/0f8-sk-hub-id/"
+
+  # --- 次の記事はこう追加します ---------------------------------
+  # - slug: 2026-12-launch
+  #   date: "2026-12-20"
+  #   titles:
+  #     ja: "新しいアプリを公開しました"
+  #     en: "A new app is out"
+  #     ko: "새 앱을 공개했습니다"
+  #     kp: "새 앱을 공개하였습니다"
+  #     zh: "新应用已上线"
+  #     zh-hk: "新應用已上線"
+  #     ru: "Вышло новое приложение"
+  #   summaries:
+  #     ja: "1行の概要。"
+  #     en: "A one-line summary."
+  #     ru: "Краткое описание в одну строку."
+  # -------------------------------------------------------------
