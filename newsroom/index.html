@@ -2,18 +2,262 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <title>Redirecting... | Sentaro Newsroom</title>
-  <meta name="robots" content="noindex">
-  <link rel="canonical" href="https://search3958.github.io/i/sentaro/newsroom/">
-  <meta http-equiv="refresh" content="0; url=https://search3958.github.io/i/sentaro/newsroom/">
+  <title id="page-title">ニュースルーム | Sentaro</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta id="meta-description" name="description" content="Sentaroの最新ニュース、プロダクトの更新、開発の記録をお届けします。">
+  <meta id="meta-keywords" name="keywords" content="Sentaro, ニュースルーム, ニュース, お知らせ, アップデート, プロダクト">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="icon" href="https://search3958.github.io/project/logos/3958logo_main.svg">
+  <link id="canonical-link" rel="canonical" href="https://search3958.github.io/newsroom/">
+
+  <meta property="og:type" content="website">
+  <meta id="og-title" property="og:title" content="ニュースルーム | Sentaro">
+  <meta id="og-description" property="og:description" content="Sentaroの最新ニュース、プロダクトの更新、開発の記録をお届けします。">
+  <meta property="og:url" content="https://search3958.github.io/newsroom/">
+  <meta property="og:site_name" content="Sentaro Newsroom">
+  <meta id="og-locale" property="og:locale" content="ja_JP">
+
+  <link rel="alternate" hreflang="ja" href="https://search3958.github.io/newsroom/?lang=ja">
+  <link rel="alternate" hreflang="en" href="https://search3958.github.io/newsroom/?lang=en">
+  <link rel="alternate" hreflang="ko" href="https://search3958.github.io/newsroom/?lang=ko">
+  <link rel="alternate" hreflang="ko-KP" href="https://search3958.github.io/newsroom/?lang=kp">
+  <link rel="alternate" hreflang="zh-Hans" href="https://search3958.github.io/newsroom/?lang=zh">
+  <link rel="alternate" hreflang="zh-Hant" href="https://search3958.github.io/newsroom/?lang=zh-hk">
+  <link rel="alternate" hreflang="ru" href="https://search3958.github.io/newsroom/?lang=ru">
+  <link rel="alternate" hreflang="x-default" href="https://search3958.github.io/newsroom/">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": "Sentaro Newsroom",
+    "url": "https://search3958.github.io/newsroom/",
+    "inLanguage": ["ja", "en", "ko", "ko-KP", "zh-CN", "zh-Hant-HK", "ru"],
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "Sentaro",
+      "url": "https://search3958.github.io"
+    }
+  }
+  </script>
+
+  <!-- ?lang= を localStorage に先に反映しておく（共通ヘッダーの表示言語を揃えるため） -->
   <script>
     (function () {
-      var target = "https://search3958.github.io/i/sentaro/newsroom/" + (window.location.search || "") + (window.location.hash || "");
-      window.location.replace(target);
+      try {
+        var raw = new URLSearchParams(location.search).get("lang");
+        if (!raw) return;
+        var value = String(raw).trim().toLowerCase().replace(/_/g, "-");
+        /* 他のページ（headerv2.js など）が読む表記で保存する */
+        var map = {
+          ja: "ja", "ja-jp": "ja",
+          en: "en", "en-us": "en", "en-gb": "en",
+          ko: "ko", "ko-kr": "ko",
+          kp: "ko-kp", "ko-kp": "ko-kp",
+          zh: "zh", "zh-cn": "zh", "zh-hans": "zh",
+          "zh-hk": "zh-tw", "zh-tw": "zh-tw", "zh-hant": "zh-tw",
+          ru: "ru", "ru-ru": "ru"
+        };
+        if (map[value]) localStorage.setItem("selectedLang", map[value]);
+      } catch (error) {
+        /* 何もしない */
+      }
     })();
   </script>
+
+  <link rel="stylesheet" href="./newsroom.css">
 </head>
+
 <body>
-  <p><a href="https://search3958.github.io/i/sentaro/newsroom/">Sentaro Newsroom</a></p>
+  <script src="https://search3958.github.io/frameworks/headerv2.js"></script>
+
+  <main>
+    <div class="page-head">
+      <div class="page-head__text">
+        <h1 id="hero-title">ニュースルーム</h1>
+        <p class="lead" id="hero-description">
+          Sentaroの最新ニュース、プロダクトの更新、開発の記録をお届けします。
+        </p>
+      </div>
+
+      <label class="lang-field">
+        <span class="visually-hidden" id="lang-label">言語</span>
+        <select id="lang-switch" class="lang-select" autocomplete="off"></select>
+      </label>
+    </div>
+
+    <section aria-labelledby="list-title">
+      <h2 id="list-title">最新のニュース</h2>
+      <div class="docs" id="news-list">
+        <div class="skeleton" aria-hidden="true">
+          <div class="skeleton__bar skeleton__bar--title"></div>
+          <div class="skeleton__bar"></div>
+          <div class="skeleton__bar skeleton__bar--short"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section class="contact-card" aria-labelledby="support-contact-title">
+    <h2 id="support-contact-title">お問い合わせ</h2>
+    <p id="support-contact-description">何かございましたらご遠慮なくお問い合わせください。</p>
+    <button id="support-contact-button" class="contact-card__button" type="button">フォームを表示</button>
+  </section>
+
+  <script src="./newsroom.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var NR = window.SentaroNewsroom;
+      var CONTACT_FORM_URL =
+        "https://docs.google.com/forms/d/e/1FAIpQLSegCKF2UdLdEA7cQ6y3PS3vlZ8fT29KnEyo26RDl15ocIM1Ig/viewform?usp=sharing&ouid=116246090197695118669";
+
+      var lang = NR.resolveLang();
+      var list = document.getElementById("news-list");
+      var select = document.getElementById("lang-switch");
+
+      function applyLanguage() {
+        var ui = NR.LANGS[lang] || NR.LANGS.ja;
+        document.documentElement.lang = ui.htmlLang;
+        document.title = ui.title;
+
+        document.getElementById("page-title").textContent = ui.title;
+        document.getElementById("meta-description").setAttribute("content", ui.description);
+        document.getElementById("meta-keywords").setAttribute("content", ui.keywords);
+        document.getElementById("og-title").setAttribute("content", ui.title);
+        document.getElementById("og-description").setAttribute("content", ui.description);
+        document.getElementById("og-locale").setAttribute("content", ui.locale);
+
+        document.getElementById("hero-title").textContent = ui.heroTitle;
+        document.getElementById("hero-description").textContent = ui.lead;
+        document.getElementById("list-title").textContent = ui.listTitle;
+        document.getElementById("lang-label").textContent = ui.langLabel;
+        document.getElementById("support-contact-title").textContent = ui.contactTitle;
+        document.getElementById("support-contact-description").textContent = ui.contactDescription;
+        document.getElementById("support-contact-button").textContent = ui.contactButton;
+
+        select.setAttribute("aria-label", ui.langLabel);
+      }
+
+      function buildLanguageSelect() {
+        select.textContent = "";
+        Object.keys(NR.LANG_LABELS).forEach(function (code) {
+          var option = document.createElement("option");
+          option.value = code;
+          option.textContent = NR.LANG_LABELS[code];
+          if (code === lang) option.selected = true;
+          select.appendChild(option);
+        });
+        select.addEventListener("change", function (event) {
+          var next = NR.normalizeLang(event.target.value) || "ja";
+          NR.storeLang(next);
+          var url = new URL(window.location.href);
+          url.searchParams.set("lang", next);
+          window.location.assign(url.toString());
+        });
+      }
+
+      function syncUrl() {
+        try {
+          var url = new URL(window.location.href);
+          if (url.searchParams.get("lang") !== lang) {
+            url.searchParams.set("lang", lang);
+            window.history.replaceState(null, "", url.toString());
+          }
+        } catch (error) {
+          /* 履歴を書き換えられなくても表示は続ける */
+        }
+      }
+
+      function message(text, className) {
+        list.textContent = "";
+        var p = document.createElement("p");
+        p.className = className || "empty";
+        p.textContent = text;
+        list.appendChild(p);
+      }
+
+      function renderPosts(posts) {
+        var ui = NR.LANGS[lang] || NR.LANGS.ja;
+        list.textContent = "";
+
+        if (!posts.length) {
+          message(ui.empty, "empty");
+          return;
+        }
+
+        var fragment = document.createDocumentFragment();
+        posts.forEach(function (post) {
+          var title = NR.pickLocalized(post.titles, lang) || post.slug;
+          var summary = NR.pickLocalized(post.summaries, lang);
+
+          var link = document.createElement("a");
+          link.className = "item";
+          link.href = "./article.html?slug=" + encodeURIComponent(post.slug) + "&lang=" + encodeURIComponent(lang);
+
+          var top = document.createElement("span");
+          top.className = "item__top";
+          if (post.date) {
+            var time = document.createElement("time");
+            time.setAttribute("datetime", post.date);
+            time.textContent = NR.formatDate(post.date, lang);
+            top.appendChild(time);
+          }
+          if (post.sample) {
+            var badge = document.createElement("span");
+            badge.className = "badge";
+            badge.textContent = ui.sampleBadge;
+            top.appendChild(badge);
+          }
+          if (top.childNodes.length) link.appendChild(top);
+
+          var strong = document.createElement("strong");
+          strong.textContent = title;
+          link.appendChild(strong);
+
+          if (summary) {
+            var span = document.createElement("span");
+            span.className = "item__summary";
+            span.textContent = summary;
+            link.appendChild(span);
+          }
+
+          fragment.appendChild(link);
+        });
+        list.appendChild(fragment);
+      }
+
+      async function init() {
+        applyLanguage();
+        buildLanguageSelect();
+        syncUrl();
+
+        try {
+          var response = await fetch("./posts.yaml", { cache: "no-cache" });
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          var parsed = NR.parsePosts(await response.text());
+          renderPosts(parsed.posts);
+        } catch (error) {
+          if (window.console) console.error("[Sentaro Newsroom] Failed to load posts.yaml.", error);
+          message((NR.LANGS[lang] || NR.LANGS.ja).error, "error");
+        }
+      }
+
+      document.getElementById("support-contact-button").addEventListener("click", function () {
+        window.location.href = CONTACT_FORM_URL;
+      });
+
+      init();
+    })();
+  </script>
+
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-7N56NHPY3C"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag("js", new Date());
+    gtag("config", "G-7N56NHPY3C");
+  </script>
 </body>
 </html>
