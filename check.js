@@ -1,6 +1,6 @@
 (function () {
 "use strict";
-const SAFE_CHECK_VERSION = "3.31";
+const SAFE_CHECK_VERSION = "3.32";
 console.log(`AnJeon Checker ${SAFE_CHECK_VERSION}`);
 const DEBUG = false;
 const SUPPORTED_LANGUAGES = ["ja", "en", "zh", "ko-kp", "ko", "zh-tw"];
@@ -163,6 +163,7 @@ checkMode: SCRIPT_CHECK_MODE,
 uuid: null,
 termsState: null,
 serverStatus: null,
+exempt: false,
 adStatus: null,
 analyticsLoaded: false,
 language: "en",
@@ -230,22 +231,31 @@ this.STATE.initialized = true;
 debugLog("[RedCheck] check=none complete");
 return;
 }
-const [serverResult, adResult] = await Promise.all([
-this.checkServerStatus(uuid),
-this.checkAdBlock()
-]);
+// Server check first: the server decides whether this UUID/IP is exempt.
+const serverResult = await this.checkServerStatus(uuid);
 this.STATE.serverStatus = serverResult.status;
-this.STATE.adStatus = adResult;
+this.STATE.exempt = serverResult.exempt === true;
 if (serverResult.status === "blocked") {
 window.location.replace(this.CONFIG.ENTRY_URL);
 return;
 }
+// Exempt UUID/IP: ignore the ad-block check entirely (the ad script is not fetched or injected).
+// Non-exempt users: run the ad-block check as before.
+let adResult;
+if (this.STATE.exempt) {
+adResult = "exempt";
+debugLog("[RedCheck] Exempt user: ad check skipped");
+} else {
+adResult = await this.checkAdBlock();
+}
+this.STATE.adStatus = adResult;
 if (serverResult.status === "target") {
 if (termsPending) this.finalizeInitialAgreement();
 this.setupSpecialBypass(serverResult.special_config);
 this.STATE.initialized = true;
 return;
 }
+// Ad errors never redirect exempt users.
 if (adResult === "ad_error") {
 const exempted = await this.reportAdError(uuid);
 if (!exempted) {
@@ -256,7 +266,7 @@ debugLog("[RedCheck] Ad-block redirect exemption applied");
 }
 if (termsPending) this.finalizeInitialAgreement();
 if (adResult === "normal") this.loadAnalytics();
-this.verifyObjectPresence();
+if (adResult === "normal") this.verifyObjectPresence();
 this.STATE.initialized = true;
 debugLog("[RedCheck] Initialization complete");
 },
@@ -369,7 +379,7 @@ document.body.appendChild(card);
 async checkServerStatus(uuid) {
 if (!uuid) {
 console.error("[RedCheck] Server check skipped: UUID is missing.");
-return { status: "normal" };
+return { status: "normal", exempt: false };
 }
 try {
 const response = await fetch(this.CONFIG.SUPABASE_EDGE_FUNC_URL, {
@@ -386,14 +396,16 @@ signal: this.makeTimeoutSignal()
 });
 if (!response.ok) {
 debugLog("[RedCheck] Server check returned HTTP", response.status);
-return { status: "normal" };
+return { status: "normal", exempt: false };
 }
 const data = await response.json();
-if (!data || typeof data.status !== "string") return { status: "normal" };
-return data;
+if (!data || typeof data.status !== "string") return { status: "normal", exempt: false };
+// The server marks UUID/IP-exempt users with `exempt: true` (or `exempted: true` / status "exempt").
+const exempt = data.exempt === true || data.exempted === true || data.status === "exempt";
+return { ...data, exempt };
 } catch (error) {
 debugError("Server check failed", error);
-return { status: "normal" };
+return { status: "normal", exempt: false };
 }
 },
 async checkAdBlock() {
@@ -590,6 +602,7 @@ const state = {
 "UUID": this.STATE.uuid || null,
 "리용약관동의상태": this.STATE.termsState,
 "봉사중심상태": this.STATE.serverStatus,
+"면제": this.STATE.exempt,
 "관고상태": this.STATE.adStatus,
 "현재위치": window.location.href,
 "리용자언어": this.STATE.language,
