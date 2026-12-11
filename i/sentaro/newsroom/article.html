@@ -1,29 +1,27 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" id="html-lang">
 <head>
   <meta charset="UTF-8">
-  <title id="page-title">ニュースルーム | Sentaro</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta id="meta-description" name="description" content="Sentaroの最新ニュース、プロダクトの更新、開発の記録をお届けします。">
-  <meta name="robots" content="index, follow, max-image-preview:large">
+  <title id="page-title">Newsroom - Sentaro</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="https://search3958.github.io/project/logos/3958logo_main.svg">
+  <meta id="meta-description" name="description" content="Sentaroの最新ニュースをお届けします。">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link id="canonical-link" rel="canonical" href="https://search3958.github.io/i/sentaro/newsroom/article.html">
-
   <meta property="og:type" content="article">
-  <meta id="og-title" property="og:title" content="ニュースルーム | Sentaro">
-  <meta id="og-description" property="og:description" content="Sentaroの最新ニュース、プロダクトの更新、開発の記録をお届けします。">
+  <meta id="og-title" property="og:title" content="Newsroom - Sentaro">
+  <meta id="og-description" property="og:description" content="Sentaroの最新ニュースをお届けします。">
   <meta id="og-url" property="og:url" content="https://search3958.github.io/i/sentaro/newsroom/article.html">
-  <meta property="og:site_name" content="Sentaro Newsroom">
+  <meta property="og:site_name" content="Sentaro">
+  <meta property="og:image" content="https://search3958.github.io/project/logos/3958logo_main.svg">
   <meta id="og-locale" property="og:locale" content="ja_JP">
 
-  <!-- ?lang= を localStorage に先に反映しておく（共通ヘッダーの表示言語を揃えるため） -->
   <script>
     (function () {
       try {
         var raw = new URLSearchParams(location.search).get("lang");
         if (!raw) return;
         var value = String(raw).trim().toLowerCase().replace(/_/g, "-");
-        /* 他のページ（headerv2.js など）が読む表記で保存する */
         var map = {
           ja: "ja", "ja-jp": "ja",
           en: "en", "en-us": "en", "en-gb": "en",
@@ -35,63 +33,198 @@
         };
         if (map[value]) localStorage.setItem("selectedLang", map[value]);
       } catch (error) {
-        /* 何もしない */
+        /* ignore */
       }
     })();
   </script>
 
-  <link rel="stylesheet" href="./newsroom.css">
+  <link rel="stylesheet" href="../../../frameworks/static/css/261204-base.css">
+  <link rel="stylesheet" href="https://search3958.github.io/frameworks/icons/icons.css">
+  <style>
+    @font-face {
+      font-family: "M PLUS 3";
+      src: url(../../../frameworks/fonts/MPLUS3.woff2) format("WOFF2");
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Inter";
+      src: url(../../../frameworks/fonts/inter.woff2) format("WOFF2");
+      font-style: normal;
+      font-display: swap;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .article-wrap {
+      margin: 80px var(--page-gutter) 62px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      font-size: var(--type-secondary);
+      font-weight: 600;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .back-link:hover {
+      opacity: .72;
+    }
+
+    .home-card {
+      box-shadow: var(--box-shadow);
+      padding: 28px;
+      border-radius: 41px;
+      corner-shape: superellipse(1.6);
+    }
+    .home-card--about {
+      background: var(--surface);
+    }
+
+    .article-meta {
+      margin: 0 0 10px;
+      font-size: var(--type-caption);
+      color: var(--muted);
+    }
+
+    .article-title {
+      margin: 0 0 12px;
+      font-family: 'Inter', 'M PLUS 3', sans-serif;
+      font-size: clamp(24px, 4vw, 34px);
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    .article-summary {
+      margin: 0 0 18px;
+      font-size: var(--type-body);
+      line-height: 1.65;
+      color: var(--muted);
+    }
+
+    .fallback-note {
+      margin: 0 0 20px;
+      padding: 12px 16px;
+      border-radius: 18px;
+      background: var(--surface-soft);
+      font-size: var(--type-secondary);
+      color: var(--ink);
+    }
+
+    .prose {
+      border-top: 1px solid var(--line);
+      padding-top: 22px;
+      font-size: var(--type-body);
+      line-height: 1.75;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+    .prose h1, .prose h2, .prose h3, .prose h4 {
+      margin: 26px 0 10px;
+      line-height: 1.35;
+      font-weight: 700;
+    }
+    .prose h2 { font-size: 20px; }
+    .prose h3 { font-size: 17px; }
+    .prose p { margin: 0 0 14px; }
+    .prose ul, .prose ol { margin: 0 0 16px; padding-left: 22px; }
+    .prose li { margin-bottom: 6px; }
+    .prose a { color: var(--deep-green); text-decoration: underline; }
+    .prose blockquote {
+      margin: 16px 0;
+      padding: 4px 0 4px 16px;
+      border-left: 3px solid var(--line);
+      color: var(--muted);
+    }
+    .prose code {
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--surface-soft);
+      font-size: 0.9em;
+    }
+    .prose pre {
+      margin: 16px 0;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: var(--surface-soft);
+      overflow-x: auto;
+    }
+    .prose pre code { padding: 0; background: transparent; }
+    .prose hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 24px 0;
+    }
+
+    .article-source {
+      margin: 22px 0 0;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      font-size: var(--type-caption);
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+    .article-source a {
+      color: var(--deep-green);
+      text-decoration: underline;
+    }
+
+    @media (max-width: 699px) {
+      :root {
+        --page-gutter: 32px;
+        --type-body: 16px;
+        --type-secondary: 14px;
+        --type-caption: 13px;
+      }
+      .home-card { padding: 20px; }
+      .support-banner { width: calc(100% - var(--page-gutter) - var(--page-gutter)); padding: 20px 18px; }
+      .support-banner h2 { font-size: 22px; }
+    }
+  </style>
 </head>
-
 <body>
-  <script src="https://search3958.github.io/frameworks/headerv2.js"></script>
-
-  <main>
-    <nav class="crumbs">
+  <main class="article-wrap">
+    <nav aria-label="Breadcrumb">
       <a class="back-link" id="back-link" href="./">
         <span aria-hidden="true">←</span>
         <span id="back-label">ニュースルームに戻る</span>
       </a>
     </nav>
 
-    <article class="article-card" id="article" hidden>
-      <div class="article-head">
-        <p class="article-meta">
-          <span id="article-date-wrap">
-            <span id="article-date-label">公開日</span>
-            <time id="article-date"></time>
-          </span>
-          <span class="badge" id="sample-badge" hidden>サンプル</span>
-        </p>
-        <h1 class="article-title" id="article-title"></h1>
-        <p class="article-summary" id="article-summary"></p>
-        <p class="fallback-note" id="fallback-note" hidden></p>
-      </div>
-
+    <article class="home-card home-card--about" id="article" hidden>
+      <p class="article-meta" id="article-date-wrap">
+        <span id="article-date-label">公開日</span>
+        <time id="article-date"></time>
+      </p>
+      <h1 class="article-title" id="article-title"></h1>
+      <p class="article-summary" id="article-summary"></p>
+      <p class="fallback-note" id="fallback-note" hidden></p>
       <div class="prose" id="article-body"></div>
-
       <p class="article-source" id="article-source" hidden></p>
     </article>
 
-    <div class="article-card skeleton" id="article-loading" aria-hidden="true">
-      <div class="skeleton__bar skeleton__bar--title"></div>
-      <div class="skeleton__bar skeleton__bar--short"></div>
-      <div class="skeleton__bar"></div>
-      <div class="skeleton__bar"></div>
-      <div class="skeleton__bar skeleton__bar--short"></div>
+    <div class="home-card home-card--about" id="article-loading">
+      <p>…</p>
     </div>
 
-    <section class="empty-state" id="article-error" hidden>
-      <h1 id="error-title">記事が見つかりませんでした</h1>
-      <p id="error-text">リンクが古いか、記事がまだ公開されていません。</p>
+    <section class="home-card home-card--about" id="article-error" hidden>
+      <h1 class="article-title" id="error-title">記事が見つかりませんでした</h1>
+      <p class="article-summary" id="error-text">リンクが古いか、記事がまだ公開されていません。</p>
       <a class="back-link" id="error-back" href="./">← <span id="error-back-label">ニュースルームに戻る</span></a>
     </section>
   </main>
 
-  <section class="contact-card" aria-labelledby="support-contact-title">
-    <h2 id="support-contact-title">お問い合わせ</h2>
-    <p id="support-contact-description">何かございましたらご遠慮なくお問い合わせください。</p>
-    <button id="support-contact-button" class="contact-card__button" type="button">フォームを表示</button>
+  <section class="support-banner scroll-reveal" aria-label="サポート">
+    <div>
+      <h2 id="support-contact-title">サポートが必要ですか？</h2>
+      <p id="support-contact-description">ご遠慮なくお問い合わせください</p>
+    </div>
+    <a id="support-contact-button" href="https://docs.google.com/forms/d/e/1FAIpQLSegCKF2UdLdEA7cQ6y3PS3vlZ8fT29KnEyo26RDl15ocIM1Ig/viewform?usp=sharing&ouid=116246090197695118669">問い合わせる</a>
   </section>
 
   <script src="./newsroom.js"></script>
@@ -100,8 +233,6 @@
       "use strict";
 
       var NR = window.SentaroNewsroom;
-      var CONTACT_FORM_URL =
-        "https://docs.google.com/forms/d/e/1FAIpQLSegCKF2UdLdEA7cQ6y3PS3vlZ8fT29KnEyo26RDl15ocIM1Ig/viewform?usp=sharing&ouid=116246090197695118669";
       var SITE_HOST = "search3958.github.io";
 
       var lang = NR.resolveLang();
@@ -133,10 +264,21 @@
         document.getElementById("back-link").href = "./?lang=" + encodeURIComponent(lang);
         document.getElementById("error-back").href = "./?lang=" + encodeURIComponent(lang);
         document.getElementById("article-date-label").textContent = ui.publishedOn;
-        document.getElementById("sample-badge").textContent = ui.sampleBadge;
         document.getElementById("support-contact-title").textContent = ui.contactTitle;
         document.getElementById("support-contact-description").textContent = ui.contactDescription;
         document.getElementById("support-contact-button").textContent = ui.contactButton;
+      }
+
+      function syncUrl() {
+        try {
+          var url = new URL(window.location.href);
+          if (url.searchParams.get("lang") !== lang) {
+            url.searchParams.set("lang", lang);
+            window.history.replaceState(null, "", url.toString());
+          }
+        } catch (error) {
+          /* ignore */
+        }
       }
 
       function setMeta(title, description, canonical) {
@@ -194,7 +336,7 @@
             if (parsed.posts[i].slug === slug) return parsed.posts[i];
           }
         } catch (error) {
-          /* 索引が読めなくても記事は表示する */
+          /* ignore */
         }
         return null;
       }
@@ -216,18 +358,6 @@
         link.rel = "noopener noreferrer";
         box.append(label, link);
         box.hidden = false;
-      }
-
-      function syncUrl() {
-        try {
-          var url = new URL(window.location.href);
-          if (url.searchParams.get("lang") !== lang) {
-            url.searchParams.set("lang", lang);
-            window.history.replaceState(null, "", url.toString());
-          }
-        } catch (error) {
-          /* 履歴を書き換えられなくても表示は続ける */
-        }
       }
 
       async function init() {
@@ -264,7 +394,6 @@
           (entry && entry.date ? entry.date : "");
         var source = (typeof data.source === "string" && data.source.trim()) ||
           (entry && entry.source ? entry.source : "");
-        var isSample = data.sample === true || Boolean(entry && entry.sample);
 
         document.getElementById("article-title").textContent = title;
         document.title = title + " | Sentaro";
@@ -287,8 +416,6 @@
         } else {
           dateWrap.hidden = true;
         }
-
-        document.getElementById("sample-badge").hidden = !isSample;
 
         if (result.found.lang !== lang) {
           var note = document.getElementById("fallback-note");
@@ -313,20 +440,13 @@
         article.hidden = false;
       }
 
-      document.getElementById("support-contact-button").addEventListener("click", function () {
-        window.location.href = CONTACT_FORM_URL;
-      });
-
       init().catch(reportFailure);
     })();
   </script>
 
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-7N56NHPY3C"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() { dataLayer.push(arguments); }
-    gtag("js", new Date());
-    gtag("config", "G-7N56NHPY3C");
-  </script>
+  <script src="../../../frameworks/static/js/261204-scroll-animation.js"></script>
+  <script src="../../../frameworks/lang.js" data-xml="../../../xml/index.xml"></script>
+  <script src="../../../check.js?check=none"></script>
+  <script src="../../../frameworks/headerv2.js"></script>
 </body>
 </html>
