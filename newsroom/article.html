@@ -59,7 +59,9 @@
     }
 
     .article-wrap {
-      margin: 80px var(--page-gutter) 62px;
+      width: var(--unified-width);
+      margin: 80px auto 62px;
+      box-sizing: border-box;
     }
 
     .back-link {
@@ -135,6 +137,9 @@
     .prose ul, .prose ol { margin: 0 0 16px; padding-left: 22px; }
     .prose li { margin-bottom: 6px; }
     .prose a { color: var(--deep-green); text-decoration: underline; }
+    @media (prefers-color-scheme: dark) {
+      .prose a, .article-source a { color: var(--green); }
+    }
     .prose blockquote {
       margin: 16px 0;
       padding: 4px 0 4px 16px;
