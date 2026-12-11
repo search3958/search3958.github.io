@@ -54,6 +54,16 @@
       font-display: swap;
     }
 
+    :root {
+      --unified-width: min(calc(100% - 128px), calc(var(--content-width) - 128px));
+    }
+    @media (max-width: 699px) {
+      :root {
+        --page-gutter: 32px;
+        --unified-width: calc(100% - var(--page-gutter) * 2);
+      }
+    }
+
     [hidden] {
       display: none !important;
     }
