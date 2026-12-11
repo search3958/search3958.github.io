@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title id="page-title">ニュースルーム | Sentaro</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta id="meta-description" name="description" content="Sentaroの最新ニュース、プロダクトの更新、開発の記録をお届けします。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="icon" href="https://search3958.github.io/project/logos/3958logo_main.svg">
+  <link id="canonical-link" rel="canonical" href="https://search3958.github.io/i/sentaro/newsroom/article.html">
+
+  <meta property="og:type" content="article">
+  <meta id="og-title" property="og:title" content="ニュースルーム | Sentaro">
+  <meta id="og-description" property="og:description" content="Sentaroの最新ニュース、プロダクトの更新、開発の記録をお届けします。">
+  <meta id="og-url" property="og:url" content="https://search3958.github.io/i/sentaro/newsroom/article.html">
+  <meta property="og:site_name" content="Sentaro Newsroom">
+  <meta id="og-locale" property="og:locale" content="ja_JP">
+
+  <!-- ?lang= を localStorage に先に反映しておく（共通ヘッダーの表示言語を揃えるため） -->
+  <script>
+    (function () {
+      try {
+        var raw = new URLSearchParams(location.search).get("lang");
+        if (!raw) return;
+        var value = String(raw).trim().toLowerCase().replace(/_/g, "-");
+        /* 他のページ（headerv2.js など）が読む表記で保存する */
+        var map = {
+          ja: "ja", "ja-jp": "ja",
+          en: "en", "en-us": "en", "en-gb": "en",
+          ko: "ko", "ko-kr": "ko",
+          kp: "ko-kp", "ko-kp": "ko-kp",
+          zh: "zh", "zh-cn": "zh", "zh-hans": "zh",
+          "zh-hk": "zh-tw", "zh-tw": "zh-tw", "zh-hant": "zh-tw",
+          ru: "ru", "ru-ru": "ru"
+        };
+        if (map[value]) localStorage.setItem("selectedLang", map[value]);
+      } catch (error) {
+        /* 何もしない */
+      }
+    })();
+  </script>
+
+  <link rel="stylesheet" href="./newsroom.css">
+</head>
+
+<body>
+  <script src="https://search3958.github.io/frameworks/headerv2.js"></script>
+
+  <main>
+    <nav class="crumbs">
+      <a class="back-link" id="back-link" href="./">
+        <span aria-hidden="true">←</span>
+        <span id="back-label">ニュースルームに戻る</span>
+      </a>
+    </nav>
+
+    <article class="article-card" id="article" hidden>
+      <div class="article-head">
+        <p class="article-meta">
+          <span id="article-date-wrap">
+            <span id="article-date-label">公開日</span>
+            <time id="article-date"></time>
+          </span>
+          <span class="badge" id="sample-badge" hidden>サンプル</span>
+        </p>
+        <h1 class="article-title" id="article-title"></h1>
+        <p class="article-summary" id="article-summary"></p>
+        <p class="fallback-note" id="fallback-note" hidden></p>
+      </div>
+
+      <div class="prose" id="article-body"></div>
+
+      <p class="article-source" id="article-source" hidden></p>
+    </article>
+
+    <div class="article-card skeleton" id="article-loading" aria-hidden="true">
+      <div class="skeleton__bar skeleton__bar--title"></div>
+      <div class="skeleton__bar skeleton__bar--short"></div>
+      <div class="skeleton__bar"></div>
+      <div class="skeleton__bar"></div>
+      <div class="skeleton__bar skeleton__bar--short"></div>
+    </div>
+
+    <section class="empty-state" id="article-error" hidden>
+      <h1 id="error-title">記事が見つかりませんでした</h1>
+      <p id="error-text">リンクが古いか、記事がまだ公開されていません。</p>
+      <a class="back-link" id="error-back" href="./">← <span id="error-back-label">ニュースルームに戻る</span></a>
+    </section>
+  </main>
+
+  <section class="contact-card" aria-labelledby="support-contact-title">
+    <h2 id="support-contact-title">お問い合わせ</h2>
+    <p id="support-contact-description">何かございましたらご遠慮なくお問い合わせください。</p>
+    <button id="support-contact-button" class="contact-card__button" type="button">フォームを表示</button>
+  </section>
+
+  <script src="./newsroom.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var NR = window.SentaroNewsroom;
+      var CONTACT_FORM_URL =
+        "https://docs.google.com/forms/d/e/1FAIpQLSegCKF2UdLdEA7cQ6y3PS3vlZ8fT29KnEyo26RDl15ocIM1Ig/viewform?usp=sharing&ouid=116246090197695118669";
+      var SITE_HOST = "search3958.github.io";
+
+      var lang = NR.resolveLang();
+      var params = new URLSearchParams(window.location.search);
+      var slug = sanitizeSlug(params.get("slug"));
+
+      var article = document.getElementById("article");
+      var loading = document.getElementById("article-loading");
+      var errorBox = document.getElementById("article-error");
+
+      function sanitizeSlug(value) {
+        if (typeof value !== "string") return "";
+        var trimmed = value.trim();
+        if (!trimmed || trimmed.length > 120) return "";
+        if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(trimmed)) return "";
+        if (trimmed.indexOf("..") >= 0) return "";
+        return trimmed;
+      }
+
+      function applyLanguage() {
+        var ui = NR.LANGS[lang] || NR.LANGS.ja;
+        document.documentElement.lang = ui.htmlLang;
+        document.title = ui.title;
+        document.getElementById("page-title").textContent = ui.title;
+        document.getElementById("og-locale").setAttribute("content", ui.locale);
+
+        document.getElementById("back-label").textContent = ui.backToList;
+        document.getElementById("error-back-label").textContent = ui.backToList;
+        document.getElementById("back-link").href = "./?lang=" + encodeURIComponent(lang);
+        document.getElementById("error-back").href = "./?lang=" + encodeURIComponent(lang);
+        document.getElementById("article-date-label").textContent = ui.publishedOn;
+        document.getElementById("sample-badge").textContent = ui.sampleBadge;
+        document.getElementById("support-contact-title").textContent = ui.contactTitle;
+        document.getElementById("support-contact-description").textContent = ui.contactDescription;
+        document.getElementById("support-contact-button").textContent = ui.contactButton;
+      }
+
+      function setMeta(title, description, canonical) {
+        document.getElementById("og-title").setAttribute("content", title);
+        document.getElementById("og-description").setAttribute("content", description);
+        document.getElementById("meta-description").setAttribute("content", description);
+        document.getElementById("og-url").setAttribute("content", canonical);
+        document.getElementById("canonical-link").setAttribute("href", canonical);
+      }
+
+      function showError(text) {
+        var ui = NR.LANGS[lang] || NR.LANGS.ja;
+        loading.hidden = true;
+        article.hidden = true;
+        errorBox.hidden = false;
+        document.getElementById("error-title").textContent = ui.articleNotFoundTitle;
+        document.getElementById("error-text").textContent = text;
+        document.title = ui.articleNotFoundTitle + " | Sentaro";
+        document.getElementById("page-title").textContent = document.title;
+      }
+
+      function reportFailure(error) {
+        if (window.console) console.error("[Sentaro Newsroom] Failed to load the article.", error);
+        errorBox.setAttribute("data-error", String((error && error.message) || error));
+        showError((NR.LANGS[lang] || NR.LANGS.ja).articleLoadError);
+      }
+
+      async function fetchArticle(candidates) {
+        var found = null;
+        var sawResponse = false;
+        var networkError = false;
+        for (var index = 0; index < candidates.length; index += 1) {
+          var code = candidates[index];
+          var url = "./articles/" + encodeURIComponent(code) + "/" + encodeURIComponent(slug) + ".md";
+          try {
+            var response = await fetch(url, { cache: "no-cache" });
+            sawResponse = true;
+            if (response.ok) {
+              found = { lang: code, text: await response.text() };
+              break;
+            }
+          } catch (error) {
+            networkError = true;
+          }
+        }
+        return { found: found, sawResponse: sawResponse, networkError: networkError };
+      }
+
+      async function findIndexEntry() {
+        try {
+          var response = await fetch("./posts.yaml", { cache: "no-cache" });
+          if (!response.ok) return null;
+          var parsed = NR.parsePosts(await response.text());
+          for (var i = 0; i < parsed.posts.length; i += 1) {
+            if (parsed.posts[i].slug === slug) return parsed.posts[i];
+          }
+        } catch (error) {
+          /* 索引が読めなくても記事は表示する */
+        }
+        return null;
+      }
+
+      function renderSource(url, ui) {
+        var box = document.getElementById("article-source");
+        var safe = NR.safeUrl(url);
+        if (!safe) {
+          box.hidden = true;
+          return;
+        }
+        box.textContent = "";
+        var label = document.createElement("span");
+        label.textContent = ui.sourceLabel + ": ";
+        var link = document.createElement("a");
+        link.href = safe;
+        link.textContent = safe;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        box.append(label, link);
+        box.hidden = false;
+      }
+
+      function syncUrl() {
+        try {
+          var url = new URL(window.location.href);
+          if (url.searchParams.get("lang") !== lang) {
+            url.searchParams.set("lang", lang);
+            window.history.replaceState(null, "", url.toString());
+          }
+        } catch (error) {
+          /* 履歴を書き換えられなくても表示は続ける */
+        }
+      }
+
+      async function init() {
+        var ui = NR.LANGS[lang] || NR.LANGS.ja;
+        applyLanguage();
+        syncUrl();
+        renderSource("", ui);
+
+        if (!slug) {
+          showError(ui.articleNotFound);
+          return;
+        }
+
+        var candidates = [];
+        [lang, "ja", "en"].forEach(function (code) {
+          if (candidates.indexOf(code) < 0) candidates.push(code);
+        });
+
+        var result = await fetchArticle(candidates);
+        if (!result.found) {
+          showError(result.networkError && !result.sawResponse ? ui.articleLoadError : ui.articleNotFound);
+          return;
+        }
+
+        var front = NR.parseFrontMatter(result.found.text);
+        var entry = await findIndexEntry();
+        var data = front.data || {};
+
+        var title = (typeof data.title === "string" && data.title.trim()) ||
+          (entry ? NR.pickLocalized(entry.titles, lang) : "") || slug;
+        var summary = (typeof data.summary === "string" && data.summary.trim()) ||
+          (entry ? NR.pickLocalized(entry.summaries, lang) : "");
+        var date = (typeof data.date === "string" && data.date.trim()) ||
+          (entry && entry.date ? entry.date : "");
+        var source = (typeof data.source === "string" && data.source.trim()) ||
+          (entry && entry.source ? entry.source : "");
+        var isSample = data.sample === true || Boolean(entry && entry.sample);
+
+        document.getElementById("article-title").textContent = title;
+        document.title = title + " | Sentaro";
+        document.getElementById("page-title").textContent = document.title;
+
+        var summaryNode = document.getElementById("article-summary");
+        if (summary) {
+          summaryNode.textContent = summary;
+          summaryNode.hidden = false;
+        } else {
+          summaryNode.hidden = true;
+        }
+
+        var dateNode = document.getElementById("article-date");
+        var dateWrap = document.getElementById("article-date-wrap");
+        if (date) {
+          dateNode.setAttribute("datetime", date);
+          dateNode.textContent = NR.formatDate(date, lang);
+          dateWrap.hidden = false;
+        } else {
+          dateWrap.hidden = true;
+        }
+
+        document.getElementById("sample-badge").hidden = !isSample;
+
+        if (result.found.lang !== lang) {
+          var note = document.getElementById("fallback-note");
+          note.textContent = ui.fallbackNote.replace("{language}", NR.languageName(lang, result.found.lang));
+          note.hidden = false;
+        }
+
+        var body = NR.renderMarkdown(front.body, { siteHost: SITE_HOST });
+        var bodyNode = document.getElementById("article-body");
+        if (body) {
+          bodyNode.innerHTML = body;
+        } else {
+          bodyNode.textContent = ui.articleEmpty;
+        }
+
+        renderSource(source, ui);
+
+        var canonical = window.location.href.split("#")[0];
+        setMeta(title + " | Sentaro", summary || ui.description, canonical);
+
+        loading.hidden = true;
+        article.hidden = false;
+      }
+
+      document.getElementById("support-contact-button").addEventListener("click", function () {
+        window.location.href = CONTACT_FORM_URL;
+      });
+
+      init().catch(reportFailure);
+    })();
+  </script>
+
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-7N56NHPY3C"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag("js", new Date());
+    gtag("config", "G-7N56NHPY3C");
+  </script>
+</body>
+</html>
