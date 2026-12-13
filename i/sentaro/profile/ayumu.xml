@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dictionary>
+<lang id="ja">
+<text key="i1">Ayumuは、主に系列全体の客観的評価と新たなプロダクトの企画を行う開発者です。</text>
+<text key="i2">2026年12月にSentaroの開発者となりました。</text>
+<text key="i3">系列全体の品質向上や、既存の枠組みにとらわれない新しいアイデアの提案を担当しています。</text>
+</lang>
+
+<lang id="en">
+<text key="i1">Ayumu is a developer primarily responsible for the objective evaluation of the entire lineup and the planning of new products.</text>
+<text key="i2">Ayumu became a Sentaro developer in December 2026.</text>
+<text key="i3">Ayumu is in charge of improving quality across the lineup and proposing new ideas unbound by existing frameworks.</text>
+</lang>
+
+<lang id="zh-CN">
+<text key="i1">Ayumu是主要负责整个系列的客观评价及新产品策划的开发者。</text>
+<text key="i2">于2026年12月成为Sentaro的开发者。</text>
+<text key="i3">负责提升整个系列的品质，以及提出不受既有框架束缚的新创意。</text>
+</lang>
+
+<lang id="zh-TW">
+<text key="i1">Ayumu是主要負責整個系列的客觀評價及新產品企劃的開發者。</text>
+<text key="i2">於2026年12月成為Sentaro的開發者。</text>
+<text key="i3">負責提升整個系列的品質，以及提出不受既有框架束縛的新點子。</text>
+</lang>
+
+<lang id="ko">
+<text key="i1">Ayumu는 주로 계열 전체의 객관적 평가와 새로운 제품의 기획을 담당하는 개발자입니다.</text>
+<text key="i2">2026년 12월에 Sentaro의 개발자가 되었습니다.</text>
+<text key="i3">계열 전체의 품질 향상과 기존 틀에 얽매이지 않는 새로운 아이디어 제안을 담당하고 있습니다.</text>
+</lang>
+
+<lang id="ko-KP">
+<text key="i1">Ayumu는 주로 계열 전체의 객관적 평가와 새로운 제품의 기획을 맡아보는 개발자입니다.</text>
+<text key="i2">2026년 12월에 Sentaro의 개발자로 되였습니다.</text>
+<text key="i3">계열 전체의 질제고와 기존 틀에 얽매이지 않는 새로운 착안의 제안을 담당하고 있습니다.</text>
+</lang>
+</dictionary>
