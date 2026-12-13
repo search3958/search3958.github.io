@@ -1,0 +1,16 @@
+<svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<clipPath id="is-frame">
+<rect x="12" y="20" width="48" height="36" rx="12"/>
+</clipPath>
+</defs>
+<rect x="12" y="20" width="48" height="36" rx="12" fill="#FFD9CF" style="fill:#FFD9CF;fill:color(display-p3 1.0000 0.8510 0.8118);fill-opacity:1"/>
+<g clip-path="url(#is-frame)">
+<path d="M10 54L25 37.5L35 48L42 41.5L62 54V60H10V54Z" fill="#FF8A64" style="fill:#FF8A64;fill:color(display-p3 1.0000 0.5412 0.3922);fill-opacity:1"/>
+<circle cx="47" cy="31" r="4.5" fill="#FFB497" style="fill:#FFB497;fill:color(display-p3 1.0000 0.7059 0.5922);fill-opacity:1"/>
+</g>
+<rect x="40" y="40" width="28" height="28" rx="10" fill="#EF2000" style="fill:#EF2000;fill:color(display-p3 0.9373 0.1255 0.0000);fill-opacity:1"/>
+<path d="M54 46.5V55.5" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M49.4 51.2L54 55.8L58.6 51.2" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M47.5 62.5H60.5" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
+</svg>
