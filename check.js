@@ -147,7 +147,6 @@ const RedCheck = {
 CONFIG: {
 SUPABASE_EDGE_FUNC_URL: "https://lizrlulobdmxckyrsjfw.supabase.co/functions/v1/redflag-3",
 AD_SCRIPT_URL: "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6151036058675874",
-ERROR_URL: "https://search3958.github.io/usercheck/aderror.html",
 ENTRY_URL: "https://search3958.github.io/usercheck/entry.html",
 ABOUT_URL: "https://search3958.github.io/",
 POLICIES_URL: "https://search3958.github.io/policies/",
@@ -165,6 +164,7 @@ termsState: null,
 serverStatus: null,
 exempt: false,
 adStatus: null,
+adCheckPromise: null,
 analyticsLoaded: false,
 language: "en",
 initialized: false,
@@ -239,30 +239,28 @@ if (serverResult.status === "blocked") {
 window.location.replace(this.CONFIG.ENTRY_URL);
 return;
 }
-// Exempt UUID/IP: ignore the ad-block check entirely (the ad script is not fetched or injected).
-// Non-exempt users: run the ad-block check as before.
+// Exempt UUID/IP: the ad-block check is skipped entirely.
+// Non-exempt users: the ad-block check runs at most once per page load.
 let adResult;
 if (this.STATE.exempt) {
 adResult = "exempt";
 debugLog("[RedCheck] Exempt user: ad check skipped");
 } else {
-adResult = await this.checkAdBlock();
+if (!this.STATE.adCheckPromise) {
+this.STATE.adCheckPromise = this.checkAdBlock();
+}
+adResult = await this.STATE.adCheckPromise;
 }
 this.STATE.adStatus = adResult;
+// Ad-block status is sent to the DB on every page load. This never redirects.
+if (adResult === "ad_error") {
+this.reportAdError(uuid);
+}
 if (serverResult.status === "target") {
 if (termsPending) this.finalizeInitialAgreement();
 this.setupSpecialBypass(serverResult.special_config);
 this.STATE.initialized = true;
 return;
-}
-// Ad errors never redirect exempt users.
-if (adResult === "ad_error") {
-const exempted = await this.reportAdError(uuid);
-if (!exempted) {
-window.location.replace(this.CONFIG.ERROR_URL);
-return;
-}
-debugLog("[RedCheck] Ad-block redirect exemption applied");
 }
 if (termsPending) this.finalizeInitialAgreement();
 if (adResult === "normal") this.loadAnalytics();
@@ -429,6 +427,7 @@ debugLog("[RedCheck] Ad script check failed", error);
 return "ad_error";
 }
 },
+// Sends the ad-block status to the DB. Never redirects; the result is not used to block the user.
 async reportAdError(uuid) {
 if (this.STATE.checkMode === "none" || !uuid) return false;
 try {
