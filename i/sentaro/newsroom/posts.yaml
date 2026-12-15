@@ -20,6 +20,14 @@ languages:
   - ru
 
 posts:
+  - slug: artichoke-development-group
+    date: "2026-12-14"
+    hidden: true
+    titles:
+      ja: "「Artichoke Development Group」を設立し、アカウントを「Artichoke Account」へ統合"
+    summaries:
+      ja: "SK Hub と Sentaro は業務提携契約を締結し、共同開発組織「Artichoke Development Group」を設立しました。0F8 アカウントと SK Hub Systems アカウントは、両者が共同運営する「Artichoke Account（Artichoke ID）」へ統合します。"
+
   - slug: 0f8-sk-hub-id
     date: "2026-12-06"
     titles:
