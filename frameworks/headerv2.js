@@ -25,10 +25,74 @@ console.error(`[${NS}] document.body not found.`);return null;}const existingFoo
 console.error(`[${NS}] failed to create footer temp.`);return null;}temp.innerHTML = footerHTML.trim();const footerElement = temp.firstElementChild;if(!footerElement){
 console.error(`[${NS}] generated footer not found.`);return null;}document.body.appendChild(footerElement);insertMemberLockup(footerElement);return footerElement;}function insertMemberLockup(footerElement){
 if(!footerElement)return;try{
-const backgroundOf = (element) => { if(!element)return null; const match = getComputedStyle(element).backgroundColor.match(/[\d.]+/g); return !match || match.length < 3 ? null : { lum: 0.299 * +match[0] + 0.587 * +match[1] + 0.114 * +match[2], alpha: match.length > 3 ? +match[3] : 1 }; };
-const background = [document.body, document.documentElement].map(backgroundOf).find((value) => value && value.alpha > 0.5);
-const dark = background ? background.lum < 128 : matchMedia("(prefers-color-scheme: dark)").matches;
-footerElement.insertAdjacentHTML("beforeend", `<a class="headerv2-footer-member${dark ? " is-dark" : ""}" href="https://artichoke-d-g.github.io/" target="_blank" rel="noopener"><img src="https://search3958.github.io/imgs/261215_artichoke_member_sentaro${dark ? "_dark" : ""}.svg" alt="A member of Artichoke Development Group" width="335" height="38" loading="lazy" decoding="async"></a>`);}catch(error){
+const parseColor = (value) => {
+if(typeof value !== "string")return null;
+const text = value.trim().toLowerCase();
+if(!text)return null;
+if(text === "transparent")return { lum: 0, alpha: 0 };
+const inside = text.match(/^(?:rgba?|color)\(([^)]*)\)$/);
+if(!inside)return null;
+const parts = inside[1].split(/[\s,\/]+/).filter(Boolean);
+const unitScale = text.startsWith("color(");
+if(unitScale)parts.shift();
+if(parts.length < 3)return null;
+const channelOf = (part) => part.endsWith("%") ? parseFloat(part) * 2.55 : parseFloat(part) * (unitScale ? 255 : 1);
+const red = channelOf(parts[0]), green = channelOf(parts[1]), blue = channelOf(parts[2]);
+const alphaPart = parts[3];
+const alpha = alphaPart === undefined ? 1 : alphaPart.endsWith("%") ? parseFloat(alphaPart) / 100 : parseFloat(alphaPart);
+if(![red, green, blue, alpha].every((number) => Number.isFinite(number)))return null;
+return { lum: 0.299 * red + 0.587 * green + 0.114 * blue, alpha: Math.min(Math.max(alpha, 0), 1) };
+};
+const styleOf = (element) => {
+if(!element)return null;
+const style = getComputedStyle(element);
+if(!style)return null;
+return { background: parseColor(style.backgroundColor), foreground: parseColor(style.color) };
+};
+const isDarkLockup = () => {
+const chain = [];
+for(let element = footerElement; element; element = element.parentElement)chain.push(styleOf(element));
+const background = chain.map((value) => value && value.background).find((value) => value && value.alpha > 0.5);
+if(background)return background.lum < 115;
+const foreground = chain.map((value) => value && value.foreground).find((value) => value && value.alpha > 0.5);
+if(foreground)return foreground.lum >= 140;
+return false;
+};
+const memberLockup = document.createElement("a");
+memberLockup.className = "headerv2-footer-member";
+memberLockup.href = "https://artichoke-d-g.github.io/";
+memberLockup.target = "_blank";
+memberLockup.rel = "noopener";
+const lockupImage = document.createElement("img");
+lockupImage.alt = "A member of Artichoke Development Group";
+lockupImage.width = 335;
+lockupImage.height = 38;
+lockupImage.loading = "lazy";
+lockupImage.decoding = "async";
+memberLockup.appendChild(lockupImage);
+const applyLockup = () => {
+const dark = isDarkLockup();
+memberLockup.classList.toggle("is-dark", dark);
+const source = `https://search3958.github.io/imgs/261215_artichoke_member_sentaro${dark ? "_dark" : ""}.svg`;
+if(lockupImage.getAttribute("src") !== source)lockupImage.setAttribute("src", source);
+};
+applyLockup();
+footerElement.appendChild(memberLockup);
+const refreshLockup = () => {
+if(!memberLockup.isConnected)return;
+applyLockup();
+};
+window.addEventListener("load", refreshLockup);
+window.setTimeout(refreshLockup, 600);
+try{
+const colorScheme = window.matchMedia("(prefers-color-scheme: dark)");
+if(colorScheme){
+if(typeof colorScheme.addEventListener === "function")colorScheme.addEventListener("change", refreshLockup);
+else if(typeof colorScheme.addListener === "function")colorScheme.addListener(refreshLockup);
+}
+}catch(error){
+console.error(`[${NS}] failed to watch the color scheme for the Artichoke member lockup.`, error);}
+}catch(error){
 console.error(`[${NS}] failed to insert the Artichoke member lockup.`, error);}}
 function createMenu(){
 if(!document.body){
