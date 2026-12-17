@@ -285,8 +285,6 @@ export class MosaicRuntime {
     this.wrenUrl = this.loader.resolve(manifestUrl, this.wrenFile);
     this.currentScreen = 'main';
 
-    await this._loadLocales(manifest);
-
     if (!this.storage) {
       this.storage = new StorageStore({
         namespace: storageNamespace(manifest),
@@ -294,11 +292,13 @@ export class MosaicRuntime {
       });
     }
 
-    const [uiSource, wrenSource] = await Promise.all([
+    // The UI, the Wren program and every locale file are independent: start
+    // them together so the app waits for one round trip, not for a chain.
+    const [, uiSource, wrenSource] = await Promise.all([
+      this._loadLocales(manifest),
       this._loadText(this.uiUrl, ErrorCodes.UI_FILE_NOT_FOUND, `UI file not found: ${this.uiFile}`, { file: this.uiFile }),
       this._loadText(this.wrenUrl, ErrorCodes.WREN_FILE_NOT_FOUND, `Wren file not found: ${this.wrenFile}`, { file: this.wrenFile }),
     ]);
-
     await this._boot(uiSource, wrenSource);
   }
 
@@ -325,9 +325,18 @@ export class MosaicRuntime {
   async _loadLocales(manifest) {
     const resources = {};
     const declared = manifest.locales ?? {};
-    for (const [locale, rel] of Object.entries(declared)) {
-      const url = this.loader.resolve(this.manifestUrl, rel);
-      const source = await this._loadText(url, ErrorCodes.LOCALE_NOT_FOUND, `Locale file not found: ${rel}`, { file: rel });
+    const entries = Object.entries(declared);
+    // All locale files are fetched at the same time; validation keeps the
+    // manifest order so error messages stay predictable.
+    const sources = await Promise.all(entries.map(([, rel]) =>
+      this._loadText(
+        this.loader.resolve(this.manifestUrl, rel),
+        ErrorCodes.LOCALE_NOT_FOUND,
+        `Locale file not found: ${rel}`,
+        { file: rel },
+      )));
+    entries.forEach(([locale, rel], index) => {
+      const source = sources[index];
       let data;
       try {
         data = JSON.parse(source);
@@ -342,7 +351,7 @@ export class MosaicRuntime {
       } catch (err) {
         throw new MosaicError(ErrorCodes.LOCALE_INVALID, err.message, { file: rel, cause: err });
       }
-    }
+    });
     this.i18n = new I18nCatalog({
       defaultLocale: manifest.defaultLocale ?? 'en',
       resources,
