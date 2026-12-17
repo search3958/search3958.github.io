@@ -362,6 +362,8 @@
           <text id="t63" bind="t63" size="15"></text>
           <button id="eb63" variant="text" size="xs" on-click="taskMenu63">編集</button>
         </row>
+
+        <text id="overflowNote" bind="overflowNote" size="13"></text>
       </card>
 
     </column>

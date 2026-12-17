@@ -617,6 +617,8 @@
           <button id="op63" variant="text" size="xs" on-click="linkOpen63">開く</button>
           <button id="ed63" variant="text" size="xs" on-click="linkMenu63">編集</button>
         </row>
+
+          <text id="overflowNote" bind="overflowNote" size="13"></text>
         </card>
       </column>
 

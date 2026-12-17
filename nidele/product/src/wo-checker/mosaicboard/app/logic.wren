@@ -207,6 +207,14 @@ class App {
       i = i + 1
     }
 
+    var hiddenRows = total - TASK_ROWS
+    if (hiddenRows > 0) {
+      UI.set("overflowNote", "ほか%(hiddenRows)件は表示できません（1カテゴリ%(TASK_ROWS)件まで）")
+      UI.show("overflowNote")
+    } else {
+      UI.hide("overflowNote")
+    }
+
     if (!hasBoard) {
       UI.show("noBoardState")
       UI.hide("emptyState")
