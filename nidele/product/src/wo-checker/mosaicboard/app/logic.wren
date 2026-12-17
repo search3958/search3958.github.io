@@ -230,11 +230,12 @@ class App {
     while (j < BOARD_ROWS) {
       if (j < _boards.count) {
         var board = _boards[j]
-        DOM.setText("bc%(j)", "%(board.title)  %(board.doneCount())/%(board.tasks.count)")
+        DOM.setText("bc%(j)", board.title)
+        UI.set("bcn%(j)", "%(board.doneCount())/%(board.tasks.count)")
         DOM.setAttr("bc%(j)", "selected", j == _active ? "true" : "false")
-        UI.show("bc%(j)")
+        UI.show("tf%(j)")
       } else {
-        UI.hide("bc%(j)")
+        UI.hide("tf%(j)")
       }
       j = j + 1
     }
@@ -330,7 +331,6 @@ class App {
   selectBoard(index) {
     if (index < 0 || index >= _boards.count) return
     _active = index
-    UI.hide("nav")
     render()
   }
 
@@ -343,7 +343,6 @@ class App {
     UI.set("boardSheetTitle", "新しいカテゴリ")
     UI.set("boardName", "")
     UI.hide("boardDelete")
-    UI.hide("nav")
     UI.show("boardSheet")
   }
 
@@ -356,7 +355,6 @@ class App {
     UI.set("boardSheetTitle", "カテゴリを編集")
     UI.set("boardName", _boards[_active].title)
     UI.show("boardDelete")
-    UI.hide("nav")
     UI.show("boardSheet")
   }
 

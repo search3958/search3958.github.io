@@ -2,403 +2,466 @@
   チェッカー — カテゴリごとのメモとタスク。
   行は上限まで並べておき、使わない行は Wren が UI.hide で隠す
   （mosaicboard の UI 言語には繰り返しが無いため）。
+
+  画面は旧版（nidele/product/src/wo-checker/style.css）と同じ 2 カラム構成。
+  左の常設サイドバーと右のメイン列の幅・余白はページ側 CSS
+  （mosaicboard/page.css）で合わせている。
 -->
 <window title="チェッカー" transition="smooth">
   <scroll>
-    <column padding="16" spacing="16">
+    <column id="app" spacing="0">
 
-      <row spacing="8">
-        <button id="navBtn" variant="tonal" size="s" icon="folder" toggle="nav">カテゴリ</button>
-        <image src="../../icon.png" width="26" height="26"/>
-        <text id="boardTitle" bind="boardTitle" size="18">仕事</text>
-        <button id="settingsBtn" variant="text" size="s" icon="settings" on-click="openBoardSettings"/>
-      </row>
-
-      <card spacing="10">
-        <textarea id="memo" bind="memo" rows="3" placeholder="メモ。自動的に保存されます。" on-change="memoChanged"/>
-      </card>
-
-      <card spacing="10">
-        <row spacing="8">
-          <text size="15">タスク</text>
-          <text id="taskCount" bind="taskCount" size="13">0件中0件完了</text>
-          <button id="clearDone" variant="text" size="s" icon="done" on-click="clearDone">完了をクリア</button>
+      <column id="sidebar">
+        <row id="brand" spacing="8">
+          <image src="../../icon.png"/>
+          <text id="brandTitle">チェッカー</text>
         </row>
-        <row spacing="8">
-          <input id="quickAdd" bind="quickAdd" placeholder="新しいタスク" on-change="quickAdd"/>
-          <button id="quickAddBtn" variant="filled" size="s" icon="add" on-click="quickAdd">追加</button>
-        </row>
-
-        <column id="emptyState" spacing="6">
-          <icon name="done" size="22"/>
-          <text size="15">タスクを追加しましょう</text>
-          <text size="13">持ち物ややることを登録して、チェックしていきましょう。</text>
-          <button id="emptyAdd" variant="tonal" size="s" icon="add" on-click="openAddSheet">タスクを追加</button>
+        <column id="boardList" spacing="4">
+          <frame id="tf0">
+            <button id="bc0" variant="text" size="m" on-click="board0"/>
+            <badge id="bcn0">0/0</badge>
+          </frame>
+          <frame id="tf1">
+            <button id="bc1" variant="text" size="m" on-click="board1"/>
+            <badge id="bcn1">0/0</badge>
+          </frame>
+          <frame id="tf2">
+            <button id="bc2" variant="text" size="m" on-click="board2"/>
+            <badge id="bcn2">0/0</badge>
+          </frame>
+          <frame id="tf3">
+            <button id="bc3" variant="text" size="m" on-click="board3"/>
+            <badge id="bcn3">0/0</badge>
+          </frame>
+          <frame id="tf4">
+            <button id="bc4" variant="text" size="m" on-click="board4"/>
+            <badge id="bcn4">0/0</badge>
+          </frame>
+          <frame id="tf5">
+            <button id="bc5" variant="text" size="m" on-click="board5"/>
+            <badge id="bcn5">0/0</badge>
+          </frame>
+          <frame id="tf6">
+            <button id="bc6" variant="text" size="m" on-click="board6"/>
+            <badge id="bcn6">0/0</badge>
+          </frame>
+          <frame id="tf7">
+            <button id="bc7" variant="text" size="m" on-click="board7"/>
+            <badge id="bcn7">0/0</badge>
+          </frame>
+          <frame id="tf8">
+            <button id="bc8" variant="text" size="m" on-click="board8"/>
+            <badge id="bcn8">0/0</badge>
+          </frame>
+          <frame id="tf9">
+            <button id="bc9" variant="text" size="m" on-click="board9"/>
+            <badge id="bcn9">0/0</badge>
+          </frame>
+          <frame id="tf10">
+            <button id="bc10" variant="text" size="m" on-click="board10"/>
+            <badge id="bcn10">0/0</badge>
+          </frame>
+          <frame id="tf11">
+            <button id="bc11" variant="text" size="m" on-click="board11"/>
+            <badge id="bcn11">0/0</badge>
+          </frame>
+          <frame id="tf12">
+            <button id="bc12" variant="text" size="m" on-click="board12"/>
+            <badge id="bcn12">0/0</badge>
+          </frame>
+          <frame id="tf13">
+            <button id="bc13" variant="text" size="m" on-click="board13"/>
+            <badge id="bcn13">0/0</badge>
+          </frame>
+          <frame id="tf14">
+            <button id="bc14" variant="text" size="m" on-click="board14"/>
+            <badge id="bcn14">0/0</badge>
+          </frame>
+          <frame id="tf15">
+            <button id="bc15" variant="text" size="m" on-click="board15"/>
+            <badge id="bcn15">0/0</badge>
+          </frame>
         </column>
-
-        <column id="noBoardState" spacing="6">
-          <text size="15">カテゴリがまだありません</text>
-          <text size="13">カテゴリを作って、タスクを登録しましょう。</text>
-          <button id="noBoardAdd" variant="tonal" size="s" icon="add" on-click="newBoard">新規カテゴリ</button>
+        <column id="sidebarBottom">
+          <button id="addBoard" variant="outlined" size="m" icon="add" on-click="newBoard">新規カテゴリ</button>
         </column>
+      </column>
 
-        <row id="row0" padding="4" spacing="10">
-          <checkbox id="cb0" bind="d0" on-change="toggle0"/>
-          <text id="t0" bind="t0" size="15"></text>
-          <button id="eb0" variant="text" size="xs" on-click="taskMenu0">編集</button>
-        </row>
-        <row id="row1" padding="4" spacing="10">
-          <checkbox id="cb1" bind="d1" on-change="toggle1"/>
-          <text id="t1" bind="t1" size="15"></text>
-          <button id="eb1" variant="text" size="xs" on-click="taskMenu1">編集</button>
-        </row>
-        <row id="row2" padding="4" spacing="10">
-          <checkbox id="cb2" bind="d2" on-change="toggle2"/>
-          <text id="t2" bind="t2" size="15"></text>
-          <button id="eb2" variant="text" size="xs" on-click="taskMenu2">編集</button>
-        </row>
-        <row id="row3" padding="4" spacing="10">
-          <checkbox id="cb3" bind="d3" on-change="toggle3"/>
-          <text id="t3" bind="t3" size="15"></text>
-          <button id="eb3" variant="text" size="xs" on-click="taskMenu3">編集</button>
-        </row>
-        <row id="row4" padding="4" spacing="10">
-          <checkbox id="cb4" bind="d4" on-change="toggle4"/>
-          <text id="t4" bind="t4" size="15"></text>
-          <button id="eb4" variant="text" size="xs" on-click="taskMenu4">編集</button>
-        </row>
-        <row id="row5" padding="4" spacing="10">
-          <checkbox id="cb5" bind="d5" on-change="toggle5"/>
-          <text id="t5" bind="t5" size="15"></text>
-          <button id="eb5" variant="text" size="xs" on-click="taskMenu5">編集</button>
-        </row>
-        <row id="row6" padding="4" spacing="10">
-          <checkbox id="cb6" bind="d6" on-change="toggle6"/>
-          <text id="t6" bind="t6" size="15"></text>
-          <button id="eb6" variant="text" size="xs" on-click="taskMenu6">編集</button>
-        </row>
-        <row id="row7" padding="4" spacing="10">
-          <checkbox id="cb7" bind="d7" on-change="toggle7"/>
-          <text id="t7" bind="t7" size="15"></text>
-          <button id="eb7" variant="text" size="xs" on-click="taskMenu7">編集</button>
-        </row>
-        <row id="row8" padding="4" spacing="10">
-          <checkbox id="cb8" bind="d8" on-change="toggle8"/>
-          <text id="t8" bind="t8" size="15"></text>
-          <button id="eb8" variant="text" size="xs" on-click="taskMenu8">編集</button>
-        </row>
-        <row id="row9" padding="4" spacing="10">
-          <checkbox id="cb9" bind="d9" on-change="toggle9"/>
-          <text id="t9" bind="t9" size="15"></text>
-          <button id="eb9" variant="text" size="xs" on-click="taskMenu9">編集</button>
-        </row>
-        <row id="row10" padding="4" spacing="10">
-          <checkbox id="cb10" bind="d10" on-change="toggle10"/>
-          <text id="t10" bind="t10" size="15"></text>
-          <button id="eb10" variant="text" size="xs" on-click="taskMenu10">編集</button>
-        </row>
-        <row id="row11" padding="4" spacing="10">
-          <checkbox id="cb11" bind="d11" on-change="toggle11"/>
-          <text id="t11" bind="t11" size="15"></text>
-          <button id="eb11" variant="text" size="xs" on-click="taskMenu11">編集</button>
-        </row>
-        <row id="row12" padding="4" spacing="10">
-          <checkbox id="cb12" bind="d12" on-change="toggle12"/>
-          <text id="t12" bind="t12" size="15"></text>
-          <button id="eb12" variant="text" size="xs" on-click="taskMenu12">編集</button>
-        </row>
-        <row id="row13" padding="4" spacing="10">
-          <checkbox id="cb13" bind="d13" on-change="toggle13"/>
-          <text id="t13" bind="t13" size="15"></text>
-          <button id="eb13" variant="text" size="xs" on-click="taskMenu13">編集</button>
-        </row>
-        <row id="row14" padding="4" spacing="10">
-          <checkbox id="cb14" bind="d14" on-change="toggle14"/>
-          <text id="t14" bind="t14" size="15"></text>
-          <button id="eb14" variant="text" size="xs" on-click="taskMenu14">編集</button>
-        </row>
-        <row id="row15" padding="4" spacing="10">
-          <checkbox id="cb15" bind="d15" on-change="toggle15"/>
-          <text id="t15" bind="t15" size="15"></text>
-          <button id="eb15" variant="text" size="xs" on-click="taskMenu15">編集</button>
-        </row>
-        <row id="row16" padding="4" spacing="10">
-          <checkbox id="cb16" bind="d16" on-change="toggle16"/>
-          <text id="t16" bind="t16" size="15"></text>
-          <button id="eb16" variant="text" size="xs" on-click="taskMenu16">編集</button>
-        </row>
-        <row id="row17" padding="4" spacing="10">
-          <checkbox id="cb17" bind="d17" on-change="toggle17"/>
-          <text id="t17" bind="t17" size="15"></text>
-          <button id="eb17" variant="text" size="xs" on-click="taskMenu17">編集</button>
-        </row>
-        <row id="row18" padding="4" spacing="10">
-          <checkbox id="cb18" bind="d18" on-change="toggle18"/>
-          <text id="t18" bind="t18" size="15"></text>
-          <button id="eb18" variant="text" size="xs" on-click="taskMenu18">編集</button>
-        </row>
-        <row id="row19" padding="4" spacing="10">
-          <checkbox id="cb19" bind="d19" on-change="toggle19"/>
-          <text id="t19" bind="t19" size="15"></text>
-          <button id="eb19" variant="text" size="xs" on-click="taskMenu19">編集</button>
-        </row>
-        <row id="row20" padding="4" spacing="10">
-          <checkbox id="cb20" bind="d20" on-change="toggle20"/>
-          <text id="t20" bind="t20" size="15"></text>
-          <button id="eb20" variant="text" size="xs" on-click="taskMenu20">編集</button>
-        </row>
-        <row id="row21" padding="4" spacing="10">
-          <checkbox id="cb21" bind="d21" on-change="toggle21"/>
-          <text id="t21" bind="t21" size="15"></text>
-          <button id="eb21" variant="text" size="xs" on-click="taskMenu21">編集</button>
-        </row>
-        <row id="row22" padding="4" spacing="10">
-          <checkbox id="cb22" bind="d22" on-change="toggle22"/>
-          <text id="t22" bind="t22" size="15"></text>
-          <button id="eb22" variant="text" size="xs" on-click="taskMenu22">編集</button>
-        </row>
-        <row id="row23" padding="4" spacing="10">
-          <checkbox id="cb23" bind="d23" on-change="toggle23"/>
-          <text id="t23" bind="t23" size="15"></text>
-          <button id="eb23" variant="text" size="xs" on-click="taskMenu23">編集</button>
-        </row>
-        <row id="row24" padding="4" spacing="10">
-          <checkbox id="cb24" bind="d24" on-change="toggle24"/>
-          <text id="t24" bind="t24" size="15"></text>
-          <button id="eb24" variant="text" size="xs" on-click="taskMenu24">編集</button>
-        </row>
-        <row id="row25" padding="4" spacing="10">
-          <checkbox id="cb25" bind="d25" on-change="toggle25"/>
-          <text id="t25" bind="t25" size="15"></text>
-          <button id="eb25" variant="text" size="xs" on-click="taskMenu25">編集</button>
-        </row>
-        <row id="row26" padding="4" spacing="10">
-          <checkbox id="cb26" bind="d26" on-change="toggle26"/>
-          <text id="t26" bind="t26" size="15"></text>
-          <button id="eb26" variant="text" size="xs" on-click="taskMenu26">編集</button>
-        </row>
-        <row id="row27" padding="4" spacing="10">
-          <checkbox id="cb27" bind="d27" on-change="toggle27"/>
-          <text id="t27" bind="t27" size="15"></text>
-          <button id="eb27" variant="text" size="xs" on-click="taskMenu27">編集</button>
-        </row>
-        <row id="row28" padding="4" spacing="10">
-          <checkbox id="cb28" bind="d28" on-change="toggle28"/>
-          <text id="t28" bind="t28" size="15"></text>
-          <button id="eb28" variant="text" size="xs" on-click="taskMenu28">編集</button>
-        </row>
-        <row id="row29" padding="4" spacing="10">
-          <checkbox id="cb29" bind="d29" on-change="toggle29"/>
-          <text id="t29" bind="t29" size="15"></text>
-          <button id="eb29" variant="text" size="xs" on-click="taskMenu29">編集</button>
-        </row>
-        <row id="row30" padding="4" spacing="10">
-          <checkbox id="cb30" bind="d30" on-change="toggle30"/>
-          <text id="t30" bind="t30" size="15"></text>
-          <button id="eb30" variant="text" size="xs" on-click="taskMenu30">編集</button>
-        </row>
-        <row id="row31" padding="4" spacing="10">
-          <checkbox id="cb31" bind="d31" on-change="toggle31"/>
-          <text id="t31" bind="t31" size="15"></text>
-          <button id="eb31" variant="text" size="xs" on-click="taskMenu31">編集</button>
-        </row>
-        <row id="row32" padding="4" spacing="10">
-          <checkbox id="cb32" bind="d32" on-change="toggle32"/>
-          <text id="t32" bind="t32" size="15"></text>
-          <button id="eb32" variant="text" size="xs" on-click="taskMenu32">編集</button>
-        </row>
-        <row id="row33" padding="4" spacing="10">
-          <checkbox id="cb33" bind="d33" on-change="toggle33"/>
-          <text id="t33" bind="t33" size="15"></text>
-          <button id="eb33" variant="text" size="xs" on-click="taskMenu33">編集</button>
-        </row>
-        <row id="row34" padding="4" spacing="10">
-          <checkbox id="cb34" bind="d34" on-change="toggle34"/>
-          <text id="t34" bind="t34" size="15"></text>
-          <button id="eb34" variant="text" size="xs" on-click="taskMenu34">編集</button>
-        </row>
-        <row id="row35" padding="4" spacing="10">
-          <checkbox id="cb35" bind="d35" on-change="toggle35"/>
-          <text id="t35" bind="t35" size="15"></text>
-          <button id="eb35" variant="text" size="xs" on-click="taskMenu35">編集</button>
-        </row>
-        <row id="row36" padding="4" spacing="10">
-          <checkbox id="cb36" bind="d36" on-change="toggle36"/>
-          <text id="t36" bind="t36" size="15"></text>
-          <button id="eb36" variant="text" size="xs" on-click="taskMenu36">編集</button>
-        </row>
-        <row id="row37" padding="4" spacing="10">
-          <checkbox id="cb37" bind="d37" on-change="toggle37"/>
-          <text id="t37" bind="t37" size="15"></text>
-          <button id="eb37" variant="text" size="xs" on-click="taskMenu37">編集</button>
-        </row>
-        <row id="row38" padding="4" spacing="10">
-          <checkbox id="cb38" bind="d38" on-change="toggle38"/>
-          <text id="t38" bind="t38" size="15"></text>
-          <button id="eb38" variant="text" size="xs" on-click="taskMenu38">編集</button>
-        </row>
-        <row id="row39" padding="4" spacing="10">
-          <checkbox id="cb39" bind="d39" on-change="toggle39"/>
-          <text id="t39" bind="t39" size="15"></text>
-          <button id="eb39" variant="text" size="xs" on-click="taskMenu39">編集</button>
-        </row>
-        <row id="row40" padding="4" spacing="10">
-          <checkbox id="cb40" bind="d40" on-change="toggle40"/>
-          <text id="t40" bind="t40" size="15"></text>
-          <button id="eb40" variant="text" size="xs" on-click="taskMenu40">編集</button>
-        </row>
-        <row id="row41" padding="4" spacing="10">
-          <checkbox id="cb41" bind="d41" on-change="toggle41"/>
-          <text id="t41" bind="t41" size="15"></text>
-          <button id="eb41" variant="text" size="xs" on-click="taskMenu41">編集</button>
-        </row>
-        <row id="row42" padding="4" spacing="10">
-          <checkbox id="cb42" bind="d42" on-change="toggle42"/>
-          <text id="t42" bind="t42" size="15"></text>
-          <button id="eb42" variant="text" size="xs" on-click="taskMenu42">編集</button>
-        </row>
-        <row id="row43" padding="4" spacing="10">
-          <checkbox id="cb43" bind="d43" on-change="toggle43"/>
-          <text id="t43" bind="t43" size="15"></text>
-          <button id="eb43" variant="text" size="xs" on-click="taskMenu43">編集</button>
-        </row>
-        <row id="row44" padding="4" spacing="10">
-          <checkbox id="cb44" bind="d44" on-change="toggle44"/>
-          <text id="t44" bind="t44" size="15"></text>
-          <button id="eb44" variant="text" size="xs" on-click="taskMenu44">編集</button>
-        </row>
-        <row id="row45" padding="4" spacing="10">
-          <checkbox id="cb45" bind="d45" on-change="toggle45"/>
-          <text id="t45" bind="t45" size="15"></text>
-          <button id="eb45" variant="text" size="xs" on-click="taskMenu45">編集</button>
-        </row>
-        <row id="row46" padding="4" spacing="10">
-          <checkbox id="cb46" bind="d46" on-change="toggle46"/>
-          <text id="t46" bind="t46" size="15"></text>
-          <button id="eb46" variant="text" size="xs" on-click="taskMenu46">編集</button>
-        </row>
-        <row id="row47" padding="4" spacing="10">
-          <checkbox id="cb47" bind="d47" on-change="toggle47"/>
-          <text id="t47" bind="t47" size="15"></text>
-          <button id="eb47" variant="text" size="xs" on-click="taskMenu47">編集</button>
-        </row>
-        <row id="row48" padding="4" spacing="10">
-          <checkbox id="cb48" bind="d48" on-change="toggle48"/>
-          <text id="t48" bind="t48" size="15"></text>
-          <button id="eb48" variant="text" size="xs" on-click="taskMenu48">編集</button>
-        </row>
-        <row id="row49" padding="4" spacing="10">
-          <checkbox id="cb49" bind="d49" on-change="toggle49"/>
-          <text id="t49" bind="t49" size="15"></text>
-          <button id="eb49" variant="text" size="xs" on-click="taskMenu49">編集</button>
-        </row>
-        <row id="row50" padding="4" spacing="10">
-          <checkbox id="cb50" bind="d50" on-change="toggle50"/>
-          <text id="t50" bind="t50" size="15"></text>
-          <button id="eb50" variant="text" size="xs" on-click="taskMenu50">編集</button>
-        </row>
-        <row id="row51" padding="4" spacing="10">
-          <checkbox id="cb51" bind="d51" on-change="toggle51"/>
-          <text id="t51" bind="t51" size="15"></text>
-          <button id="eb51" variant="text" size="xs" on-click="taskMenu51">編集</button>
-        </row>
-        <row id="row52" padding="4" spacing="10">
-          <checkbox id="cb52" bind="d52" on-change="toggle52"/>
-          <text id="t52" bind="t52" size="15"></text>
-          <button id="eb52" variant="text" size="xs" on-click="taskMenu52">編集</button>
-        </row>
-        <row id="row53" padding="4" spacing="10">
-          <checkbox id="cb53" bind="d53" on-change="toggle53"/>
-          <text id="t53" bind="t53" size="15"></text>
-          <button id="eb53" variant="text" size="xs" on-click="taskMenu53">編集</button>
-        </row>
-        <row id="row54" padding="4" spacing="10">
-          <checkbox id="cb54" bind="d54" on-change="toggle54"/>
-          <text id="t54" bind="t54" size="15"></text>
-          <button id="eb54" variant="text" size="xs" on-click="taskMenu54">編集</button>
-        </row>
-        <row id="row55" padding="4" spacing="10">
-          <checkbox id="cb55" bind="d55" on-change="toggle55"/>
-          <text id="t55" bind="t55" size="15"></text>
-          <button id="eb55" variant="text" size="xs" on-click="taskMenu55">編集</button>
-        </row>
-        <row id="row56" padding="4" spacing="10">
-          <checkbox id="cb56" bind="d56" on-change="toggle56"/>
-          <text id="t56" bind="t56" size="15"></text>
-          <button id="eb56" variant="text" size="xs" on-click="taskMenu56">編集</button>
-        </row>
-        <row id="row57" padding="4" spacing="10">
-          <checkbox id="cb57" bind="d57" on-change="toggle57"/>
-          <text id="t57" bind="t57" size="15"></text>
-          <button id="eb57" variant="text" size="xs" on-click="taskMenu57">編集</button>
-        </row>
-        <row id="row58" padding="4" spacing="10">
-          <checkbox id="cb58" bind="d58" on-change="toggle58"/>
-          <text id="t58" bind="t58" size="15"></text>
-          <button id="eb58" variant="text" size="xs" on-click="taskMenu58">編集</button>
-        </row>
-        <row id="row59" padding="4" spacing="10">
-          <checkbox id="cb59" bind="d59" on-change="toggle59"/>
-          <text id="t59" bind="t59" size="15"></text>
-          <button id="eb59" variant="text" size="xs" on-click="taskMenu59">編集</button>
-        </row>
-        <row id="row60" padding="4" spacing="10">
-          <checkbox id="cb60" bind="d60" on-change="toggle60"/>
-          <text id="t60" bind="t60" size="15"></text>
-          <button id="eb60" variant="text" size="xs" on-click="taskMenu60">編集</button>
-        </row>
-        <row id="row61" padding="4" spacing="10">
-          <checkbox id="cb61" bind="d61" on-change="toggle61"/>
-          <text id="t61" bind="t61" size="15"></text>
-          <button id="eb61" variant="text" size="xs" on-click="taskMenu61">編集</button>
-        </row>
-        <row id="row62" padding="4" spacing="10">
-          <checkbox id="cb62" bind="d62" on-change="toggle62"/>
-          <text id="t62" bind="t62" size="15"></text>
-          <button id="eb62" variant="text" size="xs" on-click="taskMenu62">編集</button>
-        </row>
-        <row id="row63" padding="4" spacing="10">
-          <checkbox id="cb63" bind="d63" on-change="toggle63"/>
-          <text id="t63" bind="t63" size="15"></text>
-          <button id="eb63" variant="text" size="xs" on-click="taskMenu63">編集</button>
-        </row>
+      <column id="main">
+        <column id="mainInner" spacing="0">
 
-        <text id="overflowNote" bind="overflowNote" size="13"></text>
-      </card>
+          <row id="pageHead" spacing="16">
+            <column id="pageHeadCopy">
+              <text id="boardTitle" bind="boardTitle">仕事</text>
+            </column>
+            <row id="pageActions" spacing="8">
+              <button id="settingsBtn" variant="text" size="s" on-click="openBoardSettings">⋮</button>
+              <button id="clearDone" variant="filled" size="s" icon="remove" on-click="clearDone">完了をクリア</button>
+            </row>
+          </row>
+
+          <textarea id="memo" bind="memo" rows="2" placeholder="メモ。自動的に保存されます。" on-change="memoChanged"/>
+
+          <column id="tasksPanel" spacing="0">
+            <row id="tasksHead" spacing="12">
+              <row id="tasksHeadTitle" spacing="8">
+                <text id="tasksLabel">タスク</text>
+                <text id="taskCount" bind="taskCount">0件中0件完了</text>
+              </row>
+            </row>
+
+            <row id="addRow" spacing="10">
+              <input id="quickAdd" bind="quickAdd" placeholder="新しいタスク*" on-change="quickAdd"/>
+              <button id="quickAddBtn" variant="filled" size="m" icon="add" on-click="quickAdd">追加</button>
+            </row>
+
+            <column id="taskList" spacing="2">
+            <row id="row0" spacing="12">
+              <checkbox id="cb0" bind="d0" on-change="toggle0"/>
+              <text id="t0" bind="t0"></text>
+              <button id="eb0" variant="text" size="s" on-click="taskMenu0">⋮</button>
+            </row>
+            <row id="row1" spacing="12">
+              <checkbox id="cb1" bind="d1" on-change="toggle1"/>
+              <text id="t1" bind="t1"></text>
+              <button id="eb1" variant="text" size="s" on-click="taskMenu1">⋮</button>
+            </row>
+            <row id="row2" spacing="12">
+              <checkbox id="cb2" bind="d2" on-change="toggle2"/>
+              <text id="t2" bind="t2"></text>
+              <button id="eb2" variant="text" size="s" on-click="taskMenu2">⋮</button>
+            </row>
+            <row id="row3" spacing="12">
+              <checkbox id="cb3" bind="d3" on-change="toggle3"/>
+              <text id="t3" bind="t3"></text>
+              <button id="eb3" variant="text" size="s" on-click="taskMenu3">⋮</button>
+            </row>
+            <row id="row4" spacing="12">
+              <checkbox id="cb4" bind="d4" on-change="toggle4"/>
+              <text id="t4" bind="t4"></text>
+              <button id="eb4" variant="text" size="s" on-click="taskMenu4">⋮</button>
+            </row>
+            <row id="row5" spacing="12">
+              <checkbox id="cb5" bind="d5" on-change="toggle5"/>
+              <text id="t5" bind="t5"></text>
+              <button id="eb5" variant="text" size="s" on-click="taskMenu5">⋮</button>
+            </row>
+            <row id="row6" spacing="12">
+              <checkbox id="cb6" bind="d6" on-change="toggle6"/>
+              <text id="t6" bind="t6"></text>
+              <button id="eb6" variant="text" size="s" on-click="taskMenu6">⋮</button>
+            </row>
+            <row id="row7" spacing="12">
+              <checkbox id="cb7" bind="d7" on-change="toggle7"/>
+              <text id="t7" bind="t7"></text>
+              <button id="eb7" variant="text" size="s" on-click="taskMenu7">⋮</button>
+            </row>
+            <row id="row8" spacing="12">
+              <checkbox id="cb8" bind="d8" on-change="toggle8"/>
+              <text id="t8" bind="t8"></text>
+              <button id="eb8" variant="text" size="s" on-click="taskMenu8">⋮</button>
+            </row>
+            <row id="row9" spacing="12">
+              <checkbox id="cb9" bind="d9" on-change="toggle9"/>
+              <text id="t9" bind="t9"></text>
+              <button id="eb9" variant="text" size="s" on-click="taskMenu9">⋮</button>
+            </row>
+            <row id="row10" spacing="12">
+              <checkbox id="cb10" bind="d10" on-change="toggle10"/>
+              <text id="t10" bind="t10"></text>
+              <button id="eb10" variant="text" size="s" on-click="taskMenu10">⋮</button>
+            </row>
+            <row id="row11" spacing="12">
+              <checkbox id="cb11" bind="d11" on-change="toggle11"/>
+              <text id="t11" bind="t11"></text>
+              <button id="eb11" variant="text" size="s" on-click="taskMenu11">⋮</button>
+            </row>
+            <row id="row12" spacing="12">
+              <checkbox id="cb12" bind="d12" on-change="toggle12"/>
+              <text id="t12" bind="t12"></text>
+              <button id="eb12" variant="text" size="s" on-click="taskMenu12">⋮</button>
+            </row>
+            <row id="row13" spacing="12">
+              <checkbox id="cb13" bind="d13" on-change="toggle13"/>
+              <text id="t13" bind="t13"></text>
+              <button id="eb13" variant="text" size="s" on-click="taskMenu13">⋮</button>
+            </row>
+            <row id="row14" spacing="12">
+              <checkbox id="cb14" bind="d14" on-change="toggle14"/>
+              <text id="t14" bind="t14"></text>
+              <button id="eb14" variant="text" size="s" on-click="taskMenu14">⋮</button>
+            </row>
+            <row id="row15" spacing="12">
+              <checkbox id="cb15" bind="d15" on-change="toggle15"/>
+              <text id="t15" bind="t15"></text>
+              <button id="eb15" variant="text" size="s" on-click="taskMenu15">⋮</button>
+            </row>
+            <row id="row16" spacing="12">
+              <checkbox id="cb16" bind="d16" on-change="toggle16"/>
+              <text id="t16" bind="t16"></text>
+              <button id="eb16" variant="text" size="s" on-click="taskMenu16">⋮</button>
+            </row>
+            <row id="row17" spacing="12">
+              <checkbox id="cb17" bind="d17" on-change="toggle17"/>
+              <text id="t17" bind="t17"></text>
+              <button id="eb17" variant="text" size="s" on-click="taskMenu17">⋮</button>
+            </row>
+            <row id="row18" spacing="12">
+              <checkbox id="cb18" bind="d18" on-change="toggle18"/>
+              <text id="t18" bind="t18"></text>
+              <button id="eb18" variant="text" size="s" on-click="taskMenu18">⋮</button>
+            </row>
+            <row id="row19" spacing="12">
+              <checkbox id="cb19" bind="d19" on-change="toggle19"/>
+              <text id="t19" bind="t19"></text>
+              <button id="eb19" variant="text" size="s" on-click="taskMenu19">⋮</button>
+            </row>
+            <row id="row20" spacing="12">
+              <checkbox id="cb20" bind="d20" on-change="toggle20"/>
+              <text id="t20" bind="t20"></text>
+              <button id="eb20" variant="text" size="s" on-click="taskMenu20">⋮</button>
+            </row>
+            <row id="row21" spacing="12">
+              <checkbox id="cb21" bind="d21" on-change="toggle21"/>
+              <text id="t21" bind="t21"></text>
+              <button id="eb21" variant="text" size="s" on-click="taskMenu21">⋮</button>
+            </row>
+            <row id="row22" spacing="12">
+              <checkbox id="cb22" bind="d22" on-change="toggle22"/>
+              <text id="t22" bind="t22"></text>
+              <button id="eb22" variant="text" size="s" on-click="taskMenu22">⋮</button>
+            </row>
+            <row id="row23" spacing="12">
+              <checkbox id="cb23" bind="d23" on-change="toggle23"/>
+              <text id="t23" bind="t23"></text>
+              <button id="eb23" variant="text" size="s" on-click="taskMenu23">⋮</button>
+            </row>
+            <row id="row24" spacing="12">
+              <checkbox id="cb24" bind="d24" on-change="toggle24"/>
+              <text id="t24" bind="t24"></text>
+              <button id="eb24" variant="text" size="s" on-click="taskMenu24">⋮</button>
+            </row>
+            <row id="row25" spacing="12">
+              <checkbox id="cb25" bind="d25" on-change="toggle25"/>
+              <text id="t25" bind="t25"></text>
+              <button id="eb25" variant="text" size="s" on-click="taskMenu25">⋮</button>
+            </row>
+            <row id="row26" spacing="12">
+              <checkbox id="cb26" bind="d26" on-change="toggle26"/>
+              <text id="t26" bind="t26"></text>
+              <button id="eb26" variant="text" size="s" on-click="taskMenu26">⋮</button>
+            </row>
+            <row id="row27" spacing="12">
+              <checkbox id="cb27" bind="d27" on-change="toggle27"/>
+              <text id="t27" bind="t27"></text>
+              <button id="eb27" variant="text" size="s" on-click="taskMenu27">⋮</button>
+            </row>
+            <row id="row28" spacing="12">
+              <checkbox id="cb28" bind="d28" on-change="toggle28"/>
+              <text id="t28" bind="t28"></text>
+              <button id="eb28" variant="text" size="s" on-click="taskMenu28">⋮</button>
+            </row>
+            <row id="row29" spacing="12">
+              <checkbox id="cb29" bind="d29" on-change="toggle29"/>
+              <text id="t29" bind="t29"></text>
+              <button id="eb29" variant="text" size="s" on-click="taskMenu29">⋮</button>
+            </row>
+            <row id="row30" spacing="12">
+              <checkbox id="cb30" bind="d30" on-change="toggle30"/>
+              <text id="t30" bind="t30"></text>
+              <button id="eb30" variant="text" size="s" on-click="taskMenu30">⋮</button>
+            </row>
+            <row id="row31" spacing="12">
+              <checkbox id="cb31" bind="d31" on-change="toggle31"/>
+              <text id="t31" bind="t31"></text>
+              <button id="eb31" variant="text" size="s" on-click="taskMenu31">⋮</button>
+            </row>
+            <row id="row32" spacing="12">
+              <checkbox id="cb32" bind="d32" on-change="toggle32"/>
+              <text id="t32" bind="t32"></text>
+              <button id="eb32" variant="text" size="s" on-click="taskMenu32">⋮</button>
+            </row>
+            <row id="row33" spacing="12">
+              <checkbox id="cb33" bind="d33" on-change="toggle33"/>
+              <text id="t33" bind="t33"></text>
+              <button id="eb33" variant="text" size="s" on-click="taskMenu33">⋮</button>
+            </row>
+            <row id="row34" spacing="12">
+              <checkbox id="cb34" bind="d34" on-change="toggle34"/>
+              <text id="t34" bind="t34"></text>
+              <button id="eb34" variant="text" size="s" on-click="taskMenu34">⋮</button>
+            </row>
+            <row id="row35" spacing="12">
+              <checkbox id="cb35" bind="d35" on-change="toggle35"/>
+              <text id="t35" bind="t35"></text>
+              <button id="eb35" variant="text" size="s" on-click="taskMenu35">⋮</button>
+            </row>
+            <row id="row36" spacing="12">
+              <checkbox id="cb36" bind="d36" on-change="toggle36"/>
+              <text id="t36" bind="t36"></text>
+              <button id="eb36" variant="text" size="s" on-click="taskMenu36">⋮</button>
+            </row>
+            <row id="row37" spacing="12">
+              <checkbox id="cb37" bind="d37" on-change="toggle37"/>
+              <text id="t37" bind="t37"></text>
+              <button id="eb37" variant="text" size="s" on-click="taskMenu37">⋮</button>
+            </row>
+            <row id="row38" spacing="12">
+              <checkbox id="cb38" bind="d38" on-change="toggle38"/>
+              <text id="t38" bind="t38"></text>
+              <button id="eb38" variant="text" size="s" on-click="taskMenu38">⋮</button>
+            </row>
+            <row id="row39" spacing="12">
+              <checkbox id="cb39" bind="d39" on-change="toggle39"/>
+              <text id="t39" bind="t39"></text>
+              <button id="eb39" variant="text" size="s" on-click="taskMenu39">⋮</button>
+            </row>
+            <row id="row40" spacing="12">
+              <checkbox id="cb40" bind="d40" on-change="toggle40"/>
+              <text id="t40" bind="t40"></text>
+              <button id="eb40" variant="text" size="s" on-click="taskMenu40">⋮</button>
+            </row>
+            <row id="row41" spacing="12">
+              <checkbox id="cb41" bind="d41" on-change="toggle41"/>
+              <text id="t41" bind="t41"></text>
+              <button id="eb41" variant="text" size="s" on-click="taskMenu41">⋮</button>
+            </row>
+            <row id="row42" spacing="12">
+              <checkbox id="cb42" bind="d42" on-change="toggle42"/>
+              <text id="t42" bind="t42"></text>
+              <button id="eb42" variant="text" size="s" on-click="taskMenu42">⋮</button>
+            </row>
+            <row id="row43" spacing="12">
+              <checkbox id="cb43" bind="d43" on-change="toggle43"/>
+              <text id="t43" bind="t43"></text>
+              <button id="eb43" variant="text" size="s" on-click="taskMenu43">⋮</button>
+            </row>
+            <row id="row44" spacing="12">
+              <checkbox id="cb44" bind="d44" on-change="toggle44"/>
+              <text id="t44" bind="t44"></text>
+              <button id="eb44" variant="text" size="s" on-click="taskMenu44">⋮</button>
+            </row>
+            <row id="row45" spacing="12">
+              <checkbox id="cb45" bind="d45" on-change="toggle45"/>
+              <text id="t45" bind="t45"></text>
+              <button id="eb45" variant="text" size="s" on-click="taskMenu45">⋮</button>
+            </row>
+            <row id="row46" spacing="12">
+              <checkbox id="cb46" bind="d46" on-change="toggle46"/>
+              <text id="t46" bind="t46"></text>
+              <button id="eb46" variant="text" size="s" on-click="taskMenu46">⋮</button>
+            </row>
+            <row id="row47" spacing="12">
+              <checkbox id="cb47" bind="d47" on-change="toggle47"/>
+              <text id="t47" bind="t47"></text>
+              <button id="eb47" variant="text" size="s" on-click="taskMenu47">⋮</button>
+            </row>
+            <row id="row48" spacing="12">
+              <checkbox id="cb48" bind="d48" on-change="toggle48"/>
+              <text id="t48" bind="t48"></text>
+              <button id="eb48" variant="text" size="s" on-click="taskMenu48">⋮</button>
+            </row>
+            <row id="row49" spacing="12">
+              <checkbox id="cb49" bind="d49" on-change="toggle49"/>
+              <text id="t49" bind="t49"></text>
+              <button id="eb49" variant="text" size="s" on-click="taskMenu49">⋮</button>
+            </row>
+            <row id="row50" spacing="12">
+              <checkbox id="cb50" bind="d50" on-change="toggle50"/>
+              <text id="t50" bind="t50"></text>
+              <button id="eb50" variant="text" size="s" on-click="taskMenu50">⋮</button>
+            </row>
+            <row id="row51" spacing="12">
+              <checkbox id="cb51" bind="d51" on-change="toggle51"/>
+              <text id="t51" bind="t51"></text>
+              <button id="eb51" variant="text" size="s" on-click="taskMenu51">⋮</button>
+            </row>
+            <row id="row52" spacing="12">
+              <checkbox id="cb52" bind="d52" on-change="toggle52"/>
+              <text id="t52" bind="t52"></text>
+              <button id="eb52" variant="text" size="s" on-click="taskMenu52">⋮</button>
+            </row>
+            <row id="row53" spacing="12">
+              <checkbox id="cb53" bind="d53" on-change="toggle53"/>
+              <text id="t53" bind="t53"></text>
+              <button id="eb53" variant="text" size="s" on-click="taskMenu53">⋮</button>
+            </row>
+            <row id="row54" spacing="12">
+              <checkbox id="cb54" bind="d54" on-change="toggle54"/>
+              <text id="t54" bind="t54"></text>
+              <button id="eb54" variant="text" size="s" on-click="taskMenu54">⋮</button>
+            </row>
+            <row id="row55" spacing="12">
+              <checkbox id="cb55" bind="d55" on-change="toggle55"/>
+              <text id="t55" bind="t55"></text>
+              <button id="eb55" variant="text" size="s" on-click="taskMenu55">⋮</button>
+            </row>
+            <row id="row56" spacing="12">
+              <checkbox id="cb56" bind="d56" on-change="toggle56"/>
+              <text id="t56" bind="t56"></text>
+              <button id="eb56" variant="text" size="s" on-click="taskMenu56">⋮</button>
+            </row>
+            <row id="row57" spacing="12">
+              <checkbox id="cb57" bind="d57" on-change="toggle57"/>
+              <text id="t57" bind="t57"></text>
+              <button id="eb57" variant="text" size="s" on-click="taskMenu57">⋮</button>
+            </row>
+            <row id="row58" spacing="12">
+              <checkbox id="cb58" bind="d58" on-change="toggle58"/>
+              <text id="t58" bind="t58"></text>
+              <button id="eb58" variant="text" size="s" on-click="taskMenu58">⋮</button>
+            </row>
+            <row id="row59" spacing="12">
+              <checkbox id="cb59" bind="d59" on-change="toggle59"/>
+              <text id="t59" bind="t59"></text>
+              <button id="eb59" variant="text" size="s" on-click="taskMenu59">⋮</button>
+            </row>
+            <row id="row60" spacing="12">
+              <checkbox id="cb60" bind="d60" on-change="toggle60"/>
+              <text id="t60" bind="t60"></text>
+              <button id="eb60" variant="text" size="s" on-click="taskMenu60">⋮</button>
+            </row>
+            <row id="row61" spacing="12">
+              <checkbox id="cb61" bind="d61" on-change="toggle61"/>
+              <text id="t61" bind="t61"></text>
+              <button id="eb61" variant="text" size="s" on-click="taskMenu61">⋮</button>
+            </row>
+            <row id="row62" spacing="12">
+              <checkbox id="cb62" bind="d62" on-change="toggle62"/>
+              <text id="t62" bind="t62"></text>
+              <button id="eb62" variant="text" size="s" on-click="taskMenu62">⋮</button>
+            </row>
+            <row id="row63" spacing="12">
+              <checkbox id="cb63" bind="d63" on-change="toggle63"/>
+              <text id="t63" bind="t63"></text>
+              <button id="eb63" variant="text" size="s" on-click="taskMenu63">⋮</button>
+            </row>
+
+              <column id="emptyState" spacing="6">
+                <icon name="done"/>
+                <text id="emptyTitle">タスクを追加しましょう</text>
+                <text id="emptyText">持ち物ややることを登録して、チェックしていきましょう。</text>
+                <button id="emptyAdd" variant="tonal" size="s" icon="add" on-click="openAddSheet">タスクを追加</button>
+              </column>
+
+              <column id="noBoardState" spacing="6">
+                <text id="noBoardTitle">カテゴリがまだありません</text>
+                <text id="noBoardText">カテゴリを作って、タスクを登録しましょう。</text>
+                <button id="noBoardAdd" variant="tonal" size="s" icon="add" on-click="newBoard">新規カテゴリ</button>
+              </column>
+            </column>
+
+            <text id="overflowNote" bind="overflowNote"></text>
+          </column>
+
+        </column>
+      </column>
 
     </column>
   </scroll>
 
-  <sidebar id="nav" bind="navOpen" width="264">
-    <column spacing="6">
-      <row spacing="8">
-        <image src="../../icon.png" width="28" height="28"/>
-        <text size="16">チェッカー</text>
-      </row>
-      <space height="8"/>
-        <chip id="bc0" on-click="board0" icon="folder">カテゴリ</chip>
-        <chip id="bc1" on-click="board1" icon="folder">カテゴリ</chip>
-        <chip id="bc2" on-click="board2" icon="folder">カテゴリ</chip>
-        <chip id="bc3" on-click="board3" icon="folder">カテゴリ</chip>
-        <chip id="bc4" on-click="board4" icon="folder">カテゴリ</chip>
-        <chip id="bc5" on-click="board5" icon="folder">カテゴリ</chip>
-        <chip id="bc6" on-click="board6" icon="folder">カテゴリ</chip>
-        <chip id="bc7" on-click="board7" icon="folder">カテゴリ</chip>
-        <chip id="bc8" on-click="board8" icon="folder">カテゴリ</chip>
-        <chip id="bc9" on-click="board9" icon="folder">カテゴリ</chip>
-        <chip id="bc10" on-click="board10" icon="folder">カテゴリ</chip>
-        <chip id="bc11" on-click="board11" icon="folder">カテゴリ</chip>
-        <chip id="bc12" on-click="board12" icon="folder">カテゴリ</chip>
-        <chip id="bc13" on-click="board13" icon="folder">カテゴリ</chip>
-        <chip id="bc14" on-click="board14" icon="folder">カテゴリ</chip>
-        <chip id="bc15" on-click="board15" icon="folder">カテゴリ</chip>
-      <space height="8"/>
-      <button id="addBoard" variant="text" size="s" icon="add" on-click="newBoard">新規カテゴリ</button>
-    </column>
-  </sidebar>
-
   <bottom-sheet id="taskSheet" bind="taskSheet">
-    <text id="taskSheetTitle" size="18">タスクを追加</text>
+    <text id="taskSheetTitle">タスクを追加</text>
     <input id="taskText" bind="taskText" placeholder="タスク名"/>
     <row spacing="8">
       <button id="taskCancel" variant="text" size="s" on-click="closeSheets">キャンセル</button>
@@ -408,7 +471,7 @@
   </bottom-sheet>
 
   <bottom-sheet id="boardSheet" bind="boardSheet">
-    <text id="boardSheetTitle" size="18">新しいカテゴリ</text>
+    <text id="boardSheetTitle">新しいカテゴリ</text>
     <input id="boardName" bind="boardName" placeholder="タイトル"/>
     <row spacing="8">
       <button id="boardCancel" variant="text" size="s" on-click="closeSheets">キャンセル</button>
@@ -418,8 +481,8 @@
   </bottom-sheet>
 
   <bottom-sheet id="confirmSheet" bind="confirmSheet">
-    <text id="confirmTitle" size="18">カテゴリを削除</text>
-    <text id="confirmBody" size="14">このカテゴリを削除しますか？ この操作は取り消せません。</text>
+    <text id="confirmTitle">カテゴリを削除</text>
+    <text id="confirmBody">このカテゴリを削除しますか？ この操作は取り消せません。</text>
     <row spacing="8">
       <button id="confirmCancel" variant="text" size="s" on-click="closeSheets">キャンセル</button>
       <button id="confirmOk" variant="filled" size="s" on-click="confirmDelete">削除</button>
