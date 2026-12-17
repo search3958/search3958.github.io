@@ -1,0 +1,14 @@
+{
+  "name": "wo-checker",
+  "version": "4.0.0",
+  "description": "カテゴリごとのメモとタスクチェックリスト（mosaicboard + Wren）",
+  "entry": {
+    "ui": "app/main.ui",
+    "wren": "app/logic.wren"
+  },
+  "transition": "smooth",
+  "runtime": {
+    "logLevel": "info",
+    "appClass": "App"
+  }
+}
