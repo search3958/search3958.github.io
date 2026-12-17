@@ -257,9 +257,9 @@ class App {
         UI.set("ln%(i)", link.name)
         UI.set("lu%(i)", link.url)
         DOM.setAttr("fav%(i)", "src", Url.favicon(link.url))
-        UI.show("row%(i)")
+        UI.show("fr%(i)")
       } else {
-        UI.hide("row%(i)")
+        UI.hide("fr%(i)")
       }
       i = i + 1
     }
@@ -287,11 +287,12 @@ class App {
     while (j < BOARD_ROWS) {
       if (j < _boards.count) {
         var board = _boards[j]
-        DOM.setText("bc%(j)", "%(board.title)  %(board.links.count)")
+        DOM.setText("bc%(j)", board.title)
+        UI.set("bcn%(j)", "%(board.links.count)")
         DOM.setAttr("bc%(j)", "selected", j == _active && _view == "links" ? "true" : "false")
-        UI.show("bc%(j)")
+        UI.show("tf%(j)")
       } else {
-        UI.hide("bc%(j)")
+        UI.hide("tf%(j)")
       }
       j = j + 1
     }
@@ -327,9 +328,9 @@ class App {
         UI.set("tn%(i)", link.name)
         UI.set("tu%(i)", link.url)
         DOM.setAttr("tfav%(i)", "src", Url.favicon(link.url))
-        UI.show("trow%(i)")
+        UI.show("tfr%(i)")
       } else {
-        UI.hide("trow%(i)")
+        UI.hide("tfr%(i)")
       }
       i = i + 1
     }
@@ -339,7 +340,6 @@ class App {
 
   showOverview() {
     _view = "overview"
-    UI.hide("nav")
     render()
   }
 
@@ -347,7 +347,6 @@ class App {
     if (index < 0 || index >= _boards.count) return
     _active = index
     _view = "links"
-    UI.hide("nav")
     render()
   }
 
@@ -448,7 +447,6 @@ class App {
     UI.set("boardSheetTitle", "新しいボード")
     UI.set("boardName", "")
     UI.hide("boardDelete")
-    UI.hide("nav")
     UI.show("boardSheet")
   }
 
@@ -461,7 +459,6 @@ class App {
     UI.set("boardSheetTitle", "ボードを編集")
     UI.set("boardName", _boards[_active].title)
     UI.show("boardDelete")
-    UI.hide("nav")
     UI.show("boardSheet")
   }
 

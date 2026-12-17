@@ -1,714 +1,1057 @@
 <!--
   持ち場ランチャー — ボードごとにリンクをまとめ、まとめて開く。
   行は上限まで並べておき、使わない行は Wren が UI.hide で隠す。
+
+  画面は旧版（nidele/product/src/oneul-launcher/style.css）と同じ 2 カラム構成。
+  左の常設サイドバーと右のメイン列の幅・余白はページ側 CSS
+  （mosaicboard/page.css）で合わせている。
 -->
 <window title="持ち場ランチャー" transition="smooth">
   <scroll>
-    <column padding="16" spacing="16">
+    <column id="app" spacing="0">
 
-      <row spacing="8">
-        <button id="navBtn" variant="tonal" size="s" icon="folder" toggle="nav">ボード</button>
-        <image src="../../icon.png" width="26" height="26"/>
-        <text id="boardTitle" bind="boardTitle" size="18">仕事</text>
-        <button id="settingsBtn" variant="text" size="s" icon="settings" on-click="openBoardSettings"/>
-      </row>
-
-      <column id="boardView" spacing="16">
-        <card spacing="10">
-          <textarea id="memo" bind="memo" rows="3" placeholder="付箋入力欄。自動的に保存されます。" on-change="memoChanged"/>
-        </card>
-
-        <card spacing="10">
-          <row spacing="8">
-            <text size="15">リンク</text>
-            <text id="linkCount" bind="linkCount" size="13">0件</text>
-          </row>
-          <row spacing="8">
-            <button id="addLink" variant="tonal" size="s" icon="add" on-click="openAddLink">リンクを追加</button>
-            <button id="launchAll" variant="filled" size="s" icon="open_in_new" on-click="launchAll">一括起動</button>
-          </row>
-
-          <column id="emptyState" spacing="6">
-            <icon name="open_in_new" size="22"/>
-            <text size="15">リンクを追加しましょう</text>
-            <text size="13">毎日開くサイトやダッシュボードを登録すると、ここからまとめて起動できます。</text>
-            <button id="emptyAdd" variant="tonal" size="s" icon="add" on-click="openAddLink">リンクを追加</button>
-          </column>
-
-          <column id="noBoardState" spacing="6">
-            <text size="15">ボードがまだありません</text>
-            <text size="13">ボードを作って、リンクを登録しましょう。</text>
-            <button id="noBoardAdd" variant="tonal" size="s" icon="add" on-click="newBoard">新規ボード</button>
-          </column>
-
-        <row id="row0" padding="4" spacing="10">
-          <image id="fav0" src="../../icon.png" width="22" height="22"/>
-          <column id="col0" spacing="2">
-            <text id="ln0" bind="ln0" size="15"></text>
-            <text id="lu0" bind="lu0" size="12"></text>
-          </column>
-          <button id="op0" variant="text" size="xs" on-click="linkOpen0">開く</button>
-          <button id="ed0" variant="text" size="xs" on-click="linkMenu0">編集</button>
-        </row>
-        <row id="row1" padding="4" spacing="10">
-          <image id="fav1" src="../../icon.png" width="22" height="22"/>
-          <column id="col1" spacing="2">
-            <text id="ln1" bind="ln1" size="15"></text>
-            <text id="lu1" bind="lu1" size="12"></text>
-          </column>
-          <button id="op1" variant="text" size="xs" on-click="linkOpen1">開く</button>
-          <button id="ed1" variant="text" size="xs" on-click="linkMenu1">編集</button>
-        </row>
-        <row id="row2" padding="4" spacing="10">
-          <image id="fav2" src="../../icon.png" width="22" height="22"/>
-          <column id="col2" spacing="2">
-            <text id="ln2" bind="ln2" size="15"></text>
-            <text id="lu2" bind="lu2" size="12"></text>
-          </column>
-          <button id="op2" variant="text" size="xs" on-click="linkOpen2">開く</button>
-          <button id="ed2" variant="text" size="xs" on-click="linkMenu2">編集</button>
-        </row>
-        <row id="row3" padding="4" spacing="10">
-          <image id="fav3" src="../../icon.png" width="22" height="22"/>
-          <column id="col3" spacing="2">
-            <text id="ln3" bind="ln3" size="15"></text>
-            <text id="lu3" bind="lu3" size="12"></text>
-          </column>
-          <button id="op3" variant="text" size="xs" on-click="linkOpen3">開く</button>
-          <button id="ed3" variant="text" size="xs" on-click="linkMenu3">編集</button>
-        </row>
-        <row id="row4" padding="4" spacing="10">
-          <image id="fav4" src="../../icon.png" width="22" height="22"/>
-          <column id="col4" spacing="2">
-            <text id="ln4" bind="ln4" size="15"></text>
-            <text id="lu4" bind="lu4" size="12"></text>
-          </column>
-          <button id="op4" variant="text" size="xs" on-click="linkOpen4">開く</button>
-          <button id="ed4" variant="text" size="xs" on-click="linkMenu4">編集</button>
-        </row>
-        <row id="row5" padding="4" spacing="10">
-          <image id="fav5" src="../../icon.png" width="22" height="22"/>
-          <column id="col5" spacing="2">
-            <text id="ln5" bind="ln5" size="15"></text>
-            <text id="lu5" bind="lu5" size="12"></text>
-          </column>
-          <button id="op5" variant="text" size="xs" on-click="linkOpen5">開く</button>
-          <button id="ed5" variant="text" size="xs" on-click="linkMenu5">編集</button>
-        </row>
-        <row id="row6" padding="4" spacing="10">
-          <image id="fav6" src="../../icon.png" width="22" height="22"/>
-          <column id="col6" spacing="2">
-            <text id="ln6" bind="ln6" size="15"></text>
-            <text id="lu6" bind="lu6" size="12"></text>
-          </column>
-          <button id="op6" variant="text" size="xs" on-click="linkOpen6">開く</button>
-          <button id="ed6" variant="text" size="xs" on-click="linkMenu6">編集</button>
-        </row>
-        <row id="row7" padding="4" spacing="10">
-          <image id="fav7" src="../../icon.png" width="22" height="22"/>
-          <column id="col7" spacing="2">
-            <text id="ln7" bind="ln7" size="15"></text>
-            <text id="lu7" bind="lu7" size="12"></text>
-          </column>
-          <button id="op7" variant="text" size="xs" on-click="linkOpen7">開く</button>
-          <button id="ed7" variant="text" size="xs" on-click="linkMenu7">編集</button>
-        </row>
-        <row id="row8" padding="4" spacing="10">
-          <image id="fav8" src="../../icon.png" width="22" height="22"/>
-          <column id="col8" spacing="2">
-            <text id="ln8" bind="ln8" size="15"></text>
-            <text id="lu8" bind="lu8" size="12"></text>
-          </column>
-          <button id="op8" variant="text" size="xs" on-click="linkOpen8">開く</button>
-          <button id="ed8" variant="text" size="xs" on-click="linkMenu8">編集</button>
-        </row>
-        <row id="row9" padding="4" spacing="10">
-          <image id="fav9" src="../../icon.png" width="22" height="22"/>
-          <column id="col9" spacing="2">
-            <text id="ln9" bind="ln9" size="15"></text>
-            <text id="lu9" bind="lu9" size="12"></text>
-          </column>
-          <button id="op9" variant="text" size="xs" on-click="linkOpen9">開く</button>
-          <button id="ed9" variant="text" size="xs" on-click="linkMenu9">編集</button>
-        </row>
-        <row id="row10" padding="4" spacing="10">
-          <image id="fav10" src="../../icon.png" width="22" height="22"/>
-          <column id="col10" spacing="2">
-            <text id="ln10" bind="ln10" size="15"></text>
-            <text id="lu10" bind="lu10" size="12"></text>
-          </column>
-          <button id="op10" variant="text" size="xs" on-click="linkOpen10">開く</button>
-          <button id="ed10" variant="text" size="xs" on-click="linkMenu10">編集</button>
-        </row>
-        <row id="row11" padding="4" spacing="10">
-          <image id="fav11" src="../../icon.png" width="22" height="22"/>
-          <column id="col11" spacing="2">
-            <text id="ln11" bind="ln11" size="15"></text>
-            <text id="lu11" bind="lu11" size="12"></text>
-          </column>
-          <button id="op11" variant="text" size="xs" on-click="linkOpen11">開く</button>
-          <button id="ed11" variant="text" size="xs" on-click="linkMenu11">編集</button>
-        </row>
-        <row id="row12" padding="4" spacing="10">
-          <image id="fav12" src="../../icon.png" width="22" height="22"/>
-          <column id="col12" spacing="2">
-            <text id="ln12" bind="ln12" size="15"></text>
-            <text id="lu12" bind="lu12" size="12"></text>
-          </column>
-          <button id="op12" variant="text" size="xs" on-click="linkOpen12">開く</button>
-          <button id="ed12" variant="text" size="xs" on-click="linkMenu12">編集</button>
-        </row>
-        <row id="row13" padding="4" spacing="10">
-          <image id="fav13" src="../../icon.png" width="22" height="22"/>
-          <column id="col13" spacing="2">
-            <text id="ln13" bind="ln13" size="15"></text>
-            <text id="lu13" bind="lu13" size="12"></text>
-          </column>
-          <button id="op13" variant="text" size="xs" on-click="linkOpen13">開く</button>
-          <button id="ed13" variant="text" size="xs" on-click="linkMenu13">編集</button>
-        </row>
-        <row id="row14" padding="4" spacing="10">
-          <image id="fav14" src="../../icon.png" width="22" height="22"/>
-          <column id="col14" spacing="2">
-            <text id="ln14" bind="ln14" size="15"></text>
-            <text id="lu14" bind="lu14" size="12"></text>
-          </column>
-          <button id="op14" variant="text" size="xs" on-click="linkOpen14">開く</button>
-          <button id="ed14" variant="text" size="xs" on-click="linkMenu14">編集</button>
-        </row>
-        <row id="row15" padding="4" spacing="10">
-          <image id="fav15" src="../../icon.png" width="22" height="22"/>
-          <column id="col15" spacing="2">
-            <text id="ln15" bind="ln15" size="15"></text>
-            <text id="lu15" bind="lu15" size="12"></text>
-          </column>
-          <button id="op15" variant="text" size="xs" on-click="linkOpen15">開く</button>
-          <button id="ed15" variant="text" size="xs" on-click="linkMenu15">編集</button>
-        </row>
-        <row id="row16" padding="4" spacing="10">
-          <image id="fav16" src="../../icon.png" width="22" height="22"/>
-          <column id="col16" spacing="2">
-            <text id="ln16" bind="ln16" size="15"></text>
-            <text id="lu16" bind="lu16" size="12"></text>
-          </column>
-          <button id="op16" variant="text" size="xs" on-click="linkOpen16">開く</button>
-          <button id="ed16" variant="text" size="xs" on-click="linkMenu16">編集</button>
-        </row>
-        <row id="row17" padding="4" spacing="10">
-          <image id="fav17" src="../../icon.png" width="22" height="22"/>
-          <column id="col17" spacing="2">
-            <text id="ln17" bind="ln17" size="15"></text>
-            <text id="lu17" bind="lu17" size="12"></text>
-          </column>
-          <button id="op17" variant="text" size="xs" on-click="linkOpen17">開く</button>
-          <button id="ed17" variant="text" size="xs" on-click="linkMenu17">編集</button>
-        </row>
-        <row id="row18" padding="4" spacing="10">
-          <image id="fav18" src="../../icon.png" width="22" height="22"/>
-          <column id="col18" spacing="2">
-            <text id="ln18" bind="ln18" size="15"></text>
-            <text id="lu18" bind="lu18" size="12"></text>
-          </column>
-          <button id="op18" variant="text" size="xs" on-click="linkOpen18">開く</button>
-          <button id="ed18" variant="text" size="xs" on-click="linkMenu18">編集</button>
-        </row>
-        <row id="row19" padding="4" spacing="10">
-          <image id="fav19" src="../../icon.png" width="22" height="22"/>
-          <column id="col19" spacing="2">
-            <text id="ln19" bind="ln19" size="15"></text>
-            <text id="lu19" bind="lu19" size="12"></text>
-          </column>
-          <button id="op19" variant="text" size="xs" on-click="linkOpen19">開く</button>
-          <button id="ed19" variant="text" size="xs" on-click="linkMenu19">編集</button>
-        </row>
-        <row id="row20" padding="4" spacing="10">
-          <image id="fav20" src="../../icon.png" width="22" height="22"/>
-          <column id="col20" spacing="2">
-            <text id="ln20" bind="ln20" size="15"></text>
-            <text id="lu20" bind="lu20" size="12"></text>
-          </column>
-          <button id="op20" variant="text" size="xs" on-click="linkOpen20">開く</button>
-          <button id="ed20" variant="text" size="xs" on-click="linkMenu20">編集</button>
-        </row>
-        <row id="row21" padding="4" spacing="10">
-          <image id="fav21" src="../../icon.png" width="22" height="22"/>
-          <column id="col21" spacing="2">
-            <text id="ln21" bind="ln21" size="15"></text>
-            <text id="lu21" bind="lu21" size="12"></text>
-          </column>
-          <button id="op21" variant="text" size="xs" on-click="linkOpen21">開く</button>
-          <button id="ed21" variant="text" size="xs" on-click="linkMenu21">編集</button>
-        </row>
-        <row id="row22" padding="4" spacing="10">
-          <image id="fav22" src="../../icon.png" width="22" height="22"/>
-          <column id="col22" spacing="2">
-            <text id="ln22" bind="ln22" size="15"></text>
-            <text id="lu22" bind="lu22" size="12"></text>
-          </column>
-          <button id="op22" variant="text" size="xs" on-click="linkOpen22">開く</button>
-          <button id="ed22" variant="text" size="xs" on-click="linkMenu22">編集</button>
-        </row>
-        <row id="row23" padding="4" spacing="10">
-          <image id="fav23" src="../../icon.png" width="22" height="22"/>
-          <column id="col23" spacing="2">
-            <text id="ln23" bind="ln23" size="15"></text>
-            <text id="lu23" bind="lu23" size="12"></text>
-          </column>
-          <button id="op23" variant="text" size="xs" on-click="linkOpen23">開く</button>
-          <button id="ed23" variant="text" size="xs" on-click="linkMenu23">編集</button>
-        </row>
-        <row id="row24" padding="4" spacing="10">
-          <image id="fav24" src="../../icon.png" width="22" height="22"/>
-          <column id="col24" spacing="2">
-            <text id="ln24" bind="ln24" size="15"></text>
-            <text id="lu24" bind="lu24" size="12"></text>
-          </column>
-          <button id="op24" variant="text" size="xs" on-click="linkOpen24">開く</button>
-          <button id="ed24" variant="text" size="xs" on-click="linkMenu24">編集</button>
-        </row>
-        <row id="row25" padding="4" spacing="10">
-          <image id="fav25" src="../../icon.png" width="22" height="22"/>
-          <column id="col25" spacing="2">
-            <text id="ln25" bind="ln25" size="15"></text>
-            <text id="lu25" bind="lu25" size="12"></text>
-          </column>
-          <button id="op25" variant="text" size="xs" on-click="linkOpen25">開く</button>
-          <button id="ed25" variant="text" size="xs" on-click="linkMenu25">編集</button>
-        </row>
-        <row id="row26" padding="4" spacing="10">
-          <image id="fav26" src="../../icon.png" width="22" height="22"/>
-          <column id="col26" spacing="2">
-            <text id="ln26" bind="ln26" size="15"></text>
-            <text id="lu26" bind="lu26" size="12"></text>
-          </column>
-          <button id="op26" variant="text" size="xs" on-click="linkOpen26">開く</button>
-          <button id="ed26" variant="text" size="xs" on-click="linkMenu26">編集</button>
-        </row>
-        <row id="row27" padding="4" spacing="10">
-          <image id="fav27" src="../../icon.png" width="22" height="22"/>
-          <column id="col27" spacing="2">
-            <text id="ln27" bind="ln27" size="15"></text>
-            <text id="lu27" bind="lu27" size="12"></text>
-          </column>
-          <button id="op27" variant="text" size="xs" on-click="linkOpen27">開く</button>
-          <button id="ed27" variant="text" size="xs" on-click="linkMenu27">編集</button>
-        </row>
-        <row id="row28" padding="4" spacing="10">
-          <image id="fav28" src="../../icon.png" width="22" height="22"/>
-          <column id="col28" spacing="2">
-            <text id="ln28" bind="ln28" size="15"></text>
-            <text id="lu28" bind="lu28" size="12"></text>
-          </column>
-          <button id="op28" variant="text" size="xs" on-click="linkOpen28">開く</button>
-          <button id="ed28" variant="text" size="xs" on-click="linkMenu28">編集</button>
-        </row>
-        <row id="row29" padding="4" spacing="10">
-          <image id="fav29" src="../../icon.png" width="22" height="22"/>
-          <column id="col29" spacing="2">
-            <text id="ln29" bind="ln29" size="15"></text>
-            <text id="lu29" bind="lu29" size="12"></text>
-          </column>
-          <button id="op29" variant="text" size="xs" on-click="linkOpen29">開く</button>
-          <button id="ed29" variant="text" size="xs" on-click="linkMenu29">編集</button>
-        </row>
-        <row id="row30" padding="4" spacing="10">
-          <image id="fav30" src="../../icon.png" width="22" height="22"/>
-          <column id="col30" spacing="2">
-            <text id="ln30" bind="ln30" size="15"></text>
-            <text id="lu30" bind="lu30" size="12"></text>
-          </column>
-          <button id="op30" variant="text" size="xs" on-click="linkOpen30">開く</button>
-          <button id="ed30" variant="text" size="xs" on-click="linkMenu30">編集</button>
-        </row>
-        <row id="row31" padding="4" spacing="10">
-          <image id="fav31" src="../../icon.png" width="22" height="22"/>
-          <column id="col31" spacing="2">
-            <text id="ln31" bind="ln31" size="15"></text>
-            <text id="lu31" bind="lu31" size="12"></text>
-          </column>
-          <button id="op31" variant="text" size="xs" on-click="linkOpen31">開く</button>
-          <button id="ed31" variant="text" size="xs" on-click="linkMenu31">編集</button>
-        </row>
-        <row id="row32" padding="4" spacing="10">
-          <image id="fav32" src="../../icon.png" width="22" height="22"/>
-          <column id="col32" spacing="2">
-            <text id="ln32" bind="ln32" size="15"></text>
-            <text id="lu32" bind="lu32" size="12"></text>
-          </column>
-          <button id="op32" variant="text" size="xs" on-click="linkOpen32">開く</button>
-          <button id="ed32" variant="text" size="xs" on-click="linkMenu32">編集</button>
-        </row>
-        <row id="row33" padding="4" spacing="10">
-          <image id="fav33" src="../../icon.png" width="22" height="22"/>
-          <column id="col33" spacing="2">
-            <text id="ln33" bind="ln33" size="15"></text>
-            <text id="lu33" bind="lu33" size="12"></text>
-          </column>
-          <button id="op33" variant="text" size="xs" on-click="linkOpen33">開く</button>
-          <button id="ed33" variant="text" size="xs" on-click="linkMenu33">編集</button>
-        </row>
-        <row id="row34" padding="4" spacing="10">
-          <image id="fav34" src="../../icon.png" width="22" height="22"/>
-          <column id="col34" spacing="2">
-            <text id="ln34" bind="ln34" size="15"></text>
-            <text id="lu34" bind="lu34" size="12"></text>
-          </column>
-          <button id="op34" variant="text" size="xs" on-click="linkOpen34">開く</button>
-          <button id="ed34" variant="text" size="xs" on-click="linkMenu34">編集</button>
-        </row>
-        <row id="row35" padding="4" spacing="10">
-          <image id="fav35" src="../../icon.png" width="22" height="22"/>
-          <column id="col35" spacing="2">
-            <text id="ln35" bind="ln35" size="15"></text>
-            <text id="lu35" bind="lu35" size="12"></text>
-          </column>
-          <button id="op35" variant="text" size="xs" on-click="linkOpen35">開く</button>
-          <button id="ed35" variant="text" size="xs" on-click="linkMenu35">編集</button>
-        </row>
-        <row id="row36" padding="4" spacing="10">
-          <image id="fav36" src="../../icon.png" width="22" height="22"/>
-          <column id="col36" spacing="2">
-            <text id="ln36" bind="ln36" size="15"></text>
-            <text id="lu36" bind="lu36" size="12"></text>
-          </column>
-          <button id="op36" variant="text" size="xs" on-click="linkOpen36">開く</button>
-          <button id="ed36" variant="text" size="xs" on-click="linkMenu36">編集</button>
-        </row>
-        <row id="row37" padding="4" spacing="10">
-          <image id="fav37" src="../../icon.png" width="22" height="22"/>
-          <column id="col37" spacing="2">
-            <text id="ln37" bind="ln37" size="15"></text>
-            <text id="lu37" bind="lu37" size="12"></text>
-          </column>
-          <button id="op37" variant="text" size="xs" on-click="linkOpen37">開く</button>
-          <button id="ed37" variant="text" size="xs" on-click="linkMenu37">編集</button>
-        </row>
-        <row id="row38" padding="4" spacing="10">
-          <image id="fav38" src="../../icon.png" width="22" height="22"/>
-          <column id="col38" spacing="2">
-            <text id="ln38" bind="ln38" size="15"></text>
-            <text id="lu38" bind="lu38" size="12"></text>
-          </column>
-          <button id="op38" variant="text" size="xs" on-click="linkOpen38">開く</button>
-          <button id="ed38" variant="text" size="xs" on-click="linkMenu38">編集</button>
-        </row>
-        <row id="row39" padding="4" spacing="10">
-          <image id="fav39" src="../../icon.png" width="22" height="22"/>
-          <column id="col39" spacing="2">
-            <text id="ln39" bind="ln39" size="15"></text>
-            <text id="lu39" bind="lu39" size="12"></text>
-          </column>
-          <button id="op39" variant="text" size="xs" on-click="linkOpen39">開く</button>
-          <button id="ed39" variant="text" size="xs" on-click="linkMenu39">編集</button>
-        </row>
-        <row id="row40" padding="4" spacing="10">
-          <image id="fav40" src="../../icon.png" width="22" height="22"/>
-          <column id="col40" spacing="2">
-            <text id="ln40" bind="ln40" size="15"></text>
-            <text id="lu40" bind="lu40" size="12"></text>
-          </column>
-          <button id="op40" variant="text" size="xs" on-click="linkOpen40">開く</button>
-          <button id="ed40" variant="text" size="xs" on-click="linkMenu40">編集</button>
-        </row>
-        <row id="row41" padding="4" spacing="10">
-          <image id="fav41" src="../../icon.png" width="22" height="22"/>
-          <column id="col41" spacing="2">
-            <text id="ln41" bind="ln41" size="15"></text>
-            <text id="lu41" bind="lu41" size="12"></text>
-          </column>
-          <button id="op41" variant="text" size="xs" on-click="linkOpen41">開く</button>
-          <button id="ed41" variant="text" size="xs" on-click="linkMenu41">編集</button>
-        </row>
-        <row id="row42" padding="4" spacing="10">
-          <image id="fav42" src="../../icon.png" width="22" height="22"/>
-          <column id="col42" spacing="2">
-            <text id="ln42" bind="ln42" size="15"></text>
-            <text id="lu42" bind="lu42" size="12"></text>
-          </column>
-          <button id="op42" variant="text" size="xs" on-click="linkOpen42">開く</button>
-          <button id="ed42" variant="text" size="xs" on-click="linkMenu42">編集</button>
-        </row>
-        <row id="row43" padding="4" spacing="10">
-          <image id="fav43" src="../../icon.png" width="22" height="22"/>
-          <column id="col43" spacing="2">
-            <text id="ln43" bind="ln43" size="15"></text>
-            <text id="lu43" bind="lu43" size="12"></text>
-          </column>
-          <button id="op43" variant="text" size="xs" on-click="linkOpen43">開く</button>
-          <button id="ed43" variant="text" size="xs" on-click="linkMenu43">編集</button>
-        </row>
-        <row id="row44" padding="4" spacing="10">
-          <image id="fav44" src="../../icon.png" width="22" height="22"/>
-          <column id="col44" spacing="2">
-            <text id="ln44" bind="ln44" size="15"></text>
-            <text id="lu44" bind="lu44" size="12"></text>
-          </column>
-          <button id="op44" variant="text" size="xs" on-click="linkOpen44">開く</button>
-          <button id="ed44" variant="text" size="xs" on-click="linkMenu44">編集</button>
-        </row>
-        <row id="row45" padding="4" spacing="10">
-          <image id="fav45" src="../../icon.png" width="22" height="22"/>
-          <column id="col45" spacing="2">
-            <text id="ln45" bind="ln45" size="15"></text>
-            <text id="lu45" bind="lu45" size="12"></text>
-          </column>
-          <button id="op45" variant="text" size="xs" on-click="linkOpen45">開く</button>
-          <button id="ed45" variant="text" size="xs" on-click="linkMenu45">編集</button>
-        </row>
-        <row id="row46" padding="4" spacing="10">
-          <image id="fav46" src="../../icon.png" width="22" height="22"/>
-          <column id="col46" spacing="2">
-            <text id="ln46" bind="ln46" size="15"></text>
-            <text id="lu46" bind="lu46" size="12"></text>
-          </column>
-          <button id="op46" variant="text" size="xs" on-click="linkOpen46">開く</button>
-          <button id="ed46" variant="text" size="xs" on-click="linkMenu46">編集</button>
-        </row>
-        <row id="row47" padding="4" spacing="10">
-          <image id="fav47" src="../../icon.png" width="22" height="22"/>
-          <column id="col47" spacing="2">
-            <text id="ln47" bind="ln47" size="15"></text>
-            <text id="lu47" bind="lu47" size="12"></text>
-          </column>
-          <button id="op47" variant="text" size="xs" on-click="linkOpen47">開く</button>
-          <button id="ed47" variant="text" size="xs" on-click="linkMenu47">編集</button>
-        </row>
-        <row id="row48" padding="4" spacing="10">
-          <image id="fav48" src="../../icon.png" width="22" height="22"/>
-          <column id="col48" spacing="2">
-            <text id="ln48" bind="ln48" size="15"></text>
-            <text id="lu48" bind="lu48" size="12"></text>
-          </column>
-          <button id="op48" variant="text" size="xs" on-click="linkOpen48">開く</button>
-          <button id="ed48" variant="text" size="xs" on-click="linkMenu48">編集</button>
-        </row>
-        <row id="row49" padding="4" spacing="10">
-          <image id="fav49" src="../../icon.png" width="22" height="22"/>
-          <column id="col49" spacing="2">
-            <text id="ln49" bind="ln49" size="15"></text>
-            <text id="lu49" bind="lu49" size="12"></text>
-          </column>
-          <button id="op49" variant="text" size="xs" on-click="linkOpen49">開く</button>
-          <button id="ed49" variant="text" size="xs" on-click="linkMenu49">編集</button>
-        </row>
-        <row id="row50" padding="4" spacing="10">
-          <image id="fav50" src="../../icon.png" width="22" height="22"/>
-          <column id="col50" spacing="2">
-            <text id="ln50" bind="ln50" size="15"></text>
-            <text id="lu50" bind="lu50" size="12"></text>
-          </column>
-          <button id="op50" variant="text" size="xs" on-click="linkOpen50">開く</button>
-          <button id="ed50" variant="text" size="xs" on-click="linkMenu50">編集</button>
-        </row>
-        <row id="row51" padding="4" spacing="10">
-          <image id="fav51" src="../../icon.png" width="22" height="22"/>
-          <column id="col51" spacing="2">
-            <text id="ln51" bind="ln51" size="15"></text>
-            <text id="lu51" bind="lu51" size="12"></text>
-          </column>
-          <button id="op51" variant="text" size="xs" on-click="linkOpen51">開く</button>
-          <button id="ed51" variant="text" size="xs" on-click="linkMenu51">編集</button>
-        </row>
-        <row id="row52" padding="4" spacing="10">
-          <image id="fav52" src="../../icon.png" width="22" height="22"/>
-          <column id="col52" spacing="2">
-            <text id="ln52" bind="ln52" size="15"></text>
-            <text id="lu52" bind="lu52" size="12"></text>
-          </column>
-          <button id="op52" variant="text" size="xs" on-click="linkOpen52">開く</button>
-          <button id="ed52" variant="text" size="xs" on-click="linkMenu52">編集</button>
-        </row>
-        <row id="row53" padding="4" spacing="10">
-          <image id="fav53" src="../../icon.png" width="22" height="22"/>
-          <column id="col53" spacing="2">
-            <text id="ln53" bind="ln53" size="15"></text>
-            <text id="lu53" bind="lu53" size="12"></text>
-          </column>
-          <button id="op53" variant="text" size="xs" on-click="linkOpen53">開く</button>
-          <button id="ed53" variant="text" size="xs" on-click="linkMenu53">編集</button>
-        </row>
-        <row id="row54" padding="4" spacing="10">
-          <image id="fav54" src="../../icon.png" width="22" height="22"/>
-          <column id="col54" spacing="2">
-            <text id="ln54" bind="ln54" size="15"></text>
-            <text id="lu54" bind="lu54" size="12"></text>
-          </column>
-          <button id="op54" variant="text" size="xs" on-click="linkOpen54">開く</button>
-          <button id="ed54" variant="text" size="xs" on-click="linkMenu54">編集</button>
-        </row>
-        <row id="row55" padding="4" spacing="10">
-          <image id="fav55" src="../../icon.png" width="22" height="22"/>
-          <column id="col55" spacing="2">
-            <text id="ln55" bind="ln55" size="15"></text>
-            <text id="lu55" bind="lu55" size="12"></text>
-          </column>
-          <button id="op55" variant="text" size="xs" on-click="linkOpen55">開く</button>
-          <button id="ed55" variant="text" size="xs" on-click="linkMenu55">編集</button>
-        </row>
-        <row id="row56" padding="4" spacing="10">
-          <image id="fav56" src="../../icon.png" width="22" height="22"/>
-          <column id="col56" spacing="2">
-            <text id="ln56" bind="ln56" size="15"></text>
-            <text id="lu56" bind="lu56" size="12"></text>
-          </column>
-          <button id="op56" variant="text" size="xs" on-click="linkOpen56">開く</button>
-          <button id="ed56" variant="text" size="xs" on-click="linkMenu56">編集</button>
-        </row>
-        <row id="row57" padding="4" spacing="10">
-          <image id="fav57" src="../../icon.png" width="22" height="22"/>
-          <column id="col57" spacing="2">
-            <text id="ln57" bind="ln57" size="15"></text>
-            <text id="lu57" bind="lu57" size="12"></text>
-          </column>
-          <button id="op57" variant="text" size="xs" on-click="linkOpen57">開く</button>
-          <button id="ed57" variant="text" size="xs" on-click="linkMenu57">編集</button>
-        </row>
-        <row id="row58" padding="4" spacing="10">
-          <image id="fav58" src="../../icon.png" width="22" height="22"/>
-          <column id="col58" spacing="2">
-            <text id="ln58" bind="ln58" size="15"></text>
-            <text id="lu58" bind="lu58" size="12"></text>
-          </column>
-          <button id="op58" variant="text" size="xs" on-click="linkOpen58">開く</button>
-          <button id="ed58" variant="text" size="xs" on-click="linkMenu58">編集</button>
-        </row>
-        <row id="row59" padding="4" spacing="10">
-          <image id="fav59" src="../../icon.png" width="22" height="22"/>
-          <column id="col59" spacing="2">
-            <text id="ln59" bind="ln59" size="15"></text>
-            <text id="lu59" bind="lu59" size="12"></text>
-          </column>
-          <button id="op59" variant="text" size="xs" on-click="linkOpen59">開く</button>
-          <button id="ed59" variant="text" size="xs" on-click="linkMenu59">編集</button>
-        </row>
-        <row id="row60" padding="4" spacing="10">
-          <image id="fav60" src="../../icon.png" width="22" height="22"/>
-          <column id="col60" spacing="2">
-            <text id="ln60" bind="ln60" size="15"></text>
-            <text id="lu60" bind="lu60" size="12"></text>
-          </column>
-          <button id="op60" variant="text" size="xs" on-click="linkOpen60">開く</button>
-          <button id="ed60" variant="text" size="xs" on-click="linkMenu60">編集</button>
-        </row>
-        <row id="row61" padding="4" spacing="10">
-          <image id="fav61" src="../../icon.png" width="22" height="22"/>
-          <column id="col61" spacing="2">
-            <text id="ln61" bind="ln61" size="15"></text>
-            <text id="lu61" bind="lu61" size="12"></text>
-          </column>
-          <button id="op61" variant="text" size="xs" on-click="linkOpen61">開く</button>
-          <button id="ed61" variant="text" size="xs" on-click="linkMenu61">編集</button>
-        </row>
-        <row id="row62" padding="4" spacing="10">
-          <image id="fav62" src="../../icon.png" width="22" height="22"/>
-          <column id="col62" spacing="2">
-            <text id="ln62" bind="ln62" size="15"></text>
-            <text id="lu62" bind="lu62" size="12"></text>
-          </column>
-          <button id="op62" variant="text" size="xs" on-click="linkOpen62">開く</button>
-          <button id="ed62" variant="text" size="xs" on-click="linkMenu62">編集</button>
-        </row>
-        <row id="row63" padding="4" spacing="10">
-          <image id="fav63" src="../../icon.png" width="22" height="22"/>
-          <column id="col63" spacing="2">
-            <text id="ln63" bind="ln63" size="15"></text>
-            <text id="lu63" bind="lu63" size="12"></text>
-          </column>
-          <button id="op63" variant="text" size="xs" on-click="linkOpen63">開く</button>
-          <button id="ed63" variant="text" size="xs" on-click="linkMenu63">編集</button>
-        </row>
-
-          <text id="overflowNote" bind="overflowNote" size="13"></text>
-        </card>
+      <column id="sidebar">
+        <row id="brand" spacing="8">
+          <image src="../../icon.png"/>
+          <text id="brandTitle">持ち場ランチャー</text>
+        </row>
+        <column id="boardList" spacing="4">
+          <frame id="tfOv">
+            <button id="ovChip" variant="text" size="m" on-click="showOverview">概要</button>
+          </frame>
+          <frame id="tf0">
+            <button id="bc0" variant="text" size="m" on-click="board0"/>
+            <badge id="bcn0">0</badge>
+          </frame>
+          <frame id="tf1">
+            <button id="bc1" variant="text" size="m" on-click="board1"/>
+            <badge id="bcn1">0</badge>
+          </frame>
+          <frame id="tf2">
+            <button id="bc2" variant="text" size="m" on-click="board2"/>
+            <badge id="bcn2">0</badge>
+          </frame>
+          <frame id="tf3">
+            <button id="bc3" variant="text" size="m" on-click="board3"/>
+            <badge id="bcn3">0</badge>
+          </frame>
+          <frame id="tf4">
+            <button id="bc4" variant="text" size="m" on-click="board4"/>
+            <badge id="bcn4">0</badge>
+          </frame>
+          <frame id="tf5">
+            <button id="bc5" variant="text" size="m" on-click="board5"/>
+            <badge id="bcn5">0</badge>
+          </frame>
+          <frame id="tf6">
+            <button id="bc6" variant="text" size="m" on-click="board6"/>
+            <badge id="bcn6">0</badge>
+          </frame>
+          <frame id="tf7">
+            <button id="bc7" variant="text" size="m" on-click="board7"/>
+            <badge id="bcn7">0</badge>
+          </frame>
+          <frame id="tf8">
+            <button id="bc8" variant="text" size="m" on-click="board8"/>
+            <badge id="bcn8">0</badge>
+          </frame>
+          <frame id="tf9">
+            <button id="bc9" variant="text" size="m" on-click="board9"/>
+            <badge id="bcn9">0</badge>
+          </frame>
+          <frame id="tf10">
+            <button id="bc10" variant="text" size="m" on-click="board10"/>
+            <badge id="bcn10">0</badge>
+          </frame>
+          <frame id="tf11">
+            <button id="bc11" variant="text" size="m" on-click="board11"/>
+            <badge id="bcn11">0</badge>
+          </frame>
+          <frame id="tf12">
+            <button id="bc12" variant="text" size="m" on-click="board12"/>
+            <badge id="bcn12">0</badge>
+          </frame>
+          <frame id="tf13">
+            <button id="bc13" variant="text" size="m" on-click="board13"/>
+            <badge id="bcn13">0</badge>
+          </frame>
+          <frame id="tf14">
+            <button id="bc14" variant="text" size="m" on-click="board14"/>
+            <badge id="bcn14">0</badge>
+          </frame>
+          <frame id="tf15">
+            <button id="bc15" variant="text" size="m" on-click="board15"/>
+            <badge id="bcn15">0</badge>
+          </frame>
+        </column>
+        <column id="sidebarBottom">
+          <button id="addBoard" variant="outlined" size="m" icon="add" on-click="newBoard">新規ボード</button>
+        </column>
       </column>
 
-      <column id="overviewView" spacing="16">
-        <text id="greeting" bind="greeting" size="22">こんにちは</text>
-        <row spacing="6">
-          <button id="aboutNidele" variant="text" size="s" on-click="openNidele">Nideleシリーズについて</button>
-          <button id="aboutPolicies" variant="text" size="s" on-click="openPolicies">利用規約 および 個人情報処理政策</button>
-        </row>
-        <card spacing="10">
-          <row spacing="8">
-            <text size="15">上位5件のリンク</text>
-          </row>
-        <row id="trow0" padding="4" spacing="10">
-          <image id="tfav0" src="../../icon.png" width="22" height="22"/>
-          <column id="tcol0" spacing="2">
-            <text id="tn0" bind="tn0" size="15"></text>
-            <text id="tu0" bind="tu0" size="12"></text>
+      <column id="main">
+        <column id="mainInner" spacing="0">
+
+          <column id="boardView" spacing="0">
+            <row id="pageHead" spacing="16">
+              <column id="pageHeadCopy">
+                <text id="boardTitle" bind="boardTitle">仕事</text>
+              </column>
+              <row id="pageActions" spacing="8">
+                <button id="settingsBtn" variant="text" size="s" on-click="openBoardSettings">⋮</button>
+                <button id="launchAll" variant="filled" size="s" icon="open_in_new" on-click="launchAll">一括起動</button>
+              </row>
+            </row>
+
+            <textarea id="memo" bind="memo" rows="2" placeholder="付箋入力欄。自動的に保存されます。" on-change="memoChanged"/>
+
+            <column id="linksPanel" spacing="0">
+              <row id="linksHead" spacing="12">
+                <row id="linksHeadTitle" spacing="8">
+                  <text id="linksLabel">リンク</text>
+                  <text id="linkCount" bind="linkCount">0件</text>
+                </row>
+                <button id="addLink" variant="outlined" size="s" icon="add" on-click="openAddLink">リンクを追加</button>
+              </row>
+
+              <column id="linkList" spacing="2">
+                <frame id="fr0">
+                  <button id="op0" variant="text" size="m" on-click="linkOpen0"/>
+                  <row id="row0" spacing="12">
+                    <column id="ico0" spacing="0">
+                      <image id="fav0" src="../../icon.png"/>
+                    </column>
+                    <column id="col0" spacing="2">
+                      <text id="ln0" bind="ln0"></text>
+                      <text id="lu0" bind="lu0"></text>
+                    </column>
+                    <button id="eb0" variant="text" size="s" on-click="linkMenu0">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr1">
+                  <button id="op1" variant="text" size="m" on-click="linkOpen1"/>
+                  <row id="row1" spacing="12">
+                    <column id="ico1" spacing="0">
+                      <image id="fav1" src="../../icon.png"/>
+                    </column>
+                    <column id="col1" spacing="2">
+                      <text id="ln1" bind="ln1"></text>
+                      <text id="lu1" bind="lu1"></text>
+                    </column>
+                    <button id="eb1" variant="text" size="s" on-click="linkMenu1">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr2">
+                  <button id="op2" variant="text" size="m" on-click="linkOpen2"/>
+                  <row id="row2" spacing="12">
+                    <column id="ico2" spacing="0">
+                      <image id="fav2" src="../../icon.png"/>
+                    </column>
+                    <column id="col2" spacing="2">
+                      <text id="ln2" bind="ln2"></text>
+                      <text id="lu2" bind="lu2"></text>
+                    </column>
+                    <button id="eb2" variant="text" size="s" on-click="linkMenu2">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr3">
+                  <button id="op3" variant="text" size="m" on-click="linkOpen3"/>
+                  <row id="row3" spacing="12">
+                    <column id="ico3" spacing="0">
+                      <image id="fav3" src="../../icon.png"/>
+                    </column>
+                    <column id="col3" spacing="2">
+                      <text id="ln3" bind="ln3"></text>
+                      <text id="lu3" bind="lu3"></text>
+                    </column>
+                    <button id="eb3" variant="text" size="s" on-click="linkMenu3">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr4">
+                  <button id="op4" variant="text" size="m" on-click="linkOpen4"/>
+                  <row id="row4" spacing="12">
+                    <column id="ico4" spacing="0">
+                      <image id="fav4" src="../../icon.png"/>
+                    </column>
+                    <column id="col4" spacing="2">
+                      <text id="ln4" bind="ln4"></text>
+                      <text id="lu4" bind="lu4"></text>
+                    </column>
+                    <button id="eb4" variant="text" size="s" on-click="linkMenu4">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr5">
+                  <button id="op5" variant="text" size="m" on-click="linkOpen5"/>
+                  <row id="row5" spacing="12">
+                    <column id="ico5" spacing="0">
+                      <image id="fav5" src="../../icon.png"/>
+                    </column>
+                    <column id="col5" spacing="2">
+                      <text id="ln5" bind="ln5"></text>
+                      <text id="lu5" bind="lu5"></text>
+                    </column>
+                    <button id="eb5" variant="text" size="s" on-click="linkMenu5">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr6">
+                  <button id="op6" variant="text" size="m" on-click="linkOpen6"/>
+                  <row id="row6" spacing="12">
+                    <column id="ico6" spacing="0">
+                      <image id="fav6" src="../../icon.png"/>
+                    </column>
+                    <column id="col6" spacing="2">
+                      <text id="ln6" bind="ln6"></text>
+                      <text id="lu6" bind="lu6"></text>
+                    </column>
+                    <button id="eb6" variant="text" size="s" on-click="linkMenu6">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr7">
+                  <button id="op7" variant="text" size="m" on-click="linkOpen7"/>
+                  <row id="row7" spacing="12">
+                    <column id="ico7" spacing="0">
+                      <image id="fav7" src="../../icon.png"/>
+                    </column>
+                    <column id="col7" spacing="2">
+                      <text id="ln7" bind="ln7"></text>
+                      <text id="lu7" bind="lu7"></text>
+                    </column>
+                    <button id="eb7" variant="text" size="s" on-click="linkMenu7">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr8">
+                  <button id="op8" variant="text" size="m" on-click="linkOpen8"/>
+                  <row id="row8" spacing="12">
+                    <column id="ico8" spacing="0">
+                      <image id="fav8" src="../../icon.png"/>
+                    </column>
+                    <column id="col8" spacing="2">
+                      <text id="ln8" bind="ln8"></text>
+                      <text id="lu8" bind="lu8"></text>
+                    </column>
+                    <button id="eb8" variant="text" size="s" on-click="linkMenu8">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr9">
+                  <button id="op9" variant="text" size="m" on-click="linkOpen9"/>
+                  <row id="row9" spacing="12">
+                    <column id="ico9" spacing="0">
+                      <image id="fav9" src="../../icon.png"/>
+                    </column>
+                    <column id="col9" spacing="2">
+                      <text id="ln9" bind="ln9"></text>
+                      <text id="lu9" bind="lu9"></text>
+                    </column>
+                    <button id="eb9" variant="text" size="s" on-click="linkMenu9">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr10">
+                  <button id="op10" variant="text" size="m" on-click="linkOpen10"/>
+                  <row id="row10" spacing="12">
+                    <column id="ico10" spacing="0">
+                      <image id="fav10" src="../../icon.png"/>
+                    </column>
+                    <column id="col10" spacing="2">
+                      <text id="ln10" bind="ln10"></text>
+                      <text id="lu10" bind="lu10"></text>
+                    </column>
+                    <button id="eb10" variant="text" size="s" on-click="linkMenu10">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr11">
+                  <button id="op11" variant="text" size="m" on-click="linkOpen11"/>
+                  <row id="row11" spacing="12">
+                    <column id="ico11" spacing="0">
+                      <image id="fav11" src="../../icon.png"/>
+                    </column>
+                    <column id="col11" spacing="2">
+                      <text id="ln11" bind="ln11"></text>
+                      <text id="lu11" bind="lu11"></text>
+                    </column>
+                    <button id="eb11" variant="text" size="s" on-click="linkMenu11">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr12">
+                  <button id="op12" variant="text" size="m" on-click="linkOpen12"/>
+                  <row id="row12" spacing="12">
+                    <column id="ico12" spacing="0">
+                      <image id="fav12" src="../../icon.png"/>
+                    </column>
+                    <column id="col12" spacing="2">
+                      <text id="ln12" bind="ln12"></text>
+                      <text id="lu12" bind="lu12"></text>
+                    </column>
+                    <button id="eb12" variant="text" size="s" on-click="linkMenu12">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr13">
+                  <button id="op13" variant="text" size="m" on-click="linkOpen13"/>
+                  <row id="row13" spacing="12">
+                    <column id="ico13" spacing="0">
+                      <image id="fav13" src="../../icon.png"/>
+                    </column>
+                    <column id="col13" spacing="2">
+                      <text id="ln13" bind="ln13"></text>
+                      <text id="lu13" bind="lu13"></text>
+                    </column>
+                    <button id="eb13" variant="text" size="s" on-click="linkMenu13">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr14">
+                  <button id="op14" variant="text" size="m" on-click="linkOpen14"/>
+                  <row id="row14" spacing="12">
+                    <column id="ico14" spacing="0">
+                      <image id="fav14" src="../../icon.png"/>
+                    </column>
+                    <column id="col14" spacing="2">
+                      <text id="ln14" bind="ln14"></text>
+                      <text id="lu14" bind="lu14"></text>
+                    </column>
+                    <button id="eb14" variant="text" size="s" on-click="linkMenu14">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr15">
+                  <button id="op15" variant="text" size="m" on-click="linkOpen15"/>
+                  <row id="row15" spacing="12">
+                    <column id="ico15" spacing="0">
+                      <image id="fav15" src="../../icon.png"/>
+                    </column>
+                    <column id="col15" spacing="2">
+                      <text id="ln15" bind="ln15"></text>
+                      <text id="lu15" bind="lu15"></text>
+                    </column>
+                    <button id="eb15" variant="text" size="s" on-click="linkMenu15">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr16">
+                  <button id="op16" variant="text" size="m" on-click="linkOpen16"/>
+                  <row id="row16" spacing="12">
+                    <column id="ico16" spacing="0">
+                      <image id="fav16" src="../../icon.png"/>
+                    </column>
+                    <column id="col16" spacing="2">
+                      <text id="ln16" bind="ln16"></text>
+                      <text id="lu16" bind="lu16"></text>
+                    </column>
+                    <button id="eb16" variant="text" size="s" on-click="linkMenu16">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr17">
+                  <button id="op17" variant="text" size="m" on-click="linkOpen17"/>
+                  <row id="row17" spacing="12">
+                    <column id="ico17" spacing="0">
+                      <image id="fav17" src="../../icon.png"/>
+                    </column>
+                    <column id="col17" spacing="2">
+                      <text id="ln17" bind="ln17"></text>
+                      <text id="lu17" bind="lu17"></text>
+                    </column>
+                    <button id="eb17" variant="text" size="s" on-click="linkMenu17">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr18">
+                  <button id="op18" variant="text" size="m" on-click="linkOpen18"/>
+                  <row id="row18" spacing="12">
+                    <column id="ico18" spacing="0">
+                      <image id="fav18" src="../../icon.png"/>
+                    </column>
+                    <column id="col18" spacing="2">
+                      <text id="ln18" bind="ln18"></text>
+                      <text id="lu18" bind="lu18"></text>
+                    </column>
+                    <button id="eb18" variant="text" size="s" on-click="linkMenu18">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr19">
+                  <button id="op19" variant="text" size="m" on-click="linkOpen19"/>
+                  <row id="row19" spacing="12">
+                    <column id="ico19" spacing="0">
+                      <image id="fav19" src="../../icon.png"/>
+                    </column>
+                    <column id="col19" spacing="2">
+                      <text id="ln19" bind="ln19"></text>
+                      <text id="lu19" bind="lu19"></text>
+                    </column>
+                    <button id="eb19" variant="text" size="s" on-click="linkMenu19">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr20">
+                  <button id="op20" variant="text" size="m" on-click="linkOpen20"/>
+                  <row id="row20" spacing="12">
+                    <column id="ico20" spacing="0">
+                      <image id="fav20" src="../../icon.png"/>
+                    </column>
+                    <column id="col20" spacing="2">
+                      <text id="ln20" bind="ln20"></text>
+                      <text id="lu20" bind="lu20"></text>
+                    </column>
+                    <button id="eb20" variant="text" size="s" on-click="linkMenu20">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr21">
+                  <button id="op21" variant="text" size="m" on-click="linkOpen21"/>
+                  <row id="row21" spacing="12">
+                    <column id="ico21" spacing="0">
+                      <image id="fav21" src="../../icon.png"/>
+                    </column>
+                    <column id="col21" spacing="2">
+                      <text id="ln21" bind="ln21"></text>
+                      <text id="lu21" bind="lu21"></text>
+                    </column>
+                    <button id="eb21" variant="text" size="s" on-click="linkMenu21">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr22">
+                  <button id="op22" variant="text" size="m" on-click="linkOpen22"/>
+                  <row id="row22" spacing="12">
+                    <column id="ico22" spacing="0">
+                      <image id="fav22" src="../../icon.png"/>
+                    </column>
+                    <column id="col22" spacing="2">
+                      <text id="ln22" bind="ln22"></text>
+                      <text id="lu22" bind="lu22"></text>
+                    </column>
+                    <button id="eb22" variant="text" size="s" on-click="linkMenu22">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr23">
+                  <button id="op23" variant="text" size="m" on-click="linkOpen23"/>
+                  <row id="row23" spacing="12">
+                    <column id="ico23" spacing="0">
+                      <image id="fav23" src="../../icon.png"/>
+                    </column>
+                    <column id="col23" spacing="2">
+                      <text id="ln23" bind="ln23"></text>
+                      <text id="lu23" bind="lu23"></text>
+                    </column>
+                    <button id="eb23" variant="text" size="s" on-click="linkMenu23">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr24">
+                  <button id="op24" variant="text" size="m" on-click="linkOpen24"/>
+                  <row id="row24" spacing="12">
+                    <column id="ico24" spacing="0">
+                      <image id="fav24" src="../../icon.png"/>
+                    </column>
+                    <column id="col24" spacing="2">
+                      <text id="ln24" bind="ln24"></text>
+                      <text id="lu24" bind="lu24"></text>
+                    </column>
+                    <button id="eb24" variant="text" size="s" on-click="linkMenu24">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr25">
+                  <button id="op25" variant="text" size="m" on-click="linkOpen25"/>
+                  <row id="row25" spacing="12">
+                    <column id="ico25" spacing="0">
+                      <image id="fav25" src="../../icon.png"/>
+                    </column>
+                    <column id="col25" spacing="2">
+                      <text id="ln25" bind="ln25"></text>
+                      <text id="lu25" bind="lu25"></text>
+                    </column>
+                    <button id="eb25" variant="text" size="s" on-click="linkMenu25">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr26">
+                  <button id="op26" variant="text" size="m" on-click="linkOpen26"/>
+                  <row id="row26" spacing="12">
+                    <column id="ico26" spacing="0">
+                      <image id="fav26" src="../../icon.png"/>
+                    </column>
+                    <column id="col26" spacing="2">
+                      <text id="ln26" bind="ln26"></text>
+                      <text id="lu26" bind="lu26"></text>
+                    </column>
+                    <button id="eb26" variant="text" size="s" on-click="linkMenu26">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr27">
+                  <button id="op27" variant="text" size="m" on-click="linkOpen27"/>
+                  <row id="row27" spacing="12">
+                    <column id="ico27" spacing="0">
+                      <image id="fav27" src="../../icon.png"/>
+                    </column>
+                    <column id="col27" spacing="2">
+                      <text id="ln27" bind="ln27"></text>
+                      <text id="lu27" bind="lu27"></text>
+                    </column>
+                    <button id="eb27" variant="text" size="s" on-click="linkMenu27">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr28">
+                  <button id="op28" variant="text" size="m" on-click="linkOpen28"/>
+                  <row id="row28" spacing="12">
+                    <column id="ico28" spacing="0">
+                      <image id="fav28" src="../../icon.png"/>
+                    </column>
+                    <column id="col28" spacing="2">
+                      <text id="ln28" bind="ln28"></text>
+                      <text id="lu28" bind="lu28"></text>
+                    </column>
+                    <button id="eb28" variant="text" size="s" on-click="linkMenu28">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr29">
+                  <button id="op29" variant="text" size="m" on-click="linkOpen29"/>
+                  <row id="row29" spacing="12">
+                    <column id="ico29" spacing="0">
+                      <image id="fav29" src="../../icon.png"/>
+                    </column>
+                    <column id="col29" spacing="2">
+                      <text id="ln29" bind="ln29"></text>
+                      <text id="lu29" bind="lu29"></text>
+                    </column>
+                    <button id="eb29" variant="text" size="s" on-click="linkMenu29">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr30">
+                  <button id="op30" variant="text" size="m" on-click="linkOpen30"/>
+                  <row id="row30" spacing="12">
+                    <column id="ico30" spacing="0">
+                      <image id="fav30" src="../../icon.png"/>
+                    </column>
+                    <column id="col30" spacing="2">
+                      <text id="ln30" bind="ln30"></text>
+                      <text id="lu30" bind="lu30"></text>
+                    </column>
+                    <button id="eb30" variant="text" size="s" on-click="linkMenu30">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr31">
+                  <button id="op31" variant="text" size="m" on-click="linkOpen31"/>
+                  <row id="row31" spacing="12">
+                    <column id="ico31" spacing="0">
+                      <image id="fav31" src="../../icon.png"/>
+                    </column>
+                    <column id="col31" spacing="2">
+                      <text id="ln31" bind="ln31"></text>
+                      <text id="lu31" bind="lu31"></text>
+                    </column>
+                    <button id="eb31" variant="text" size="s" on-click="linkMenu31">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr32">
+                  <button id="op32" variant="text" size="m" on-click="linkOpen32"/>
+                  <row id="row32" spacing="12">
+                    <column id="ico32" spacing="0">
+                      <image id="fav32" src="../../icon.png"/>
+                    </column>
+                    <column id="col32" spacing="2">
+                      <text id="ln32" bind="ln32"></text>
+                      <text id="lu32" bind="lu32"></text>
+                    </column>
+                    <button id="eb32" variant="text" size="s" on-click="linkMenu32">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr33">
+                  <button id="op33" variant="text" size="m" on-click="linkOpen33"/>
+                  <row id="row33" spacing="12">
+                    <column id="ico33" spacing="0">
+                      <image id="fav33" src="../../icon.png"/>
+                    </column>
+                    <column id="col33" spacing="2">
+                      <text id="ln33" bind="ln33"></text>
+                      <text id="lu33" bind="lu33"></text>
+                    </column>
+                    <button id="eb33" variant="text" size="s" on-click="linkMenu33">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr34">
+                  <button id="op34" variant="text" size="m" on-click="linkOpen34"/>
+                  <row id="row34" spacing="12">
+                    <column id="ico34" spacing="0">
+                      <image id="fav34" src="../../icon.png"/>
+                    </column>
+                    <column id="col34" spacing="2">
+                      <text id="ln34" bind="ln34"></text>
+                      <text id="lu34" bind="lu34"></text>
+                    </column>
+                    <button id="eb34" variant="text" size="s" on-click="linkMenu34">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr35">
+                  <button id="op35" variant="text" size="m" on-click="linkOpen35"/>
+                  <row id="row35" spacing="12">
+                    <column id="ico35" spacing="0">
+                      <image id="fav35" src="../../icon.png"/>
+                    </column>
+                    <column id="col35" spacing="2">
+                      <text id="ln35" bind="ln35"></text>
+                      <text id="lu35" bind="lu35"></text>
+                    </column>
+                    <button id="eb35" variant="text" size="s" on-click="linkMenu35">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr36">
+                  <button id="op36" variant="text" size="m" on-click="linkOpen36"/>
+                  <row id="row36" spacing="12">
+                    <column id="ico36" spacing="0">
+                      <image id="fav36" src="../../icon.png"/>
+                    </column>
+                    <column id="col36" spacing="2">
+                      <text id="ln36" bind="ln36"></text>
+                      <text id="lu36" bind="lu36"></text>
+                    </column>
+                    <button id="eb36" variant="text" size="s" on-click="linkMenu36">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr37">
+                  <button id="op37" variant="text" size="m" on-click="linkOpen37"/>
+                  <row id="row37" spacing="12">
+                    <column id="ico37" spacing="0">
+                      <image id="fav37" src="../../icon.png"/>
+                    </column>
+                    <column id="col37" spacing="2">
+                      <text id="ln37" bind="ln37"></text>
+                      <text id="lu37" bind="lu37"></text>
+                    </column>
+                    <button id="eb37" variant="text" size="s" on-click="linkMenu37">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr38">
+                  <button id="op38" variant="text" size="m" on-click="linkOpen38"/>
+                  <row id="row38" spacing="12">
+                    <column id="ico38" spacing="0">
+                      <image id="fav38" src="../../icon.png"/>
+                    </column>
+                    <column id="col38" spacing="2">
+                      <text id="ln38" bind="ln38"></text>
+                      <text id="lu38" bind="lu38"></text>
+                    </column>
+                    <button id="eb38" variant="text" size="s" on-click="linkMenu38">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr39">
+                  <button id="op39" variant="text" size="m" on-click="linkOpen39"/>
+                  <row id="row39" spacing="12">
+                    <column id="ico39" spacing="0">
+                      <image id="fav39" src="../../icon.png"/>
+                    </column>
+                    <column id="col39" spacing="2">
+                      <text id="ln39" bind="ln39"></text>
+                      <text id="lu39" bind="lu39"></text>
+                    </column>
+                    <button id="eb39" variant="text" size="s" on-click="linkMenu39">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr40">
+                  <button id="op40" variant="text" size="m" on-click="linkOpen40"/>
+                  <row id="row40" spacing="12">
+                    <column id="ico40" spacing="0">
+                      <image id="fav40" src="../../icon.png"/>
+                    </column>
+                    <column id="col40" spacing="2">
+                      <text id="ln40" bind="ln40"></text>
+                      <text id="lu40" bind="lu40"></text>
+                    </column>
+                    <button id="eb40" variant="text" size="s" on-click="linkMenu40">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr41">
+                  <button id="op41" variant="text" size="m" on-click="linkOpen41"/>
+                  <row id="row41" spacing="12">
+                    <column id="ico41" spacing="0">
+                      <image id="fav41" src="../../icon.png"/>
+                    </column>
+                    <column id="col41" spacing="2">
+                      <text id="ln41" bind="ln41"></text>
+                      <text id="lu41" bind="lu41"></text>
+                    </column>
+                    <button id="eb41" variant="text" size="s" on-click="linkMenu41">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr42">
+                  <button id="op42" variant="text" size="m" on-click="linkOpen42"/>
+                  <row id="row42" spacing="12">
+                    <column id="ico42" spacing="0">
+                      <image id="fav42" src="../../icon.png"/>
+                    </column>
+                    <column id="col42" spacing="2">
+                      <text id="ln42" bind="ln42"></text>
+                      <text id="lu42" bind="lu42"></text>
+                    </column>
+                    <button id="eb42" variant="text" size="s" on-click="linkMenu42">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr43">
+                  <button id="op43" variant="text" size="m" on-click="linkOpen43"/>
+                  <row id="row43" spacing="12">
+                    <column id="ico43" spacing="0">
+                      <image id="fav43" src="../../icon.png"/>
+                    </column>
+                    <column id="col43" spacing="2">
+                      <text id="ln43" bind="ln43"></text>
+                      <text id="lu43" bind="lu43"></text>
+                    </column>
+                    <button id="eb43" variant="text" size="s" on-click="linkMenu43">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr44">
+                  <button id="op44" variant="text" size="m" on-click="linkOpen44"/>
+                  <row id="row44" spacing="12">
+                    <column id="ico44" spacing="0">
+                      <image id="fav44" src="../../icon.png"/>
+                    </column>
+                    <column id="col44" spacing="2">
+                      <text id="ln44" bind="ln44"></text>
+                      <text id="lu44" bind="lu44"></text>
+                    </column>
+                    <button id="eb44" variant="text" size="s" on-click="linkMenu44">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr45">
+                  <button id="op45" variant="text" size="m" on-click="linkOpen45"/>
+                  <row id="row45" spacing="12">
+                    <column id="ico45" spacing="0">
+                      <image id="fav45" src="../../icon.png"/>
+                    </column>
+                    <column id="col45" spacing="2">
+                      <text id="ln45" bind="ln45"></text>
+                      <text id="lu45" bind="lu45"></text>
+                    </column>
+                    <button id="eb45" variant="text" size="s" on-click="linkMenu45">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr46">
+                  <button id="op46" variant="text" size="m" on-click="linkOpen46"/>
+                  <row id="row46" spacing="12">
+                    <column id="ico46" spacing="0">
+                      <image id="fav46" src="../../icon.png"/>
+                    </column>
+                    <column id="col46" spacing="2">
+                      <text id="ln46" bind="ln46"></text>
+                      <text id="lu46" bind="lu46"></text>
+                    </column>
+                    <button id="eb46" variant="text" size="s" on-click="linkMenu46">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr47">
+                  <button id="op47" variant="text" size="m" on-click="linkOpen47"/>
+                  <row id="row47" spacing="12">
+                    <column id="ico47" spacing="0">
+                      <image id="fav47" src="../../icon.png"/>
+                    </column>
+                    <column id="col47" spacing="2">
+                      <text id="ln47" bind="ln47"></text>
+                      <text id="lu47" bind="lu47"></text>
+                    </column>
+                    <button id="eb47" variant="text" size="s" on-click="linkMenu47">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr48">
+                  <button id="op48" variant="text" size="m" on-click="linkOpen48"/>
+                  <row id="row48" spacing="12">
+                    <column id="ico48" spacing="0">
+                      <image id="fav48" src="../../icon.png"/>
+                    </column>
+                    <column id="col48" spacing="2">
+                      <text id="ln48" bind="ln48"></text>
+                      <text id="lu48" bind="lu48"></text>
+                    </column>
+                    <button id="eb48" variant="text" size="s" on-click="linkMenu48">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr49">
+                  <button id="op49" variant="text" size="m" on-click="linkOpen49"/>
+                  <row id="row49" spacing="12">
+                    <column id="ico49" spacing="0">
+                      <image id="fav49" src="../../icon.png"/>
+                    </column>
+                    <column id="col49" spacing="2">
+                      <text id="ln49" bind="ln49"></text>
+                      <text id="lu49" bind="lu49"></text>
+                    </column>
+                    <button id="eb49" variant="text" size="s" on-click="linkMenu49">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr50">
+                  <button id="op50" variant="text" size="m" on-click="linkOpen50"/>
+                  <row id="row50" spacing="12">
+                    <column id="ico50" spacing="0">
+                      <image id="fav50" src="../../icon.png"/>
+                    </column>
+                    <column id="col50" spacing="2">
+                      <text id="ln50" bind="ln50"></text>
+                      <text id="lu50" bind="lu50"></text>
+                    </column>
+                    <button id="eb50" variant="text" size="s" on-click="linkMenu50">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr51">
+                  <button id="op51" variant="text" size="m" on-click="linkOpen51"/>
+                  <row id="row51" spacing="12">
+                    <column id="ico51" spacing="0">
+                      <image id="fav51" src="../../icon.png"/>
+                    </column>
+                    <column id="col51" spacing="2">
+                      <text id="ln51" bind="ln51"></text>
+                      <text id="lu51" bind="lu51"></text>
+                    </column>
+                    <button id="eb51" variant="text" size="s" on-click="linkMenu51">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr52">
+                  <button id="op52" variant="text" size="m" on-click="linkOpen52"/>
+                  <row id="row52" spacing="12">
+                    <column id="ico52" spacing="0">
+                      <image id="fav52" src="../../icon.png"/>
+                    </column>
+                    <column id="col52" spacing="2">
+                      <text id="ln52" bind="ln52"></text>
+                      <text id="lu52" bind="lu52"></text>
+                    </column>
+                    <button id="eb52" variant="text" size="s" on-click="linkMenu52">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr53">
+                  <button id="op53" variant="text" size="m" on-click="linkOpen53"/>
+                  <row id="row53" spacing="12">
+                    <column id="ico53" spacing="0">
+                      <image id="fav53" src="../../icon.png"/>
+                    </column>
+                    <column id="col53" spacing="2">
+                      <text id="ln53" bind="ln53"></text>
+                      <text id="lu53" bind="lu53"></text>
+                    </column>
+                    <button id="eb53" variant="text" size="s" on-click="linkMenu53">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr54">
+                  <button id="op54" variant="text" size="m" on-click="linkOpen54"/>
+                  <row id="row54" spacing="12">
+                    <column id="ico54" spacing="0">
+                      <image id="fav54" src="../../icon.png"/>
+                    </column>
+                    <column id="col54" spacing="2">
+                      <text id="ln54" bind="ln54"></text>
+                      <text id="lu54" bind="lu54"></text>
+                    </column>
+                    <button id="eb54" variant="text" size="s" on-click="linkMenu54">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr55">
+                  <button id="op55" variant="text" size="m" on-click="linkOpen55"/>
+                  <row id="row55" spacing="12">
+                    <column id="ico55" spacing="0">
+                      <image id="fav55" src="../../icon.png"/>
+                    </column>
+                    <column id="col55" spacing="2">
+                      <text id="ln55" bind="ln55"></text>
+                      <text id="lu55" bind="lu55"></text>
+                    </column>
+                    <button id="eb55" variant="text" size="s" on-click="linkMenu55">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr56">
+                  <button id="op56" variant="text" size="m" on-click="linkOpen56"/>
+                  <row id="row56" spacing="12">
+                    <column id="ico56" spacing="0">
+                      <image id="fav56" src="../../icon.png"/>
+                    </column>
+                    <column id="col56" spacing="2">
+                      <text id="ln56" bind="ln56"></text>
+                      <text id="lu56" bind="lu56"></text>
+                    </column>
+                    <button id="eb56" variant="text" size="s" on-click="linkMenu56">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr57">
+                  <button id="op57" variant="text" size="m" on-click="linkOpen57"/>
+                  <row id="row57" spacing="12">
+                    <column id="ico57" spacing="0">
+                      <image id="fav57" src="../../icon.png"/>
+                    </column>
+                    <column id="col57" spacing="2">
+                      <text id="ln57" bind="ln57"></text>
+                      <text id="lu57" bind="lu57"></text>
+                    </column>
+                    <button id="eb57" variant="text" size="s" on-click="linkMenu57">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr58">
+                  <button id="op58" variant="text" size="m" on-click="linkOpen58"/>
+                  <row id="row58" spacing="12">
+                    <column id="ico58" spacing="0">
+                      <image id="fav58" src="../../icon.png"/>
+                    </column>
+                    <column id="col58" spacing="2">
+                      <text id="ln58" bind="ln58"></text>
+                      <text id="lu58" bind="lu58"></text>
+                    </column>
+                    <button id="eb58" variant="text" size="s" on-click="linkMenu58">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr59">
+                  <button id="op59" variant="text" size="m" on-click="linkOpen59"/>
+                  <row id="row59" spacing="12">
+                    <column id="ico59" spacing="0">
+                      <image id="fav59" src="../../icon.png"/>
+                    </column>
+                    <column id="col59" spacing="2">
+                      <text id="ln59" bind="ln59"></text>
+                      <text id="lu59" bind="lu59"></text>
+                    </column>
+                    <button id="eb59" variant="text" size="s" on-click="linkMenu59">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr60">
+                  <button id="op60" variant="text" size="m" on-click="linkOpen60"/>
+                  <row id="row60" spacing="12">
+                    <column id="ico60" spacing="0">
+                      <image id="fav60" src="../../icon.png"/>
+                    </column>
+                    <column id="col60" spacing="2">
+                      <text id="ln60" bind="ln60"></text>
+                      <text id="lu60" bind="lu60"></text>
+                    </column>
+                    <button id="eb60" variant="text" size="s" on-click="linkMenu60">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr61">
+                  <button id="op61" variant="text" size="m" on-click="linkOpen61"/>
+                  <row id="row61" spacing="12">
+                    <column id="ico61" spacing="0">
+                      <image id="fav61" src="../../icon.png"/>
+                    </column>
+                    <column id="col61" spacing="2">
+                      <text id="ln61" bind="ln61"></text>
+                      <text id="lu61" bind="lu61"></text>
+                    </column>
+                    <button id="eb61" variant="text" size="s" on-click="linkMenu61">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr62">
+                  <button id="op62" variant="text" size="m" on-click="linkOpen62"/>
+                  <row id="row62" spacing="12">
+                    <column id="ico62" spacing="0">
+                      <image id="fav62" src="../../icon.png"/>
+                    </column>
+                    <column id="col62" spacing="2">
+                      <text id="ln62" bind="ln62"></text>
+                      <text id="lu62" bind="lu62"></text>
+                    </column>
+                    <button id="eb62" variant="text" size="s" on-click="linkMenu62">⋮</button>
+                  </row>
+                </frame>
+                <frame id="fr63">
+                  <button id="op63" variant="text" size="m" on-click="linkOpen63"/>
+                  <row id="row63" spacing="12">
+                    <column id="ico63" spacing="0">
+                      <image id="fav63" src="../../icon.png"/>
+                    </column>
+                    <column id="col63" spacing="2">
+                      <text id="ln63" bind="ln63"></text>
+                      <text id="lu63" bind="lu63"></text>
+                    </column>
+                    <button id="eb63" variant="text" size="s" on-click="linkMenu63">⋮</button>
+                  </row>
+                </frame>
+
+                <column id="emptyState" spacing="6">
+                  <icon name="open_in_new"/>
+                  <text id="emptyTitle">リンクを追加しましょう</text>
+                  <text id="emptyText">毎日開くサイトやダッシュボードを登録すると、ここからまとめて起動できます。</text>
+                  <button id="emptyAdd" variant="tonal" size="s" icon="add" on-click="openAddLink">リンクを追加</button>
+                </column>
+
+                <column id="noBoardState" spacing="6">
+                  <text id="noBoardTitle">ボードがまだありません</text>
+                  <text id="noBoardText">ボードを作って、リンクを登録しましょう。</text>
+                  <button id="noBoardAdd" variant="tonal" size="s" icon="add" on-click="newBoard">新規ボード</button>
+                </column>
+              </column>
+
+              <text id="overflowNote" bind="overflowNote"></text>
+            </column>
           </column>
-          <button id="top0" variant="text" size="xs" on-click="ovOpen0">開く</button>
-        </row>
-        <row id="trow1" padding="4" spacing="10">
-          <image id="tfav1" src="../../icon.png" width="22" height="22"/>
-          <column id="tcol1" spacing="2">
-            <text id="tn1" bind="tn1" size="15"></text>
-            <text id="tu1" bind="tu1" size="12"></text>
+
+          <column id="overviewView" spacing="0">
+            <text id="greeting" bind="greeting">こんにちは</text>
+            <row id="overviewMeta" spacing="8">
+              <button id="aboutNidele" variant="text" size="s" on-click="openNidele">Nideleシリーズについて</button>
+              <text id="metaSep">/</text>
+              <button id="aboutPolicies" variant="text" size="s" on-click="openPolicies">利用規約 および 個人情報処理政策</button>
+            </row>
+            <column id="overviewPanel" spacing="0">
+              <row id="overviewHead" spacing="12">
+                <row id="overviewHeadTitle" spacing="8">
+                  <text id="overviewLabel">上位5件のリンク</text>
+                </row>
+              </row>
+              <column id="topList" spacing="2">
+                <frame id="tfr0">
+                  <button id="top0" variant="text" size="m" on-click="ovOpen0"/>
+                  <row id="trow0" spacing="12">
+                    <column id="tico0" spacing="0">
+                      <image id="tfav0" src="../../icon.png"/>
+                    </column>
+                    <column id="tcol0" spacing="2">
+                      <text id="tn0" bind="tn0"></text>
+                      <text id="tu0" bind="tu0"></text>
+                    </column>
+                  </row>
+                </frame>
+                <frame id="tfr1">
+                  <button id="top1" variant="text" size="m" on-click="ovOpen1"/>
+                  <row id="trow1" spacing="12">
+                    <column id="tico1" spacing="0">
+                      <image id="tfav1" src="../../icon.png"/>
+                    </column>
+                    <column id="tcol1" spacing="2">
+                      <text id="tn1" bind="tn1"></text>
+                      <text id="tu1" bind="tu1"></text>
+                    </column>
+                  </row>
+                </frame>
+                <frame id="tfr2">
+                  <button id="top2" variant="text" size="m" on-click="ovOpen2"/>
+                  <row id="trow2" spacing="12">
+                    <column id="tico2" spacing="0">
+                      <image id="tfav2" src="../../icon.png"/>
+                    </column>
+                    <column id="tcol2" spacing="2">
+                      <text id="tn2" bind="tn2"></text>
+                      <text id="tu2" bind="tu2"></text>
+                    </column>
+                  </row>
+                </frame>
+                <frame id="tfr3">
+                  <button id="top3" variant="text" size="m" on-click="ovOpen3"/>
+                  <row id="trow3" spacing="12">
+                    <column id="tico3" spacing="0">
+                      <image id="tfav3" src="../../icon.png"/>
+                    </column>
+                    <column id="tcol3" spacing="2">
+                      <text id="tn3" bind="tn3"></text>
+                      <text id="tu3" bind="tu3"></text>
+                    </column>
+                  </row>
+                </frame>
+                <frame id="tfr4">
+                  <button id="top4" variant="text" size="m" on-click="ovOpen4"/>
+                  <row id="trow4" spacing="12">
+                    <column id="tico4" spacing="0">
+                      <image id="tfav4" src="../../icon.png"/>
+                    </column>
+                    <column id="tcol4" spacing="2">
+                      <text id="tn4" bind="tn4"></text>
+                      <text id="tu4" bind="tu4"></text>
+                    </column>
+                  </row>
+                </frame>
+              </column>
+            </column>
           </column>
-          <button id="top1" variant="text" size="xs" on-click="ovOpen1">開く</button>
-        </row>
-        <row id="trow2" padding="4" spacing="10">
-          <image id="tfav2" src="../../icon.png" width="22" height="22"/>
-          <column id="tcol2" spacing="2">
-            <text id="tn2" bind="tn2" size="15"></text>
-            <text id="tu2" bind="tu2" size="12"></text>
-          </column>
-          <button id="top2" variant="text" size="xs" on-click="ovOpen2">開く</button>
-        </row>
-        <row id="trow3" padding="4" spacing="10">
-          <image id="tfav3" src="../../icon.png" width="22" height="22"/>
-          <column id="tcol3" spacing="2">
-            <text id="tn3" bind="tn3" size="15"></text>
-            <text id="tu3" bind="tu3" size="12"></text>
-          </column>
-          <button id="top3" variant="text" size="xs" on-click="ovOpen3">開く</button>
-        </row>
-        <row id="trow4" padding="4" spacing="10">
-          <image id="tfav4" src="../../icon.png" width="22" height="22"/>
-          <column id="tcol4" spacing="2">
-            <text id="tn4" bind="tn4" size="15"></text>
-            <text id="tu4" bind="tu4" size="12"></text>
-          </column>
-          <button id="top4" variant="text" size="xs" on-click="ovOpen4">開く</button>
-        </row>
-        </card>
+
+        </column>
       </column>
 
     </column>
   </scroll>
 
-  <sidebar id="nav" bind="navOpen" width="264">
-    <column spacing="6">
-      <row spacing="8">
-        <image src="../../icon.png" width="28" height="28"/>
-        <text size="16">持ち場ランチャー</text>
-      </row>
-      <space height="8"/>
-      <chip id="ovChip" on-click="showOverview" icon="home">概要</chip>
-        <chip id="bc0" on-click="board0" icon="folder">ボード</chip>
-        <chip id="bc1" on-click="board1" icon="folder">ボード</chip>
-        <chip id="bc2" on-click="board2" icon="folder">ボード</chip>
-        <chip id="bc3" on-click="board3" icon="folder">ボード</chip>
-        <chip id="bc4" on-click="board4" icon="folder">ボード</chip>
-        <chip id="bc5" on-click="board5" icon="folder">ボード</chip>
-        <chip id="bc6" on-click="board6" icon="folder">ボード</chip>
-        <chip id="bc7" on-click="board7" icon="folder">ボード</chip>
-        <chip id="bc8" on-click="board8" icon="folder">ボード</chip>
-        <chip id="bc9" on-click="board9" icon="folder">ボード</chip>
-        <chip id="bc10" on-click="board10" icon="folder">ボード</chip>
-        <chip id="bc11" on-click="board11" icon="folder">ボード</chip>
-        <chip id="bc12" on-click="board12" icon="folder">ボード</chip>
-        <chip id="bc13" on-click="board13" icon="folder">ボード</chip>
-        <chip id="bc14" on-click="board14" icon="folder">ボード</chip>
-        <chip id="bc15" on-click="board15" icon="folder">ボード</chip>
-      <space height="8"/>
-      <button id="addBoard" variant="text" size="s" icon="add" on-click="newBoard">新規ボード</button>
-    </column>
-  </sidebar>
-
   <bottom-sheet id="linkSheet" bind="linkSheet">
-    <text id="linkSheetTitle" size="18">リンクを追加</text>
+    <text id="linkSheetTitle">リンクを追加</text>
     <input id="linkName" bind="linkName" placeholder="名前"/>
     <input id="linkUrl" bind="linkUrl" placeholder="https://example.com"/>
     <row spacing="8">
@@ -719,7 +1062,7 @@
   </bottom-sheet>
 
   <bottom-sheet id="boardSheet" bind="boardSheet">
-    <text id="boardSheetTitle" size="18">新しいボード</text>
+    <text id="boardSheetTitle">新しいボード</text>
     <input id="boardName" bind="boardName" placeholder="タイトル"/>
     <row spacing="8">
       <button id="boardCancel" variant="text" size="s" on-click="closeSheets">キャンセル</button>
@@ -729,8 +1072,8 @@
   </bottom-sheet>
 
   <bottom-sheet id="confirmSheet" bind="confirmSheet">
-    <text id="confirmTitle" size="18">ボードを削除</text>
-    <text id="confirmBody" size="14">このボードを削除しますか？ この操作は取り消せません。</text>
+    <text id="confirmTitle">ボードを削除</text>
+    <text id="confirmBody">このボードを削除しますか？ この操作は取り消せません。</text>
     <row spacing="8">
       <button id="confirmCancel" variant="text" size="s" on-click="closeSheets">キャンセル</button>
       <button id="confirmOk" variant="filled" size="s" on-click="confirmDelete">削除</button>
