@@ -429,14 +429,10 @@ html, body {
 #app-root [data-mb-id="emptyState"] .mb-symbol,
 #app-root [data-mb-id="noBoardState"] .mb-symbol {
   color: #1A73E8;
-  font-size: 28px;
-  width: 52px;
-  height: 52px;
-  padding: 12px;
-  border-radius: 16px;
-  background: #F1F3F4;
-  box-sizing: border-box;
-  margin-bottom: 8px;
+  font-size: 30px;
+  width: 30px;
+  height: 30px;
+  margin-bottom: 10px;
 }
 #app-root [data-mb-id="emptyTitle"],
 #app-root [data-mb-id="noBoardTitle"] { font-size: 15px; font-weight: 600; color: #3C4043; }
