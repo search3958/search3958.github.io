@@ -256,6 +256,7 @@ class App {
         var link = _boards[_active].links[i]
         UI.set("ln%(i)", link.name)
         UI.set("lu%(i)", link.url)
+        DOM.setText("op%(i)", link.name)
         DOM.setAttr("fav%(i)", "src", Url.favicon(link.url))
         UI.show("fr%(i)")
       } else {
@@ -327,6 +328,7 @@ class App {
         var link = _top[i]
         UI.set("tn%(i)", link.name)
         UI.set("tu%(i)", link.url)
+        DOM.setText("top%(i)", link.name)
         DOM.setAttr("tfav%(i)", "src", Url.favicon(link.url))
         UI.show("tfr%(i)")
       } else {
