@@ -128,6 +128,8 @@ async function main() {
     runtime = new MosaicRuntime({ loader, renderer, engine, logger, platform });
     await runtime.start(appUrl);
     window.mosaicboard = { version: VERSION, runtime, renderer, engine, logger, platform, appUrl, topInset };
+    // The app has drawn its first screen: a host page's loading splash can retire.
+    window.dispatchEvent(new CustomEvent('mosaicboard:ready', { detail: window.mosaicboard }));
   } catch (error) {
     logger.error(error?.format ? error.format() : String(error?.stack ?? error));
     if (renderer && typeof renderer.showError === 'function') renderer.showError(error);
