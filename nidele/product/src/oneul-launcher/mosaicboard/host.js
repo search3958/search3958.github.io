@@ -1,10 +1,12 @@
 // ホスト側の薄い接着コード（持ち場ランチャー / mosaicboard v5）
 //
-// v5 に無いのは次の 3 つだけで、どれもこのページ側で補う。
+// v5 に無いのは次の 4 つだけで、どれもこのページ側で補う。
 //   1. 旧版が IndexedDB（oneul-launcher-db）と localStorage（launchboard-v1/v2）に
 //      保存していたデータの引き継ぎ。旧版のデータは消さずに読み出すだけ。
 //   2. その読み出しが非同期なので、エンジンより先に migrate() を await する。
 //   3. Wren から壁時計が読めないため、概要の挨拶に使う「いまの時刻」だけ渡す。
+//   4. 旧版は favicon の読み込みに失敗したら画像を隠していた（onerror）。
+//      読み込めない img を隠すだけの同じ振る舞いを、ここで page 全体に付ける。
 //
 // 書き込むのは新しい保存形式（mosaicboard:<アプリ名>:state）と hour だけ。
 // 形式は app/logic.wren の decodeState / saveState と同じ、タブ区切りの 1 本のテキスト。
@@ -107,6 +109,14 @@ function readIndexedDb() {
   });
 }
 
+/** 旧版と同じく、読み込めない画像（favicon）は表示しない。 */
+function hideBrokenImages() {
+  document.addEventListener('error', (event) => {
+    const target = event.target;
+    if (target && target.tagName === 'IMG') target.style.visibility = 'hidden';
+  }, true);
+}
+
 /** 概要の挨拶に使う時刻を、起動のたびに更新する。 */
 function writeHour() {
   try {
@@ -118,6 +128,7 @@ function writeHour() {
 
 /** 旧版のデータを、新しい保存形式へ一度だけ引き継ぐ。 */
 export async function migrate() {
+  hideBrokenImages();
   writeHour();
   let current = null;
   try {
