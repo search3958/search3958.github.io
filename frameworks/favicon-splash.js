@@ -182,7 +182,7 @@
     style.id = NS + '-style';
     style.textContent =
       '@keyframes fspl-rotate{to{transform:rotate(360deg)}}' +
-      '@keyframes fspl-dash{0%{stroke-dasharray:1,150;stroke-dashoffset:0}50%{stroke-dasharray:90,150;stroke-dashoffset:-38}100%{stroke-dasharray:90,150;stroke-dashoffset:-128}}' +
+      '@keyframes fspl-dash{0%{stroke-dasharray:26,150;stroke-dashoffset:0}50%{stroke-dasharray:96,150;stroke-dashoffset:-36}100%{stroke-dasharray:26,150;stroke-dashoffset:-132}}' +
       '@keyframes fspl-breathe{from{opacity:.55;transform:scale(.94)}to{opacity:1;transform:scale(1.06)}}' +
       '.fspl{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;' +
         'margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;' +
@@ -200,7 +200,7 @@
       '.fspl-ring{position:absolute;inset:0;width:100%;height:100%;display:block;' +
         'color:var(--fspl-accent,#1a73e8);transform-origin:50% 50%;' +
         'animation:fspl-rotate 1.6s linear infinite}' +
-      '.fspl-ring .fspl-track{stroke:currentColor;opacity:.12}' +
+      '.fspl-ring .fspl-track{stroke:currentColor;opacity:.18}' +
       '.fspl-ring .fspl-arc{stroke:currentColor;animation:fspl-dash 1.35s ease-in-out infinite}' +
       '.fspl-icon,.fspl-glyph{grid-area:1/1;position:relative;z-index:1;display:block;' +
         'width:var(--fspl-icon,56px);height:var(--fspl-icon,56px)}' +
@@ -260,14 +260,14 @@
     track.setAttribute('cy', '25');
     track.setAttribute('r', '21');
     track.setAttribute('fill', 'none');
-    track.setAttribute('stroke-width', '2.6');
+    track.setAttribute('stroke-width', '3.1');
     var arc = document.createElementNS(svgNs, 'circle');
     arc.setAttribute('class', 'fspl-arc');
     arc.setAttribute('cx', '25');
     arc.setAttribute('cy', '25');
     arc.setAttribute('r', '21');
     arc.setAttribute('fill', 'none');
-    arc.setAttribute('stroke-width', '2.6');
+    arc.setAttribute('stroke-width', '3.1');
     arc.setAttribute('stroke-linecap', 'round');
     svg.appendChild(track);
     svg.appendChild(arc);
