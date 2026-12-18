@@ -94,39 +94,32 @@ window.headerv2Account = {
   }
 };
 
-// SK のアプリと同じ、アカウントのカード（sk-hub.jp の assets/hub/account-button.js）。ログイン中だけ読み込む
-const CARD_JS = SK + "/assets/hub/account-button.js";
-let card = null;
-function loadCard() {
-  if (document.querySelector('script[data-sk-card]')) return;
-  const sc = document.createElement("script");
-  sc.src = CARD_JS; sc.defer = true; sc.dataset.skCard = "";
-  document.head.appendChild(sc);
-}
+// SK のサイトのヘッダーと同じ、全幅の白いアカウントのメニュー（sk-hub.jp の assets/hub/hub-menu.js）を、ポインタを置いたときに出す（広い画面。スマホは今までのメニュー）
+const MENU_JS = SK + "/assets/hub/hub-menu.js";
 const wide = () => window.matchMedia("(min-width: 681px)").matches;
 const accountMenu = window.headerv2Account;
+let menu = null;
+
+function hint() {
+  if (!user) return null;
+  const name = user.displayName || (user.email ? user.email.split("@")[0] : words().account);
+  return { name, email: user.email || "", photo: user.photoURL || "", letter: [...name][0].toUpperCase(), color: "#051766", unread: 0, services: [] };
+}
 
 function paint() {
   if (!link) return;
   link.querySelector(".skb-av")?.remove();
   link.classList.toggle("is-on", !!user);
-  if (!user) { card?.remove(); card = null; window.headerv2Account = accountMenu; return; }
+  if (!user) { window.headerv2Account = accountMenu; menu?.close(); return; }
   const name = user.displayName || (user.email ? user.email.split("@")[0] : words().account);
-  loadCard();
-  if (!card) {
-    card = document.createElement("sk-account-button");
-    card.setAttribute("base", SK);
-    card.style.cssText = "--ska-size:22px;margin:-6px -4px -6px 0;color:inherit";
-    card.className = "skb-card";
-    card.addEventListener("sk-account-logout", () => skLogout());
-    link.prepend(card);
+  link.prepend(avatar(user, name, "skb-av"));
+  if (wide()) {
+    window.headerv2Account = undefined; // 上から開く今までのメニューは、広い画面では使わない
+    if (!menu) {
+      menu = false;
+      import(MENU_JS).then((m) => { menu = m.hubMenu({ anchor: link, getHint: hint, login, logout: () => skLogout() }); }).catch(() => { menu = null; window.headerv2Account = accountMenu; });
+    } else if (menu) menu.refresh();
   }
-  card.account = {
-    name, email: user.email || "", photo: user.photoURL || "",
-    letter: [...name][0].toUpperCase(), color: "#1d6fb8", services: []
-  };
-  // 広い画面では、上から開くメニューの代わりに、このカードを開く（スマホは今までのメニュー）
-  window.headerv2Account = wide() ? undefined : accountMenu;
 }
 
 if (link) {
@@ -145,11 +138,7 @@ header > a[data-headerv2-sk-account].is-on{cursor:pointer}
   document.head.appendChild(style);
 
   // ログイン中の「アカウント」を押したら、ホバーで開くパネルを使う。未ログインなら何もしない（ログインはパネルの中から）
-  link.addEventListener("click", (e) => {
-    e.preventDefault();
-    if (!user) return login();
-    if (card && !e.composedPath().includes(card) && wide() && typeof card.show === "function") card.show(false);
-  });
+  link.addEventListener("click", (e) => { e.preventDefault(); if (!user) login(); else if (menu && wide()) menu.open(); });
 }
 
 // ログイン状態の購読はリンクの有無に関係なく行う
