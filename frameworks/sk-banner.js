@@ -110,8 +110,8 @@ if (link) {
 header > a[data-headerv2-sk-account]:not(.is-on){display:none!important}
 header > a[data-headerv2-sk-account].is-on{cursor:pointer}
 @media (min-width:681px){header > a[data-headerv2-sk-account].is-on{display:inline-flex;align-items:center;gap:7px}}
-.skb-av{width:22px;height:22px;border-radius:50%;object-fit:cover;background:#051766;color:#fff;display:inline-grid;place-items:center;font-weight:700;font-size:11.5px;overflow:hidden;margin:-4px 0}
-.skb-me{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:12px 14px;border-radius:22px;background:rgba(195,225,245,.35)}
+.skb-av{width:22px;height:22px;border-radius:50%;object-fit:cover;background:#fff;color:#051766;display:inline-grid;place-items:center;font-weight:700;font-size:11.5px;overflow:hidden;margin:-4px 0}
+.skb-me{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:12px 14px;border-radius:22px;background:color-mix(in srgb,currentColor 10%,transparent)}
 .skb-me-av{width:48px;height:48px;border-radius:22.4%;object-fit:cover;background:#fff;color:#051766;box-shadow:inset 0 0 0 1px rgba(5,23,102,.12);display:inline-grid;place-items:center;font-weight:500;font-size:20px;overflow:hidden;flex:none}
 .skb-me-text{display:flex;flex-direction:column;gap:2px;min-width:0}
 .skb-me-text b{font-size:16px;font-weight:500}
