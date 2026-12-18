@@ -17,6 +17,14 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* 言語ごとのフォント。日本語のページは従来どおり Noto Sans JP。 */
+html[lang="en"] body, html[lang="en"] #app-root { font-family: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif; }
+html[lang="hi"] body, html[lang="hi"] #app-root { font-family: "Roboto", "Noto Sans Devanagari", system-ui, sans-serif; }
+html[lang="ko"] body, html[lang="ko"] #app-root { font-family: "Roboto", "Noto Sans KR", system-ui, -apple-system, sans-serif; }
+html[lang="ru"] body, html[lang="ru"] #app-root { font-family: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif; }
+html[lang="zh"] body, html[lang="zh"] #app-root { font-family: "Roboto", "Noto Sans SC", system-ui, sans-serif; }
+html[lang="zh-TW"] body, html[lang="zh-TW"] #app-root { font-family: "Roboto", "Noto Sans TC", system-ui, sans-serif; }
+
 #app-root { position: fixed; inset: 0; }
 
 /* --- ウィンドウ：タイトルバーを消し、本文を全面に ------------------------- */
@@ -226,7 +234,8 @@ html, body {
 #app-root [data-mb-id="settingsBtn"]:active,
 #app-root [data-mb-id="taskList"] > .mb-row .mb-button:active { transform: none; }
 #app-root [data-mb-id="clearDone"] {
-  width: 147px;
+  width: auto;
+  min-width: 147px;
   margin-right: 3px;
   min-height: 40px;
   height: 40px;
@@ -539,7 +548,7 @@ html, body {
   #app-root [data-mb-id="pageHead"] { padding: 0 0 16px; align-items: flex-start; gap: 10px; }
   #app-root [data-mb-id="boardTitle"] { font-size: 27px; letter-spacing: -0.3px; }
   #app-root [data-mb-id="pageActions"] { padding-top: 0; }
-  #app-root [data-mb-id="clearDone"] { min-height: 40px; height: 40px; padding: 0 16px; }
+  #app-root [data-mb-id="clearDone"] { min-height: 40px; height: 40px; padding: 0 12px; gap: 6px; font-size: 13px; }
   #app-root [data-mb-id="memo"] { margin: 14px 0; min-height: 100px; }
   #app-root [data-mb-id="tasksHead"] { padding: 4px 0 10px; }
   #app-root [data-mb-id="addRow"] { padding: 10px 0 6px; }

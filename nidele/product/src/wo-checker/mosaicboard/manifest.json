@@ -13,5 +13,16 @@
   "runtime": {
     "logLevel": "info",
     "appClass": "App"
+  },
+  "defaultLocale": "ja",
+  "locales": {
+    "ja": "locales/ja.json",
+    "en": "locales/en.json",
+    "hi": "locales/hi.json",
+    "kp": "locales/kp.json",
+    "kr": "locales/kr.json",
+    "ru": "locales/ru.json",
+    "zh": "locales/zh.json",
+    "zh-tw": "locales/zh-tw.json"
   }
 }

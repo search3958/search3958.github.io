@@ -103,7 +103,33 @@ class Board {
 
 
 class App {
+  // --- 言語 ----------------------------------------------------------------------
+  // ページの言語ディレクトリ（/nidele/product/en/ など）か ?lang= から、
+  // 表示する言語を決める。manifest.json の locales にこの 8 言語を持つ。
+
+  applyLocale() {
+    var wanted = ""
+    var search = Location.search()
+    if (search.startsWith("?")) search = search.count > 1 ? search[1..-1] : ""
+    for (pair in search.split("&")) {
+      var eq = pair.indexOf("=")
+      if (eq > 0 && pair[0...eq] == "lang" && eq + 1 < pair.count) {
+        wanted = pair[(eq + 1)..-1]
+      }
+    }
+    if (wanted.count == 0) {
+      var parts = Location.pathname().split("/")
+      if (parts.count >= 2) wanted = parts[parts.count - 2]
+    }
+    var known = false
+    for (code in ["ja", "en", "hi", "kp", "kr", "ru", "zh", "zh-tw", "zh-TW"]) {
+      if (wanted == code) known = true
+    }
+    if (known) I18n.setLocale(wanted)
+  }
+
   construct new() {
+    applyLocale()
     _boards = []
     _active = 0
     _editingTask = -1
@@ -124,13 +150,13 @@ class App {
 
   createDefaults() {
     _boards = []
-    var work = Board.new("仕事", "ここにメモを入力できます。内容は自動的に保存されますのでご安心ください。")
-    work.tasks.add(Task.new("資料を準備する", false))
-    work.tasks.add(Task.new("会議に出席する", true))
-    var shopping = Board.new("買い物", "")
-    shopping.tasks.add(Task.new("牛乳", false))
-    shopping.tasks.add(Task.new("パン", false))
-    var trip = Board.new("旅行", "")
+    var work = Board.new(I18n.t("defaultWorkTitle"), I18n.t("defaultWorkMemo"))
+    work.tasks.add(Task.new(I18n.t("defaultWorkTask1"), false))
+    work.tasks.add(Task.new(I18n.t("defaultWorkTask2"), true))
+    var shopping = Board.new(I18n.t("defaultShoppingTitle"), "")
+    shopping.tasks.add(Task.new(I18n.t("defaultShoppingTask1"), false))
+    shopping.tasks.add(Task.new(I18n.t("defaultShoppingTask2"), false))
+    var trip = Board.new(I18n.t("defaultTripTitle"), "")
     _boards.add(work)
     _boards.add(shopping)
     _boards.add(trip)
@@ -186,10 +212,10 @@ class App {
       total = board.tasks.count
       done = board.doneCount()
       UI.set("boardTitle", board.title)
-      UI.set("taskCount", "%(total)件中%(done)件完了")
+      UI.set("taskCount", I18n.t("taskCountFmt").replace("{total}", total.toString).replace("{done}", done.toString))
       UI.set("memo", board.memo)
     } else {
-      UI.set("boardTitle", "カテゴリなし")
+      UI.set("boardTitle", I18n.t("noCategoryTitle"))
       UI.set("taskCount", "")
       UI.set("memo", "")
     }
@@ -209,7 +235,7 @@ class App {
 
     var hiddenRows = total - TASK_ROWS
     if (hiddenRows > 0) {
-      UI.set("overflowNote", "ほか%(hiddenRows)件は表示できません（1カテゴリ%(TASK_ROWS)件まで）")
+      UI.set("overflowNote", I18n.t("overflowNote").replace("{hidden}", hiddenRows.toString).replace("{limit}", TASK_ROWS.toString))
       UI.show("overflowNote")
     } else {
       UI.hide("overflowNote")
@@ -284,7 +310,7 @@ class App {
       return
     }
     _editingTask = -1
-    UI.set("taskSheetTitle", "タスクを追加")
+    UI.set("taskSheetTitle", I18n.t("addTask"))
     UI.set("taskText", "")
     UI.hide("taskDelete")
     UI.show("taskSheet")
@@ -295,7 +321,7 @@ class App {
     var tasks = _boards[_active].tasks
     if (index < 0 || index >= tasks.count) return
     _editingTask = index
-    UI.set("taskSheetTitle", "タスクを編集")
+    UI.set("taskSheetTitle", I18n.t("editTask"))
     UI.set("taskText", tasks[index].text)
     UI.show("taskDelete")
     UI.show("taskSheet")
@@ -336,11 +362,11 @@ class App {
 
   newBoard() {
     if (_boards.count >= BOARD_ROWS) {
-      UI.toast("カテゴリは%(BOARD_ROWS)件までです")
+      UI.toast(I18n.t("toastBoardLimit").replace("{limit}", BOARD_ROWS.toString))
       return
     }
     _editingBoard = false
-    UI.set("boardSheetTitle", "新しいカテゴリ")
+    UI.set("boardSheetTitle", I18n.t("newCategoryTitle"))
     UI.set("boardName", "")
     UI.hide("boardDelete")
     UI.show("boardSheet")
@@ -352,7 +378,7 @@ class App {
       return
     }
     _editingBoard = true
-    UI.set("boardSheetTitle", "カテゴリを編集")
+    UI.set("boardSheetTitle", I18n.t("editCategory"))
     UI.set("boardName", _boards[_active].title)
     UI.show("boardDelete")
     UI.show("boardSheet")

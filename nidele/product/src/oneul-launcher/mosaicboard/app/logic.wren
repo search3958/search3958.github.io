@@ -148,7 +148,33 @@ class Board {
 
 
 class App {
+  // --- 言語 ----------------------------------------------------------------------
+  // ページの言語ディレクトリ（/nidele/product/en/ など）か ?lang= から、
+  // 表示する言語を決める。manifest.json の locales にこの 8 言語を持つ。
+
+  applyLocale() {
+    var wanted = ""
+    var search = Location.search()
+    if (search.startsWith("?")) search = search.count > 1 ? search[1..-1] : ""
+    for (pair in search.split("&")) {
+      var eq = pair.indexOf("=")
+      if (eq > 0 && pair[0...eq] == "lang" && eq + 1 < pair.count) {
+        wanted = pair[(eq + 1)..-1]
+      }
+    }
+    if (wanted.count == 0) {
+      var parts = Location.pathname().split("/")
+      if (parts.count >= 2) wanted = parts[parts.count - 2]
+    }
+    var known = false
+    for (code in ["ja", "en", "hi", "kp", "kr", "ru", "zh", "zh-tw", "zh-TW"]) {
+      if (wanted == code) known = true
+    }
+    if (known) I18n.setLocale(wanted)
+  }
+
   construct new() {
+    applyLocale()
     _boards = []
     _active = 0
     _view = "links"
@@ -171,15 +197,15 @@ class App {
 
   createDefaults() {
     _boards = []
-    var work = Board.new("仕事", "")
+    var work = Board.new(I18n.t("defaultWorkTitle"), "")
     work.links.add(Link.new("Google", "https://www.google.com/", 0))
     work.links.add(Link.new("Gmail", "https://mail.google.com/", 0))
-    work.links.add(Link.new("Nideleについて", "https://search3958.github.io/i/nidele/", 0))
-    work.links.add(Link.new("Sentaroについて", "https://search3958.github.io/", 0))
-    var dev = Board.new("開発", "")
+    work.links.add(Link.new(I18n.t("defaultLinkAboutNidele"), "https://search3958.github.io/i/nidele/", 0))
+    work.links.add(Link.new(I18n.t("defaultLinkAboutSentaro"), "https://search3958.github.io/", 0))
+    var dev = Board.new(I18n.t("defaultDevTitle"), "")
     dev.links.add(Link.new("GitHub", "https://github.com/", 0))
     dev.links.add(Link.new("MDN Web Docs", "https://developer.mozilla.org/", 0))
-    var docs = Board.new("参考資料", "")
+    var docs = Board.new(I18n.t("defaultDocsTitle"), "")
     _boards.add(work)
     _boards.add(dev)
     _boards.add(docs)
@@ -227,10 +253,10 @@ class App {
 
   greetingText() {
     var hour = Num.fromString(Storage.get("hour"))
-    if (hour == null) return "こんにちは"
-    if (hour >= 5 && hour < 11) return "おはようございます"
-    if (hour >= 11 && hour < 18) return "こんにちは"
-    return "こんばんは"
+    if (hour == null) return I18n.t("greetingDay")
+    if (hour >= 5 && hour < 11) return I18n.t("greetingMorning")
+    if (hour >= 11 && hour < 18) return I18n.t("greetingDay")
+    return I18n.t("greetingEvening")
   }
 
   render() {
@@ -242,10 +268,10 @@ class App {
       var board = _boards[_active]
       total = board.links.count
       UI.set("boardTitle", board.title)
-      UI.set("linkCount", "%(total)件")
+      UI.set("linkCount", I18n.t("linkCountFmt").replace("{n}", total.toString))
       UI.set("memo", board.memo)
     } else {
-      UI.set("boardTitle", "ボードなし")
+      UI.set("boardTitle", I18n.t("noBoardTitleShort"))
       UI.set("linkCount", "")
       UI.set("memo", "")
     }
@@ -267,7 +293,7 @@ class App {
 
     var hiddenRows = total - LINK_ROWS
     if (hiddenRows > 0) {
-      UI.set("overflowNote", "ほか%(hiddenRows)件は表示できません（1ボード%(LINK_ROWS)件まで）")
+      UI.set("overflowNote", I18n.t("overflowNote").replace("{hidden}", hiddenRows.toString).replace("{limit}", LINK_ROWS.toString))
       UI.show("overflowNote")
     } else {
       UI.hide("overflowNote")
@@ -300,7 +326,7 @@ class App {
     DOM.setAttr("ovChip", "selected", _view == "overview" ? "true" : "false")
 
     if (_view == "overview") {
-      UI.set("boardTitle", "概要")
+      UI.set("boardTitle", I18n.t("overview"))
       UI.hide("boardView")
       UI.show("overviewView")
       renderOverview()
@@ -392,7 +418,7 @@ class App {
       return
     }
     _editingLink = -1
-    UI.set("linkSheetTitle", "リンクを追加")
+    UI.set("linkSheetTitle", I18n.t("addLink"))
     UI.set("linkName", "")
     UI.set("linkUrl", "")
     UI.hide("linkDelete")
@@ -404,7 +430,7 @@ class App {
     var links = _boards[_active].links
     if (index < 0 || index >= links.count) return
     _editingLink = index
-    UI.set("linkSheetTitle", "リンクを編集")
+    UI.set("linkSheetTitle", I18n.t("editLink"))
     UI.set("linkName", links[index].name)
     UI.set("linkUrl", links[index].url)
     UI.show("linkDelete")
@@ -442,11 +468,11 @@ class App {
 
   newBoard() {
     if (_boards.count >= BOARD_ROWS) {
-      UI.toast("ボードは%(BOARD_ROWS)件までです")
+      UI.toast(I18n.t("toastBoardLimit").replace("{limit}", BOARD_ROWS.toString))
       return
     }
     _editingBoard = false
-    UI.set("boardSheetTitle", "新しいボード")
+    UI.set("boardSheetTitle", I18n.t("newBoardTitle"))
     UI.set("boardName", "")
     UI.hide("boardDelete")
     UI.show("boardSheet")
@@ -458,7 +484,7 @@ class App {
       return
     }
     _editingBoard = true
-    UI.set("boardSheetTitle", "ボードを編集")
+    UI.set("boardSheetTitle", I18n.t("editBoard"))
     UI.set("boardName", _boards[_active].title)
     UI.show("boardDelete")
     UI.show("boardSheet")

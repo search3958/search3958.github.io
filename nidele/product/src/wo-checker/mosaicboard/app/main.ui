@@ -7,14 +7,14 @@
   左の常設サイドバーと右のメイン列の幅・余白はページ側 CSS
   （mosaicboard/page.css）で合わせている。
 -->
-<window title="チェッカー" transition="smooth">
+<window title="@string/appTitle" transition="smooth">
   <scroll>
     <column id="app" spacing="0">
 
       <column id="sidebar">
         <row id="brand" spacing="8">
           <image src="../../icon.png"/>
-          <text id="brandTitle">チェッカー</text>
+          <text id="brandTitle">@string/appTitle</text>
         </row>
         <column id="boardList" spacing="4">
           <frame id="tf0">
@@ -83,7 +83,7 @@
           </frame>
         </column>
         <column id="sidebarBottom">
-          <button id="addBoard" variant="outlined" size="m" icon="add" on-click="newBoard">新規カテゴリ</button>
+          <button id="addBoard" variant="outlined" size="m" icon="add" on-click="newBoard">@string/newCategory</button>
         </column>
       </column>
 
@@ -92,27 +92,27 @@
 
           <row id="pageHead" spacing="16">
             <column id="pageHeadCopy">
-              <text id="boardTitle" bind="boardTitle">仕事</text>
+              <text id="boardTitle" bind="boardTitle">@string/defaultWorkTitle</text>
             </column>
             <row id="pageActions" spacing="8">
               <button id="settingsBtn" variant="text" size="s" on-click="openBoardSettings">⋮</button>
-              <button id="clearDone" variant="filled" size="s" icon="remove" on-click="clearDone">完了をクリア</button>
+              <button id="clearDone" variant="filled" size="s" icon="remove" on-click="clearDone">@string/clearDone</button>
             </row>
           </row>
 
-          <textarea id="memo" bind="memo" rows="2" placeholder="メモ。自動的に保存されます。" on-change="memoChanged"/>
+          <textarea id="memo" bind="memo" rows="2" placeholder="@string/memoPlaceholder" on-change="memoChanged"/>
 
           <column id="tasksPanel" spacing="0">
             <row id="tasksHead" spacing="12">
               <row id="tasksHeadTitle" spacing="8">
-                <text id="tasksLabel">タスク</text>
-                <text id="taskCount" bind="taskCount">0件中0件完了</text>
+                <text id="tasksLabel">@string/tasksLabel</text>
+                <text id="taskCount" bind="taskCount">@string/taskCountInitial</text>
               </row>
             </row>
 
             <row id="addRow" spacing="10">
-              <input id="quickAdd" bind="quickAdd" placeholder="新しいタスク*" on-change="quickAdd"/>
-              <button id="quickAddBtn" variant="filled" size="m" icon="add" on-click="quickAdd">追加</button>
+              <input id="quickAdd" bind="quickAdd" placeholder="@string/quickAddPlaceholder" on-change="quickAdd"/>
+              <button id="quickAddBtn" variant="filled" size="m" icon="add" on-click="quickAdd">@string/add</button>
             </row>
 
             <column id="taskList" spacing="2">
@@ -439,15 +439,15 @@
 
               <column id="emptyState" spacing="6">
                 <icon name="done"/>
-                <text id="emptyTitle">タスクを追加しましょう</text>
-                <text id="emptyText">持ち物ややることを登録して、チェックしていきましょう。</text>
-                <button id="emptyAdd" variant="tonal" size="s" icon="add" on-click="openAddSheet">タスクを追加</button>
+                <text id="emptyTitle">@string/emptyTitle</text>
+                <text id="emptyText">@string/emptyText</text>
+                <button id="emptyAdd" variant="tonal" size="s" icon="add" on-click="openAddSheet">@string/addTask</button>
               </column>
 
               <column id="noBoardState" spacing="6">
-                <text id="noBoardTitle">カテゴリがまだありません</text>
-                <text id="noBoardText">カテゴリを作って、タスクを登録しましょう。</text>
-                <button id="noBoardAdd" variant="tonal" size="s" icon="add" on-click="newBoard">新規カテゴリ</button>
+                <text id="noBoardTitle">@string/noBoardTitle</text>
+                <text id="noBoardText">@string/noBoardText</text>
+                <button id="noBoardAdd" variant="tonal" size="s" icon="add" on-click="newBoard">@string/newCategory</button>
               </column>
             </column>
 
@@ -461,31 +461,31 @@
   </scroll>
 
   <bottom-sheet id="taskSheet" bind="taskSheet">
-    <text id="taskSheetTitle">タスクを追加</text>
-    <input id="taskText" bind="taskText" placeholder="タスク名"/>
+    <text id="taskSheetTitle">@string/addTask</text>
+    <input id="taskText" bind="taskText" placeholder="@string/taskName"/>
     <row spacing="8">
-      <button id="taskCancel" variant="text" size="s" on-click="closeSheets">キャンセル</button>
-      <button id="taskSave" variant="filled" size="s" on-click="saveTask">保存</button>
+      <button id="taskCancel" variant="text" size="s" on-click="closeSheets">@string/cancel</button>
+      <button id="taskSave" variant="filled" size="s" on-click="saveTask">@string/save</button>
     </row>
-    <button id="taskDelete" variant="text" size="s" icon="delete" on-click="deleteTask">このタスクを削除</button>
+    <button id="taskDelete" variant="text" size="s" icon="delete" on-click="deleteTask">@string/deleteThisTask</button>
   </bottom-sheet>
 
   <bottom-sheet id="boardSheet" bind="boardSheet">
-    <text id="boardSheetTitle">新しいカテゴリ</text>
-    <input id="boardName" bind="boardName" placeholder="タイトル"/>
+    <text id="boardSheetTitle">@string/newCategoryTitle</text>
+    <input id="boardName" bind="boardName" placeholder="@string/titlePlaceholder"/>
     <row spacing="8">
-      <button id="boardCancel" variant="text" size="s" on-click="closeSheets">キャンセル</button>
-      <button id="boardSave" variant="filled" size="s" on-click="saveBoard">保存</button>
+      <button id="boardCancel" variant="text" size="s" on-click="closeSheets">@string/cancel</button>
+      <button id="boardSave" variant="filled" size="s" on-click="saveBoard">@string/save</button>
     </row>
-    <button id="boardDelete" variant="text" size="s" icon="delete" on-click="askDeleteBoard">このカテゴリを削除</button>
+    <button id="boardDelete" variant="text" size="s" icon="delete" on-click="askDeleteBoard">@string/deleteThisCategory</button>
   </bottom-sheet>
 
   <bottom-sheet id="confirmSheet" bind="confirmSheet">
-    <text id="confirmTitle">カテゴリを削除</text>
-    <text id="confirmBody">このカテゴリを削除しますか？ この操作は取り消せません。</text>
+    <text id="confirmTitle">@string/confirmDeleteCategoryTitle</text>
+    <text id="confirmBody">@string/confirmDeleteCategoryBody</text>
     <row spacing="8">
-      <button id="confirmCancel" variant="text" size="s" on-click="closeSheets">キャンセル</button>
-      <button id="confirmOk" variant="filled" size="s" on-click="confirmDelete">削除</button>
+      <button id="confirmCancel" variant="text" size="s" on-click="closeSheets">@string/cancel</button>
+      <button id="confirmOk" variant="filled" size="s" on-click="confirmDelete">@string/delete</button>
     </row>
   </bottom-sheet>
 </window>

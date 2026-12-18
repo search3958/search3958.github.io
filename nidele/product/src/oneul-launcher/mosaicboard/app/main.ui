@@ -6,18 +6,18 @@
   左の常設サイドバーと右のメイン列の幅・余白はページ側 CSS
   （mosaicboard/page.css）で合わせている。
 -->
-<window title="持ち場ランチャー" transition="smooth">
+<window title="@string/appTitle" transition="smooth">
   <scroll>
     <column id="app" spacing="0">
 
       <column id="sidebar">
         <row id="brand" spacing="8">
           <image src="../../icon.png"/>
-          <text id="brandTitle">持ち場ランチャー</text>
+          <text id="brandTitle">@string/appTitle</text>
         </row>
         <column id="boardList" spacing="4">
           <frame id="tfOv">
-            <button id="ovChip" variant="text" size="m" on-click="showOverview">概要</button>
+            <button id="ovChip" variant="text" size="m" on-click="showOverview">@string/overview</button>
           </frame>
           <frame id="tf0">
             <button id="bc0" variant="text" size="m" on-click="board0"/>
@@ -85,7 +85,7 @@
           </frame>
         </column>
         <column id="sidebarBottom">
-          <button id="addBoard" variant="outlined" size="m" icon="add" on-click="newBoard">新規ボード</button>
+          <button id="addBoard" variant="outlined" size="m" icon="add" on-click="newBoard">@string/newBoard</button>
         </column>
       </column>
 
@@ -95,23 +95,23 @@
           <column id="boardView" spacing="0">
             <row id="pageHead" spacing="16">
               <column id="pageHeadCopy">
-                <text id="boardTitle" bind="boardTitle">仕事</text>
+                <text id="boardTitle" bind="boardTitle">@string/defaultWorkTitle</text>
               </column>
               <row id="pageActions" spacing="8">
                 <button id="settingsBtn" variant="text" size="s" on-click="openBoardSettings">⋮</button>
-                <button id="launchAll" variant="filled" size="s" icon="open_in_new" on-click="launchAll">一括起動</button>
+                <button id="launchAll" variant="filled" size="s" icon="open_in_new" on-click="launchAll">@string/launchAll</button>
               </row>
             </row>
 
-            <textarea id="memo" bind="memo" rows="2" placeholder="付箋入力欄。自動的に保存されます。" on-change="memoChanged"/>
+            <textarea id="memo" bind="memo" rows="2" placeholder="@string/memoPlaceholder" on-change="memoChanged"/>
 
             <column id="linksPanel" spacing="0">
               <row id="linksHead" spacing="12">
                 <row id="linksHeadTitle" spacing="8">
-                  <text id="linksLabel">リンク</text>
-                  <text id="linkCount" bind="linkCount">0件</text>
+                  <text id="linksLabel">@string/linksLabel</text>
+                  <text id="linkCount" bind="linkCount">@string/linkCountInitial</text>
                 </row>
-                <button id="addLink" variant="outlined" size="s" icon="add" on-click="openAddLink">リンクを追加</button>
+                <button id="addLink" variant="outlined" size="s" icon="add" on-click="openAddLink">@string/addLink</button>
               </row>
 
               <column id="linkList" spacing="2">
@@ -950,15 +950,15 @@
 
                 <column id="emptyState" spacing="6">
                   <icon name="open_in_new"/>
-                  <text id="emptyTitle">リンクを追加しましょう</text>
-                  <text id="emptyText">毎日開くサイトやダッシュボードを登録すると、ここからまとめて起動できます。</text>
-                  <button id="emptyAdd" variant="tonal" size="s" icon="add" on-click="openAddLink">リンクを追加</button>
+                  <text id="emptyTitle">@string/emptyTitle</text>
+                  <text id="emptyText">@string/emptyText</text>
+                  <button id="emptyAdd" variant="tonal" size="s" icon="add" on-click="openAddLink">@string/addLink</button>
                 </column>
 
                 <column id="noBoardState" spacing="6">
-                  <text id="noBoardTitle">ボードがまだありません</text>
-                  <text id="noBoardText">ボードを作って、リンクを登録しましょう。</text>
-                  <button id="noBoardAdd" variant="tonal" size="s" icon="add" on-click="newBoard">新規ボード</button>
+                  <text id="noBoardTitle">@string/noBoardTitle</text>
+                  <text id="noBoardText">@string/noBoardText</text>
+                  <button id="noBoardAdd" variant="tonal" size="s" icon="add" on-click="newBoard">@string/newBoard</button>
                 </column>
               </column>
 
@@ -967,16 +967,16 @@
           </column>
 
           <column id="overviewView" spacing="0">
-            <text id="greeting" bind="greeting">こんにちは</text>
+            <text id="greeting" bind="greeting">@string/greetingDay</text>
             <row id="overviewMeta" spacing="8">
-              <button id="aboutNidele" variant="text" size="s" on-click="openNidele">Nideleシリーズについて</button>
+              <button id="aboutNidele" variant="text" size="s" on-click="openNidele">@string/aboutNidele</button>
               <text id="metaSep">/</text>
-              <button id="aboutPolicies" variant="text" size="s" on-click="openPolicies">利用規約 および 個人情報処理政策</button>
+              <button id="aboutPolicies" variant="text" size="s" on-click="openPolicies">@string/aboutPolicies</button>
             </row>
             <column id="overviewPanel" spacing="0">
               <row id="overviewHead" spacing="12">
                 <row id="overviewHeadTitle" spacing="8">
-                  <text id="overviewLabel">上位5件のリンク</text>
+                  <text id="overviewLabel">@string/topLinksLabel</text>
                 </row>
               </row>
               <column id="topList" spacing="2">
@@ -1051,32 +1051,32 @@
   </scroll>
 
   <bottom-sheet id="linkSheet" bind="linkSheet">
-    <text id="linkSheetTitle">リンクを追加</text>
-    <input id="linkName" bind="linkName" placeholder="名前"/>
+    <text id="linkSheetTitle">@string/addLink</text>
+    <input id="linkName" bind="linkName" placeholder="@string/namePlaceholder"/>
     <input id="linkUrl" bind="linkUrl" placeholder="https://example.com"/>
     <row spacing="8">
-      <button id="linkCancel" variant="text" size="s" on-click="closeSheets">キャンセル</button>
-      <button id="linkSave" variant="filled" size="s" on-click="saveLink">保存</button>
+      <button id="linkCancel" variant="text" size="s" on-click="closeSheets">@string/cancel</button>
+      <button id="linkSave" variant="filled" size="s" on-click="saveLink">@string/save</button>
     </row>
-    <button id="linkDelete" variant="text" size="s" icon="delete" on-click="deleteLink">このリンクを削除</button>
+    <button id="linkDelete" variant="text" size="s" icon="delete" on-click="deleteLink">@string/deleteThisLink</button>
   </bottom-sheet>
 
   <bottom-sheet id="boardSheet" bind="boardSheet">
-    <text id="boardSheetTitle">新しいボード</text>
-    <input id="boardName" bind="boardName" placeholder="タイトル"/>
+    <text id="boardSheetTitle">@string/newBoardTitle</text>
+    <input id="boardName" bind="boardName" placeholder="@string/titlePlaceholder"/>
     <row spacing="8">
-      <button id="boardCancel" variant="text" size="s" on-click="closeSheets">キャンセル</button>
-      <button id="boardSave" variant="filled" size="s" on-click="saveBoard">保存</button>
+      <button id="boardCancel" variant="text" size="s" on-click="closeSheets">@string/cancel</button>
+      <button id="boardSave" variant="filled" size="s" on-click="saveBoard">@string/save</button>
     </row>
-    <button id="boardDelete" variant="text" size="s" icon="delete" on-click="askDeleteBoard">このボードを削除</button>
+    <button id="boardDelete" variant="text" size="s" icon="delete" on-click="askDeleteBoard">@string/deleteThisBoard</button>
   </bottom-sheet>
 
   <bottom-sheet id="confirmSheet" bind="confirmSheet">
-    <text id="confirmTitle">ボードを削除</text>
-    <text id="confirmBody">このボードを削除しますか？ この操作は取り消せません。</text>
+    <text id="confirmTitle">@string/confirmDeleteBoardTitle</text>
+    <text id="confirmBody">@string/confirmDeleteBoardBody</text>
     <row spacing="8">
-      <button id="confirmCancel" variant="text" size="s" on-click="closeSheets">キャンセル</button>
-      <button id="confirmOk" variant="filled" size="s" on-click="confirmDelete">削除</button>
+      <button id="confirmCancel" variant="text" size="s" on-click="closeSheets">@string/cancel</button>
+      <button id="confirmOk" variant="filled" size="s" on-click="confirmDelete">@string/delete</button>
     </row>
   </bottom-sheet>
 </window>
