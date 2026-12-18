@@ -1,0 +1,33 @@
+/*
+ * SK Hub ID のページの新しい見た目（SK's Brand）。account-service.css のあとに読み、色・形だけを上書きする。ライトだけ。
+ * 白 + SK Navy #051766 + 空色 #c3e1f5 / #e1eff9。影・グラデーションなし、細い線、丸いボタン
+ */
+:root, :root[data-theme="light"] {
+  --skid-font: "Google Sans Flex", "Noto Sans JP", "Noto Sans KR", system-ui, sans-serif;
+  --skid-bg: #fff; --skid-card: #fff; --skid-ink: #051766; --skid-muted: #52618f;
+  --skid-tile: #e1eff9; --skid-tile-hover: #d3e7f5; --skid-line: #d5deee; --skid-line-soft: #e6ecf6;
+  --skid-blue: #051766; --skid-blue-hover: #0a2288; --skid-blue-soft: #e1eff9; --skid-blue-ink: #1d6fb8;
+  --skid-danger: #b3261e; --skid-danger-soft: #fdecea; --skid-success: #051766; --skid-bar-bg: rgba(255, 255, 255, .9);
+  --md-sys-color-primary: #051766; --md-sys-color-surface: #fff; --md-sys-color-on-surface: #051766;
+  color-scheme: light;
+}
+body { font-family: var(--skid-font); font-weight: 300; color: var(--skid-ink); background: #e1eff9 url("https://sk-hub.jp/assets/brand/img/bg-sky.webp") center top / cover no-repeat fixed; }
+.skid-page { background: none; }
+.skid-title { font-weight: 300; letter-spacing: 0; }
+.skid-greeting { font-weight: 300; }
+.skid-avatar { border-radius: 22.4%; }
+.skid-card { border: 1px solid #d5deee; border-radius: 22px; background: #fff; box-shadow: none; }
+.skid-group-title { font-weight: 400; }
+.skid-row-icon { background: #e1eff9; color: #051766; border-radius: 12px; }
+.skid-pill { font-weight: 400; box-shadow: none; }
+.skid-pill--primary { background: #051766; color: #fff; }
+.skid-pill--soft { background: #e1eff9; color: #051766; }
+.skid-pill--outline { background: #fff; color: #051766; box-shadow: inset 0 0 0 1px #051766; }
+.skid-bar { background: rgba(255, 255, 255, .9); border-bottom: 1px solid #d5deee; }
+.skid-bar-brand, .skid-bar-brand span { color: #051766; font-weight: 400; }
+.site-header, .site-header * { font-family: var(--skid-font); }
+#sk-gate .sk-gate-card { border: 1px solid #d5deee; box-shadow: none; border-radius: 28px; }
+#sk-gate h1 { font-weight: 300; letter-spacing: 0; }
+#sk-gate a.sk-gate-btn { background: #051766; color: #fff; }
+#sk-gate a.sk-gate-btn:hover { background: #0a2288; }
+.sk-blocked #sk-gate { background: none; }
