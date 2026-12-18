@@ -96,49 +96,42 @@
     </section>
   </main>
 
-  <!-- ページの上のバー（SK Hub Systems のアカウントページのローカルナビと同じ形） -->
-  <div class="skid-bar">
-    <div class="skid-bar-inner">
-      <a class="skid-bar-brand" href="https://account.sk-hub.jp/">
-        <img src="https://sk-hub.jp/assets/logo.svg" alt="" width="22" height="22" style="flex:none">
-        <span>SK Hub ID</span>
-      </a>
-      <button id="refresh-dashboard" class="skid-icon-btn" type="button" aria-label="アカウント情報を更新" title="アカウント情報を更新">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg>
-      </button>
-    </div>
-  </div>
-
-  <div class="skid-page">
-    <!-- ログイン前: SK Hub Systems のログインと同じ、中央にまとめた画面 -->
-    <main id="login-card" class="skid-center">
-      <img src="https://sk-hub.jp/assets/logo.svg" alt="" width="72" height="72" class="skid-center-logo">
-      <h1 class="skid-title">SK Hub ID</h1>
-      <p class="skid-lead">SK Hub にログインするための ID とパスワードを管理します。</p>
-      <div class="skid-center-actions">
-        <button id="dashboard-login" class="skid-pill skid-pill--primary skid-pill--large" type="button">ログイン</button>
-      </div>
-      <p id="dashboard-login-status" class="skid-status" aria-live="polite"></p>
-      <p class="skid-small">SK Hub ID は、SK Hub Systems にログインするための ID とパスワードです。</p>
+  <div class="sd-page">
+    <!-- ログイン前 -->
+    <main id="login-card" class="sd-login">
+      <img class="sd-login-logo" src="https://sk-hub.jp/assets/logo.svg" alt="" width="64" height="64">
+      <h1 class="sd-login-title">SK Hub ID</h1>
+      <p class="sd-login-lead">SK Hub にログインするための ID とパスワードを、ここで管理します。</p>
+      <div class="sd-actions"><button id="dashboard-login" class="sd-pill sd-pill--fill" type="button">ログイン</button></div>
+      <p id="dashboard-login-status" class="sd-status" aria-live="polite"></p>
+      <p class="sd-small">SK Hub ID は、SK Hub アカウントにログインするための ID とパスワードです。</p>
     </main>
 
-    <!-- ログイン後: あいさつと、項目ごとのカード（SK Hub Systems のアカウントページと同じ形） -->
-    <main id="dashboard-card" class="skid-dash account-hidden">
-      <section class="skid-hero">
-        <div class="skid-avatar-wrap">
-          <div id="account-avatar-fallback" class="skid-avatar skid-avatar--letter" aria-hidden="true">0</div>
-          <img id="account-icon" class="skid-avatar" alt="アカウントアイコン" hidden>
+    <!-- ログイン後 -->
+    <main id="dashboard-card" class="sd-dash account-hidden">
+      <header class="sd-hero">
+        <div class="sd-hero-in">
+          <div class="sd-me">
+            <div class="skid-avatar-wrap">
+              <div id="account-avatar-fallback" class="skid-avatar skid-avatar--letter" aria-hidden="true">0</div>
+              <img id="account-icon" class="skid-avatar" alt="アカウントアイコン" hidden>
+            </div>
+            <div class="sd-me-text">
+              <p class="sd-kicker"><span id="dashboard-greeting">こんにちは</span></p>
+              <h1 class="sd-name"><span id="dashboard-title">アカウント</span><span class="skid-greeting-suffix"> さん</span></h1>
+              <p id="account-id" class="sd-id"></p>
+            </div>
+          </div>
+          <button id="refresh-dashboard" class="sd-round" type="button" aria-label="アカウント情報を更新" title="アカウント情報を更新"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg></button>
         </div>
-        <p class="skid-greeting"><span id="dashboard-greeting">こんにちは</span>、<span id="dashboard-title">アカウント</span><span class="skid-greeting-suffix"> さん</span></p>
-        <p id="account-id" class="skid-id"></p>
-        <p class="skid-lead skid-lead--note">SK Hub にログインするための ID とパスワードです。表示名やアイコンは、<a href="https://account.sk-hub.jp/" target="_blank" rel="noopener">SK Hub アカウントのページ</a>で変えられます。</p>
-        <p id="management-origin-status" class="skid-status" aria-live="polite"></p>
-      </section>
+        <p class="sd-hero-note">SK Hub ID は、SK Hub にログインするための ID とパスワードです。表示名やアイコンは、<a href="https://account.sk-hub.jp/" target="_blank" rel="noopener">SK Hub アカウントのページ</a>で変えられます。</p>
+        <p id="management-origin-status" class="sd-status" aria-live="polite"></p>
+      </header>
 
       <!-- カスタマイズ（いまは非表示。0F8 のダッシュボードの機能はそのまま残す） -->
-      <section class="skid-group" aria-labelledby="customize-title" hidden style="display:none">
-        <h2 id="customize-title" class="skid-group-title">カスタマイズ</h2>
-        <p class="skid-group-lead">アカウントの表示内容を変更します。</p>
+      <section class="skid-group sd-hidden" aria-labelledby="customize-title" hidden style="display:none">
+        <h2 id="customize-title" class="skid-group sd-hidden-title">カスタマイズ</h2>
+        <p class="skid-group sd-hidden-lead">アカウントの表示内容を変更します。</p>
         <div class="skid-card">
           <div class="skid-row">
             <span class="skid-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
@@ -164,9 +157,9 @@
       </section>
 
       <!-- 保存容量（いまは非表示） -->
-      <section class="skid-group" aria-labelledby="storage-title" hidden style="display:none">
-        <h2 id="storage-title" class="skid-group-title">保存容量</h2>
-        <p class="skid-group-lead">保存中のデータとアカウント容量を確認します。</p>
+      <section class="skid-group sd-hidden" aria-labelledby="storage-title" hidden style="display:none">
+        <h2 id="storage-title" class="skid-group sd-hidden-title">保存容量</h2>
+        <p class="skid-group sd-hidden-lead">保存中のデータとアカウント容量を確認します。</p>
         <div class="skid-card">
           <div class="skid-row">
             <span class="skid-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span>
@@ -209,45 +202,52 @@
         <p id="usage-status" class="skid-status" aria-live="polite"></p>
       </section>
 
-      <!-- 安全管理 -->
-      <section class="skid-group" aria-labelledby="security-title">
-        <h2 id="security-title" class="skid-group-title">安全管理</h2>
-        <p class="skid-group-lead">認証情報とログイン状態を管理します。</p>
-        <div class="skid-card">
-          <div class="skid-row">
-            <span class="skid-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
-            <div class="skid-row-text">
-              <span class="skid-row-title">パスワード</span>
-              <span class="skid-row-sub">パスワードを安全に変更できます。</span>
-            </div>
-            <button id="open-password-dialog" class="skid-pill skid-pill--soft" type="button">変更</button>
-          </div>
-          <div class="skid-row">
-            <span class="skid-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="13" height="9" rx="1.6"/><path d="M7 18h6M9.5 14v4"/><rect x="17" y="9" width="4" height="11" rx="1.2"/></svg></span>
-            <div class="skid-row-text">
-              <span class="skid-row-title">すべての端末からログアウト</span>
-              <span class="skid-row-sub">現在のログインをすべて無効にします。</span>
-            </div>
-            <button id="logout-all" class="skid-pill skid-pill--outline" type="button">ログアウト</button>
-          </div>
-          <div class="skid-row">
-            <span class="skid-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l5-5-5-5"/><path d="M15 12H4"/></svg></span>
-            <div class="skid-row-text">
-              <span class="skid-row-title">この端末からログアウト</span>
-              <span class="skid-row-sub">この端末だけからログアウトします。</span>
-            </div>
-            <button id="logout" class="skid-pill skid-pill--ghost" type="button">ログアウト</button>
-          </div>
-          <div class="skid-row">
-            <span class="skid-row-icon skid-row-icon--danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M6.5 7l.8 12a2 2 0 0 0 2 1.9h5.4a2 2 0 0 0 2-1.9l.8-12"/><path d="M10 11v6M14 11v6"/></svg></span>
-            <div class="skid-row-text">
-              <span class="skid-row-title">アカウントを削除</span>
-              <span class="skid-row-sub">アカウントと保存データを完全に削除します。</span>
-            </div>
-            <button id="delete-account" class="skid-pill skid-pill--danger" type="button">削除</button>
-          </div>
+      <section class="sd-sec" aria-labelledby="security-title">
+        <h2 id="security-title" class="sd-h2">ログイン情報</h2>
+        <div class="sd-grid">
+          <article class="sd-tile">
+            <span class="sd-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.6 1.8-2.4 3-2.4s2.4.8 3 2.4M15 10h3M15 14h3"/></svg></span>
+            <h3>ID</h3>
+            <p>ログインに使う ID です。変更はできません。</p>
+            <p class="sd-idline" data-id-copy></p>
+          </article>
+          <article class="sd-tile">
+            <span class="sd-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+            <h3>パスワード</h3>
+            <p>パスワードを、安全に変更できます。</p>
+            <button id="open-password-dialog" class="sd-pill sd-pill--soft" type="button">変更する</button>
+          </article>
         </div>
-        <p id="dashboard-status" class="skid-status" aria-live="polite"></p>
+      </section>
+
+      <section class="sd-sec">
+        <h2 class="sd-h2">ログイン状態</h2>
+        <div class="sd-grid">
+          <article class="sd-tile">
+            <span class="sd-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg></span>
+            <h3>この端末からログアウト</h3>
+            <p>この端末だけ、ログアウトします。</p>
+            <button id="logout" class="sd-pill sd-pill--line" type="button">ログアウト</button>
+          </article>
+          <article class="sd-tile">
+            <span class="sd-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="13" height="9" rx="1.5"/><path d="M1.5 18h16"/><rect x="18" y="9" width="4" height="9" rx="1"/></svg></span>
+            <h3>すべての端末からログアウト</h3>
+            <p>いまのログインを、すべての端末で無効にします。</p>
+            <button id="logout-all" class="sd-pill sd-pill--line" type="button">すべてログアウト</button>
+          </article>
+        </div>
+        <p id="dashboard-status" class="sd-status" aria-live="polite"></p>
+      </section>
+
+      <section class="sd-sec sd-danger">
+        <div class="sd-danger-in">
+          <span class="sd-ic sd-ic--danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg></span>
+          <div>
+            <h3>アカウントを削除</h3>
+            <p>アカウントと保存データを、完全に削除します。この操作は取り消せません。</p>
+          </div>
+          <button id="delete-account" class="sd-pill sd-pill--danger" type="button">削除する</button>
+        </div>
       </section>
     </main>
   </div>
@@ -326,6 +326,16 @@
   </md-dialog>
 
   <script src="https://search3958.github.io/check.js?check=none"></script>
+  <script>
+    // ログイン後の「ID」のカードにも、ID（スクリプトが #account-id に入れる文字）を出す
+    (function () {
+      var src = document.getElementById("account-id"), dst = document.querySelector("[data-id-copy]");
+      if (!src || !dst) return;
+      var sync = function () { dst.textContent = src.textContent; };
+      new MutationObserver(sync).observe(src, { childList: true, characterData: true, subtree: true });
+      sync();
+    })();
+  </script>
   <script src="sk-hub-header.js"></script>
 </body>
 </html>
