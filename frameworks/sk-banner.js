@@ -94,13 +94,39 @@ window.headerv2Account = {
   }
 };
 
+// SK のアプリと同じ、アカウントのカード（sk-hub.jp の assets/hub/account-button.js）。ログイン中だけ読み込む
+const CARD_JS = SK + "/assets/hub/account-button.js";
+let card = null;
+function loadCard() {
+  if (document.querySelector('script[data-sk-card]')) return;
+  const sc = document.createElement("script");
+  sc.src = CARD_JS; sc.defer = true; sc.dataset.skCard = "";
+  document.head.appendChild(sc);
+}
+const wide = () => window.matchMedia("(min-width: 681px)").matches;
+const accountMenu = window.headerv2Account;
+
 function paint() {
   if (!link) return;
   link.querySelector(".skb-av")?.remove();
   link.classList.toggle("is-on", !!user);
-  if (!user) return;
+  if (!user) { card?.remove(); card = null; window.headerv2Account = accountMenu; return; }
   const name = user.displayName || (user.email ? user.email.split("@")[0] : words().account);
-  link.prepend(avatar(user, name, "skb-av"));
+  loadCard();
+  if (!card) {
+    card = document.createElement("sk-account-button");
+    card.setAttribute("base", SK);
+    card.style.cssText = "--ska-size:22px;margin:-6px -4px -6px 0;color:inherit";
+    card.className = "skb-card";
+    card.addEventListener("sk-account-logout", () => skLogout());
+    link.prepend(card);
+  }
+  card.account = {
+    name, email: user.email || "", photo: user.photoURL || "",
+    letter: [...name][0].toUpperCase(), color: "#1d6fb8", services: []
+  };
+  // 広い画面では、上から開くメニューの代わりに、このカードを開く（スマホは今までのメニュー）
+  window.headerv2Account = wide() ? undefined : accountMenu;
 }
 
 if (link) {
@@ -119,7 +145,11 @@ header > a[data-headerv2-sk-account].is-on{cursor:pointer}
   document.head.appendChild(style);
 
   // ログイン中の「アカウント」を押したら、ホバーで開くパネルを使う。未ログインなら何もしない（ログインはパネルの中から）
-  link.addEventListener("click", (e) => { e.preventDefault(); if (!user) login(); });
+  link.addEventListener("click", (e) => {
+    e.preventDefault();
+    if (!user) return login();
+    if (card && !e.composedPath().includes(card) && wide() && typeof card.show === "function") card.show(false);
+  });
 }
 
 // ログイン状態の購読はリンクの有無に関係なく行う
