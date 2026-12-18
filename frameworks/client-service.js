@@ -424,7 +424,7 @@
         // メッセージの送信元と state の検証は維持します。
         if (
           event.origin !== expectedOrigin ||
-          event.source !== popup
+          event.source !== (popup.contentWindow || popup)
         ) {
           return;
         }
@@ -730,6 +730,35 @@
     return resultPromise;
   }
 
+  // ポップアップの代わりに、呼び出し元のページの iframe の中でログインする（SK Hub など）。
+  // iframe の中のログイン画面は、?embed=1 の埋め込みモードで開く（親のページの確認は画面側でも行う）。
+  // 返事の確認（送り元のオリジン・iframe の窓・state）は、ポップアップのときと同じ
+  async function loginEmbedded(iframe) {
+    if (!(iframe instanceof HTMLIFrameElement)) {
+      throw new Error("iframe を指定してください。");
+    }
+
+    const state = createLoginState();
+    const url = buildLoginUrl(state);
+    url.searchParams.set("embed", "1");
+
+    sessionStorage.setItem("__of8_login_state_v2__", state);
+
+    // waitForAuthResult が見る窓の代わり（closed・close()・contentWindow）
+    const handle = {
+      get closed() { return !iframe.isConnected; },
+      get contentWindow() { return iframe.contentWindow; },
+      close() {},
+    };
+
+    const resultPromise = waitForAuthResult(handle, state);
+    iframe.src = url.toString();
+
+    clientLog("login_embedded_started", { popupOrigin: url.origin });
+
+    return resultPromise;
+  }
+
   async function logout() {
     const token = getCookie(
       OF8_CLIENT_CONFIG.cookieToken,
@@ -873,6 +902,7 @@
 
   window.OF8Account = Object.freeze({
     login,
+    loginEmbedded,
     logout,
     getItem,
     setItem,
