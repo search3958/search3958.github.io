@@ -376,11 +376,17 @@
     if (document.documentElement.classList.contains("sk-blocked")) {
       const $ = (id) => document.getElementById(id);
       const btn = $("sk-gate-login"), status = $("sk-gate-status");
+      // ログインしたあとに戻る先。?next=、なければ、ここへ来る前のページ。このサイト（Search3958）の中のページだけ（外のサイトには飛ばさない）
+      const safe = (u) => { try { const x = new URL(u, location.href); return x.origin === location.origin && !x.pathname.includes("/accounts/") ? x.href : ""; } catch (e) { return ""; } };
+      let back = safe(new URLSearchParams(location.search).get("next") || "") || safe(document.referrer);
+      try { if (back) sessionStorage.setItem("skIdNext", back); else back = safe(sessionStorage.getItem("skIdNext") || ""); } catch (e) { /* 保存できなくても動く */ }
+      const goBack = () => { try { sessionStorage.removeItem("skIdNext"); } catch (e) { /* 同上 */ } location.href = back; };
+      if (back) { const home = document.querySelector("#sk-gate-in .sk-gate-row a"); if (home) { home.href = back; home.textContent = "元のページに戻る"; } }
       import("https://sk-hub.jp/assets/hub/sk-login.js").then(({ skLogin, skLogout, skOnUser }) => {
         btn.addEventListener("click", async () => {
           btn.disabled = true;
           status.textContent = "ログインの画面を開いています…";
-          try { await skLogin(); status.textContent = ""; }
+          try { await skLogin(); status.textContent = ""; if (back) { status.textContent = "元のページに戻ります…"; goBack(); return; } }
           catch (e) { status.textContent = e && e.code === "sk/rp-cancelled" ? "" : ((e && e.message) || "ログインできませんでした。"); }
           btn.disabled = false;
         });
