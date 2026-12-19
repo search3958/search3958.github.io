@@ -1,12 +1,83 @@
 /* SK Hub ID — 上のバー（SK Hub Systems のヘッダー）
-   sk-hub.jp の assets/header.css をそのまま持ってきたもの（2026-12-06 時点。見た目・動きを SK Hub Systems と揃えるため）。
-   本家を直したときは、ここも同じように直す（差分はこのファイルの最後の「ダークモードの色」だけ）。
-   下の「ダークモードの色」は、本家では assets/site.css が入れている --hd-〜 の変数（このページは site.css を読み込まないので、ここに入れている）。
-
-   SK — ヘッダー（サイトの全ページと Y-FILTER. 管理コンソールで共通）
+   sk-hub.jp の assets/header.css をそのまま持ってきたもの（2026-12-19 時点。二段のヘッダー・大きなメニュー・検索のパネルを含む）。
+   本家を直したときは、ここも同じように直す。SK's Brand はライトだけなので、ダークモードの色は入れていない。 */
+/* SK — ヘッダー（サイトの全ページと Y-FILTER. 管理コンソールで共通）
    動きは assets/site.js のヘッダーメニュー。管理コンソールは site.css を読み込まないので、ここだけで完結させる
    色は --hd-〜 の変数（ダークモードのときに site.css が入れる）。変数がなければライトの色（管理コンソールはいつもライト） */
+@import url("https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@500&display=swap");
 .site-header, .site-header *, .hd-menu, .hd-menu *, .hd-backdrop { box-sizing: border-box; }
+
+/* ---------- スマホのメニュー（大韓航空のモバイルと同じ作り） ----------
+   全画面の白い面（#hd-menu に .hd-mobile-mode が付いているとき。幅 680px 以下か、html.hd-compact のとき。assets/site.js）。
+   上に「ホーム・お知らせ・言語・閉じる」の帯、下は左の列（大項目）と右の面（選んだ項目の中身。メガメニューの全リンクと紹介カード）。 */
+.hd-menu-mhead, .hd-menu-mnav { display: none; }
+.hd-menu.hd-mobile-mode {
+  top: 0; height: 100vh; height: 100dvh; padding-top: 0; z-index: 1001;
+  background: #fff; color: #051766;
+  opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(-48px);
+  transition: opacity .28s ease, transform .4s cubic-bezier(.22, 1, .36, 1), visibility 0s linear .4s;
+}
+.hd-menu.hd-mobile-mode.is-open {
+  opacity: 1; visibility: visible; pointer-events: auto; transform: none;
+  transition: opacity .3s ease, transform .55s cubic-bezier(.16, 1, .3, 1), visibility 0s;
+}
+html.hd-menu-open, html.hd-menu-open body { overflow: hidden; }
+/* メニューを開いているあいだは、右下の情報ボタンと同意のカードを隠す */
+html.hd-menu-open .RedCheckOSS-info-widget, html.hd-menu-open .RedCheckOSS-consent-card,
+html.hd-search-open .RedCheckOSS-info-widget { display: none !important; }
+.hd-menu.hd-mobile-mode ~ .hd-backdrop { display: none; }
+.hd-menu.hd-mobile-mode .hd-menu-inner {
+  display: grid; grid-template-columns: clamp(126px, 36%, 152px) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+  width: 100%; height: 100%; margin: 0; padding: 0;
+}
+/* 細いヘッダー（Toolbox をアプリとして開いたとき）は、パソコンの幅でも中身を 560px に収める */
+html.hd-compact .hd-menu.hd-mobile-mode .hd-menu-inner { max-width: 560px; margin: 0 auto; }
+.hd-menu.hd-mobile-mode .hd-menu-mhead {
+  grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 4px;
+  height: 56px; padding: 0 10px 0 4px; background: #fff; border-bottom: 1px solid #d5deee;
+}
+.hd-mhome { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: #051766; text-decoration: none; }
+.hd-mhome svg { width: 24px; height: 24px; }
+.hd-mtools { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+.hd-mnews, .hd-mlang { display: inline-flex; align-items: center; gap: 5px; padding: 8px 8px; color: #051766; text-decoration: none; font-size: 14px; line-height: 1.2; white-space: nowrap; }
+.hd-mnews svg, .hd-mlang svg { width: 18px; height: 18px; flex: none; }
+.hd-mnews:hover, .hd-mlang:hover, .hd-mhome:hover { text-decoration: underline; text-underline-offset: 4px; }
+.hd-mclose { display: grid; place-items: center; width: 38px; height: 38px; margin-left: 4px; padding: 0; border: 1px solid #051766; border-radius: 10px; background: #fff; color: #051766; cursor: pointer; appearance: none; -webkit-appearance: none; }
+.hd-mclose { position: relative; }
+.hd-mclose span { position: absolute; left: 9px; top: 50%; width: 18px; height: 1.5px; margin-top: -.75px; border-radius: 999px; background: currentColor; transition: transform .38s cubic-bezier(.22, 1, .36, 1) .12s; }
+.hd-mclose span:first-child { transform: translateY(-3.5px); }
+.hd-mclose span:last-child { transform: translateY(3.5px); }
+.hd-menu.hd-mobile-mode.is-open .hd-mclose span:first-child { transform: rotate(45deg); }
+.hd-menu.hd-mobile-mode.is-open .hd-mclose span:last-child { transform: rotate(-45deg); }
+@media (prefers-reduced-motion: reduce) { .hd-mclose span { transition-duration: 1ms !important; } }
+.hd-mnews:focus-visible, .hd-mlang:focus-visible, .hd-mhome:focus-visible, .hd-mclose:focus-visible, .hd-mnav-item:focus-visible { outline: 2px solid #3a9fe0; outline-offset: 2px; }
+.hd-menu.hd-mobile-mode .hd-menu-mnav {
+  grid-column: 1; display: flex; flex-direction: column; align-items: stretch; overflow-y: auto; overscroll-behavior: contain;
+  background: #051766; padding: 6px 0 20px; -webkit-overflow-scrolling: touch;
+}
+.hd-mnav-item {
+  display: block; width: 100%; flex: none; margin: 0; padding: 15px 12px 15px 16px; border: 0; border-radius: 0;
+  background: transparent; color: #fff; font-family: inherit; font-size: 15px; font-weight: 400; line-height: 1.4; letter-spacing: .01em;
+  text-align: left; text-decoration: none; cursor: pointer; appearance: none; -webkit-appearance: none; word-break: keep-all;
+}
+.hd-mnav-item.is-active { background: #fff; color: #051766; font-weight: 500; }
+.hd-menu.hd-mobile-mode .hd-menu-content {
+  grid-column: 2; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  padding: 20px 18px 48px 18px; background: #fff; -webkit-overflow-scrolling: touch;
+}
+.hd-menu.hd-mobile-mode .hd-menu-groups { display: flex; flex-direction: column; flex-wrap: nowrap; gap: 26px; }
+.hd-menu.hd-mobile-mode .hd-menu-group { min-width: 0; }
+.hd-menu.hd-mobile-mode .hd-menu-mega .hd-menu-title,
+.hd-menu.hd-mobile-mode .hd-menu-title { margin: 0 0 6px; font-size: 15px; font-weight: 500; color: #051766; }
+.hd-menu.hd-mobile-mode .hd-menu-title.is-link svg { width: 15px; height: 15px; }
+.hd-menu.hd-mobile-mode .hd-menu-list li { opacity: 1 !important; transform: none !important; animation: none !important; }
+.hd-menu.hd-mobile-mode .hd-menu-link { display: block; padding: 7px 0; color: #051766; font-size: 15px; font-weight: 300; line-height: 1.55; }
+.hd-menu.hd-mobile-mode .hd-menu-cards { display: flex; flex-direction: column; gap: 10px; margin-top: 0; }
+.hd-menu.hd-mobile-mode .hd-menu-card { gap: 10px; padding: 13px 14px; border-radius: 16px; background: #f3f7fb; color: #051766; font-size: 13.5px; }
+.hd-menu.hd-mobile-mode .hd-menu-profile { margin: 0 0 14px; padding-bottom: 14px; }
+.hd-menu.hd-mobile-mode .hd-menu-profile strong { font-size: 17px; }
+.hd-menu.hd-mobile-mode .hd-menu-theme { margin-top: 20px; padding-top: 16px; border-top: 1px solid #d5deee; }
+@media (prefers-reduced-motion: reduce) { .hd-menu.hd-mobile-mode, .hd-menu.hd-mobile-mode.is-open { transition-duration: 1ms !important; } }
 
 /* ---------- ページを移動するときのアニメーション（View Transitions） ----------
    移動前と移動後の両方のページで、表示される時点で有効になっている必要があるので、CSS に最初から書いておく
@@ -158,14 +229,145 @@ html.hd-compact .hd-menu-link { font-size: 18px; }
 @keyframes hd-plus-shine { from { background-position: 100% 0; } to { background-position: -20% 0; } }
 @media (prefers-reduced-motion: reduce) { .site-header > a.hd-plus:hover, .site-header > a.hd-plus:focus-visible { animation: none; transform: none; } }
 
-/* ---------- ダークモードの色（本家 assets/site.css の --hd-〜 と同じ） ----------
-   このページは site.css を読み込まないので、端末の設定（prefers-color-scheme）と
-   <html data-theme="dark"> のときに、ヘッダーの色をここで入れ替える */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --hd-bg: rgba(11, 14, 19, .72); --hd-text: #eef1f5; --hd-menu-bg: #11151b; --hd-menu-muted: rgba(255, 255, 255, .5); --hd-menu-link: #eef1f5; --hd-backdrop: rgba(0, 0, 0, .35);
+/* ---------- 二段のヘッダー（<header class="site-header hd-v2">）----------
+   上の段（検索・お知らせ・言語）と、下の段（ロゴ・メニュー・アカウント）。スクロールすると上の段がしまって、下の段は従来の 52px になる
+   （sticky の top: 51px などは、しまったあとの高さに合わせてある）。細いヘッダー（html.hd-compact）とスマホは従来のまま */
+.hd-logo-text, .hd-util, .hd-msearch { display: none; }
+@media (min-width: 681px) {
+  html:not(.hd-compact) { --hd-top: 44px; --hd-row: 80px; --hd-h2: 124px; }
+  html:not(.hd-compact).hd-scrolled { --hd-top: 0px; --hd-row: 52px; --hd-h2: 52px; }
+  html:not(.hd-compact) body:has(> .site-header.hd-v2) { padding-top: 124px; }
+  html:not(.hd-compact) .site-header.hd-v2 {
+    height: auto; flex-wrap: wrap; justify-content: flex-start; align-content: flex-start; padding: 0 32px;
+    transition: box-shadow .3s;
   }
+  html.hd-scrolled:not(.hd-compact) .site-header.hd-v2 { box-shadow: 0 1px 0 color-mix(in srgb, var(--hd-text, #000) 12%, transparent); }
+  html:not(.hd-compact) .hd-v2 .hd-util {
+    flex: 0 0 100%; height: var(--hd-top); display: flex; justify-content: flex-end; align-items: center; gap: 4px;
+    overflow: hidden; transition: height .35s cubic-bezier(.22, 1, .36, 1), opacity .25s;
+  }
+  html.hd-scrolled:not(.hd-compact) .hd-v2 .hd-util { opacity: 0; pointer-events: none; }
+  .hd-v2 .hd-util a {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; line-height: 1.4;
+    color: var(--hd-text, #000); text-decoration: none; font-size: 14px;
+  }
+  .hd-v2 .hd-util a:hover { background: color-mix(in srgb, var(--hd-text, #000) 8%, transparent); }
+  .hd-v2 .hd-util svg { width: 17px; height: 17px; flex: none; }
+  html:not(.hd-compact) .site-header.hd-v2 > a, html:not(.hd-compact) .site-header.hd-v2 > button.hd-menu-btn { height: var(--hd-row); transition: height .3s; }
+  html:not(.hd-compact) .site-header.hd-v2 > a { display: inline-flex; align-items: center; }
+  html:not(.hd-compact) .site-header.hd-v2 > a.hd-logo { margin-right: auto; padding: 0; gap: 12px; }
+  .hd-v2 .hd-logo-image img { width: 36px; height: 36px; }
+  .hd-v2 .hd-logo-text { display: inline; font-family: "Google Sans", "Google Sans Flex", Inter, "Noto Sans JP", sans-serif; font-weight: 500; font-size: 21px; letter-spacing: .01em; color: var(--hd-text, #000); }
+  html.hd-scrolled .hd-v2 .hd-logo-image img { width: 28px; height: 28px; }
+  html.hd-scrolled .hd-v2 .hd-logo-text { font-size: 18px; }
+  html:not(.hd-compact) .site-header.hd-v2 > a.hd-item { position: relative; padding: 0 24px; font-size: 17px; }
+  html:not(.hd-compact) .site-header.hd-v2 > a.hd-item:not(.hd-account):not(.hd-lang)::after {
+    content: ""; position: absolute; left: 24px; right: 24px; bottom: 14px; height: 2px; border-radius: 2px; background: currentColor;
+    transform: scaleX(0); transition: transform .25s cubic-bezier(.22, 1, .36, 1);
+  }
+  html:not(.hd-compact) .site-header.hd-v2 > a.hd-item[aria-expanded="true"]::after, html:not(.hd-compact) .site-header.hd-v2 > a.hd-item:not(.hd-account):not(.hd-lang):hover::after { transform: scaleX(1); }
+  html:not(.hd-compact) .site-header.hd-v2 > a.hd-lang { display: none; }
+  html:not(.hd-compact) .site-header.hd-v2 > a.hd-account {
+    margin-left: auto; height: auto; padding: 10px 26px; border: 1.5px solid var(--hd-text, #000); border-radius: 999px; font-size: 15px; line-height: 1.2;
+  }
+  html:not(.hd-compact) .site-header.hd-v2 > a.hd-account:has(.hd-account-photo) { padding: 5px 22px 5px 6px; gap: 10px; }
+  html:not(.hd-compact) .site-header.hd-v2 > a.hd-account:hover { background: var(--hd-text, #000); color: var(--hd-menu-bg, #fff); }
+  html:not(.hd-compact) .hd-v2 .hd-account-photo { width: 32px; height: 32px; margin: 0; }
+  html:not(.hd-compact) .hd-v2 .hd-account-photo.hd-avatar-letter { font-size: 14px; }
+  html:not(.hd-compact) .hd-v2 .hd-account-badge { top: 4px; right: 6px; }
+  /* 開くパネル・うしろの面は、ヘッダーの高さの分だけ下げる */
+  html:not(.hd-compact) .hd-v2 ~ .hd-menu { padding-top: var(--hd-h2, 124px); }
+  html:not(.hd-compact) .hd-v2 ~ .hd-backdrop { top: calc(var(--hd-h2, 124px) - 1px); }
+  html:not(.hd-compact) .hd-v2 ~ .hd-menu .hd-menu-link { font-size: 22px; font-weight: 400; }
+  html:not(.hd-compact) .hd-v2 ~ .hd-menu .hd-menu-groups { gap: 8px 96px; }
+  html:not(.hd-compact) .hd-v2 ~ .hd-menu .hd-menu-group { min-width: 240px; }
 }
-:root[data-theme="dark"] {
-  --hd-bg: rgba(11, 14, 19, .72); --hd-text: #eef1f5; --hd-menu-bg: #11151b; --hd-menu-muted: rgba(255, 255, 255, .5); --hd-menu-link: #eef1f5; --hd-backdrop: rgba(0, 0, 0, .35);
+/* スマホ：ロゴ（文字つき）・検索・アカウント・メニューのボタン */
+@media (max-width: 680px) {
+  html:not(.hd-compact) .hd-v2 .hd-logo-text { display: inline; font-family: "Google Sans", "Google Sans Flex", Inter, "Noto Sans JP", sans-serif; font-weight: 500; font-size: 19px; color: var(--hd-text, #000); margin-left: 8px; }
+  html:not(.hd-compact) .site-header.hd-v2 > .hd-logo { width: auto; flex: 0 0 auto; padding-right: 8px; }
+  html:not(.hd-compact) .hd-v2 .hd-logo.is-back .hd-logo-text { display: none; }
+  html:not(.hd-compact) .site-header.hd-v2 > a.hd-msearch { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; margin-left: auto; }
+  .hd-msearch svg { width: 23px; height: 23px; }
+  /* スマホのアカウントは、大韓航空のモバイルの「ログイン」と同じ、下線のある文字のリンク（ログイン中はアイコンと名前） */
+  html:not(.hd-compact) .site-header.hd-v2 > a.hd-account {
+    display: inline-flex; align-items: center; gap: 6px; width: auto; max-width: 136px; height: 44px; padding: 0 4px 0 6px;
+    font-size: 14px; line-height: 1.2; letter-spacing: 0; color: var(--hd-text, #000); text-decoration: none;
+  }
+  html:not(.hd-compact) .site-header.hd-v2 > a.hd-account .hd-account-text { display: block; max-width: 98px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-bottom: 1px solid currentColor; padding-bottom: 3px; }
+  html:not(.hd-compact) .hd-v2 .hd-account-photo { width: 26px; height: 26px; margin: 0; }
+  html:not(.hd-compact) .hd-v2 .hd-account-badge { top: 5px; right: 0; }
+  /* ログイン中は、名前を出さずに、アイコンだけ */
+  html:not(.hd-compact) .site-header.hd-v2 > a.hd-account:has(.hd-account-photo) { width: 44px; max-width: 44px; justify-content: center; padding: 0; }
+  html:not(.hd-compact) .site-header.hd-v2 > a.hd-account:has(.hd-account-photo) .hd-account-text { display: none; }
+  html:not(.hd-compact) .site-header.hd-v2 > a.hd-account:has(.hd-account-photo) .hd-account-photo { width: 30px; height: 30px; }
 }
+
+/* メニューの右側の紹介カード（PC のみ）。背景は SK Hub の空の画像 */
+.hd-menu-feat { display: none; }
+@media (min-width: 681px) {
+  html:not(.hd-compact) .hd-v2 ~ .hd-menu .hd-menu-groups { flex-wrap: nowrap; align-items: stretch; }
+  html:not(.hd-compact) .hd-v2 ~ .hd-menu .hd-menu-feat {
+    display: grid; align-content: end; flex: 0 0 340px; margin-left: auto; min-height: 210px; padding: 28px; border-radius: 24px;
+    background: url(/assets/brand/img/bg-sky.webp) 70% 30% / cover; color: #051766; text-decoration: none;
+    transition: transform .25s cubic-bezier(.22, 1, .36, 1), box-shadow .25s;
+  }
+  html:not(.hd-compact) .hd-v2 ~ .hd-menu .hd-menu-feat:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -16px rgba(5, 23, 102, .45); }
+  .hd-menu-feat b { display: block; font-weight: 400; font-size: 26px; line-height: 1.3; }
+  .hd-menu-feat span { margin-top: 6px; font-size: 14.5px; }
+}
+
+/* ---------- 大きなメニュー（見出し＋項目の列、右に小さなカード）と、検索のパネル（SK's Brand） ---------- */
+.hd-menu-title.is-link { display: inline-flex; align-items: center; gap: 4px; color: var(--hd-menu-link, var(--hd-text, #000)); text-decoration: none; }
+.hd-menu-title.is-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.hd-menu-title svg { width: 16px; height: 16px; flex: none; }
+.hd-menu-cards { display: flex; flex-direction: column; gap: 12px; }
+.hd-menu-card { display: flex; align-items: center; gap: 16px; padding: 18px 20px; border-radius: 20px; background: #f3f7fb; color: var(--hd-text, #000); text-decoration: none; font-size: 15px; font-weight: 400; line-height: 1.5; transition: background .2s; }
+.hd-menu-card:hover { background: #e1eff9; }
+.hd-menu-card-ico { width: 24px; height: 24px; flex: none; }
+.hd-menu-card span { flex: 1; min-width: 0; }
+.hd-menu-card-go { width: 18px; height: 18px; flex: none; }
+@media (min-width: 681px) {
+  html:not(.hd-compact) .hd-v2 ~ .hd-menu .hd-menu-mega { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 44px 48px; flex-wrap: unset; }
+  html:not(.hd-compact) .hd-v2 ~ .hd-menu .hd-menu-mega.has-cards { grid-template-columns: repeat(4, minmax(0, 1fr)) 300px; }
+  html:not(.hd-compact) .hd-v2 ~ .hd-menu .hd-menu-mega .hd-menu-group { min-width: 0; }
+  html:not(.hd-compact) .hd-v2 ~ .hd-menu .hd-menu-mega .hd-menu-title { margin: 0 0 12px; font-size: 16px; font-weight: 500; color: var(--hd-text, #000); }
+  html:not(.hd-compact) .hd-v2 ~ .hd-menu .hd-menu-mega .hd-menu-link { padding: 7px 0 7px 4px; font-size: 15px; font-weight: 300; line-height: 1.6; color: var(--hd-text, #000); }
+  html:not(.hd-compact) .hd-v2 ~ .hd-menu .hd-menu-mega .hd-menu-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+  html:not(.hd-compact) .hd-v2 ~ .hd-menu .hd-menu-mega .hd-menu-cards { grid-column: 5; grid-row: 1 / span 2; }
+}
+@media (max-width: 680px) {
+  .hd-menu-mega .hd-menu-title { color: var(--hd-text, #000); font-size: 15px; font-weight: 500; }
+  .hd-menu-cards { margin-top: 6px; }
+}
+/* 検索（全画面のパネル。「検索」を押すと開く） */
+.hd-search { position: fixed; inset: 0; z-index: 3000; display: block; overflow-y: auto; background: #fff; color: var(--hd-text, #000); opacity: 0; transition: opacity .2s cubic-bezier(.22, 1, .36, 1); font-family: "Google Sans Flex", "Noto Sans JP", "Noto Sans KR", system-ui, sans-serif; }
+.hd-search[hidden] { display: none; }
+.hd-search.is-open { opacity: 1; }
+html.hd-search-open, html.hd-search-open body { overflow: hidden; }
+.hd-search-bar { display: flex; align-items: center; justify-content: space-between; width: min(1180px, calc(100% - 48px)); height: 80px; margin: 0 auto; }
+.hd-search-logo { display: inline-flex; align-items: center; gap: 12px; color: var(--hd-text, #000); text-decoration: none; font-weight: 500; font-size: 21px; }
+.hd-search-close { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--hd-text, #000); cursor: pointer; }
+.hd-search-close:hover { background: #f3f7fb; }
+.hd-search-close svg { width: 24px; height: 24px; }
+.hd-search-body { width: min(944px, calc(100% - 48px)); margin: 40px auto 64px; }
+.hd-search-body h2 { margin: 0 0 28px; font-size: 24px; font-weight: 300; }
+.hd-search-form { position: relative; }
+.hd-search-form input { width: 100%; height: 56px; padding: 0 64px 0 22px; border: 1px solid var(--hd-text, #000); border-radius: 12px; background: #fff; color: var(--hd-text, #000); font-family: inherit; font-weight: 300; font-size: 17px; outline: none; box-sizing: border-box; appearance: none; }
+.hd-search-form input:focus { border-width: 2px; padding-left: 21px; box-shadow: none; }
+.hd-search-form input::-webkit-search-cancel-button { display: none; }
+.hd-search-form button { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 60px; height: 56px; border: 0; background: none; color: var(--hd-text, #000); cursor: pointer; }
+.hd-search-form button svg { width: 24px; height: 24px; }
+.hd-search-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 48px; }
+.hd-search-cols h3 { margin: 0 0 16px; font-size: 16px; font-weight: 400; }
+.hd-search-none { margin: 0; color: #52618f; font-size: 15px; }
+.hd-search-recent { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.hd-search-rec { padding: 6px 0; color: var(--hd-text, #000); text-decoration: none; font-size: 15px; font-weight: 300; }
+.hd-search-rec:hover { text-decoration: underline; text-underline-offset: 4px; }
+.hd-search-clear { margin-top: 8px; padding: 0; border: 0; background: none; color: #1d6fb8; font-family: inherit; font-weight: 300; font-size: 13.5px; cursor: pointer; }
+.hd-search-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.hd-search-chip { padding: 10px 18px; border-radius: 999px; background: #e1eff9; color: var(--hd-text, #000); text-decoration: none; font-size: 14.5px; line-height: 1.2; transition: background .2s; }
+.hd-search-chip:hover { background: #c3e1f5; }
+.hd-search button:focus-visible, .hd-search a:focus-visible { outline: 2px solid #3a9fe0; outline-offset: 2px; }
+@media (max-width: 680px) { .hd-search-cols { grid-template-columns: 1fr; gap: 32px; } .hd-search-bar { height: 64px; } .hd-search-body { margin-top: 24px; } }
+@media (prefers-reduced-motion: reduce) { .hd-search { transition: none; } }
