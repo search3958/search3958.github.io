@@ -119,8 +119,14 @@ function paint() {
       menu = false;
       import(MENU_JS).then((m) => { menu = m.hubMenu({ anchor: link, getHint: hint, login, logout: () => skLogout(), extra: { title: "0F8 Account", sub: "SK Hub ID（Search3958 のアカウント）", href: "https://search3958.github.io/accounts/", logo: "https://search3958.github.io/favicon.svg" } }); }).catch(() => { menu = null; window.headerv2Account = accountMenu; });
     } else if (menu) menu.refresh();
+  } else {
+    // 狭い画面では、今までの上から開くメニュー（広い画面のメニューは閉じる）
+    window.headerv2Account = accountMenu;
+    if (menu) menu.close();
   }
 }
+// 画面の幅が変わったとき（スマホ ⇔ PC）にも、メニューを選び直す。両方が同時に開く（二重になる）のを防ぐ
+window.matchMedia("(min-width: 681px)").addEventListener("change", () => { if (user) paint(); });
 
 if (link) {
   const style = document.createElement("style");
