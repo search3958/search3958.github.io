@@ -208,6 +208,17 @@
         const col = document.createElement("div");
         col.className = "hd-menu-group";
         col.append(menuTitle(group.title, group.href), makeList(group.items, count));
+        // スマホ: 見出しを押すと、その列の項目が開く（アコーディオン。PC では見出しのリンクとして動く）
+        const head = col.querySelector(".hd-menu-title");
+        head.addEventListener("click", e => {
+          if (!isMobile()) return;
+          e.preventDefault();
+          const on = col.classList.toggle("is-open");
+          head.setAttribute("aria-expanded", String(on));
+          fitHeight();
+        });
+        head.setAttribute("aria-expanded", "false");
+        if (data.groups.length === 1 && isMobile()) { col.classList.add("is-open"); head.setAttribute("aria-expanded", "true"); }
         count += group.items.length;
         groups.appendChild(col);
       });

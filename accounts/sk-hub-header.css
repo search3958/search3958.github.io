@@ -294,3 +294,17 @@ html.hd-search-open, html.hd-search-open body { overflow: hidden; }
 .hd-search button:focus-visible, .hd-search a:focus-visible { outline: 2px solid #3a9fe0; outline-offset: 2px; }
 @media (max-width: 680px) { .hd-search-cols { grid-template-columns: 1fr; gap: 32px; } .hd-search-bar { height: 64px; } .hd-search-body { margin-top: 24px; } }
 @media (prefers-reduced-motion: reduce) { .hd-search { transition: none; } }
+
+/* スマホ: 見出しを押すと開く列（アコーディオン）。右に小さなカードは、いちばん下 */
+@media (max-width: 680px) {
+  .hd-menu-mega { gap: 0; }
+  .hd-menu-mega .hd-menu-group { border-bottom: 1px solid #d5deee; }
+  .hd-menu-mega .hd-menu-title { display: flex; justify-content: space-between; align-items: center; margin: 0; padding: 16px 0; font-size: 17px; font-weight: 500; color: var(--hd-text, #000); }
+  .hd-menu-mega .hd-menu-title svg { width: 20px; height: 20px; transition: transform .2s cubic-bezier(.22, 1, .36, 1); transform: rotate(90deg); }
+  .hd-menu-mega .hd-menu-group.is-open .hd-menu-title svg { transform: rotate(-90deg); }
+  .hd-menu-mega .hd-menu-group:not(.is-open) .hd-menu-list { display: none; }
+  .hd-menu-mega .hd-menu-group.is-open .hd-menu-list { padding: 0 0 14px 4px; }
+  .hd-menu-mega .hd-menu-link { padding: 8px 0; font-size: 16px; font-weight: 300; color: var(--hd-text, #000); }
+  .hd-menu-mega .hd-menu-cards { margin-top: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .hd-menu-title svg { transition: none !important; } }
