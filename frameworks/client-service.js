@@ -782,7 +782,7 @@
         "dialog.of8-ld .of8-ld-close:hover{background:#e1eff9}",
         "dialog.of8-ld .of8-ld-close:focus-visible{outline:2px solid #3a9fe0;outline-offset:2px}",
         "dialog.of8-ld .of8-ld-close svg{width:18px;height:18px}",
-        "dialog.of8-ld iframe{display:block;width:100%;height:520px;max-height:calc(100vh - 120px);border:0;background:#fff;color-scheme:light}",
+        "dialog.of8-ld iframe{display:block;box-sizing:border-box;width:100%;height:520px;max-height:calc(100vh - 120px);padding:0 24px 24px;border:0;background:#fff;color-scheme:light}",
       ].join("\n");
       document.head.appendChild(style);
     }
@@ -834,7 +834,7 @@
       if (event.origin !== loginOrigin || event.source !== iframe.contentWindow) return;
       const data = event.data;
       if (!data || data.type !== "OF8_EMBED_HEIGHT" || !Number.isFinite(data.height)) return;
-      iframe.style.height = Math.max(320, Math.ceil(data.height)) + "px";
+      iframe.style.height = Math.max(320, Math.ceil(data.height) + 24) + "px"; // 24 は、下の余白（CSS の padding）
     }
     window.addEventListener("message", onHeight);
 
