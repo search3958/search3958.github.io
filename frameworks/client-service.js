@@ -759,6 +759,102 @@
     return resultPromise;
   }
 
+  // ログイン画面を、呼び出し元のページの上に出すダイアログ（SK's Brand の見た目。ページが暗くても、中はいつも明るい）。
+  // 中は loginEmbedded と同じ（?embed=1 の iframe）。閉じる・Esc・外側の暗い所を押すと、ログインは中断になる。
+  // options: { title: "見出し", subtitle: "補足（どのアプリで使うかなど）" }
+  async function loginDialog(options = {}) {
+    if (typeof HTMLDialogElement === "undefined") {
+      throw new Error("このブラウザでは、ログインのダイアログを開けません。");
+    }
+
+    if (!document.getElementById("of8-login-dialog-style")) {
+      const style = document.createElement("style");
+      style.id = "of8-login-dialog-style";
+      style.textContent = [
+        "dialog.of8-ld{box-sizing:border-box;width:min(440px,calc(100% - 24px));max-height:calc(100% - 24px);margin:auto;padding:0;border:0;border-radius:28px;background:#fff;color:#051766;color-scheme:light;font:300 15px/1.7 'Google Sans Flex','Noto Sans JP','Noto Sans KR',system-ui,sans-serif;overflow:hidden;box-shadow:none}",
+        "dialog.of8-ld::backdrop{background:rgba(5,23,102,.45)}",
+        "dialog.of8-ld .of8-ld-head{display:flex;align-items:center;gap:12px;padding:20px 20px 0 24px}",
+        "dialog.of8-ld .of8-ld-logo{flex:none;width:32px;height:32px}",
+        "dialog.of8-ld .of8-ld-text{flex:1;min-width:0}",
+        "dialog.of8-ld .of8-ld-title{margin:0;font-size:17px;font-weight:400;line-height:1.4}",
+        "dialog.of8-ld .of8-ld-sub{margin:0;font-size:12.5px;color:#52618f;line-height:1.5}",
+        "dialog.of8-ld .of8-ld-close{flex:none;display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:#f3f7fb;color:#051766;cursor:pointer}",
+        "dialog.of8-ld .of8-ld-close:hover{background:#e1eff9}",
+        "dialog.of8-ld .of8-ld-close:focus-visible{outline:2px solid #3a9fe0;outline-offset:2px}",
+        "dialog.of8-ld .of8-ld-close svg{width:18px;height:18px}",
+        "dialog.of8-ld iframe{display:block;width:100%;height:520px;max-height:calc(100vh - 120px);border:0;background:#fff;color-scheme:light}",
+      ].join("\n");
+      document.head.appendChild(style);
+    }
+
+    const dialog = document.createElement("dialog");
+    dialog.className = "of8-ld";
+    dialog.setAttribute("aria-label", options.title || "SK Hub アカウントでログイン");
+
+    const head = document.createElement("div");
+    head.className = "of8-ld-head";
+
+    const logo = document.createElement("img");
+    logo.className = "of8-ld-logo";
+    logo.src = "https://sk-hub.jp/assets/logo.svg";
+    logo.alt = "";
+
+    const text = document.createElement("div");
+    text.className = "of8-ld-text";
+    const title = document.createElement("p");
+    title.className = "of8-ld-title";
+    title.textContent = options.title || "SK Hub アカウントでログイン";
+    text.appendChild(title);
+    if (options.subtitle) {
+      const sub = document.createElement("p");
+      sub.className = "of8-ld-sub";
+      sub.textContent = options.subtitle;
+      text.appendChild(sub);
+    }
+
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "of8-ld-close";
+    close.setAttribute("aria-label", "閉じる");
+    close.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+
+    head.append(logo, text, close);
+
+    const iframe = document.createElement("iframe");
+    iframe.title = "SK Hub アカウントにログイン";
+    // パスキーでのログインを、iframe の中でも使えるようにする
+    iframe.setAttribute("allow", "publickey-credentials-get *; publickey-credentials-create *");
+
+    dialog.append(head, iframe);
+    document.body.appendChild(dialog);
+
+    // ログイン画面が、中身の高さを知らせてくる（?embed=1）。それに合わせて iframe の高さを変える
+    const loginOrigin = new URL(OF8_CLIENT_CONFIG.popupUrl).origin;
+    function onHeight(event) {
+      if (event.origin !== loginOrigin || event.source !== iframe.contentWindow) return;
+      const data = event.data;
+      if (!data || data.type !== "OF8_EMBED_HEIGHT" || !Number.isFinite(data.height)) return;
+      iframe.style.height = Math.max(320, Math.ceil(data.height)) + "px";
+    }
+    window.addEventListener("message", onHeight);
+
+    const dispose = () => {
+      window.removeEventListener("message", onHeight);
+      if (dialog.isConnected) dialog.remove(); // iframe が外れると、loginEmbedded のほうは「中断」として終わる
+    };
+    close.addEventListener("click", dispose);
+    dialog.addEventListener("cancel", () => dispose()); // Esc
+    dialog.addEventListener("click", (event) => { if (event.target === dialog) dispose(); }); // 外側の暗い所
+
+    dialog.showModal();
+
+    try {
+      return await loginEmbedded(iframe);
+    } finally {
+      dispose();
+    }
+  }
+
   async function logout() {
     const token = getCookie(
       OF8_CLIENT_CONFIG.cookieToken,
@@ -903,6 +999,7 @@
   window.OF8Account = Object.freeze({
     login,
     loginEmbedded,
+    loginDialog,
     logout,
     getItem,
     setItem,
