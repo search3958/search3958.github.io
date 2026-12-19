@@ -117,7 +117,7 @@ function paint() {
     window.headerv2Account = undefined; // 上から開く今までのメニューは、広い画面では使わない
     if (!menu) {
       menu = false;
-      import(MENU_JS).then((m) => { menu = m.hubMenu({ anchor: link, getHint: hint, login, logout: () => skLogout(), extra: { title: "0F8 Account", sub: "SK Hub ID（Search3958 のアカウント）", href: "https://search3958.github.io/accounts/", logo: "https://search3958.github.io/favicon.svg" } }); }).catch(() => { menu = null; window.headerv2Account = accountMenu; });
+      import(MENU_JS).then((m) => { menu = m.hubMenu({ anchor: link, getHint: hint, login, logout: () => skLogout(), extra: { title: "0F8 のデータを引き継ぐ", sub: "SK Hub ID のデータを、SK Hub アカウントへ", href: "https://search3958.github.io/accounts/migrate/", logo: "https://search3958.github.io/favicon.svg" } }); }).catch(() => { menu = null; window.headerv2Account = accountMenu; });
     } else if (menu) menu.refresh();
   } else {
     // 狭い画面では、今までの上から開くメニュー（広い画面のメニューは閉じる）
