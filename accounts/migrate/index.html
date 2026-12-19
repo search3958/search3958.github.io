@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ja" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="0F8 に保存したデータを、SK Hub アカウントに引き継ぎます。">
+  <title>0F8 のデータの引き継ぎ | SK Hub</title>
+  <link rel="icon" href="https://sk-hub.jp/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@300;400;500&family=Noto+Sans+JP:wght@300;400;500&display=swap">
+  <link rel="stylesheet" href="../sk-hub-header.css">
+  <style>
+    html{background:#fff}
+    body{margin:0;color:#051766;font-family:"Google Sans Flex","Noto Sans JP","Noto Sans KR",system-ui,sans-serif;font-weight:300;line-height:1.9;color-scheme:light}
+    /* このページは Search3958 のページです、という緑の帯（ヘッダーの下） */
+    .s3958-bar{position:fixed;left:0;right:0;top:calc(var(--hd-h2,52px) - 1px);z-index:998;display:flex;align-items:center;justify-content:center;gap:10px;min-height:34px;padding:6px 16px;box-sizing:border-box;background:#2f9e63;color:#fff;font-size:13px;line-height:1.5;text-align:center;transition:top .3s}
+    .s3958-bar a{color:#fff;text-underline-offset:3px}
+    .mg{max-width:880px;margin:0 auto;padding:196px 20px 96px}
+    .mg h1{margin:0 0 12px;font-size:clamp(26px,4vw,36px);font-weight:300;line-height:1.5}
+    .mg .lead{margin:0 0 32px;font-size:16px}
+    /* 0F8 → SK Hub アカウント（移行の帯） */
+    .mg-flow{display:flex;align-items:center;gap:18px;margin:0 0 36px;padding:26px 28px;border-radius:28px;background:#f3f7fb}
+    .mg-node{display:flex;align-items:center;gap:12px;flex:1;min-width:0;padding:14px 18px;border-radius:20px;background:#fff;border:1px solid #d5deee}
+    .mg-node img,.mg-node .mg-ico{width:40px;height:40px;border-radius:22.4%;flex:none}
+    .mg-node .mg-ico{display:grid;place-items:center;background:#1a1a1a;color:#fff;font-weight:500;font-size:13px}
+    .mg-node b{display:block;font-weight:500;font-size:15px;line-height:1.4}
+    .mg-node small{display:block;color:#52618f;font-size:12.5px;line-height:1.5}
+    .mg-arrow{width:28px;height:28px;flex:none;color:#051766}
+    /* 手順 */
+    .mg-step{margin:0 0 14px;padding:24px 26px;border:1px solid #d5deee;border-radius:24px;background:#fff}
+    .mg-step[data-state="off"]{opacity:.55}
+    .mg-head{display:flex;align-items:center;gap:14px}
+    .mg-num{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1px solid #051766;font-size:14px;flex:none}
+    .mg-step[data-state="done"] .mg-num{background:#051766;color:#fff}
+    .mg-head h2{margin:0;font-size:18px;font-weight:500;flex:1}
+    .mg-state{font-size:13px;color:#52618f}
+    .mg-body{margin:14px 0 0 46px}
+    .mg-body p{margin:0 0 14px;font-size:15px}
+    .mg-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 28px;border:0;border-radius:999px;background:#051766;color:#fff;font:inherit;font-size:15px;font-weight:400;cursor:pointer;text-decoration:none}
+    .mg-btn:hover{background:#0a2288}.mg-btn[disabled]{opacity:.5;cursor:default}
+    .mg-btn.line{background:#fff;color:#051766;border:1px solid #051766}.mg-btn.line:hover{background:#e1eff9}
+    .mg-btn:focus-visible{outline:2px solid #3a9fe0;outline-offset:3px}
+    .mg-status{min-height:1.9em;margin:12px 0 0;color:#52618f;font-size:13px}
+    .mg-list{margin:0 0 16px;padding:0;list-style:none;border-top:1px solid #d5deee}
+    .mg-list li{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid #d5deee}
+    .mg-list input{width:20px;height:20px;accent-color:#051766;flex:none}
+    .mg-list label{flex:1;min-width:0;cursor:pointer}
+    .mg-list b{display:block;font-weight:500;font-size:15px}
+    .mg-list small{display:block;color:#52618f;font-size:12.5px}
+    .mg-list li.is-off{opacity:.55}.mg-list li.is-off label{cursor:default}
+    .mg-count{font-size:14px;white-space:nowrap}
+    .mg-bar{height:6px;margin:6px 0 0;border-radius:999px;background:#e1eff9;overflow:hidden}
+    .mg-bar i{display:block;height:100%;width:0;background:#3a9fe0;transition:width .25s}
+    .mg-note{margin:28px 0 0;padding:18px 22px;border-radius:20px;background:#f3f7fb;font-size:13.5px;color:#52618f}
+    .mg-note p{margin:0 0 4px}.mg-note p:last-child{margin:0}
+    [hidden]{display:none!important}
+    @media(max-width:680px){.mg{padding-top:176px}.mg-flow{flex-direction:column;align-items:stretch;gap:10px;padding:18px}.mg-arrow{transform:rotate(90deg);align-self:center}.mg-body{margin-left:0}.mg-step{padding:20px 18px}}
+  </style>
+</head>
+<body>
+  <!-- ページの上のバー（SK Hub のヘッダー。ほかの SK Hub ID の画面と同じ） -->
+  <header class="site-header hd-v2">
+    <div class="hd-util">
+      <a href="https://support.sk-hub.jp/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>検索</a>
+      <a href="https://support.sk-hub.jp/?type=news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/></svg>お知らせ</a>
+      <a href="https://sk-hub.jp/lang/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg>言語</a>
+    </div>
+    <a class="hd-logo" href="https://sk-hub.jp/" aria-label="ホーム">
+      <span class="hd-logo-image" aria-hidden="true"><img src="https://sk-hub.jp/assets/logo.svg" alt="" width="26" height="26"></span>
+      <span class="hd-logo-back" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M19 12H5M5 12L11 6M5 12L11 18" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="hd-logo-text" aria-hidden="true">SK Hub</span>
+    </a>
+    <a class="hd-item" href="https://sk-hub.jp/products/" data-menu="products">プロダクト</a>
+    <a class="hd-item" href="https://sk-hub.jp/about/" data-menu="sk">SK</a>
+    <a class="hd-item" href="https://support.sk-hub.jp/" data-menu="support" data-no-navigation="true">サポートと情報</a>
+    <a class="hd-msearch" href="https://support.sk-hub.jp/" aria-label="検索"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></a>
+    <a class="hd-item hd-account" href="https://account.sk-hub.jp/" data-menu="account"><span class="hd-account-text">アカウント</span></a>
+    <a class="hd-item hd-lang" href="https://sk-hub.jp/lang/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg><span class="hd-lang-label">言語</span></a>
+    <button class="hd-menu-btn" type="button" aria-expanded="false" aria-controls="hd-menu" aria-label="メニュー"><span></span><span></span></button>
+  </header>
+  <div class="hd-menu" id="hd-menu"><div class="hd-menu-inner"><div class="hd-menu-content"></div></div></div>
+  <div class="hd-backdrop" id="hd-backdrop"></div>
+
+  <div class="s3958-bar" role="note">これは Search3958 のページです。<a href="https://search3958.github.io/">Search3958 のホームへ</a></div>
+
+  <main class="mg">
+    <h1>0F8 のデータを、SK Hub アカウントに引き継ぐ</h1>
+    <p class="lead">0F8 に保存したデータを、SK Hub アカウントに移します。0F8 のデータは消えません。</p>
+
+    <div class="mg-flow" aria-hidden="true">
+      <div class="mg-node"><span class="mg-ico">0F8</span><div><b>0F8</b><small>これまでのデータ</small></div></div>
+      <svg class="mg-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+      <div class="mg-node"><img src="https://sk-hub.jp/assets/apple-touch-icon.png" alt=""><div><b>SK Hub アカウント</b><small>これからのデータ</small></div></div>
+    </div>
+
+    <section class="mg-step" id="s1" data-state="on">
+      <div class="mg-head"><span class="mg-num">1</span><h2>SK Hub アカウントにログイン</h2><span class="mg-state" id="s1-state"></span></div>
+      <div class="mg-body" id="s1-body">
+        <p>引き継ぎ先の、SK Hub アカウントにログインします。</p>
+        <button class="mg-btn" id="login" type="button">SK Hub アカウントでログイン</button>
+        <p class="mg-status" id="s1-status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="mg-step" id="s2" data-state="off">
+      <div class="mg-head"><span class="mg-num">2</span><h2>0F8 のデータを確認</h2><span class="mg-state" id="s2-state"></span></div>
+      <div class="mg-body" id="s2-body" hidden>
+        <p id="s2-lead">0F8 にログインして、引き継げるデータを探します。ログインの画面が、別のウィンドウで開きます。</p>
+        <button class="mg-btn" id="scan" type="button">0F8 にログインして確認</button>
+        <ul class="mg-list" id="groups" hidden></ul>
+        <p class="mg-status" id="s2-status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="mg-step" id="s3" data-state="off">
+      <div class="mg-head"><span class="mg-num">3</span><h2>引き継ぐ</h2><span class="mg-state" id="s3-state"></span></div>
+      <div class="mg-body" id="s3-body" hidden>
+        <p>選んだデータを、SK Hub アカウントに移します。SK Hub アカウントに、同じものがすでにあるときは、そのままにします。</p>
+        <button class="mg-btn" id="run" type="button">引き継ぐ</button>
+        <div class="mg-bar" id="bar" hidden><i></i></div>
+        <p class="mg-status" id="s3-status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <div class="mg-note">
+      <p>引き継げるのは、一度だけです。あとでデータが増えたときは、もう一度ここから引き継げます。</p>
+      <p>引き継いだあと、アプリは SK Hub アカウントのデータを使います。</p>
+    </div>
+  </main>
+
+  <script src="../sk-hub-header.js"></script>
+  <script type="module">
+    // 0F8（古い SK Hub ID）に保存したデータを、SK Hub アカウントに移す。
+    //   移す仕組みは https://sk-hub.jp/assets/hub/sk-migrate-0f8.js。ここでは、全アプリ分をまとめて探して、アプリごとに移す
+    //   ?demo をつけると、ダミーの人とデータで、画面だけ試せる（どこにも書き込まない）
+    const demo = new URLSearchParams(location.search).has("demo");
+    // 0F8 のデータのキーの頭（／より前）→ そのアプリ。ここにないものは、まだ移せない
+    const APPS = { "record-memo": { appId: "girog", name: "記録メモ", sub: "Search3958 のツール" } };
+    const $ = (id) => document.getElementById(id);
+    const set = (id, state, label) => { $(id).dataset.state = state; $(id + "-state").textContent = label || ""; };
+    let user = null, found = null; // found: { items, groups: [{ prefix, count }] }
+    let mod = null, of8 = null;
+
+    async function lib() {
+      if (demo) return null;
+      if (!mod) mod = await import("https://sk-hub.jp/assets/hub/sk-login.js");
+      return mod;
+    }
+    function paintUser(u) {
+      user = u;
+      if (u) {
+        const name = u.displayName || (u.email ? u.email.split("@")[0] : "アカウント");
+        set("s1", "done", "完了");
+        $("s1-body").innerHTML = "";
+        const p = document.createElement("p"); p.textContent = name + " でログインしています。"; $("s1-body").appendChild(p);
+        $("s2-body").hidden = false; if ($("s2").dataset.state === "off") set("s2", "on", "");
+      } else {
+        set("s1", "on", ""); set("s2", "off", ""); set("s3", "off", "");
+        $("s2-body").hidden = true; $("s3-body").hidden = true;
+      }
+    }
+    $("login").addEventListener("click", async () => {
+      const b = $("login"), st = $("s1-status");
+      b.disabled = true; st.textContent = "ログインの画面を開いています…";
+      try {
+        if (demo) { paintUser({ displayName: "テストユーザー" }); return; }
+        const m = await lib(); await m.skLogin(); st.textContent = "";
+      } catch (e) { st.textContent = e && e.code === "sk/rp-cancelled" ? "" : ((e && e.message) || "ログインできませんでした。"); }
+      b.disabled = false;
+    });
+    (async () => { if (demo) return; try { const m = await lib(); m.skOnUser(paintUser); } catch (e) { $("s1-status").textContent = "ログインの部品を読み込めませんでした。時間をおいて、もう一度お試しください。"; } })();
+
+    async function loadOF8() {
+      if (window.OF8Account) return window.OF8Account;
+      await new Promise((ok, ng) => { const s = document.createElement("script"); s.src = "https://search3958.github.io/frameworks/client-service.js"; s.onload = ok; s.onerror = () => ng(new Error("0F8 を読み込めませんでした。")); document.head.appendChild(s); });
+      return window.OF8Account;
+    }
+    function renderGroups() {
+      const ul = $("groups"); ul.replaceChildren();
+      found.groups.forEach((g) => {
+        const app = APPS[g.prefix];
+        const li = document.createElement("li"); if (!app) li.className = "is-off";
+        const cb = document.createElement("input"); cb.type = "checkbox"; cb.id = "g-" + g.prefix; cb.checked = !!app; cb.disabled = !app; cb.dataset.prefix = g.prefix;
+        const lab = document.createElement("label"); lab.htmlFor = cb.id;
+        const b = document.createElement("b"); b.textContent = app ? app.name : "そのほかのデータ（" + g.prefix + "）";
+        const sm = document.createElement("small"); sm.textContent = app ? app.sub : "対応するアプリが、まだありません。いまは移せません。";
+        lab.append(b, sm);
+        const c = document.createElement("span"); c.className = "mg-count"; c.textContent = g.count + " 件";
+        li.append(cb, lab, c); ul.appendChild(li);
+      });
+      ul.hidden = false;
+    }
+    $("scan").addEventListener("click", async () => {
+      const b = $("scan"), st = $("s2-status");
+      b.disabled = true; st.textContent = "0F8 のデータを探しています…";
+      try {
+        let items;
+        if (demo) { await new Promise((r) => setTimeout(r, 500)); items = { "record-memo/1": "a", "record-memo/2": "b", "record-memo/3": "c", "newtab/theme": "d" }; }
+        else {
+          of8 = await loadOF8();
+          if (!(await of8.isLoggedIn())) await of8.login();
+          items = (await of8.sync()).items || {};
+        }
+        const count = {};
+        Object.keys(items).forEach((k) => { const p = k.split("/")[0]; count[p] = (count[p] || 0) + 1; });
+        found = { items, groups: Object.keys(count).sort((a, z) => (APPS[z] ? 1 : 0) - (APPS[a] ? 1 : 0) || a.localeCompare(z)).map((prefix) => ({ prefix, count: count[prefix] })) };
+        st.textContent = "";
+        if (!found.groups.length) { st.textContent = "引き継げるデータは、見つかりませんでした。"; b.disabled = false; return; }
+        b.hidden = true; $("s2-lead").textContent = "見つかったデータです。引き継ぐものを選んでください。";
+        renderGroups(); set("s2", "done", "完了"); $("s3-body").hidden = false; set("s3", "on", "");
+      } catch (e) { st.textContent = (e && e.message) || "確認できませんでした。"; b.disabled = false; }
+    });
+    $("run").addEventListener("click", async () => {
+      const picks = [...document.querySelectorAll("#groups input:checked")].map((i) => i.dataset.prefix);
+      const st = $("s3-status"), bar = $("bar");
+      if (!picks.length) { st.textContent = "引き継ぐデータを、1つ以上選んでください。"; return; }
+      $("run").disabled = true; bar.hidden = false; st.textContent = "";
+      const total = { copied: 0, existed: 0, skipped: 0 };
+      try {
+        for (const prefix of picks) {
+          const app = APPS[prefix];
+          const filter = (k) => k.startsWith(prefix + "/");
+          const onProgress = (n, all) => { bar.firstElementChild.style.width = Math.round((n / all) * 100) + "%"; };
+          if (demo) { for (let n = 1; n <= 10; n++) { onProgress(n, 10); await new Promise((r) => setTimeout(r, 120)); } total.copied += found.groups.find((g) => g.prefix === prefix).count; continue; }
+          const { migrateFrom0F8 } = await import("https://sk-hub.jp/assets/hub/sk-migrate-0f8.js");
+          // もう 0F8 から読んであるので、ログインの画面は、もう開かない
+          const r = await migrateFrom0F8(app.appId, { filter, onProgress, of8: { isLoggedIn: async () => true, sync: async () => ({ items: found.items }) } });
+          total.copied += r.copied; total.existed += r.existed; total.skipped += r.skipped;
+        }
+        set("s3", "done", "完了"); $("run").hidden = true;
+        st.textContent = total.copied + " 件を、SK Hub アカウントに移しました。" + (total.existed ? "すでにあった " + total.existed + " 件は、そのままです。" : "") + (total.skipped ? "大きすぎて移せなかったものが、" + total.skipped + " 件あります。" : "");
+      } catch (e) { st.textContent = (e && e.message) || "引き継げませんでした。"; $("run").disabled = false; }
+    });
+  </script>
+</body>
+</html>
