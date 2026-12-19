@@ -28,7 +28,7 @@
     #sk-gate{display:none}
     .sk-blocked body > .skid-page,.sk-blocked body > .skid-bar,.sk-blocked .sd-page,.sk-blocked md-dialog{display:none!important}
     /* SK Hub アカウントのページから開いたとき以外に出す案内（SK's Brand: 空の背景に白いカード。ライトだけ） */
-    .sk-blocked #sk-gate{display:flex;min-height:100vh;box-sizing:border-box;padding:140px 20px 56px;align-items:center;justify-content:center;background:#e1eff9 url("https://sk-hub.jp/assets/brand/img/bg-sky.webp") center / cover no-repeat;color:#051766;color-scheme:light;font-family:"Google Sans Flex","Noto Sans JP","Noto Sans KR",system-ui,sans-serif;font-weight:300;line-height:1.9}
+    .sk-blocked #sk-gate{display:flex;min-height:100vh;box-sizing:border-box;padding:176px 20px 56px;align-items:center;justify-content:center;background:#e1eff9 url("https://sk-hub.jp/assets/brand/img/bg-sky.webp") center / cover no-repeat;color:#051766;color-scheme:light;font-family:"Google Sans Flex","Noto Sans JP","Noto Sans KR",system-ui,sans-serif;font-weight:300;line-height:1.9}
     #sk-gate .sk-gate-card{width:100%;max-width:520px;padding:44px 36px 32px;border:1px solid #d5deee;border-radius:28px;background:#fff;text-align:center}
     #sk-gate .sk-gate-card > img{display:block;width:56px;height:56px;margin:0 auto 20px;border-radius:22.4%}
     #sk-gate h1{margin:0 0 12px;font-size:28px;font-weight:300;line-height:1.5}
@@ -36,7 +36,25 @@
     #sk-gate a.sk-gate-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 32px;border-radius:999px;background:#051766;color:#fff;font-size:15px;font-weight:400;text-decoration:none;transition:background .2s}
     #sk-gate a.sk-gate-btn:hover{background:#0a2288}
     #sk-gate a.sk-gate-btn:focus-visible{outline:2px solid #3a9fe0;outline-offset:3px}
-    #sk-gate small{display:block;margin-top:28px;padding-top:20px;border-top:1px solid #d5deee;color:#52618f;font-size:13px;line-height:1.9}
+    #sk-gate .sk-gate-chip{display:inline-block;margin:0 0 18px;padding:6px 16px;border-radius:999px;background:#e1eff9;color:#051766;font-size:13px;line-height:1.6}
+    #sk-gate a.sk-gate-btn.line{background:#fff;color:#051766;border:1px solid #051766}
+    #sk-gate a.sk-gate-btn.line:hover{background:#e1eff9}
+    #sk-gate button.sk-gate-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 32px;border:0;border-radius:999px;background:#051766;color:#fff;font:inherit;font-size:15px;font-weight:400;cursor:pointer}
+    #sk-gate button.sk-gate-btn:hover{background:#0a2288}
+    #sk-gate button.sk-gate-btn:focus-visible{outline:2px solid #3a9fe0;outline-offset:3px}
+    #sk-gate button.sk-gate-btn[disabled]{opacity:.6;cursor:default}
+    #sk-gate .sk-gate-status{min-height:1.9em;margin:14px 0 0;color:#52618f;font-size:13px}
+    #sk-gate .sk-gate-me{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 20px}
+    #sk-gate .sk-gate-me img,#sk-gate .sk-gate-me span.av{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#051766;color:#fff;display:grid;place-items:center;font-size:18px}
+    #sk-gate .sk-gate-me b{display:block;font-weight:400;font-size:17px;text-align:left}
+    #sk-gate .sk-gate-me small{display:block;margin:0;padding:0;border:0;color:#52618f;font-size:12.5px;text-align:left}
+    #sk-gate .sk-gate-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+    #sk-gate .sk-gate-out{margin-top:18px;border:0;background:none;color:#1d6fb8;font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+    #sk-gate [hidden]{display:none!important}
+    /* このページは Search3958 のページです、という緑の帯（ヘッダーの下） */
+    .s3958-bar{position:fixed;left:0;right:0;top:calc(var(--hd-h2,52px) - 1px);z-index:998;display:flex;align-items:center;justify-content:center;gap:10px;min-height:34px;padding:6px 16px;box-sizing:border-box;background:#2f9e63;color:#fff;font-size:13px;line-height:1.5;text-align:center;transition:top .3s}
+    .s3958-bar a{color:#fff;text-underline-offset:3px}
+    html:not(.sk-blocked) .sd-page{padding-top:34px}display:block;margin-top:28px;padding-top:20px;border-top:1px solid #d5deee;color:#52618f;font-size:13px;line-height:1.9}
   </style>
   <script>
     // このページは、SK Hub Systems のアカウントのページ（「サインインとセキュリティ」の「ID とパスワード」→「セキュリティ」）から開いたときだけ使える。
@@ -86,14 +104,30 @@
   <div class="hd-menu" id="hd-menu"><div class="hd-menu-inner"><div class="hd-menu-content"></div></div></div>
   <div class="hd-backdrop" id="hd-backdrop"></div>
 
-  <!-- SK Hub Systems から開いたとき以外に出す案内 -->
+  <div class="s3958-bar" role="note">これは Search3958 のページです。<a href="https://search3958.github.io/">Search3958 のホームへ</a></div>
+
+  <!-- SK Hub アカウントのページから開いたとき以外に出す、ログインの案内 -->
   <main id="sk-gate">
     <section class="sk-gate-card">
       <img src="https://sk-hub.jp/assets/apple-touch-icon.png" alt="" width="56" height="56">
-      <h1>SK Hub ID</h1>
-      <p>ID とパスワードは、SK Hub アカウントのページで管理します。<br>下の「SK Hub アカウントを開く」を押してください。</p>
-      <a class="sk-gate-btn" href="https://account.sk-hub.jp/">SK Hub アカウントを開く</a>
-      <small>SK Hub ID は、SK Hub にログインするための ID とパスワードです。</small>
+      <span class="sk-gate-chip">SK Hub ID は、SK Hub アカウントと統合されました。</span>
+      <!-- ログイン前 -->
+      <div id="sk-gate-out">
+        <h1>Search3958 にログイン</h1>
+        <p>SK Hub アカウントでログインします。<br>ログインすると、Search3958 でも同じアカウントが使えます。</p>
+        <button id="sk-gate-login" class="sk-gate-btn" type="button">SK Hub アカウントでログイン</button>
+        <p id="sk-gate-status" class="sk-gate-status" aria-live="polite"></p>
+        <small>アカウントの作成や管理は、<a href="https://account.sk-hub.jp/">SK Hub アカウント</a>のページで行います。</small>
+      </div>
+      <!-- ログイン後 -->
+      <div id="sk-gate-in" hidden>
+        <div class="sk-gate-me"><span id="sk-gate-av" class="av" aria-hidden="true"></span><div><b id="sk-gate-name"></b><small>Search3958 にログインしています</small></div></div>
+        <div class="sk-gate-row">
+          <a class="sk-gate-btn" href="https://search3958.github.io/">Search3958 のホームへ</a>
+          <a class="sk-gate-btn line" href="https://account.sk-hub.jp/">アカウントを管理</a>
+        </div>
+        <button id="sk-gate-logout" class="sk-gate-out" type="button">ログアウト</button>
+      </div>
     </section>
   </main>
 
@@ -338,5 +372,33 @@
     })();
   </script>
   <script src="sk-hub-header.js"></script>
+  <script type="module">
+    // 直接開いたとき（案内の画面）のログイン。SK Hub アカウントで入ると、Search3958 にも入る（https://sk-hub.jp/assets/hub/sk-login.js）
+    if (document.documentElement.classList.contains("sk-blocked")) {
+      const $ = (id) => document.getElementById(id);
+      const btn = $("sk-gate-login"), status = $("sk-gate-status");
+      import("https://sk-hub.jp/assets/hub/sk-login.js").then(({ skLogin, skLogout, skOnUser }) => {
+        btn.addEventListener("click", async () => {
+          btn.disabled = true;
+          status.textContent = "ログインの画面を開いています…";
+          try { await skLogin(); status.textContent = ""; }
+          catch (e) { status.textContent = e && e.code === "sk/rp-cancelled" ? "" : ((e && e.message) || "ログインできませんでした。"); }
+          btn.disabled = false;
+        });
+        $("sk-gate-logout").addEventListener("click", () => skLogout());
+        skOnUser((u) => {
+          $("sk-gate-out").hidden = !!u;
+          $("sk-gate-in").hidden = !u;
+          if (!u) return;
+          const name = u.displayName || (u.email ? u.email.split("@")[0] : "アカウント");
+          $("sk-gate-name").textContent = name;
+          const av = $("sk-gate-av");
+          av.replaceChildren();
+          if (u.photoURL) { const im = document.createElement("img"); im.src = u.photoURL; im.alt = ""; im.referrerPolicy = "no-referrer"; av.replaceWith(im); im.id = "sk-gate-av"; }
+          else av.textContent = [...name][0].toUpperCase();
+        });
+      }).catch(() => { status.textContent = "ログインの部品を読み込めませんでした。時間をおいて、もう一度お試しください。"; });
+    }
+  </script>
 </body>
 </html>
