@@ -1,153 +1,221 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" id="html-lang">
 <head>
 <meta charset="UTF-8">
-<title>利用規約および個人情報処理政策 - Search3958</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=M+PLUS+2:wght@100..900&display=swap" rel="stylesheet">
-<style>
-    *{
-        font-family: "M PLUS 2", sans-serif;
-        corner-shape: superellipse(1.5);
-    line-height: 1.8;
-    }
-    body{
-        background:#f6f6f6;
-        color:#111;
-    padding: 80px;
-    }
-  #md-container {
-    font-family: sans-serif;
-    background:#FFF;
-    padding:36px;
-    border-radius:64px;
-        box-shadow: 0px 0px 64px #0001;
-  }
-  svg {
-    margin-bottom: 24px;
-    position: relative;
-    right: 22px;
-    top: 11px;
-}
-  h1{
-    margin-top:8px;
-  }
-  h3 {
-    margin: 0px;
-    font-weight: 500;
-}
-p{
-  font-size:18px;
-}
-@media screen and (max-width: 770px) {
-  #md-container{
-    padding:24px;
-    border-radius:58px;
-  }
-  body{
-    padding:24px;
-  }
-}
-@media screen and (max-width: 480px) {
-  #md-container{
-    padding:0px;
-    border-radius:0px;
-    box-shadow:none;
-    background:#fff0;
-    padding-top:8px;
-  }
-  body{
-    padding:16px;
-    background:#f9f9f9;
-  }
-}
-button {
-    background-color: #c40000;
-    color: white;
-    border: none;
-    border-radius: 100px;
-    padding: 17px 26px;
-    font-size: 16px;
-    font-weight: 500;
-    cursor: pointer;
-    margin-top: 16px;
-}
-</style>
+<title>利用規約 および 個人情報処理政策 - Sentaro | Search3958</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" href="https://search3958.github.io/project/logos/3958logo_main.svg">
 <meta name="description" content="Sentaro（Search3958）が提供するすべてのサービスに共通する利用規約と個人情報処理政策をまとめたページです。">
-<link rel="canonical" href="https://search3958.github.io/policies/">
 <meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://search3958.github.io/policies/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="利用規約および個人情報処理政策 - Search3958">
+<meta property="og:title" content="利用規約 および 個人情報処理政策 - Sentaro">
 <meta property="og:description" content="Sentaro（Search3958）が提供するすべてのサービスに共通する利用規約と個人情報処理政策をまとめたページです。">
 <meta property="og:url" content="https://search3958.github.io/policies/">
 <meta property="og:site_name" content="Sentaro">
 <meta property="og:image" content="https://search3958.github.io/project/logos/3958logo_main.svg">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="利用規約および個人情報処理政策 - Search3958">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="利用規約 および 個人情報処理政策 - Sentaro">
 <meta name="twitter:description" content="Sentaro（Search3958）が提供するすべてのサービスに共通する利用規約と個人情報処理政策をまとめたページです。">
 <meta name="twitter:image" content="https://search3958.github.io/project/logos/3958logo_main.svg">
+
+  <link rel="stylesheet" href="https://search3958.github.io/frameworks/static/css/261204-base.css">
+  <link rel="stylesheet" href="https://search3958.github.io/frameworks/icons/icons.css">
+  <style>
+    @font-face {
+      font-family: "M PLUS 3";
+      src: url(https://search3958.github.io/frameworks/fonts/MPLUS3.woff2) format("woff2");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    *{
+      font-family: "M PLUS 2", sans-serif;
+      corner-shape: superellipse(1.5);
+      line-height: 1.8;
+    }
+
+    .top-logo {
+      margin: 80px var(--page-gutter) 0;
+    }
+    .top-logo img {
+      display: block;
+      width: 88px;
+      height: 88px;
+    }
+
+    .top-title{
+      margin: 24px var(--page-gutter) 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    h1{
+      margin:0;
+      font-size:40px;
+      letter-spacing: -2%;
+    }
+
+    .section-title { margin: 0; }
+
+    /* Shared card base (相互強化ページと同一) */
+    .home-card { box-shadow:var(--box-shadow); padding:18px; border-radius:41px; corner-shape: superellipse(1.6); }
+    .home-card--about { background:var(--surface); position:relative; overflow:hidden; padding:32px!important; }
+
+    .split-grid { display:grid; gap:var(--layout-gap); min-width:0; }
+
+    .article-title { margin:0 0 16px; font-size:32px; line-height:1.3; font-weight:bold; }
+    .home-card--about p { margin:0 0 12px; font-size:17px; line-height:1.8; }
+    .home-card--about p:last-child { margin-bottom:0; }
+    .policy-list { margin:0; padding-left:1.6em; }
+    .policy-list li { font-size:17px; line-height:1.8; margin-bottom:12px; }
+    .policy-list li:last-child { margin-bottom:0; }
+
+    .withdraw-wrap { margin: 16px var(--page-gutter) 0; }
+    .withdraw-btn {
+      background-color:#c40000; color:#fff; border:none; border-radius:100px;
+      padding:17px 26px; font-size:16px; font-weight:500; cursor:pointer;
+    }
+
+    @media (min-width:700px) {
+      .home-content { padding-top:42px; }
+      .home-section { margin-bottom:62px; }
+      .home-card--about { padding:48px!important; }
+      .article-title { font-size:32px; }
+    }
+    @media (max-width:699px) {
+      .home-content { padding-top:23px; }
+      :root { --page-gutter:32px; }
+      .home-section { margin-bottom:62px; }
+      .top-logo { margin-top: 48px; }
+      h1 { font-size:32px; }
+      .home-card--about { padding:32px!important; }
+      .home-card--about p, .policy-list li { font-size:16px; }
+      .article-title { font-size:22px; }
+    }
+  </style>
 </head>
+
 <body>
-<a href="https://search3958.github.io">
+  <div class="top-logo">
+    <a href="https://search3958.github.io">
+      <img src="https://search3958.github.io/project/logos/3958logo_main.svg" alt="Sentaro" width="88" height="88">
+    </a>
+  <div class="top-title">
+    <h1>利用規約 および<br>個人情報処理政策</h1>
+  </div>
+  </div>
 
 
-<img width="88" height="88" src="https://search3958.github.io/project/logos/3958logo_main.svg">
-</a>
-
-<h3>Sentaro</h3>
-<h1>
-  利用規約 および<br>個人情報処理政策
-</h1>
-<div id="md-container">読み込み中...</div>
-
-
-<button class="btn btn-primary" onclick="window.location.href='https://search3958.github.io/usercheck/entry'">
-  この規約への同意を撤回
-</button>
+  <div class="home-content">
+    <div id="policy-root">読み込み中...</div>
+      <button class="withdraw-btn" onclick="window.location.href='https://search3958.github.io/usercheck/entry'">
+        この規約への同意を撤回
+      </button>
+  </div>
 
 <script>
-async function loadMarkdown() {
-  const url = 'policies.md';
-  try {
-    const response = await fetch(url);
-    const text = await response.text();
+const POLICY_URL = 'policies.md';
+const SCROLL_JS = 'https://search3958.github.io/frameworks/static/js/261204-scroll-animation.js';
 
-    // 1. Markdownのパースと表示
-    const lines = text.split('\n');
-    const htmlLines = lines.map(line => {
-      if (line.startsWith('## ')) return '<h2>' + line.slice(3).trim() + '</h2>';
-      if (line.startsWith('# ')) return '<h1>' + line.slice(2).trim() + '</h1>';
-      return '<p>' + line.trim() + '</p>';
-    });
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
 
-    const container = document.getElementById('md-container');
-    container.innerHTML = htmlLines.join('\n');
+// Markdownを「#」＝セクション、「##」＝カード、段落・番号付き項目として描画する
+function renderPolicies(md, root) {
+  root.textContent = '';
+  let grid = null, card = null, list = null, item = null;
 
-    // 2. 比較用の「正解データ」を作成（記号や空白を除去）
-    const originalRef = text.replace(/[#\n\r\s]+/g, '').trim();
+  const openSection = (title) => {
+    const sec = el('section', 'home-section');
+    if (title) {
+      const head = el('div', 'section-heading scroll-reveal');
+      head.appendChild(el('h2', 'section-title', title));
+      sec.appendChild(head);
+    }
+    grid = el('div', 'about-grid split-grid');
+    sec.appendChild(grid);
+    root.appendChild(sec);
+    card = list = item = null;
+  };
 
-    // 3. 定期監視ロジック (3秒ごとにチェック)
-    setInterval(() => {
-      const currentText = container.innerText.replace(/\s+/g, '').trim();
-      
-      // 内容が一致しない、またはコンテナ自体が消された場合の判定
-      if (currentText !== originalRef) {
-        console.warn("改ざんを検知しました。リダイレクトします。");
-        window.location.href = 'https://search3958.github.io/usercheck/entry';
+  const openCard = (title) => {
+    if (!grid) openSection('');
+    card = el('article', 'home-card home-card--about scroll-reveal');
+    if (title) card.appendChild(el('h2', 'article-title', title));
+    grid.appendChild(card);
+    list = item = null;
+  };
+
+  const ensureCard = () => { if (!card) openCard(''); };
+
+  for (const raw of md.split(/\r?\n/)) {
+    const text = raw.trim();
+    if (!text) continue;
+
+    if (text === '---') { card = list = item = null; continue; }
+    if (text.startsWith('# ')) { openSection(text.slice(2).trim()); continue; }
+    if (text.startsWith('## ')) { openCard(text.slice(3).trim()); continue; }
+
+    const numbered = text.match(/^(\d+)\.\s+(.*)$/);
+    if (numbered) {
+      ensureCard();
+      if (!list) {
+        list = el('ol', 'policy-list');
+        card.appendChild(list);
       }
-    }, 3000); // 3000ms = 3秒間隔
+      item = el('li', '', numbered[2]);
+      list.appendChild(item);
+      continue;
+    }
 
-  } catch (err) {
-    document.getElementById('md-container').textContent = '読み込みに失敗しました';
-    console.error(err);
+    // 番号付き項目の続き（字下げされた行）
+    if (item && /^\s/.test(raw)) {
+      item.appendChild(el('br'));
+      item.appendChild(document.createTextNode(text));
+      continue;
+    }
+
+    ensureCard();
+    list = item = null;
+    card.appendChild(el('p', '', text));
   }
 }
 
-loadMarkdown();
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = reject;
+    document.body.appendChild(s);
+  });
+}
+
+async function loadPolicies() {
+  const root = document.getElementById('policy-root');
+  try {
+    const res = await fetch(POLICY_URL, { cache: 'no-cache' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    renderPolicies(await res.text(), root);
+  } catch (err) {
+    root.textContent = '読み込みに失敗しました';
+    console.error(err);
+  }
+  // 描画後にアニメーション用スクリプトを読み込む
+  loadScript(SCROLL_JS).catch(console.error);
+}
+
+loadPolicies();
 </script>
 
-</body> 
+<script src="https://search3958.github.io/frameworks/headerv2.js"></script>
+<script src="https://search3958.github.io/check.js?check=none"></script>
+</body>
 </html>
