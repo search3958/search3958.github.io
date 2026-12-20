@@ -3,15 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="color-scheme" content="light dark">
 <title>配色スタジオ｜カラーパレット・コントラスト比・Material 3 カラー生成</title>
 <link rel="icon" href="https://search3958.github.io/project/logos/3958logo_main.svg">
 <link rel="canonical" href="https://search3958.github.io/tools/palette/">
-<meta name="theme-color" content="#EEF2F0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
-
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6151036058675874"
-     crossorigin="anonymous"></script>
 
 <meta name="description" content="1つの色から13段階のトーンパレットとライト／ダークの配色を作る無料ツール。WCAG 2.1 のコントラスト比を判定し、CSS変数・Kotlin Compose の Color・JSON に書き出せます。">
 <meta name="keywords" content="カラーパレット, 配色, コントラスト比, WCAG, Material 3, Material You, Compose, Color, カラーコード, デザイン, 無料ツール">
@@ -42,434 +36,308 @@
 }
 </script>
 
-<link rel="stylesheet" href="/tools/_ui.css">
+<!-- Loading splash: the Sentaro icon is shown until mosaicboard is ready. -->
+<script src="/frameworks/favicon-splash.js"
+        data-root="#app-root" data-bg="#FFFFFF" data-accent="#449966"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+
 <style>
-  /* ---------- シードカラー ---------- */
-  .seed-row{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
-  .seed-chip{
-    position:relative;flex:0 0 auto;width:76px;height:76px;
-    border:1px solid var(--line-2);border-radius:var(--r2);
-    overflow:hidden;cursor:pointer;background:#6750A4;
-  }
-  .seed-chip input{
-    position:absolute;inset:0;width:100%;height:100%;
-    margin:0;padding:0;border:0;opacity:0;cursor:pointer;
-  }
-  .seed-chip .chip-label{
-    position:absolute;left:0;right:0;bottom:0;padding:2px 0;
-    background:rgba(0,0,0,.45);color:#fff;
-    font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-align:center;
-    pointer-events:none;
-  }
-  .seed-field{flex:1 1 220px;max-width:320px;min-width:0}
-  #seedHex{min-height:46px;padding:10px 12px;font-family:var(--mono);font-size:17px;letter-spacing:.04em;text-transform:uppercase}
-  #seedHex[aria-invalid="true"]{border-color:var(--danger)}
-  .seed-error{margin:6px 0 0;min-height:16px;font-size:12px;color:var(--danger)}
+  /* The 52px site header is fixed at the top; the mosaicboard window owns the
+     rest of the viewport. No page scroll: the app scrolls inside itself. */
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #FFFFFF; }
+  html { color-scheme: light; }
+  #app-root { position: fixed; top: 52px; right: 0; bottom: 0; left: 0; }
 
-  .presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
-  .preset{
-    width:28px;height:28px;padding:0;
-    border:1px solid rgba(0,0,0,.16);border-radius:8px;cursor:pointer;
-    transition:box-shadow .15s ease,transform .1s ease;
-  }
-  .preset:hover{transform:translateY(-1px)}
-  .preset.is-active{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
-
-  .seed-meta{
-    display:flex;gap:6px 22px;flex-wrap:wrap;
-    margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
-    font-family:var(--mono);font-size:11.5px;color:var(--muted);
-  }
-  .seed-meta b{color:var(--ink);font-weight:500}
-
-  /* ---------- トーンパレット ---------- */
-  .palette + .palette{margin-top:24px;padding-top:22px;border-top:1px solid var(--line)}
-  .palette-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
-  .palette-name{font-size:12.5px;font-weight:600;letter-spacing:.02em}
-  .palette-name span{margin-left:8px;font-size:11.5px;font-weight:400;color:var(--muted)}
-  .palette-hex{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
-  .tones{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px}
-  .tone{
-    display:flex;flex-direction:column;align-items:center;justify-content:space-between;
-    aspect-ratio:1/1.05;min-width:0;padding:6px 0 5px;
-    border:0;border-radius:6px;cursor:pointer;overflow:hidden;
-    font-family:var(--mono);
-    box-shadow:inset 0 0 0 1px rgba(0,0,0,.07);
-  }
-  .tone .n{font-size:9px;font-weight:600;opacity:.8}
-  .tone .h{font-size:8px;opacity:.85}
-  .tone-legend{
-    display:flex;justify-content:space-between;margin-top:8px;
-    font-family:var(--mono);font-size:10px;color:var(--muted);
+  :root {
+    --pv-ink: #2B2D2C;
+    --pv-ink-2: #3D4441;
+    --pv-muted: #5F5F5F;
+    --pv-faint: #858B88;
+    --pv-line: #DCE4DF;
+    --pv-line-2: #84928B;
+    --pv-surface: #FFFFFF;
+    --pv-surface-2: #F8FAF9;
+    --pv-accent: #449966;
+    --pv-accent-ink: #2F7550;
+    --pv-accent-soft: #E8F3EC;
+    --pv-danger: #B3261E;
+    --pv-danger-soft: #FBECEA;
+    --pv-focus: 0 0 0 3px color-mix(in srgb, #449966 26%, transparent);
+    --pv-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Roboto Mono", "Courier New", monospace;
   }
 
-  /* ---------- スキーム ---------- */
-  .role-group{margin:18px 0 2px;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;color:var(--muted)}
-  .role-group:first-child{margin-top:0}
-  .roles{list-style:none;margin:0;padding:0}
-  .role{
-    display:flex;align-items:center;gap:10px;width:100%;
-    padding:7px 6px;border:0;border-radius:6px;background:transparent;
-    cursor:pointer;text-align:left;
-  }
-  .role:hover{background:var(--surface-2)}
-  .role .chip{
-    width:14px;height:14px;flex:0 0 auto;border-radius:4px;
-    box-shadow:inset 0 0 0 1px rgba(0,0,0,.2);
-  }
-  .role .name{
-    flex:1;min-width:0;font-family:var(--mono);font-size:12px;color:var(--ink);
-    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  }
-  .role .hex{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+  #app-root .mb-window-content { padding: 28px 20px 40px; }
+  #app-root .mb-window-content > .mb-column { max-width: 1120px; }
 
-  /* ---------- プレビュー ---------- */
-  .preview{
-    border:1px solid var(--line);border-radius:var(--r2);overflow:hidden;
-    background:var(--pv-surface);color:var(--pv-on-surface);
-    font-size:13px;line-height:1.6;
-  }
-  .pv-bar{
-    display:flex;align-items:center;gap:8px;padding:12px 14px;
-    border-bottom:1px solid color-mix(in srgb,var(--pv-on-surface) 12%,transparent);
-    font-size:12.5px;font-weight:600;
-  }
-  .pv-bar .dot{width:10px;height:10px;border-radius:50%;background:var(--pv-primary)}
-  .pv-bar .pv-dots{margin-left:auto;width:16px;height:16px;fill:var(--pv-on-surface-variant);opacity:.7}
-  .pv-hero{padding:18px 16px 16px}
-  .pv-hero h3{margin:0 0 6px;font-size:17px;font-weight:600;line-height:1.4}
-  .pv-hero p{margin:0;font-size:12px;line-height:1.7;color:var(--pv-on-surface-variant)}
-  .pv-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
-  .pv-btn{
-    display:inline-flex;align-items:center;gap:6px;
-    padding:8px 14px;border-radius:8px;
-    background:var(--pv-primary);color:var(--pv-on-primary);
-    font-size:12px;font-weight:600;
-  }
-  .pv-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-  .pv-btn.tonal{background:var(--pv-secondary-container);color:var(--pv-on-secondary-container)}
-  .pv-btn.outline{background:transparent;color:var(--pv-primary);box-shadow:inset 0 0 0 1px var(--pv-outline)}
-  .pv-list{display:flex;flex-direction:column;gap:8px;padding:0 16px 16px}
-  .pv-item{
-    display:flex;align-items:center;gap:10px;padding:10px 12px;
-    border-radius:10px;background:var(--pv-surface-container);
-  }
-  .pv-item .avatar{
-    width:26px;height:26px;border-radius:6px;flex:0 0 auto;
-    background:var(--pv-tertiary-container);color:var(--pv-on-tertiary-container);
-    display:grid;place-items:center;font-size:11px;font-weight:600;
-  }
-  .pv-item .txt{min-width:0;flex:1}
-  .pv-item strong{display:block;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .pv-item span{display:block;font-size:11px;color:var(--pv-on-surface-variant);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .pv-chip{
-    flex:0 0 auto;padding:2px 8px;border-radius:6px;
-    background:var(--pv-primary-container);color:var(--pv-on-primary-container);
-    font-size:10.5px;font-weight:600;
-  }
-  .pv-nav{
-    display:flex;justify-content:space-around;padding:10px 8px;
-    border-top:1px solid color-mix(in srgb,var(--pv-on-surface) 10%,transparent);
-    font-size:10.5px;font-weight:500;color:var(--pv-on-surface-variant);
-  }
-  .pv-nav span{display:inline-flex;flex-direction:column;align-items:center;gap:3px}
-  .pv-nav svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-  .pv-nav .on{color:var(--pv-primary)}
+  #app-root [data-mb-id="page"] { gap: 0; }
 
-  /* ---------- コントラスト ---------- */
-  .ctable .sample{
-    display:inline-block;min-width:44px;padding:2px 6px;border-radius:5px;
-    font-family:var(--mono);font-size:11px;text-align:center;
-  }
-  .ratio{font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums}
-  .ctable-note{margin:12px 0 0;font-size:11.5px;line-height:1.7;color:var(--muted)}
+  /* Hero */
+  #app-root [data-mb-id="hero"] { line-height: 1.25; letter-spacing: -0.6px; font-weight: 400; }
+  #app-root [data-mb-id="lede"] { margin-top: 10px; font-size: 14px; line-height: 1.75; color: var(--pv-ink-2); max-width: 720px; overflow-wrap: anywhere; }
+  #app-root [data-mb-id="note"] { margin-top: 14px; align-items: flex-start; gap: 8px; }
+  #app-root [data-mb-id="note"] .mb-symbol-standalone { color: var(--pv-muted); margin-top: 1px; flex: 0 0 auto; }
+  #app-root [data-mb-id="noteText"] { font-size: 12px; line-height: 1.5; color: var(--pv-muted); flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
 
-  /* ---------- 書き出し ---------- */
-  #exportCode{max-height:420px}
-  .export-foot{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}
-  .export-foot .ui-hint{font-family:var(--mono)}
+  /* Workspace */
+  #app-root [data-mb-id="workspace"] { margin-top: 26px; align-items: flex-start; flex-wrap: nowrap; gap: 24px; }
+  #app-root [data-mb-id="leftCol"] { flex: 1 1 0; min-width: 0; gap: 16px; }
+  #app-root [data-mb-id="rightCol"] { flex: 1 1 0; min-width: 0; gap: 16px; }
 
-  /* ---------- コントラストチェッカー ---------- */
-  .checker{display:grid;grid-template-columns:1fr 1fr 160px;gap:16px;align-items:end}
-  .checker .field{min-width:0}
-  .checker input[type="color"]{
-    display:block;width:100%;height:44px;padding:2px;
-    border:1px solid var(--line-2);border-radius:10px;
-    background:var(--surface);cursor:pointer;
+  #app-root [data-mb-id="seedTitles"] { gap: 2px; }
+  #app-root [data-mb-id="seedTitle"], #app-root [data-mb-id="tonesTitle"], #app-root [data-mb-id="schemeTitle"],
+  #app-root [data-mb-id="previewTitle"], #app-root [data-mb-id="contrastTitle"], #app-root [data-mb-id="exportTitle"],
+  #app-root [data-mb-id="checkerTitle"] { line-height: 1.28; }
+  #app-root [data-mb-id="seedHelp"], #app-root [data-mb-id="tonesHint"], #app-root [data-mb-id="previewModeLabel"],
+  #app-root [data-mb-id="contrastHint"], #app-root [data-mb-id="exportHint"], #app-root [data-mb-id="checkerHint"] {
+    font-size: 12px; line-height: 1.5; color: var(--pv-muted);
   }
-  .checker input[type="color"]::-webkit-color-swatch-wrapper{padding:2px}
-  .checker input[type="color"]::-webkit-color-swatch{border:0;border-radius:7px}
-  .hex-mini{margin-top:8px;min-height:38px;font-family:var(--mono);font-size:12.5px;text-transform:uppercase}
-  .checker-result{display:flex;flex-direction:column;justify-content:center;height:44px}
-  .checker-result b{font-family:var(--mono);font-size:19px;font-weight:600;line-height:1.2}
-  .checker-result small{font-size:10.5px;color:var(--muted)}
-  .checker-badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-  .checker-sample{
-    margin-top:16px;padding:16px;
-    border:1px solid var(--line);border-radius:var(--r2);
-    font-size:14px;line-height:1.7;
-  }
-  .checker-sample strong{display:block;margin-bottom:4px;font-size:18px;font-weight:600}
+  #app-root [data-mb-id="tonesHead"], #app-root [data-mb-id="previewHead"], #app-root [data-mb-id="contrastHead"],
+  #app-root [data-mb-id="exportHead"], #app-root [data-mb-id="checkerHead"] { gap: 6px 10px; align-items: baseline; flex-wrap: wrap; }
 
-  @media (max-width:720px){
-    .tones{grid-template-columns:repeat(7,minmax(0,1fr))}
-    .tone{aspect-ratio:1/1}
-    .tone .h{display:none}
+  /* Seed */
+  #app-root [data-mb-id="seedRow"] { align-items: flex-start; gap: 16px; flex-wrap: nowrap; }
+  #app-root [data-mb-id="seedSwatch"] {
+    position: relative; flex: 0 0 auto; width: 76px; height: 76px;
+    border: 1px solid var(--pv-line-2); border-radius: 14px; overflow: hidden;
+    background: #6750A4; cursor: pointer; padding: 0;
   }
-  @media (prefers-color-scheme:dark){
-    .tone{box-shadow:inset 0 0 0 1px rgba(255,255,255,.10)}
+  #app-root .pv-pick {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 2px 0;
+    background: rgba(0, 0, 0, .45); color: #fff;
+    font-family: var(--pv-mono); font-size: 9px; letter-spacing: .12em; text-align: center;
+    pointer-events: none;
   }
-  @media (max-width:600px){
-    .checker{grid-template-columns:1fr 1fr}
-    .checker-result{grid-column:1/-1;height:auto}
+  #app-root [data-mb-id="seedField"] { flex: 1 1 200px; max-width: 320px; min-width: 0; gap: 4px; }
+  #app-root [data-mb-id="seedHexLabel"] { font-size: 12px; color: var(--pv-muted); }
+  #app-root [data-mb-id="seedHex"] {
+    font-family: var(--pv-mono); font-size: 17px; letter-spacing: .04em; text-transform: uppercase;
+    background: var(--pv-surface-2); border: 1px solid var(--pv-line-2); border-radius: 10px;
+    padding: 10px 12px; box-shadow: none; min-height: 46px;
+  }
+  #app-root [data-mb-id="seedHex"]:focus { background: #FFFFFF; border-color: var(--pv-accent); box-shadow: var(--pv-focus); }
+  #app-root [data-mb-id="seedError"] { min-height: 16px; font-size: 12px; color: var(--pv-danger); line-height: 1.4; }
+  #app-root [data-mb-id="seedActions"] { gap: 8px; flex-wrap: wrap; }
+  #app-root [data-mb-id="presetsHost"] { gap: 8px; flex-wrap: wrap; }
+  #app-root .pv-preset {
+    width: 28px; height: 28px; padding: 0;
+    border: 1px solid rgba(0, 0, 0, .16); border-radius: 8px; cursor: pointer;
+    transition: box-shadow .15s ease, transform .1s ease;
+  }
+  #app-root .pv-preset:hover { transform: translateY(-1px); }
+  #app-root .pv-preset.is-active { box-shadow: 0 0 0 2px var(--pv-surface), 0 0 0 4px var(--pv-accent); }
+  #app-root [data-mb-id="seedMetaHost"] { display: block; }
+  #app-root .pv-seed-meta {
+    display: flex; gap: 6px 22px; flex-wrap: wrap;
+    margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--pv-line);
+    font-family: var(--pv-mono); font-size: 11.5px; color: var(--pv-muted);
+  }
+  #app-root .pv-seed-meta b { color: var(--pv-ink); font-weight: 500; }
+
+  /* Tone palettes */
+  #app-root [data-mb-id="palettesHost"] { display: block; }
+  #app-root .pv-palette + .pv-palette { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--pv-line); }
+  #app-root .pv-palette-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  #app-root .pv-palette-name { font-size: 12.5px; font-weight: 600; letter-spacing: .02em; }
+  #app-root .pv-palette-name span { margin-left: 8px; font-size: 11.5px; font-weight: 400; color: var(--pv-muted); }
+  #app-root .pv-palette-hex { font-family: var(--pv-mono); font-size: 11.5px; color: var(--pv-muted); }
+  #app-root .pv-tones { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 4px; }
+  #app-root .pv-tone {
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    aspect-ratio: 1 / 1.05; min-width: 0; padding: 6px 0 5px;
+    border: 0; border-radius: 6px; cursor: pointer; overflow: hidden;
+    font-family: var(--pv-mono);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .07);
+  }
+  #app-root .pv-tone .n { font-size: 9px; font-weight: 600; opacity: .8; }
+  #app-root .pv-tone .h { font-size: 8px; opacity: .85; }
+  #app-root .pv-tone-legend { display: flex; justify-content: space-between; margin-top: 8px; font-family: var(--pv-mono); font-size: 10px; color: var(--pv-muted); }
+
+  /* Scheme roles */
+  #app-root [data-mb-id="schemeHead"] { gap: 12px; flex-wrap: wrap; align-items: center; }
+  #app-root [data-mb-id="rolesHost"] { display: block; }
+  #app-root .pv-role-group { margin: 16px 0 2px; font-family: var(--pv-mono); font-size: 10.5px; letter-spacing: .12em; color: var(--pv-muted); }
+  #app-root .pv-role-group:first-child { margin-top: 0; }
+  #app-root .pv-roles { list-style: none; margin: 0; padding: 0; }
+  #app-root .pv-role {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    padding: 7px 6px; border: 0; border-radius: 6px; background: transparent;
+    cursor: pointer; text-align: left;
+  }
+  #app-root .pv-role:hover { background: var(--pv-surface-2); }
+  #app-root .pv-role .chip { width: 14px; height: 14px; flex: 0 0 auto; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .2); }
+  #app-root .pv-role .name { flex: 1; min-width: 0; font-family: var(--pv-mono); font-size: 12px; color: var(--pv-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #app-root .pv-role .hex { font-family: var(--pv-mono); font-size: 11.5px; color: var(--pv-muted); }
+
+  /* Preview (page draws the mock UI inside previewHost) */
+  #app-root [data-mb-id="previewHost"] { display: block; }
+  #app-root .pv-preview {
+    border: 1px solid var(--pv-line); border-radius: 14px; overflow: hidden;
+    background: var(--pv-surface); color: var(--pv-on-surface);
+    font-size: 13px; line-height: 1.6;
+  }
+  #app-root .pv-bar { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid color-mix(in srgb, var(--pv-on-surface) 12%, transparent); font-size: 12.5px; font-weight: 600; }
+  #app-root .pv-bar .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--pv-primary); }
+  #app-root .pv-bar .pv-dots { margin-left: auto; width: 16px; height: 16px; fill: var(--pv-on-surface-variant); opacity: .7; }
+  #app-root .pv-hero { padding: 18px 16px 16px; }
+  #app-root .pv-hero h3 { margin: 0 0 6px; font-size: 17px; font-weight: 600; line-height: 1.4; }
+  #app-root .pv-hero p { margin: 0; font-size: 12px; line-height: 1.7; color: var(--pv-on-surface-variant); }
+  #app-root .pv-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  #app-root .pv-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; background: var(--pv-primary); color: var(--pv-on-primary); font-size: 12px; font-weight: 600; }
+  #app-root .pv-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  #app-root .pv-btn.tonal { background: var(--pv-secondary-container); color: var(--pv-on-secondary-container); }
+  #app-root .pv-btn.outline { background: transparent; color: var(--pv-primary); box-shadow: inset 0 0 0 1px var(--pv-outline); }
+  #app-root .pv-list { display: flex; flex-direction: column; gap: 8px; padding: 0 16px 16px; }
+  #app-root .pv-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--pv-surface-container); }
+  #app-root .pv-item .avatar { width: 26px; height: 26px; border-radius: 6px; flex: 0 0 auto; background: var(--pv-tertiary-container); color: var(--pv-on-tertiary-container); display: grid; place-items: center; font-size: 11px; font-weight: 600; }
+  #app-root .pv-item .txt { min-width: 0; flex: 1; }
+  #app-root .pv-item strong { display: block; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #app-root .pv-item .txt > span { display: block; font-size: 11px; color: var(--pv-on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #app-root .pv-chip { flex: 0 0 auto; padding: 2px 8px; border-radius: 6px; background: var(--pv-primary-container); color: var(--pv-on-primary-container); font-size: 10.5px; font-weight: 600; }
+  #app-root .pv-nav { display: flex; justify-content: space-around; padding: 10px 8px; border-top: 1px solid color-mix(in srgb, var(--pv-on-surface) 10%, transparent); font-size: 10.5px; font-weight: 500; color: var(--pv-on-surface-variant); }
+  #app-root .pv-nav span { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; }
+  #app-root .pv-nav svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  #app-root .pv-nav .on { color: var(--pv-primary); }
+
+  /* Contrast table */
+  #app-root [data-mb-id="contrastHost"] { display: block; }
+  #app-root .pv-ctable { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  #app-root .pv-ctable th { padding: 6px 4px; text-align: left; font-size: 11px; font-weight: 500; color: var(--pv-muted); border-bottom: 1px solid var(--pv-line); }
+  #app-root .pv-ctable td { padding: 7px 4px; border-bottom: 1px solid var(--pv-line); vertical-align: middle; }
+  #app-root .pv-ctable .num { text-align: right; font-variant-numeric: tabular-nums; }
+  #app-root .pv-ctable .label { color: var(--pv-ink-2); }
+  #app-root .pv-ctable .sample { display: inline-block; min-width: 44px; padding: 2px 6px; border-radius: 5px; font-family: var(--pv-mono); font-size: 11px; text-align: center; }
+  #app-root .pv-ratio { font-family: var(--pv-mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+  #app-root [data-mb-id="contrastNote"] { margin-top: 2px; font-size: 11.5px; line-height: 1.7; color: var(--pv-muted); overflow-wrap: anywhere; }
+  #app-root .pv-badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; border: 1px solid transparent; white-space: nowrap; }
+  #app-root .pv-badge.pass { color: #0A6B43; background: #E3F2EA; border-color: #B7DDC5; }
+  #app-root .pv-badge.mid { color: #7A5300; background: #FCF1DC; border-color: #EAD4A6; }
+  #app-root .pv-badge.fail { color: #A73736; background: var(--pv-danger-soft); border-color: #E7B9B7; }
+  #app-root .pv-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Export */
+  #app-root [data-mb-id="exportPanel"] { gap: 10px; }
+  #app-root [data-mb-id="exportHost"] { display: block; }
+  #app-root .pv-code {
+    margin: 0; padding: 14px 16px; max-height: 420px; overflow: auto;
+    border: 1px solid var(--pv-line); border-radius: 10px; background: var(--pv-surface-2);
+    font-family: var(--pv-mono); font-size: 12px; line-height: 1.75; white-space: pre; tab-size: 2;
+    color: var(--pv-ink);
+  }
+  #app-root [data-mb-id="exportActions"] { gap: 8px 10px; align-items: center; flex-wrap: wrap; }
+  #app-root [data-mb-id="exportName"] { font-family: var(--pv-mono); font-size: 11.5px; color: var(--pv-muted); overflow-wrap: anywhere; }
+
+  /* Contrast checker */
+  #app-root [data-mb-id="checkerRow"] { align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+  #app-root [data-mb-id="fgField"], #app-root [data-mb-id="bgField"] { flex: 1 1 130px; min-width: 0; gap: 4px; }
+  #app-root [data-mb-id="fgLabel"], #app-root [data-mb-id="bgLabel"] { font-size: 12px; color: var(--pv-muted); }
+  #app-root [data-mb-id="fgSwatch"], #app-root [data-mb-id="bgSwatch"] {
+    height: 44px; width: 100%; border: 1px solid var(--pv-line-2); border-radius: 10px;
+    cursor: pointer; background: #22262E;
+  }
+  #app-root [data-mb-id="bgSwatch"] { background: #FFFFFF; }
+  #app-root [data-mb-id="fgHex"], #app-root [data-mb-id="bgHex"] {
+    font-family: var(--pv-mono); font-size: 12.5px; text-transform: uppercase;
+    background: var(--pv-surface-2); border: 1px solid var(--pv-line-2); border-radius: 8px;
+    padding: 8px 10px; box-shadow: none; min-height: 38px;
+  }
+  #app-root [data-mb-id="fgHex"]:focus, #app-root [data-mb-id="bgHex"]:focus { background: #FFFFFF; border-color: var(--pv-accent); box-shadow: var(--pv-focus); }
+  #app-root [data-mb-id="checkerResult"] { flex: 0 0 auto; gap: 2px; justify-content: center; padding-bottom: 4px; }
+  #app-root [data-mb-id="checkerRatio"] { font-family: var(--pv-mono); font-size: 19px !important; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+  #app-root [data-mb-id="checkerRatioLabel"] { font-size: 10.5px; color: var(--pv-muted); }
+  #app-root [data-mb-id="checkerBadgesHost"] { gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+  #app-root [data-mb-id="checkerSample"] {
+    padding: 16px; border: 1px solid var(--pv-line); border-radius: 14px;
+    background: #FFFFFF; color: #22262E; gap: 2px;
+  }
+  #app-root [data-mb-id="checkerSampleTitle"] { font-size: 18px !important; font-weight: 600; }
+  #app-root [data-mb-id="checkerSampleText"] { font-size: 14px; line-height: 1.7; }
+
+  /* Hidden native colour pickers opened by the swatches */
+  .pv-picker { position: fixed; top: 0; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+  /* Site footer (poured into the app's scroll area) */
+  #app-root .mb-window-content > footer {
+    box-sizing: border-box; width: 100%; max-width: 1120px; margin: 40px auto 0;
+    padding: 28px 0 8px; border-top: 1px solid rgba(0, 0, 0, 0.08);
+  }
+  #app-root footer > img { width: 120px; height: 120px; }
+  #app-root footer a { color: inherit; text-decoration: none; }
+  #app-root footer a:hover { text-decoration: underline; }
+
+  @media (max-width: 900px) {
+    #app-root [data-mb-id="workspace"] { flex-wrap: wrap; }
+    #app-root [data-mb-id="leftCol"], #app-root [data-mb-id="rightCol"] { flex: 1 1 100%; }
+  }
+  @media (max-width: 720px) {
+    #app-root .mb-window-content { padding: 18px 12px 32px; }
+    #app-root [data-mb-id="hero"] { font-size: 27px !important; }
+    #app-root .pv-tones { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    #app-root .pv-tone { aspect-ratio: 1 / 1; }
+    #app-root .pv-tone .h { display: none; }
+    #app-root [data-mb-id="seedSwatch"] { width: 64px; height: 64px; }
+  }
+  @media (max-width: 520px) {
+    #app-root .mb-window-content > footer { padding-top: 22px; }
+    #app-root footer { font-size: 15px; }
   }
 </style>
-<meta name="robots" content="index, follow, max-image-preview:large">
-<meta property="og:site_name" content="Sentaro Tools">
-<meta name="twitter:image" content="https://search3958.github.io/project/logos/3958logo_main.svg">
 </head>
 <body>
 
 <noscript>
-  <p style="max-width:720px;margin:16px auto;padding:12px 14px;border:1px solid var(--danger);border-radius:12px;color:var(--danger);font-size:13px">
+  <p style="max-width:720px;margin:16px auto;padding:12px 14px;border:1px solid #A73736;border-radius:12px;color:#A73736;font-size:13px">
     配色を計算するには JavaScript を有効にしてください。
   </p>
 </noscript>
 
-<header class="ui-top">
-  <div class="ui-top__in">
-    <a class="ui-brand" href="https://search3958.github.io/">search3958</a>
-    <nav class="ui-topnav" aria-label="サイト内">
-      <a href="https://search3958.github.io/tools/">ツール一覧</a>
-    </nav>
-  </div>
-</header>
+<div id="app-root" class="app-root"></div>
+<input type="color" id="seedPicker" class="pv-picker" value="#6750a4" aria-label="シードカラーをカラーピッカーで選ぶ">
+<input type="color" id="fgPicker" class="pv-picker" value="#22262e" aria-label="文字の色をカラーピッカーで選ぶ">
+<input type="color" id="bgPicker" class="pv-picker" value="#ffffff" aria-label="背景の色をカラーピッカーで選ぶ">
 
-<main class="ui-main">
-  <p class="ui-kicker">TOOL / 01</p>
-  <h1 class="ui-h1">配色スタジオ</h1>
-  <p class="ui-lede">
-    1つの<strong>シードカラー</strong>から、明度0–100の13段階のトーンと、ライト／ダークの配色（スキーム）を作ります。
-    文字と背景の<strong>コントラスト比は WCAG 2.1</strong> で判定し、CSS 変数・Kotlin Compose の <code>Color</code>・JSON にそのまま書き出せます。
-  </p>
-  <p class="ui-note">
-    Material 3 のスキームに近いロール配分を、OKLCH と CIELAB の明度（トーン）で再現しています。公式の Material Theme Builder とは色味が少し異なります。
-    すべての色はブラウザの中だけで計算され、入力した色はどこにも送信されません。
-  </p>
+<!-- Shared mosaicboard engine (v5) + this app's manifest. -->
+<link rel="preload" as="fetch" href="/frameworks/mosaicboard/v5/wren/dist/mosaicboard-wren.wasm" crossorigin="anonymous">
+<link rel="preload" as="style" href="/frameworks/mosaicboard/v5/web/style.css">
+<link rel="preload" as="style" href="/frameworks/mosaicboard/v5/web/icons.css">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/web/app.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/logger.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/loader.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/wren-engine.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/errors.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/runtime.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/parser.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/validator.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/icons.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/platform.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/state.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/events.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/http.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/storage.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/i18n.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/renderer/web/web-renderer.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/renderer/web/theme.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/renderer/web/motion.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/renderer/web/caret.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/renderer/web/squircle.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/renderer/web/web-platform.js">
+<script type="module"
+        src="/frameworks/mosaicboard/v5/web/app.js?app=./manifest.json&top=52"></script>
 
-  <!-- シードカラー -->
-  <section class="ui-card" aria-labelledby="seedHeading">
-    <div class="ui-card__head">
-      <h2 id="seedHeading">シードカラー</h2>
-      <p class="ui-hint">HEX・カラーピッカー・プリセットから1色選ぶ</p>
-    </div>
-
-    <div class="seed-row">
-      <label class="seed-chip" id="seedChip" title="クリックして色を選ぶ">
-        <input type="color" id="seedPicker" value="#6750A4" aria-label="シードカラーをカラーピッカーで選ぶ">
-        <span class="chip-label">PICK</span>
-      </label>
-      <div class="seed-field">
-        <label class="ui-flabel" for="seedHex">HEX</label>
-        <input id="seedHex" class="ui-input" type="text" value="#6750A4" maxlength="7" spellcheck="false" autocomplete="off" inputmode="text" aria-describedby="seedError">
-        <p class="seed-error" id="seedError" aria-live="polite"></p>
-      </div>
-    </div>
-
-    <div class="ui-actions">
-      <button class="ui-btn" type="button" id="randomSeed">
-        <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
-        ランダム
-      </button>
-      <button class="ui-btn" type="button" id="copyLink">
-        <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-        この配色のリンクをコピー
-      </button>
-    </div>
-
-    <div class="presets" id="presets" aria-label="プリセットの色"></div>
-
-    <div class="seed-meta" id="seedMeta"></div>
-  </section>
-
-  <!-- トーンパレット -->
-  <section class="ui-card" aria-labelledby="tonesHeading">
-    <div class="ui-card__head">
-      <h2 id="tonesHeading">トーンパレット</h2>
-      <p class="ui-hint">タップでHEXをコピー</p>
-    </div>
-    <div id="palettes"></div>
-  </section>
-
-  <!-- スキーム -->
-  <section class="ui-card" aria-labelledby="schemeHeading">
-    <div class="ui-card__head">
-      <h2 id="schemeHeading">スキーム</h2>
-      <div class="ui-seg" role="group" aria-label="ライトとダーク">
-        <button type="button" id="modeLight" aria-pressed="true">ライト</button>
-        <button type="button" id="modeDark" aria-pressed="false">ダーク</button>
-      </div>
-    </div>
-    <div id="roleList"></div>
-  </section>
-
-  <!-- プレビュー -->
-  <section class="ui-card" aria-labelledby="previewHeading">
-    <div class="ui-card__head">
-      <h2 id="previewHeading">プレビュー</h2>
-      <p class="ui-hint" id="previewModeLabel">ライトの見え方</p>
-    </div>
-    <div class="preview" id="preview">
-      <div class="pv-bar">
-        <span class="dot" aria-hidden="true"></span>配色スタジオ
-        <svg class="pv-dots" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
-      </div>
-      <div class="pv-hero">
-        <h3>今日の記録</h3>
-        <p>生成した配色で、見出し・本文・ボタン・カードがどう見えるかを確かめられます。</p>
-        <div class="pv-actions">
-          <span class="pv-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>保存する</span>
-          <span class="pv-btn tonal">共有</span>
-          <span class="pv-btn outline">あとで</span>
-        </div>
-      </div>
-      <div class="pv-list">
-        <div class="pv-item">
-          <span class="avatar" aria-hidden="true">A</span>
-          <span class="txt"><strong>剪定ノート</strong><span>庭の記録をまとめました</span></span>
-          <span class="pv-chip">進行中</span>
-        </div>
-        <div class="pv-item">
-          <span class="avatar" aria-hidden="true">B</span>
-          <span class="txt"><strong>calc4pro</strong><span>テーマを更新しました</span></span>
-          <span class="pv-chip">完了</span>
-        </div>
-      </div>
-      <div class="pv-nav">
-        <span class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.6 12 3l9 6.6V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>ホーム</span>
-        <span><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>記録</span>
-        <span><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="8" x2="20" y2="8"/><circle cx="9" cy="8" r="2.2"/><line x1="4" y1="16" x2="20" y2="16"/><circle cx="15" cy="16" r="2.2"/></svg>設定</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- コントラスト -->
-  <section class="ui-card" aria-labelledby="contrastHeading">
-    <div class="ui-card__head">
-      <h2 id="contrastHeading">コントラスト</h2>
-      <p class="ui-hint">WCAG 2.1</p>
-    </div>
-    <table class="ui-table ctable">
-      <caption class="ui-vh">主要なロールの組み合わせのコントラスト比</caption>
-      <thead>
-        <tr>
-          <th scope="col">組み合わせ</th>
-          <th scope="col">見本</th>
-          <th scope="col" class="num">比</th>
-          <th scope="col">判定</th>
-        </tr>
-      </thead>
-      <tbody id="contrastBody"></tbody>
-    </table>
-    <p class="ctable-note">比は 1:1〜21:1。AAA は 7:1 以上、AA は 4.5:1 以上、AA 大は 3:1 以上（18pt以上の文字・UI部品）。</p>
-  </section>
-
-  <!-- 書き出し -->
-  <section class="ui-card" aria-labelledby="exportHeading">
-    <div class="ui-card__head">
-      <h2 id="exportHeading">書き出し</h2>
-      <p class="ui-hint">ライトとダークの両方をまとめて出力します</p>
-    </div>
-    <div class="ui-seg tabs" role="group" aria-label="書き出しの形式" id="formatSeg" style="margin-bottom:14px">
-      <button type="button" id="tabCss" data-format="css" aria-pressed="true">CSS</button>
-      <button type="button" id="tabCompose" data-format="compose" aria-pressed="false">Compose</button>
-      <button type="button" id="tabJson" data-format="json" aria-pressed="false">JSON</button>
-    </div>
-    <div class="ui-code-shell">
-      <pre class="ui-code" id="exportCode" tabindex="0" aria-label="書き出したコード"></pre>
-      <div class="ui-code-tools">
-        <button class="ui-oncode" type="button" id="copyCode">
-          <svg class="ui-ico ui-ico--sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          コピー
-        </button>
-      </div>
-    </div>
-    <div class="export-foot">
-      <button class="ui-btn ui-btn--primary" type="button" id="downloadCode">
-        <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        ファイルで保存
-      </button>
-      <span class="ui-hint" id="exportName"></span>
-    </div>
-  </section>
-
-  <!-- コントラストチェッカー -->
-  <section class="ui-card" aria-labelledby="checkerHeading">
-    <div class="ui-card__head">
-      <h2 id="checkerHeading">コントラストチェッカー</h2>
-      <p class="ui-hint">好きな2色をその場で比べる</p>
-    </div>
-    <div class="checker">
-      <div class="field">
-        <label class="ui-flabel" for="fgColor">文字の色</label>
-        <input type="color" id="fgColor" value="#22262E">
-        <input type="text" id="fgHex" class="ui-input hex-mini" value="#22262E" maxlength="7" spellcheck="false" autocomplete="off" aria-label="文字の色のHEXコード">
-      </div>
-      <div class="field">
-        <label class="ui-flabel" for="bgColor">背景の色</label>
-        <input type="color" id="bgColor" value="#FFFFFF">
-        <input type="text" id="bgHex" class="ui-input hex-mini" value="#FFFFFF" maxlength="7" spellcheck="false" autocomplete="off" aria-label="背景の色のHEXコード">
-      </div>
-      <div class="checker-result" aria-live="polite">
-        <b id="checkerRatio">—</b>
-        <small>コントラスト比</small>
-      </div>
-    </div>
-    <div class="checker-badges" id="checkerBadges"></div>
-    <div class="checker-sample" id="checkerSample">
-      <strong>サンプル</strong>
-      この文字が読みやすいかどうかを、実際の大きさで確かめられます。
-    </div>
-  </section>
-
-  <!-- 広告（コンテンツ下） -->
-  <div class="ui-ad">
-    <p class="ui-ad__label">広告</p>
-    <ins class="adsbygoogle"
-         style="display:block"
-         data-ad-client="ca-pub-6151036058675874"
-         data-ad-slot="3412126734"
-         data-ad-format="auto"
-         data-full-width-responsive="true"></ins>
-    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-  </div>
-
-  <!-- 広告（ページ下部） -->
-  <div class="ui-ad">
-    <p class="ui-ad__label">広告</p>
-    <ins class="adsbygoogle"
-         style="display:block"
-         data-ad-format="autorelaxed"
-         data-ad-client="ca-pub-6151036058675874"
-         data-ad-slot="2183688121"></ins>
-    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-  </div>
-</main>
-
-<footer class="ui-foot">
-  <div class="ui-foot__in">
-    <p class="ui-foot__copy">© 2026 search3958</p>
-    <nav class="ui-foot__links" aria-label="フッター">
-      <a href="https://search3958.github.io/tools/">ツール一覧</a>
-      <a href="https://search3958.github.io/policies/">利用規約と個人情報処理政策</a>
-      <a href="https://search3958.github.io/support/">サポート</a>
-    </nav>
-  </div>
-</footer>
-
-<div class="ui-toast" id="toast" role="status" aria-live="polite"></div>
+<!-- Site header and footer (header script); the script below moves the footer
+     into the app's scroll area so it closes the window. -->
+<script src="/frameworks/headerv2.js"></script>
 
 <script>
+/* ---------------------------------------------------------------------------
+   配色スタジオ engine — ported unchanged from the previous page: OKLab/OKLCH
+   tones, Material 3-like light/dark schemes, WCAG contrast, CSS / Compose /
+   JSON export, URL (?seed=…&mode=…) handling. The swatches, tables and the
+   preview are drawn into mosaicboard hosts; the screen itself is app/main.ui +
+   app/logic.wren.
+   --------------------------------------------------------------------------- */
 (function () {
   "use strict";
 
@@ -715,31 +583,41 @@
     return out;
   }
 
-  /* =====================================================================
-     共通UI（コピー・トースト・ダウンロード）
-     ===================================================================== */
+  /* ---------- 共通UI（コピー・トースト・ダウンロード） ---------- */
 
-  var toastEl = document.getElementById("toast");
-  var toastTimer = null;
+  var els = null;
+  var pendingFrame = 0;
 
-  function toast(message) {
-    toastEl.textContent = message;
-    toastEl.classList.add("is-on");
-    window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(function () { toastEl.classList.remove("is-on"); }, 1900);
+  function field(id) { return document.querySelector('#app-root [data-mb-id="' + id + '"]'); }
+  function rstate(key) {
+    try { return window.mosaicboard.runtime.state.get(key); } catch (e) { return undefined; }
   }
+  function setState(key, value) {
+    try { window.mosaicboard.runtime.state.set(key, value); } catch (e) { /* ignore */ }
+  }
+  function event() {
+    var el = field('pageEvent');
+    if (!el) return;
+    var text = Array.prototype.slice.call(arguments).map(function (v) {
+      return String(v === undefined || v === null ? '' : v);
+    }).join('|');
+    el.value = text;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  function toast(message) { event('toast', message); }
 
   function legacyCopy(text) {
-    var area = document.createElement("textarea");
+    var area = document.createElement('textarea');
     area.value = text;
-    area.setAttribute("readonly", "");
-    area.style.position = "fixed";
-    area.style.top = "-1000px";
-    area.style.opacity = "0";
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.top = '-1000px';
+    area.style.opacity = '0';
     document.body.appendChild(area);
     area.select();
     var ok = false;
-    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
     document.body.removeChild(area);
     return ok;
   }
@@ -749,17 +627,17 @@
       navigator.clipboard.writeText(text).then(function () {
         toast(message);
       }).catch(function () {
-        toast(legacyCopy(text) ? message : "コピーできませんでした");
+        toast(legacyCopy(text) ? message : 'コピーできませんでした');
       });
     } else {
-      toast(legacyCopy(text) ? message : "コピーできませんでした");
+      toast(legacyCopy(text) ? message : 'コピーできませんでした');
     }
   }
 
   function downloadText(filename, text, mime) {
-    var blob = new Blob([text], { type: (mime || "text/plain") + ";charset=utf-8" });
+    var blob = new Blob([text], { type: (mime || 'text/plain') + ';charset=utf-8' });
     var url = URL.createObjectURL(blob);
-    var link = document.createElement("a");
+    var link = document.createElement('a');
     link.href = url;
     link.download = filename;
     document.body.appendChild(link);
@@ -768,11 +646,8 @@
     window.setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
   }
 
-  /* =====================================================================
-     描画
-     ===================================================================== */
+  /* ---------- 描画 ---------- */
 
-  var pendingFrame = 0;
   function scheduleRender() {
     if (pendingFrame) return;
     pendingFrame = window.requestAnimationFrame(function () {
@@ -781,128 +656,138 @@
     });
   }
 
-  var els = {
-    seedChip: document.getElementById("seedChip"),
-    seedPicker: document.getElementById("seedPicker"),
-    seedHex: document.getElementById("seedHex"),
-    seedError: document.getElementById("seedError"),
-    seedMeta: document.getElementById("seedMeta"),
-    presets: document.getElementById("presets"),
-    palettes: document.getElementById("palettes"),
-    preview: document.getElementById("preview"),
-    previewModeLabel: document.getElementById("previewModeLabel"),
-    roleList: document.getElementById("roleList"),
-    contrastBody: document.getElementById("contrastBody"),
-    modeLight: document.getElementById("modeLight"),
-    modeDark: document.getElementById("modeDark"),
-    exportCode: document.getElementById("exportCode"),
-    exportName: document.getElementById("exportName"),
-    checkerRatio: document.getElementById("checkerRatio"),
-    checkerBadges: document.getElementById("checkerBadges"),
-    checkerSample: document.getElementById("checkerSample"),
-    fgColor: document.getElementById("fgColor"),
-    bgColor: document.getElementById("bgColor"),
-    fgHex: document.getElementById("fgHex"),
-    bgHex: document.getElementById("bgHex"),
-    randomSeed: document.getElementById("randomSeed"),
-    copyLink: document.getElementById("copyLink"),
-    copyCode: document.getElementById("copyCode"),
-    downloadCode: document.getElementById("downloadCode")
-  };
+  var PREVIEW_HTML = `
+    <div class="preview" id="preview">
+      <div class="pv-bar">
+        <span class="dot" aria-hidden="true"></span>配色スタジオ
+        <svg class="pv-dots" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+      </div>
+      <div class="pv-hero">
+        <h3>今日の記録</h3>
+        <p>生成した配色で、見出し・本文・ボタン・カードがどう見えるかを確かめられます。</p>
+        <div class="pv-actions">
+          <span class="pv-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>保存する</span>
+          <span class="pv-btn tonal">共有</span>
+          <span class="pv-btn outline">あとで</span>
+        </div>
+      </div>
+      <div class="pv-list">
+        <div class="pv-item">
+          <span class="avatar" aria-hidden="true">A</span>
+          <span class="txt"><strong>剪定ノート</strong><span>庭の記録をまとめました</span></span>
+          <span class="pv-chip">進行中</span>
+        </div>
+        <div class="pv-item">
+          <span class="avatar" aria-hidden="true">B</span>
+          <span class="txt"><strong>calc4pro</strong><span>テーマを更新しました</span></span>
+          <span class="pv-chip">完了</span>
+        </div>
+      </div>
+      <div class="pv-nav">
+        <span class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.6 12 3l9 6.6V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>ホーム</span>
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>記録</span>
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="8" x2="20" y2="8"/><circle cx="9" cy="8" r="2.2"/><line x1="4" y1="16" x2="20" y2="16"/><circle cx="15" cy="16" r="2.2"/></svg>設定</span>
+      </div>
+    </div>
+`;
 
   function renderPresets() {
-    var html = "";
+    var html = '';
     PRESETS.forEach(function (hex) {
-      var active = hex === state.seed ? " is-active" : "";
-      html += '<button class="preset' + active + '" type="button" data-seed="' + hex + '" title="' + hex + '" aria-label="' + hex + ' をシードカラーにする" style="background:' + hex + '"></button>';
+      var active = hex === state.seed ? ' is-active' : '';
+      html += '<button class="pv-preset' + active + '" type="button" data-seed="' + hex + '" title="' + hex + '" aria-label="' + hex + ' をシードカラーにする" style="background:' + hex + '"></button>';
     });
-    els.presets.innerHTML = html;
+    els.presetsHost.innerHTML = html;
   }
 
   function renderSeedMeta() {
     var p = state.palette;
     var hue = Math.round(p.hue * 10) / 10;
-    els.seedMeta.innerHTML =
+    els.seedMetaHost.innerHTML =
+      '<div class="pv-seed-meta">' +
       '<span>OKLCH <b>L ' + (Math.round(p.lightness * 1000) / 1000) + '</b> · <b>C ' + (Math.round(p.chroma * 1000) / 1000) + '</b> · <b>H ' + hue + '°</b></span>' +
-      '<span>TONE 40 <b>' + p.get("primary", 40) + '</b></span>';
+      '<span>TONE 40 <b>' + p.get('primary', 40) + '</b></span>' +
+      '</div>';
   }
 
   function renderPalettes() {
-    var html = "";
+    var html = '';
     PALETTE_DEFS.forEach(function (def) {
-      html += '<div class="palette">';
-      html += '<div class="palette-head"><span class="palette-name">' + def.label + '<span>' + def.note + '</span></span>';
-      html += '<span class="palette-hex">' + state.palette.get(def.key, 40) + '</span></div>';
-      html += '<div class="tones" role="group" aria-label="' + def.label + 'のトーン">';
+      html += '<div class="pv-palette">';
+      html += '<div class="pv-palette-head"><span class="pv-palette-name">' + def.label + '<span>' + def.note + '</span></span>';
+      html += '<span class="pv-palette-hex">' + state.palette.get(def.key, 40) + '</span></div>';
+      html += '<div class="pv-tones" role="group" aria-label="' + def.label + 'のトーン">';
       TONES.forEach(function (tone) {
         var hex = state.palette.get(def.key, tone);
         var ink = readableInk(hex);
-        html += '<button class="tone" type="button" data-hex="' + hex + '" data-tone="' + tone + '" data-name="' + def.label + '" title="' + def.label + ' · トーン' + tone + ' · ' + hex + '" style="background:' + hex + ';color:' + ink + '">' +
-          '<span class="n">' + tone + '</span><span class="h">' + hex.replace("#", "") + '</span></button>';
+        html += '<button class="pv-tone" type="button" data-hex="' + hex + '" data-tone="' + tone + '" data-name="' + def.label + '" title="' + def.label + ' · トーン' + tone + ' · ' + hex + '" style="background:' + hex + ';color:' + ink + '">' +
+          '<span class="n">' + tone + '</span><span class="h">' + hex.replace('#', '') + '</span></button>';
       });
       html += '</div>';
-      html += '<div class="tone-legend"><span>0 暗い</span><span>100 明るい</span></div>';
+      html += '<div class="pv-tone-legend"><span>0 暗い</span><span>100 明るい</span></div>';
       html += '</div>';
     });
-    els.palettes.innerHTML = html;
+    els.palettesHost.innerHTML = html;
   }
 
   var PREVIEW_VARS = {
-    primary: "--pv-primary",
-    onPrimary: "--pv-on-primary",
-    primaryContainer: "--pv-primary-container",
-    onPrimaryContainer: "--pv-on-primary-container",
-    secondaryContainer: "--pv-secondary-container",
-    onSecondaryContainer: "--pv-on-secondary-container",
-    tertiaryContainer: "--pv-tertiary-container",
-    onTertiaryContainer: "--pv-on-tertiary-container",
-    surface: "--pv-surface",
-    onSurface: "--pv-on-surface",
-    surfaceContainer: "--pv-surface-container",
-    onSurfaceVariant: "--pv-on-surface-variant",
-    outline: "--pv-outline"
+    primary: '--pv-primary',
+    onPrimary: '--pv-on-primary',
+    primaryContainer: '--pv-primary-container',
+    onPrimaryContainer: '--pv-on-primary-container',
+    secondaryContainer: '--pv-secondary-container',
+    onSecondaryContainer: '--pv-on-secondary-container',
+    tertiaryContainer: '--pv-tertiary-container',
+    onTertiaryContainer: '--pv-on-tertiary-container',
+    surface: '--pv-surface',
+    onSurface: '--pv-on-surface',
+    surfaceContainer: '--pv-surface-container',
+    onSurfaceVariant: '--pv-on-surface-variant',
+    outline: '--pv-outline'
   };
 
   function renderPreview() {
     var scheme = state.scheme;
     Object.keys(PREVIEW_VARS).forEach(function (role) {
-      els.preview.style.setProperty(PREVIEW_VARS[role], scheme[role]);
+      els.previewHost.style.setProperty(PREVIEW_VARS[role], scheme[role]);
     });
-    els.previewModeLabel.textContent = (state.mode === "light" ? "ライト" : "ダーク") + "の見え方";
+    event('previewlabel', (state.mode === 'light' ? 'ライト' : 'ダーク') + 'の見え方');
   }
 
   function renderRoles() {
     var scheme = state.scheme;
-    var html = "";
+    var html = '';
     ROLE_GROUPS.forEach(function (group) {
-      html += '<p class="role-group">' + group.title + '</p><ul class="roles">';
+      html += '<p class="pv-role-group">' + group.title + '</p><ul class="pv-roles">';
       group.roles.forEach(function (role) {
         var hex = scheme[role];
-        html += '<li><button class="role" type="button" data-hex="' + hex + '" data-role="' + role + '" title="' + role + ' ' + hex + ' をコピー">' +
+        html += '<li><button class="pv-role" type="button" data-hex="' + hex + '" data-role="' + role + '" title="' + role + ' ' + hex + ' をコピー">' +
           '<span class="chip" style="background:' + hex + '"></span>' +
           '<span class="name">' + role + '</span>' +
           '<span class="hex">' + hex + '</span></button></li>';
       });
       html += '</ul>';
     });
-    els.roleList.innerHTML = html;
+    els.rolesHost.innerHTML = html;
   }
 
   function renderContrast() {
     var scheme = state.scheme;
-    var html = "";
+    var html = '<table class="pv-ctable"><caption class="pv-vh">主要なロールの組み合わせのコントラスト比</caption>' +
+      '<thead><tr><th scope="col">組み合わせ</th><th scope="col">見本</th><th scope="col" class="num">比</th><th scope="col">判定</th></tr></thead><tbody>';
     CONTRAST_PAIRS.forEach(function (pair) {
       var bg = scheme[pair[0]], ink = scheme[pair[1]];
       var ratio = contrastRatio(bg, ink);
       var grade = gradeOf(ratio);
       html += '<tr>' +
-        '<td class="label">' + (pair[2] || pair[0] + " / " + pair[1]) + '</td>' +
+        '<td class="label">' + (pair[2] || pair[0] + ' / ' + pair[1]) + '</td>' +
         '<td><span class="sample" style="background:' + bg + ';color:' + ink + '">Aa</span></td>' +
-        '<td class="num"><span class="ratio">' + ratio.toFixed(2) + '</span></td>' +
-        '<td><span class="badge ' + grade.cls + '">' + grade.text + '</span></td>' +
+        '<td class="num"><span class="pv-ratio">' + ratio.toFixed(2) + '</span></td>' +
+        '<td><span class="pv-badge ' + grade.cls + '">' + grade.text + '</span></td>' +
         '</tr>';
     });
-    els.contrastBody.innerHTML = html;
+    html += '</tbody></table>';
+    els.contrastHost.innerHTML = html;
   }
 
   /* ---------- 書き出し ---------- */
@@ -916,56 +801,56 @@
   }
 
   function toCss() {
-    var light = schemeFor("light");
-    var dark = schemeFor("dark");
+    var light = schemeFor('light');
+    var dark = schemeFor('dark');
     var lines = [];
-    lines.push("/* Palette Studio — seed " + state.seed + " */");
-    lines.push(":root {");
+    lines.push('/* Palette Studio — seed ' + state.seed + ' */');
+    lines.push(':root {');
     roleOrder(SCHEME_MAP.light).forEach(function (role) {
-      lines.push("  --md-sys-color-" + role.replace(/[A-Z]/g, function (m) { return "-" + m.toLowerCase(); }) + ": " + light[role] + ";");
+      lines.push('  --md-sys-color-' + role.replace(/[A-Z]/g, function (m) { return '-' + m.toLowerCase(); }) + ': ' + light[role] + ';');
     });
-    lines.push("}");
-    lines.push("");
-    lines.push("@media (prefers-color-scheme: dark) {");
-    lines.push("  :root {");
+    lines.push('}');
+    lines.push('');
+    lines.push('@media (prefers-color-scheme: dark) {');
+    lines.push('  :root {');
     roleOrder(SCHEME_MAP.dark).forEach(function (role) {
-      lines.push("    --md-sys-color-" + role.replace(/[A-Z]/g, function (m) { return "-" + m.toLowerCase(); }) + ": " + dark[role] + ";");
+      lines.push('    --md-sys-color-' + role.replace(/[A-Z]/g, function (m) { return '-' + m.toLowerCase(); }) + ': ' + dark[role] + ';');
     });
-    lines.push("  }");
-    lines.push("}");
-    return lines.join("\n");
+    lines.push('  }');
+    lines.push('}');
+    return lines.join('\n');
   }
 
   function argb(hex) {
-    return "0xFF" + hex.replace("#", "").toUpperCase();
+    return '0xFF' + hex.replace('#', '').toUpperCase();
   }
 
   function toCompose() {
     return [
-      "// Palette Studio — seed " + state.seed,
-      "import androidx.compose.material3.darkColorScheme",
-      "import androidx.compose.material3.lightColorScheme",
-      "import androidx.compose.ui.graphics.Color",
-      "",
-      "private val LightColors = lightColorScheme(",
+      '// Palette Studio — seed ' + state.seed,
+      'import androidx.compose.material3.darkColorScheme',
+      'import androidx.compose.material3.lightColorScheme',
+      'import androidx.compose.ui.graphics.Color',
+      '',
+      'private val LightColors = lightColorScheme(',
       roleOrder(SCHEME_MAP.light).map(function (role, index, list) {
-        return "    " + role + " = Color(" + argb(schemeFor("light")[role]) + ")" + (index === list.length - 1 ? "" : ",");
-      }).join("\n"),
-      ")",
-      "",
-      "private val DarkColors = darkColorScheme(",
+        return '    ' + role + ' = Color(' + argb(schemeFor('light')[role]) + ')' + (index === list.length - 1 ? '' : ',');
+      }).join('\n'),
+      ')',
+      '',
+      'private val DarkColors = darkColorScheme(',
       roleOrder(SCHEME_MAP.dark).map(function (role, index, list) {
-        return "    " + role + " = Color(" + argb(schemeFor("dark")[role]) + ")" + (index === list.length - 1 ? "" : ",");
-      }).join("\n"),
-      ")",
-      "",
-      "// MaterialTheme(colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors)"
-    ].join("\n");
+        return '    ' + role + ' = Color(' + argb(schemeFor('dark')[role]) + ')' + (index === list.length - 1 ? '' : ',');
+      }).join('\n'),
+      ')',
+      '',
+      '// MaterialTheme(colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors)'
+    ].join('\n');
   }
 
   function toJson() {
     var data = {
-      tool: "Palette Studio (search3958.github.io/tools/palette/)",
+      tool: 'Palette Studio (search3958.github.io/tools/palette/)',
       seed: state.seed,
       oklch: {
         l: Math.round(state.palette.lightness * 1000) / 1000,
@@ -973,7 +858,7 @@
         h: Math.round(state.palette.hue * 10) / 10
       },
       palettes: {},
-      schemes: { light: schemeFor("light"), dark: schemeFor("dark") }
+      schemes: { light: schemeFor('light'), dark: schemeFor('dark') }
     };
     PALETTE_DEFS.forEach(function (def) {
       var row = {};
@@ -984,24 +869,25 @@
   }
 
   function renderExport() {
-    var text = "", filename = "", mime = "text/plain";
-    if (state.format === "css") {
+    var text = '', filename = '', mime = 'text/plain';
+    if (state.format === 'css') {
       text = toCss();
-      filename = "theme-" + state.seed.replace("#", "").toLowerCase() + ".css";
-      mime = "text/css";
-    } else if (state.format === "compose") {
+      filename = 'theme-' + state.seed.replace('#', '').toLowerCase() + '.css';
+      mime = 'text/css';
+    } else if (state.format === 'compose') {
       text = toCompose();
-      filename = "ThemeColors-" + state.seed.replace("#", "") + ".kt";
-      mime = "text/x-kotlin";
+      filename = 'ThemeColors-' + state.seed.replace('#', '') + '.kt';
+      mime = 'text/x-kotlin';
     } else {
       text = toJson();
-      filename = "theme-" + state.seed.replace("#", "").toLowerCase() + ".json";
-      mime = "application/json";
+      filename = 'theme-' + state.seed.replace('#', '').toLowerCase() + '.json';
+      mime = 'application/json';
     }
     els.exportCode.textContent = text;
-    els.exportName.textContent = filename;
-    els.downloadCode.setAttribute("data-filename", filename);
-    els.downloadCode.setAttribute("data-mime", mime);
+    state.exportText = text;
+    state.exportFile = filename;
+    state.exportMime = mime;
+    event('exportname', filename);
   }
 
   /* ---------- まとめて描画 ---------- */
@@ -1010,14 +896,11 @@
     state.palette = buildPalette(state.seed);
     state.scheme = buildScheme(state.palette, state.mode);
 
-    els.seedHex.value = state.seed;
-    els.seedHex.setAttribute("aria-invalid", "false");
-    els.seedError.textContent = "";
+    if (document.activeElement !== els.seedHex) setState('seedHex', state.seed);
+    event('seederror', '');
+    els.seedInvalid = false;
     els.seedPicker.value = state.seed.toLowerCase();
-    els.seedChip.style.background = state.seed;
-
-    els.modeLight.setAttribute("aria-pressed", state.mode === "light" ? "true" : "false");
-    els.modeDark.setAttribute("aria-pressed", state.mode === "dark" ? "true" : "false");
+    els.seedSwatch.style.background = state.seed;
 
     renderPresets();
     renderSeedMeta();
@@ -1030,35 +913,33 @@
     syncUrl();
   }
 
-  /* =====================================================================
-     コントラストチェッカー
-     ===================================================================== */
+  /* ---------- コントラストチェッカー ---------- */
 
   function updateChecker() {
-    var fg = normalizeHex(els.fgColor.value) || "#000000";
-    var bg = normalizeHex(els.bgColor.value) || "#FFFFFF";
+    var fg = normalizeHex(state.fg) || '#000000';
+    var bg = normalizeHex(state.bg) || '#FFFFFF';
     var ratio = contrastRatio(fg, bg);
     var grade = gradeOf(ratio);
-    els.checkerRatio.textContent = ratio.toFixed(2) + " : 1";
-    els.checkerBadges.innerHTML =
-      '<span class="badge ' + grade.cls + '">' + grade.text + '</span>' +
-      '<span class="badge ' + (ratio >= 3 ? "pass" : "fail") + '">大見出し・UI 3:1</span>' +
-      '<span class="badge ' + (ratio >= 4.5 ? "pass" : "fail") + '">本文 4.5:1</span>';
+    event('ratio', ratio.toFixed(2) + ' : 1');
+    els.checkerBadgesHost.innerHTML =
+      '<span class="pv-badge ' + grade.cls + '">' + grade.text + '</span>' +
+      '<span class="pv-badge ' + (ratio >= 3 ? 'pass' : 'fail') + '">大見出し・UI 3:1</span>' +
+      '<span class="pv-badge ' + (ratio >= 4.5 ? 'pass' : 'fail') + '">本文 4.5:1</span>';
+    els.fgSwatch.style.background = fg;
+    els.bgSwatch.style.background = bg;
     els.checkerSample.style.background = bg;
     els.checkerSample.style.color = fg;
   }
 
-  /* =====================================================================
-     URLの同期
-     ===================================================================== */
+  /* ---------- URLの同期 ---------- */
 
   function syncUrl() {
     if (!window.history || !window.history.replaceState) return;
     try {
       var url = new URL(window.location.href);
-      url.searchParams.set("seed", state.seed.replace("#", ""));
-      url.searchParams.set("mode", state.mode);
-      window.history.replaceState(null, "", url.toString());
+      url.searchParams.set('seed', state.seed.replace('#', ''));
+      url.searchParams.set('mode', state.mode);
+      window.history.replaceState(null, '', url.toString());
     } catch (e) {
       /* file:// などでURLを扱えない場合は何もしない */
     }
@@ -1066,25 +947,23 @@
 
   function readUrl() {
     var params = new URLSearchParams(window.location.search);
-    var seed = normalizeHex(params.get("seed") || "");
-    var mode = params.get("mode");
+    var seed = normalizeHex(params.get('seed') || '');
+    var mode = params.get('mode');
     if (seed) state.seed = seed;
-    if (mode === "dark" || mode === "light") state.mode = mode;
+    if (mode === 'dark' || mode === 'light') state.mode = mode;
   }
 
-  /* =====================================================================
-     イベント
-     ===================================================================== */
+  /* ---------- 入力 ---------- */
 
   function applySeedInput(raw) {
     var hex = normalizeHex(raw);
     if (!hex) {
-      els.seedHex.setAttribute("aria-invalid", "true");
-      els.seedError.textContent = "3桁または6桁のHEX（例: #6750A4）で入力してください。";
+      els.seedInvalid = true;
+      event('seederror', '3桁または6桁のHEX（例: #6750A4）で入力してください。');
       return false;
     }
-    els.seedHex.setAttribute("aria-invalid", "false");
-    els.seedError.textContent = "";
+    els.seedInvalid = false;
+    event('seederror', '');
     if (hex !== state.seed) {
       state.seed = hex;
       renderAll();
@@ -1092,156 +971,277 @@
     return true;
   }
 
-  els.seedHex.addEventListener("input", function (event) {
-    applySeedInput(event.target.value);
-  });
+  /* ---------- commands written by Wren into jobTicket ---------- */
 
-  els.seedHex.addEventListener("blur", function () {
-    if (els.seedHex.getAttribute("aria-invalid") === "true") {
-      els.seedHex.value = state.seed;
-      els.seedHex.setAttribute("aria-invalid", "false");
-      els.seedError.textContent = "";
+  function onCommand(ticket) {
+    if (!ticket) return;
+    var cmd = String(ticket).split('|')[0];
+    if (cmd === 'random') {
+      var hue = Math.random() * 360;
+      var chroma = 0.09 + Math.random() * 0.1;
+      var lightness = 0.42 + Math.random() * 0.2;
+      var safeChroma = Math.min(chroma, maxChroma(lightness, hue));
+      state.seed = linearToHex(oklchToLinear(lightness, safeChroma, hue));
+      renderAll();
+      toast('ランダムな色を選びました');
+      return;
     }
-  });
-
-  els.seedHex.addEventListener("keydown", function (event) {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      applySeedInput(els.seedHex.value);
-      els.seedHex.blur();
+    if (cmd === 'copyLink') {
+      copyText(window.location.href, 'この配色のリンクをコピーしました');
+      return;
     }
-  });
+    if (cmd === 'copyCode') {
+      copyText(state.exportText || '', 'コードをコピーしました');
+      return;
+    }
+    if (cmd === 'downloadCode') {
+      downloadText(state.exportFile || 'theme.txt', state.exportText || '', state.exportMime || 'text/plain');
+      toast('ファイルを保存しました');
+      return;
+    }
+    if (cmd === 'mode') {
+      var mode = rstate('mode');
+      if ((mode === 'light' || mode === 'dark') && mode !== state.mode) {
+        state.mode = mode;
+        state.scheme = buildScheme(state.palette, state.mode);
+        renderPreview();
+        renderRoles();
+        renderContrast();
+        renderExport();
+        syncUrl();
+      }
+      return;
+    }
+    if (cmd === 'format') {
+      var fmt = rstate('exportFormat');
+      if ((fmt === 'css' || fmt === 'compose' || fmt === 'json') && fmt !== state.format) {
+        state.format = fmt;
+        renderExport();
+      }
+      return;
+    }
+  }
 
-  els.seedPicker.addEventListener("input", function (event) {
-    var hex = normalizeHex(event.target.value);
-    if (!hex) return;
-    if (hex === state.seed) return;
-    state.seed = hex;
-    els.seedChip.style.background = hex;
-    scheduleRender();
-  });
+  /* ---------- jobTicket watcher ---------- */
 
-  els.presets.addEventListener("click", function (event) {
-    var button = event.target.closest(".preset");
-    if (!button) return;
-    applySeedInput(button.getAttribute("data-seed"));
-  });
+  var watchers = Object.create(null);
+  function watch(id, handler, immediate) {
+    if (watchers[id]) return;
+    var watcher = { handler: handler, node: null, last: '' };
+    function later(text) {
+      window.setTimeout(function () {
+        try { handler(text); } catch (error) { console.error('[palette] handler failed', error); }
+      }, 0);
+    }
+    function deliver(text) {
+      if (text === watcher.last) return;
+      watcher.last = text;
+      later(text);
+    }
+    watchers[id] = watcher;
+    function install() {
+      var node = field(id);
+      if (!node || node === watcher.node) return;
+      watcher.node = node;
+      watcher.last = String(node.value || '');
+      var proto = node.tagName === 'TEXTAREA'
+        ? window.HTMLTextAreaElement.prototype
+        : window.HTMLInputElement.prototype;
+      var descriptor = Object.getOwnPropertyDescriptor(proto, 'value');
+      try {
+        Object.defineProperty(node, 'value', {
+          configurable: true,
+          get: function () { return descriptor.get.call(this); },
+          set: function (next) {
+            descriptor.set.call(this, next);
+            var text = String(next === undefined || next === null ? '' : next);
+            if (text === watcher.last) return;
+            watcher.last = text;
+            later(text);
+          }
+        });
+      } catch (error) {
+        console.error('[palette] could not watch ' + id, error);
+      }
+      if (immediate && watcher.last) later(watcher.last);
+    }
+    install();
+    window.setInterval(function () {
+      install();
+      var node = field(id);
+      if (!node) return;
+      deliver(String(node.value || ''));
+    }, 150);
+  }
 
-  els.palettes.addEventListener("click", function (event) {
-    var button = event.target.closest(".tone");
-    if (!button) return;
-    var hex = button.getAttribute("data-hex");
-    var tone = button.getAttribute("data-tone");
-    var name = button.getAttribute("data-name");
-    copyText(hex, name + " · トーン" + tone + " · " + hex + " をコピーしました");
-  });
+  /* ---------- 取り付け ---------- */
 
-  els.roleList.addEventListener("click", function (event) {
-    var button = event.target.closest(".role");
-    if (!button) return;
-    copyText(button.getAttribute("data-hex"), button.getAttribute("data-role") + " " + button.getAttribute("data-hex") + " をコピーしました");
-  });
+  function attach() {
+    if (els) return true;
+    var seedHex = field('seedHex');
+    var previewHost = field('previewHost');
+    var palettesHost = field('palettesHost');
+    if (!seedHex || !previewHost || !palettesHost || !field('rolesHost') || !field('exportHost')) return false;
 
-  els.modeLight.addEventListener("click", function () {
-    if (state.mode === "light") return;
-    state.mode = "light";
-    state.scheme = buildScheme(state.palette, state.mode);
-    els.modeLight.setAttribute("aria-pressed", "true");
-    els.modeDark.setAttribute("aria-pressed", "false");
-    renderPreview();
-    renderRoles();
-    renderContrast();
-    renderExport();
-    syncUrl();
-  });
+    els = {
+      seedSwatch: field('seedSwatch'),
+      seedHex: seedHex,
+      seedPicker: document.getElementById('seedPicker'),
+      presetsHost: field('presetsHost'),
+      seedMetaHost: field('seedMetaHost'),
+      palettesHost: palettesHost,
+      previewHost: previewHost,
+      rolesHost: field('rolesHost'),
+      contrastHost: field('contrastHost'),
+      exportHost: field('exportHost'),
+      fgSwatch: field('fgSwatch'),
+      bgSwatch: field('bgSwatch'),
+      fgHex: field('fgHex'),
+      bgHex: field('bgHex'),
+      fgPicker: document.getElementById('fgPicker'),
+      bgPicker: document.getElementById('bgPicker'),
+      checkerBadgesHost: field('checkerBadgesHost'),
+      checkerSample: field('checkerSample'),
+      seedInvalid: false
+    };
 
-  els.modeDark.addEventListener("click", function () {
-    if (state.mode === "dark") return;
-    state.mode = "dark";
-    state.scheme = buildScheme(state.palette, state.mode);
-    els.modeLight.setAttribute("aria-pressed", "false");
-    els.modeDark.setAttribute("aria-pressed", "true");
-    renderPreview();
-    renderRoles();
-    renderContrast();
-    renderExport();
-    syncUrl();
-  });
+    // Static pieces drawn once into the hosts
+    els.seedSwatch.innerHTML = '<span class="pv-pick">PICK</span>';
+    els.seedSwatch.title = 'クリックして色を選ぶ';
+    els.previewHost.innerHTML = PREVIEW_HTML;
+    els.exportHost.innerHTML = '<pre class="pv-code" id="pvExportCode" tabindex="0" aria-label="書き出したコード"></pre>';
+    els.exportCode = document.getElementById('pvExportCode');
 
-  Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function (button) {
-    button.addEventListener("click", function () {
-      state.format = button.getAttribute("data-format");
-      Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function (other) {
-        other.setAttribute("aria-pressed", other === button ? "true" : "false");
-      });
-      renderExport();
+    // Seed colour
+    els.seedSwatch.addEventListener('click', function () { els.seedPicker.click(); });
+    els.seedPicker.addEventListener('input', function (e) {
+      var hex = normalizeHex(e.target.value);
+      if (!hex) return;
+      if (hex === state.seed) return;
+      state.seed = hex;
+      els.seedSwatch.style.background = hex;
+      scheduleRender();
     });
-  });
+    els.seedHex.addEventListener('input', function (e) { applySeedInput(e.target.value); });
+    els.seedHex.addEventListener('blur', function () {
+      if (els.seedInvalid) { els.seedInvalid = false; event('seederror', ''); }
+      seedHex.value = state.seed;
+      setState('seedHex', state.seed);
+    });
+    els.seedHex.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        applySeedInput(els.seedHex.value);
+        els.seedHex.blur();
+      }
+    });
 
-  els.copyCode.addEventListener("click", function () {
-    copyText(els.exportCode.textContent, "コードをコピーしました");
-  });
+    // Preset swatches, tone swatches and role rows (delegated)
+    els.presetsHost.addEventListener('click', function (e) {
+      var button = e.target.closest ? e.target.closest('.pv-preset') : null;
+      if (!button) return;
+      applySeedInput(button.getAttribute('data-seed'));
+    });
+    els.palettesHost.addEventListener('click', function (e) {
+      var button = e.target.closest ? e.target.closest('.pv-tone') : null;
+      if (!button) return;
+      var hex = button.getAttribute('data-hex');
+      var tone = button.getAttribute('data-tone');
+      var name = button.getAttribute('data-name');
+      copyText(hex, name + ' · トーン' + tone + ' · ' + hex + ' をコピーしました');
+    });
+    els.rolesHost.addEventListener('click', function (e) {
+      var button = e.target.closest ? e.target.closest('.pv-role') : null;
+      if (!button) return;
+      copyText(button.getAttribute('data-hex'), button.getAttribute('data-role') + ' ' + button.getAttribute('data-hex') + ' をコピーしました');
+    });
 
-  els.downloadCode.addEventListener("click", function () {
-    downloadText(
-      els.downloadCode.getAttribute("data-filename") || "theme.txt",
-      els.exportCode.textContent,
-      els.downloadCode.getAttribute("data-mime") || "text/plain"
-    );
-    toast("ファイルを保存しました");
-  });
+    // Contrast checker
+    state.fg = '#22262E';
+    state.bg = '#FFFFFF';
+    els.fgPicker.value = state.fg.toLowerCase();
+    els.bgPicker.value = state.bg.toLowerCase();
+    els.fgSwatch.addEventListener('click', function () { els.fgPicker.click(); });
+    els.bgSwatch.addEventListener('click', function () { els.bgPicker.click(); });
+    els.fgPicker.addEventListener('input', function () {
+      state.fg = els.fgPicker.value.toUpperCase();
+      els.fgHex.value = state.fg;
+      setState('fgHex', state.fg);
+      updateChecker();
+    });
+    els.bgPicker.addEventListener('input', function () {
+      state.bg = els.bgPicker.value.toUpperCase();
+      els.bgHex.value = state.bg;
+      setState('bgHex', state.bg);
+      updateChecker();
+    });
+    els.fgHex.addEventListener('input', function () {
+      var hex = normalizeHex(els.fgHex.value);
+      if (!hex) return;
+      state.fg = hex;
+      els.fgPicker.value = hex.toLowerCase();
+      updateChecker();
+    });
+    els.bgHex.addEventListener('input', function () {
+      var hex = normalizeHex(els.bgHex.value);
+      if (!hex) return;
+      state.bg = hex;
+      els.bgPicker.value = hex.toLowerCase();
+      updateChecker();
+    });
+    els.fgHex.addEventListener('blur', function () { els.fgHex.value = state.fg; setState('fgHex', state.fg); });
+    els.bgHex.addEventListener('blur', function () { els.bgHex.value = state.bg; setState('bgHex', state.bg); });
+    setState('fgHex', state.fg);
+    setState('bgHex', state.bg);
 
-  els.randomSeed.addEventListener("click", function () {
-    var hue = Math.random() * 360;
-    var chroma = 0.09 + Math.random() * 0.1;
-    var lightness = 0.42 + Math.random() * 0.2;
-    var safeChroma = Math.min(chroma, maxChroma(lightness, hue));
-    var hex = linearToHex(oklchToLinear(lightness, safeChroma, hue));
-    state.seed = hex;
+    // Initial paint: URL (?seed=…&mode=…) wins over the defaults
+    readUrl();
+    setState('mode', state.mode);
+    setState('exportFormat', state.format);
     renderAll();
-    toast("ランダムな色を選びました");
-  });
+    watch('jobTicket', onCommand);
+    console.info('[配色スタジオ] 初期化しました。seed=' + state.seed + ' mode=' + state.mode);
+    return true;
+  }
 
-  els.copyLink.addEventListener("click", function () {
-    var url = window.location.href;
-    copyText(url, "この配色のリンクをコピーしました");
-  });
-
-  els.fgColor.addEventListener("input", function () {
-    els.fgHex.value = els.fgColor.value.toUpperCase();
-    updateChecker();
-  });
-  els.bgColor.addEventListener("input", function () {
-    els.bgHex.value = els.bgColor.value.toUpperCase();
-    updateChecker();
-  });
-  els.fgHex.addEventListener("input", function () {
-    var hex = normalizeHex(els.fgHex.value);
-    if (!hex) return;
-    els.fgColor.value = hex.toLowerCase();
-    updateChecker();
-  });
-  els.bgHex.addEventListener("input", function () {
-    var hex = normalizeHex(els.bgHex.value);
-    if (!hex) return;
-    els.bgColor.value = hex.toLowerCase();
-    updateChecker();
-  });
-  els.fgHex.addEventListener("blur", function () {
-    els.fgHex.value = els.fgColor.value.toUpperCase();
-  });
-  els.bgHex.addEventListener("blur", function () {
-    els.bgHex.value = els.bgColor.value.toUpperCase();
-  });
-
-  /* =====================================================================
-     初期化
-     ===================================================================== */
-
-  readUrl();
-  renderAll();
-  console.info("[配色スタジオ] 初期化しました。seed=" + state.seed + " mode=" + state.mode);
+  function poll() {
+    if (attach()) return;
+    window.setTimeout(poll, 80);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', poll, { once: true });
+  } else {
+    poll();
+  }
 })();
+</script>
+
+<script>
+  // Site footer: the footer the header script built is poured into the app's
+  // scroll area so it closes the window like every other page on the site.
+  (function () {
+    'use strict';
+    var footer = null;
+    var queued = false;
+    function place() {
+      queued = false;
+      var content = document.querySelector('#app-root .mb-window-content');
+      if (!content) return;
+      if (!footer || !footer.isConnected) {
+        footer = document.querySelector('#app-root .mb-window-content > footer') ||
+                 document.querySelector('body > footer') || footer;
+      }
+      if (!footer) return;
+      if (footer.parentElement !== content) content.appendChild(footer);
+    }
+    function queue() {
+      if (queued) return;
+      queued = true;
+      window.requestAnimationFrame(place);
+    }
+    new MutationObserver(queue).observe(document.body, { childList: true, subtree: true });
+    queue();
+  })();
 </script>
 
 <script src="https://search3958.github.io/check.js"></script>

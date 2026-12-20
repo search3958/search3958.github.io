@@ -1,0 +1,16 @@
+{
+  "name": "Regex Studio",
+  "version": "2.0.0",
+  "description": "Regular expression tester with match highlighting, groups and replacement preview, built with mosaicboard and Wren",
+  "entry": { "ui": "app/main.ui", "wren": "app/logic.wren" },
+  "theme": { "primary": "#449966" },
+  "transition": "smooth",
+  "defaultLocale": "ja",
+  "locales": {
+    "ja": "locales/ja.json"
+  },
+  "runtime": {
+    "logLevel": "info",
+    "appClass": "App"
+  }
+}

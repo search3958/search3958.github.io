@@ -1,0 +1,16 @@
+{
+  "name": "JSON Studio",
+  "version": "2.0.0",
+  "description": "JSON formatter, validator, tree viewer and string escape tool, built with mosaicboard and Wren",
+  "entry": { "ui": "app/main.ui", "wren": "app/logic.wren" },
+  "theme": { "primary": "#449966" },
+  "transition": "smooth",
+  "defaultLocale": "ja",
+  "locales": {
+    "ja": "locales/ja.json"
+  },
+  "runtime": {
+    "logLevel": "info",
+    "appClass": "App"
+  }
+}

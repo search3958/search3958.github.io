@@ -1,0 +1,62 @@
+<window transition="smooth">
+  <column id="page" spacing="0">
+    <!-- Hero -->
+    <text id="hero" size="36">@string/app.title</text>
+    <row id="note" spacing="8">
+      <icon name="lock" size="17"/>
+      <text id="noteText" size="12">@string/note.privacy</text>
+    </row>
+
+    <!-- Workspace: text on the left, live counts on the right -->
+    <row id="workspace" spacing="24">
+      <column id="inputCol" spacing="10">
+        <row id="inputHead" spacing="12">
+          <column id="inputTitles" spacing="2">
+            <text id="inputTitle" size="22">@string/input.title</text>
+            <text id="inputHelp" size="12">@string/input.help</text>
+          </column>
+          <button id="clearButton" variant="text" size="s" icon="delete" on-click="clearText">@string/input.clear</button>
+        </row>
+        <textarea id="textInput" height="400" bind="textInput" placeholder="@string/input.placeholder"/>
+        <text id="modeLabel" size="15">@string/mode.label</text>
+        <radio-group id="countMode" bind="countMode" on-change="modeChanged">
+          <radio value="all" checked="true">@string/mode.all</radio>
+          <radio value="no-space">@string/mode.noSpace</radio>
+        </radio-group>
+        <text id="modeHelp" size="12">@string/mode.help</text>
+      </column>
+
+      <column id="statsCol" spacing="10">
+        <column id="statsTitles" spacing="2">
+          <text id="statsTitle" size="22">@string/stats.title</text>
+          <text id="statsHelp" size="12">@string/stats.help</text>
+        </column>
+        <grid id="statGrid" columns="2" spacing="10">
+          <column id="statChars" spacing="4">
+            <text id="charsLabel" bind="charsLabel" size="12">@string/stat.charsAll</text>
+            <text id="charCount" bind="charCount" size="34">0</text>
+          </column>
+          <column id="statWords" spacing="4">
+            <text id="wordsLabel" size="12">@string/stat.words</text>
+            <text id="wordCount" bind="wordCount" size="34">0</text>
+            <text id="wordsNote" size="11">@string/stat.wordsNote</text>
+          </column>
+          <column id="statLines" spacing="4">
+            <text id="linesLabel" size="12">@string/stat.lines</text>
+            <text id="lineCount" bind="lineCount" size="34">1</text>
+          </column>
+          <column id="statBytes" spacing="4">
+            <text id="bytesLabel" size="12">@string/stat.bytes</text>
+            <text id="byteCount" bind="byteCount" size="34">0</text>
+            <text id="bytesNote" size="11">@string/stat.bytesNote</text>
+          </column>
+        </grid>
+        <text id="statNote" size="12">@string/stat.note</text>
+      </column>
+    </row>
+
+    <!-- Bridge: the page reports typing through pageEvent (hidden by Wren) -->
+    <input id="pageEvent" bind="pageEvent" on-change="pageEventChanged"/>
+    <space height="24"/>
+  </column>
+</window>

@@ -1,0 +1,135 @@
+<window transition="smooth">
+  <column id="page" spacing="0">
+    <!-- Hero -->
+    <text id="hero" size="36">@string/app.title</text>
+    <text id="lede" size="14">@string/app.lede</text>
+    <row id="note" spacing="8">
+      <icon name="lock" size="17"/>
+      <text id="noteText" size="12">@string/note.privacy</text>
+    </row>
+
+    <!-- PC: seed / palettes / scheme on the left, preview / export / checker on the right -->
+    <row id="workspace" spacing="24">
+      <column id="leftCol" spacing="16">
+        <!-- Seed colour -->
+        <column id="seedCard" spacing="10">
+          <column id="seedTitles" spacing="2">
+            <text id="seedTitle" size="22">@string/seed.title</text>
+            <text id="seedHelp" size="12">@string/seed.help</text>
+          </column>
+          <row id="seedRow" spacing="16">
+            <column id="seedSwatch" spacing="0"></column>
+            <column id="seedField" spacing="4">
+              <text id="seedHexLabel" size="12">@string/seed.hex</text>
+              <input id="seedHex" bind="seedHex" placeholder="#6750A4" size="18"/>
+              <text id="seedError" bind="seedError" size="12"></text>
+            </column>
+          </row>
+          <row id="seedActions" spacing="8">
+            <button id="randomSeed" variant="outlined" size="s" icon="refresh" on-click="random">@string/seed.random</button>
+            <button id="copyLink" variant="outlined" size="s" icon="copy" on-click="copyLink">@string/seed.copyLink</button>
+          </row>
+          <row id="presetsHost" spacing="8"></row>
+          <column id="seedMetaHost" spacing="0"></column>
+        </column>
+
+        <!-- Tone palettes -->
+        <column id="tonesCard" spacing="8">
+          <row id="tonesHead" spacing="10">
+            <text id="tonesTitle" size="22">@string/tones.title</text>
+            <text id="tonesHint" size="12">@string/tones.hint</text>
+          </row>
+          <column id="palettesHost" spacing="0"></column>
+        </column>
+
+        <!-- Scheme roles -->
+        <column id="schemeCard" spacing="10">
+          <row id="schemeHead" spacing="12">
+            <text id="schemeTitle" size="22">@string/scheme.title</text>
+            <radio-group id="paletteMode" bind="mode" on-change="modeChanged">
+              <radio value="light" checked="true">@string/scheme.light</radio>
+              <radio value="dark">@string/scheme.dark</radio>
+            </radio-group>
+          </row>
+          <column id="rolesHost" spacing="0"></column>
+        </column>
+      </column>
+
+      <column id="rightCol" spacing="16">
+        <!-- Preview -->
+        <column id="previewCard" spacing="8">
+          <row id="previewHead" spacing="10">
+            <text id="previewTitle" size="22">@string/preview.title</text>
+            <text id="previewModeLabel" bind="previewModeLabel" size="12">@string/preview.lightLabel</text>
+          </row>
+          <column id="previewHost" spacing="0"></column>
+        </column>
+
+        <!-- Contrast table -->
+        <column id="contrastCard" spacing="8">
+          <row id="contrastHead" spacing="10">
+            <text id="contrastTitle" size="22">@string/contrast.title</text>
+            <text id="contrastHint" size="12">@string/contrast.hint</text>
+          </row>
+          <column id="contrastHost" spacing="0"></column>
+          <text id="contrastNote" size="12">@string/contrast.note</text>
+        </column>
+
+        <!-- Export -->
+        <column id="exportCard" spacing="10">
+          <row id="exportHead" spacing="10">
+            <text id="exportTitle" size="22">@string/export.title</text>
+            <text id="exportHint" size="12">@string/export.hint</text>
+          </row>
+          <tabs id="exportTabs" bind="exportFormat" on-change="formatChanged">
+            <tab value="css">@string/export.css</tab>
+            <tab value="compose">@string/export.compose</tab>
+            <tab value="json">@string/export.json</tab>
+          </tabs>
+          <column id="exportPanel" spacing="10">
+            <column id="exportHost" spacing="0"></column>
+            <row id="exportActions" spacing="10">
+              <button id="copyCode" variant="outlined" size="s" icon="copy" on-click="copyCode">@string/export.copy</button>
+              <button id="downloadCode" variant="filled" size="m" icon="download" on-click="downloadCode">@string/export.download</button>
+              <text id="exportName" bind="exportName" size="12"></text>
+            </row>
+          </column>
+        </column>
+
+        <!-- Contrast checker -->
+        <column id="checkerCard" spacing="10">
+          <row id="checkerHead" spacing="10">
+            <text id="checkerTitle" size="22">@string/checker.title</text>
+            <text id="checkerHint" size="12">@string/checker.hint</text>
+          </row>
+          <row id="checkerRow" spacing="14">
+            <column id="fgField" spacing="4">
+              <text id="fgLabel" size="12">@string/checker.fg</text>
+              <column id="fgSwatch" spacing="0"></column>
+              <input id="fgHex" bind="fgHex" placeholder="#22262E"/>
+            </column>
+            <column id="bgField" spacing="4">
+              <text id="bgLabel" size="12">@string/checker.bg</text>
+              <column id="bgSwatch" spacing="0"></column>
+              <input id="bgHex" bind="bgHex" placeholder="#FFFFFF"/>
+            </column>
+            <column id="checkerResult" spacing="2">
+              <text id="checkerRatio" bind="checkerRatio" size="22">@string/checker.ratio</text>
+              <text id="checkerRatioLabel" size="11">@string/checker.ratioLabel</text>
+            </column>
+          </row>
+          <row id="checkerBadgesHost" spacing="8"></row>
+          <column id="checkerSample" spacing="2">
+            <text id="checkerSampleTitle" size="18">@string/checker.sampleTitle</text>
+            <text id="checkerSampleText" size="14">@string/checker.sampleText</text>
+          </column>
+        </column>
+      </column>
+    </row>
+
+    <!-- Bridge fields (hidden by Wren) -->
+    <input id="jobTicket" bind="jobTicket"/>
+    <input id="pageEvent" bind="pageEvent" on-change="pageEventChanged"/>
+    <space height="24"/>
+  </column>
+</window>

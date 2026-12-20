@@ -1,0 +1,93 @@
+<window transition="smooth">
+  <column id="page" spacing="0">
+    <!-- Hero -->
+    <text id="hero" size="36">@string/app.title</text>
+    <text id="lede" size="14">@string/app.lede</text>
+    <row id="note" spacing="8">
+      <icon name="lock" size="17"/>
+      <text id="noteText" size="12">@string/note.privacy</text>
+    </row>
+
+    <!-- PC: input / transforms on the left, result / tree on the right -->
+    <row id="workspace" spacing="24">
+      <column id="leftCol" spacing="16">
+        <column id="inputCard" spacing="10">
+          <row id="inputHead" spacing="12">
+            <column id="inputTitles" spacing="2">
+              <text id="inputTitle" size="22">@string/input.title</text>
+              <text id="inputHelp" size="12">@string/input.help</text>
+            </column>
+            <row id="inputActions" spacing="6">
+              <button id="sampleBtn" variant="text" size="s" on-click="sample">@string/input.sample</button>
+              <button id="clearBtn" variant="text" size="s" icon="delete" on-click="clearAll">@string/input.clear</button>
+            </row>
+          </row>
+          <textarea id="jsonInput" height="300" bind="jsonInput" placeholder="@string/input.placeholder"/>
+          <row id="validateRow" spacing="8">
+            <badge id="validatePill" bind="validatePill" size="12">@string/status.idlePill</badge>
+            <text id="validateText" bind="validateText" size="12">@string/status.idleText</text>
+          </row>
+          <column id="errorHost" spacing="0"></column>
+          <text id="inputNote" size="12">@string/input.note</text>
+        </column>
+
+        <column id="transformCard" spacing="10">
+          <text id="transformTitle" size="22">@string/transform.title</text>
+          <row id="indentRow" spacing="10">
+            <text id="indentLabel" size="13">@string/transform.indent</text>
+            <select id="indent" bind="indent" on-change="indentChanged">
+              <option value="2" selected="true">@string/transform.indent2</option>
+              <option value="4">@string/transform.indent4</option>
+              <option value="tab">@string/transform.indentTab</option>
+            </select>
+          </row>
+          <row id="transformRow1" spacing="8">
+            <button id="formatBtn" variant="filled" size="m" on-click="format">@string/action.format</button>
+            <button id="minifyBtn" variant="outlined" size="m" on-click="minify">@string/action.minify</button>
+            <button id="sortBtn" variant="outlined" size="m" on-click="sortKeys">@string/action.sort</button>
+          </row>
+          <row id="transformRow2" spacing="8">
+            <button id="escapeBtn" variant="tonal" size="s" on-click="escape">@string/action.escape</button>
+            <button id="unescapeBtn" variant="tonal" size="s" on-click="unescape">@string/action.unescape</button>
+          </row>
+          <text id="opHint" size="12">@string/transform.note</text>
+        </column>
+      </column>
+
+      <column id="rightCol" spacing="16">
+        <column id="resultCard" spacing="10">
+          <row id="resultHead" spacing="12">
+            <text id="resultTitle" size="22">@string/result.title</text>
+            <row id="resultActions" spacing="8">
+              <button id="copyBtn" variant="outlined" size="s" icon="copy" on-click="copyResult">@string/action.copy</button>
+              <button id="downloadBtn" variant="outlined" size="s" icon="download" on-click="downloadResult">@string/action.download</button>
+            </row>
+          </row>
+          <tabs id="resultTabs" bind="resultTab" on-change="resultTabChanged">
+            <tab value="text" panel="textPanel">@string/tab.text</tab>
+            <tab value="tree" panel="treePanel">@string/tab.tree</tab>
+          </tabs>
+          <column id="textPanel" spacing="0">
+            <column id="resultHost" spacing="0"></column>
+          </column>
+          <column id="treePanel" spacing="10">
+            <row id="treeToolbar" spacing="12">
+              <button id="expandBtn" variant="text" size="s" on-click="collapseAll">@string/tree.collapseAll</button>
+              <checkbox id="wrapToggle" bind="wrap">@string/tree.wrap</checkbox>
+            </row>
+            <column id="treeHost" spacing="0"></column>
+          </column>
+          <row id="outFoot" spacing="18">
+            <text id="sizeInfo" bind="sizeInfo" size="12">@string/foot.sizeZero</text>
+            <text id="structureInfo" bind="structureInfo" size="12"></text>
+          </row>
+        </column>
+      </column>
+    </row>
+
+    <!-- Bridge fields (hidden by Wren) -->
+    <input id="jobTicket" bind="jobTicket"/>
+    <input id="pageEvent" bind="pageEvent" on-change="pageEventChanged"/>
+    <space height="24"/>
+  </column>
+</window>

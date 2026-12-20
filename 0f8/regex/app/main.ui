@@ -1,0 +1,103 @@
+<window transition="smooth">
+  <column id="page" spacing="0">
+    <!-- Hero -->
+    <text id="hero" size="36">@string/app.title</text>
+    <text id="lede" size="14">@string/app.lede</text>
+    <row id="note" spacing="8">
+      <icon name="lock" size="17"/>
+      <text id="noteText" size="12">@string/note.privacy</text>
+    </row>
+
+    <!-- PC: input / controls on the left, results / preview on the right -->
+    <row id="workspace" spacing="24">
+      <column id="leftCol" spacing="16">
+        <!-- Pattern -->
+        <column id="patternCard" spacing="10">
+          <column id="patternTitles" spacing="2">
+            <text id="patternTitle" size="22">@string/pattern.title</text>
+            <text id="patternHelp" size="12">@string/pattern.help</text>
+          </column>
+          <row id="presetsRow" spacing="8">
+            <chip id="preset0" on-click="preset0">@string/preset.email</chip>
+            <chip id="preset1" on-click="preset1">@string/preset.url</chip>
+            <chip id="preset2" on-click="preset2">@string/preset.tel</chip>
+            <chip id="preset3" on-click="preset3">@string/preset.zip</chip>
+            <chip id="preset4" on-click="preset4">@string/preset.date</chip>
+            <chip id="preset5" on-click="preset5">@string/preset.password</chip>
+            <chip id="preset6" on-click="preset6">@string/preset.jp</chip>
+            <chip id="preset7" on-click="preset7">@string/preset.tag</chip>
+            <chip id="preset8" on-click="preset8">@string/preset.hex</chip>
+            <chip id="preset9" on-click="preset9">@string/preset.comma</chip>
+          </row>
+          <row id="patternBar" spacing="8">
+            <text id="slashOpen" size="15">/</text>
+            <input id="pattern" bind="pattern" placeholder="@string/pattern.placeholder"/>
+            <text id="slashClose" size="15">/</text>
+          </row>
+          <row id="flagsRow" spacing="16">
+            <checkbox id="flagG" bind="flagG" checked="true">g</checkbox>
+            <checkbox id="flagI" bind="flagI">i</checkbox>
+            <checkbox id="flagM" bind="flagM">m</checkbox>
+            <checkbox id="flagS" bind="flagS">s</checkbox>
+            <checkbox id="flagU" bind="flagU">u</checkbox>
+          </row>
+          <text id="flagsNote" size="12">@string/flags.note</text>
+        </column>
+
+        <!-- Test string -->
+        <column id="textCard" spacing="10">
+          <row id="textHead" spacing="12">
+            <text id="textTitle" size="22">@string/text.title</text>
+            <row id="textActions" spacing="8">
+              <button id="sampleBtn" variant="text" size="s" on-click="sample">@string/text.sample</button>
+              <button id="clearBtn" variant="text" size="s" icon="delete" on-click="clearAll">@string/text.clear</button>
+            </row>
+          </row>
+          <textarea id="textInput" height="200" bind="textInput" placeholder="@string/text.placeholder"/>
+        </column>
+
+        <!-- Replacement -->
+        <column id="replaceCard" spacing="10">
+          <row id="replaceHead" spacing="12">
+            <text id="replaceTitle" size="22">@string/replace.title</text>
+            <button id="copyReplaceBtn" variant="outlined" size="s" icon="copy" on-click="copyReplace">@string/replace.copy</button>
+          </row>
+          <input id="replacement" bind="replacement" placeholder="@string/replace.placeholder"/>
+          <checkbox id="replaceAll" bind="replaceAll" checked="true">@string/replace.all</checkbox>
+          <text id="replaceHint" size="12">@string/replace.hint</text>
+          <column id="replaceHost" spacing="0"></column>
+        </column>
+      </column>
+
+      <column id="rightCol" spacing="16">
+        <!-- Status -->
+        <column id="statusCard" spacing="8">
+          <row id="statusRow" spacing="10">
+            <badge id="statusPill" bind="statusPill" size="12">@string/status.idlePill</badge>
+            <text id="statusText" bind="statusText" size="13">@string/status.idleText</text>
+          </row>
+        </column>
+
+        <!-- Highlight -->
+        <column id="highlightCard" spacing="8">
+          <text id="highlightTitle" size="18">@string/highlight.title</text>
+          <column id="highlightHost" spacing="0"></column>
+        </column>
+
+        <!-- Match list -->
+        <column id="matchesCard" spacing="8">
+          <row id="matchesHead" spacing="12">
+            <text id="matchesTitle" size="18">@string/matches.title</text>
+            <button id="copyMatchesBtn" variant="outlined" size="s" icon="copy" on-click="copyMatches">@string/matches.copy</button>
+          </row>
+          <column id="matchesHost" spacing="0"></column>
+        </column>
+      </column>
+    </row>
+
+    <!-- Bridge fields (hidden by Wren) -->
+    <input id="jobTicket" bind="jobTicket"/>
+    <input id="pageEvent" bind="pageEvent" on-change="pageEventChanged"/>
+    <space height="24"/>
+  </column>
+</window>

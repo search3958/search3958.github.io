@@ -1,0 +1,22 @@
+{
+  "app.title": "文字数カウンター",
+  "note.privacy": "入力したテキストはサーバーへ送信しません。数える処理はブラウザの中だけで行います。",
+  "input.title": "テキスト",
+  "input.help": "数えたいテキストを入力するか貼り付けてください。",
+  "input.clear": "クリア",
+  "input.placeholder": "ここにカウントしたいテキストを入力してください...",
+  "mode.label": "文字数の数え方",
+  "mode.all": "空白を含む",
+  "mode.noSpace": "空白を除く",
+  "mode.help": "「空白を除く」はスペース・タブ・改行を数えません。",
+  "stats.title": "カウント結果",
+  "stats.help": "入力に合わせてその場で更新されます。",
+  "stat.charsAll": "文字数（空白を含む）",
+  "stat.charsNoSpace": "文字数（空白を除く）",
+  "stat.words": "単語数",
+  "stat.wordsNote": "英数字の連続を1語、日本語は1文字を1語",
+  "stat.lines": "行数",
+  "stat.bytes": "UTF-8 バイト数",
+  "stat.bytesNote": "UTF-8 で保存したときのバイト数",
+  "stat.note": "文字数は UTF-16 のコード単位（JavaScript の length と同じ）で数えます。単語数は、英数字の連続を1語、日本語（ひらがな・カタカナ・漢字）は1文字を1語として数えます。"
+}
