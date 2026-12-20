@@ -85,10 +85,19 @@ export class ArtichokeClient {
     logoutTimeoutMs = 120000,
     loginUiUrl = null,
     loginTimeoutMs = 120000,
+    requesterOrigin = null,
   } = {}) {
     if (!baseUrl) throw new Error("baseUrl is required");
     this.baseUrl = String(baseUrl).replace(/\/+$/, "");
     this.origin = new URL(this.baseUrl).origin;
+    // Origin of the page that embeds the SDK. The Worker's login/logout UI posts its
+    // result back here, which is usually different from the API/Worker origin above.
+    this.requesterOrigin = String(
+      requesterOrigin
+      || (windowRef && windowRef.location && windowRef.location.origin)
+      || (typeof window !== "undefined" && window && window.location && window.location.origin)
+      || this.origin,
+    ).replace(/\/+$/, "");
     this.seriesId = seriesId;
     this.storage = storage || defaultStorage();
     this.fetchImpl = fetchImpl || ((...args) => fetch(...args));
@@ -237,7 +246,7 @@ export class ArtichokeClient {
   _presentLoginUI(nonce, presentation, seriesId, loginMode, timeoutMs) {
     const win = this.windowRef;
     if (!win || !win.document) return Promise.reject(new ArtichokeError("window_unavailable", "Login UI needs a browser window."));
-    const query = `origin=${encodeURIComponent(this.origin)}&nonce=${encodeURIComponent(nonce)}&series=${encodeURIComponent(seriesId)}&mode=${encodeURIComponent(loginMode)}`;
+    const query = `origin=${encodeURIComponent(this.requesterOrigin)}&nonce=${encodeURIComponent(nonce)}&series=${encodeURIComponent(seriesId)}&mode=${encodeURIComponent(loginMode)}`;
     const url = `${this.loginUiUrl}?${query}`;
     let popup = null;
     let iframe = null;
@@ -296,7 +305,7 @@ export class ArtichokeClient {
 
   // Opens the Worker-hosted login screen (/login) as an iframe or popup.
   // The screen posts credentials (token_id + decrypt_key; never the password) back to this
-  // window with postMessage(targetOrigin = this.origin) and a nonce; origin/source/nonce are verified.
+  // window with postMessage(targetOrigin = this.requesterOrigin) and a nonce; origin/source/nonce are verified.
   // mode: "iframe" | "popup" (how the login screen is presented)
   // loginMode: "password" | "passkey" | "both" (how the user authenticates on that screen)
   async loginWithUI({ mode = "iframe", loginMode = "password", seriesId = this.seriesId, timeoutMs = null } = {}) {
@@ -449,7 +458,7 @@ export class ArtichokeClient {
   _presentLogoutUI(nonce, mode) {
     const win = this.windowRef;
     if (!win || !win.document) return Promise.reject(new ArtichokeError("window_unavailable", "Logout UI needs a browser window."));
-    const url = `${this.baseUrl}/logout.html?origin=${encodeURIComponent(this.origin)}&nonce=${encodeURIComponent(nonce)}`;
+    const url = `${this.baseUrl}/logout.html?origin=${encodeURIComponent(this.requesterOrigin)}&nonce=${encodeURIComponent(nonce)}`;
     let popup = null;
     let iframe = null;
     let targetWindow;
