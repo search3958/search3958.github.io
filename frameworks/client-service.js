@@ -68,6 +68,7 @@
   let artichokeClient = null;
   let reconcileCache = null;
   let reconcileInFlight = null;
+  let lastKnownBackend = null;
   const RECONCILE_TTL_MS = 30 * 1000;
 
   const ARTICHOKE_AUTH_ERROR_CODES = new Set([
@@ -1252,7 +1253,7 @@
       accountId = of8Id;
     }
 
-    return {
+    const nextState = {
       of8: { present: of8Present, valid: of8Valid, id: of8Id },
       artichoke: { available: !!art, valid: artValid, id: artId, viaSSO: artViaSso, creds: artValid ? artCreds : null },
       linked: link,
@@ -1262,6 +1263,19 @@
       backend,
       accountId,
     };
+
+    // 別タブ・別ページでのログアウト等でセッションが失われた（ログイン済み → 未ログイン）ときは、
+    // 画面側（アカウント管理・記録メモ等）へ通知して表示を同期させる。
+    if (lastKnownBackend && lastKnownBackend !== "none" && backend === "none" && !remoteInvalidated) {
+      clientLog("session_lost_synced", { previous_backend: lastKnownBackend });
+      notifyAccountStateChanged({
+        loggedIn: false,
+        reason: "session_lost",
+        message: "別のページでログアウトしたか、ログインの有効期限が切れました。もう一度ログインしてください。",
+      });
+    }
+    lastKnownBackend = backend;
+    return nextState;
   }
 
   function ensureState({ force = false } = {}) {
@@ -1876,6 +1890,8 @@
 
   // タブ復帰時: 他オリジン（Artichoke 管理画面等）でのログアウトを同期し、ログイン中の
   // Artichoke 資格情報を失効チェックする（通信エラーでは誤ログアウトしない）。
+  // 同じオリジンの別タブで既に資格情報が消えている場合も、強制再計算して「ログイン済み → 未ログイン」
+  // の変化をログアウト画面へ通知する（computeState 内の session_lost_synced）。
   try {
     if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
       document.addEventListener("visibilitychange", () => {
