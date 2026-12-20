@@ -1,6 +1,5 @@
 import "@material/web/all.js";
 import { styles as typescaleStyles } from "@material/web/typography/md-typescale-styles.js";
-import { ArtichokeClient } from "./artichoke-client.js";
 
 (() => {
   "use strict";
@@ -17,7 +16,7 @@ import { ArtichokeClient } from "./artichoke-client.js";
   const LOGIN_STATE_STORAGE = "__of8_dashboard_login_state_v2__";
   // Artichoke Account（中央 Worker・sentaro 系列）— ログイン/ログアウトは client-service.js と連携
   const ARTICHOKE_BASE = "https://artichoke-account.artichoke-dg.workers.dev";
-  const artichoke = new ArtichokeClient({ baseUrl: ARTICHOKE_BASE, seriesId: "sentaro" });
+  const ARTICHOKE_CREDENTIAL_KEYS = ["artichoke.v1.sentaro.credentials", "artichoke.v1.common.credentials"];
 
   let currentAccount = null;
   let greetingTimer = null;
@@ -175,10 +174,8 @@ import { ArtichokeClient } from "./artichoke-client.js";
     delCookie(LEGACY_TOKEN_COOKIE);
     delCookie(LEGACY_SIGNATURE_COOKIE);
     localStorage.removeItem(DATA_KEY_STORAGE);
-    try { artichoke.clearCredentials(); } catch { /* ignore */ }
     try {
-      localStorage.removeItem("artichoke.v1.sentaro.credentials");
-      localStorage.removeItem("artichoke.v1.common.credentials");
+      for (const key of ARTICHOKE_CREDENTIAL_KEYS) localStorage.removeItem(key);
     } catch { /* ignore */ }
     currentAccount = null;
     artichokeOnly = false;
@@ -616,7 +613,9 @@ import { ArtichokeClient } from "./artichoke-client.js";
         deleteButton.disabled = true;
         try {
           if (artichokeOnly) {
-            await artichoke.request({ method: "DELETE", path: "/v1/storage/delete", body: { path: `domains/${row.domain}` } });
+            if (row.domain !== location.origin) throw new Error("このドメインは Artichoke の保存先からは削除できません。");
+            if (!window.OF8Account || typeof window.OF8Account.clear !== "function") throw new Error("ログイン情報を読み込めませんでした。");
+            await window.OF8Account.clear();
           } else {
             await api("/v1/account/domain", {
               method: "DELETE",
@@ -624,7 +623,12 @@ import { ArtichokeClient } from "./artichoke-client.js";
             });
           }
           log("domain_deleted", { domain: row.domain });
-          if (artichokeOnly) await loadArtichokeUsage(); else await loadUsage();
+          if (artichokeOnly) {
+            const refreshed = await window.OF8Account.usage();
+            if (refreshed && refreshed.usage) renderUsage(refreshed.usage);
+          } else {
+            await loadUsage();
+          }
           setStatus("usage-status", `${row.domain} の保存データを削除しました。`, "success");
         } catch (error) {
           errorLog("domain_delete_failed", error, { domain: row.domain });
@@ -657,12 +661,15 @@ import { ArtichokeClient } from "./artichoke-client.js";
     );
   }
 
-  function artichokeLocalCreds() {
+  function hasArtichokeCredentials() {
     try {
-      const c = artichoke.loadCredentials();
-      if (c && typeof c.id === "string" && typeof c.token_id === "string" && typeof c.decrypt_key === "string" && c.expires_at > Date.now()) return c;
-    } catch { /* ignore */ }
-    return null;
+      return ARTICHOKE_CREDENTIAL_KEYS.some((key) => {
+        const raw = localStorage.getItem(key);
+        if (!raw) return false;
+        const c = JSON.parse(raw);
+        return !!(c && typeof c.id === "string" && typeof c.token_id === "string" && typeof c.decrypt_key === "string" && c.expires_at > Date.now());
+      });
+    } catch { return false; }
   }
 
   async function ssoAvailable() {
@@ -678,72 +685,10 @@ import { ArtichokeClient } from "./artichoke-client.js";
     } catch { return false; }
   }
 
-  async function ensureArtichokeCreds() {
-    const local = artichokeLocalCreds();
-    if (local) return local;
-    try { artichoke.clearCredentials(); } catch { /* ignore */ }
-    if (!(await ssoAvailable())) return null;
-    try {
-      const sso = await artichoke.trySilentSSO();
-      if (sso && sso.ok) return artichokeLocalCreds();
-    } catch (error) {
-      log("artichoke_silent_sso_failed", { message: error.message });
-    }
-    return null;
-  }
-
-  async function fetchArtichokeAccountInfo(creds) {
-    let account = { id: creds.id, name: creds.id, icon: null, iconMimeType: null };
-    try {
-      const res = await fetch(`${API_BASE}/v1/public/accounts/${encodeURIComponent(creds.id)}`, {
-        headers: { Accept: "application/json" },
-        cache: "no-store",
-      });
-      if (res.ok) {
-        const data = await res.json().catch(() => null);
-        if (data && data.ok === true && data.account && typeof data.account === "object") {
-          account = { ...account, ...data.account };
-        }
-      }
-    } catch { /* ignore */ }
-    return account;
-  }
-
-  async function loadArtichokeUsage() {
-    setStatus("usage-status", "容量を取得しています…");
-    const res = await artichoke.request({ method: "GET", path: "/v1/storage/list", body: { prefix: "" } });
-    const data = res && res.response && res.response.data;
-    if (!data || data.ok !== true || !Array.isArray(data.items)) {
-      throw new Error("容量情報を取得できませんでした。");
-    }
-    let dataChars = 0;
-    let dataBytes = 0;
-    const domainMap = new Map();
-    for (const item of data.items) {
-      if (!item || typeof item.path !== "string") continue;
-      const chars = Number(item.value_chars) || 0;
-      dataChars += chars;
-      dataBytes += chars;
-      if (item.path.startsWith("domains/")) {
-        const domain = item.path.slice("domains/".length);
-        const row = domainMap.get(domain) || { domain, encryptedChars: 0, encryptedBytes: 0 };
-        row.encryptedChars += chars;
-        row.encryptedBytes += chars;
-        domainMap.set(domain, row);
-      }
-    }
-    renderUsage({
-      version: 2,
-      dataChars,
-      dataBytes,
-      iconBytes: 0,
-      accountInfoBytes: 0,
-      tokenBytes: 0,
-      accountStorageBytes: dataBytes,
-      maxDataChars: 200000,
-      domains: [...domainMap.values()].sort((a, b) => b.encryptedBytes - a.encryptedBytes),
-    });
-    log("artichoke_usage_loaded", { items: data.items.length });
+  function of8Client() {
+    return window.OF8Account && typeof window.OF8Account.accountInfo === "function" && typeof window.OF8Account.login === "function"
+      ? window.OF8Account
+      : null;
   }
 
   async function load() {
@@ -759,18 +704,23 @@ import { ArtichokeClient } from "./artichoke-client.js";
         log("of8_load_failed_try_artichoke", { message: error.message });
       }
     }
-    const creds = await ensureArtichokeCreds();
-    if (!creds) throw new Error("セッションを確認できませんでした。再度ログインしてください。");
-    artichokeOnly = true;
-    const account = await fetchArtichokeAccountInfo(creds);
-    renderAccount(account);
+    // 0F8 セッションが無い / 使えない → client-service.js の Artichoke セッションで表示する
+    const client = of8Client();
+    if (!client) throw new Error("セッションを確認できませんでした。再度ログインしてください。");
+    const state = typeof client.authState === "function" ? await client.authState() : null;
+    if (!state || state.backend === "none") throw new Error("セッションを確認できませんでした。再度ログインしてください。");
+    artichokeOnly = state.backend === "artichoke";
+    const data = await client.accountInfo();
+    renderAccount(data.account);
     try {
-      await loadArtichokeUsage();
+      const result = await client.usage();
+      if (result && result.usage && Array.isArray(result.usage.domains)) renderUsage(result.usage);
+      else throw new Error("容量情報を取得できませんでした。");
     } catch (error) {
-      errorLog("artichoke_usage_failed", error);
+      errorLog("usage_failed", error);
       setStatus("usage-status", "", "");
     }
-    log("dashboard_loaded", { id: account.id, backend: "artichoke" });
+    log("dashboard_loaded", { id: data.account.id, backend: state.backend });
   }
 
   async function login() {
@@ -1206,7 +1156,7 @@ import { ArtichokeClient } from "./artichoke-client.js";
         clearSession();
         resetLoginView("セッションを確認できませんでした。再度ログインしてください。");
       }
-    } else if (artichokeLocalCreds() || (await ssoAvailable())) {
+    } else if (hasArtichokeCredentials() || (await ssoAvailable())) {
       // Artichoke にログイン済みなら、追加入力なし（サイレント SSO 含む）でログイン状態を表示する
       try {
         await load();
