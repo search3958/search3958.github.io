@@ -1,0 +1,394 @@
+// 記録メモ — Wren owns the screen: which view / dialog / menu / snackbar is
+// open, their labels and the busy overlay. Every action is routed to the page
+// engine through `jobTicket`; the engine keeps the original data layer
+// (localStorage "notes", OF8Account auth + batch upload/download via setItems,
+// the card / trash / cloud list hosts, the listing ads and .txt download).
+//
+// Wren → page (jobTicket "command|seq", or "command|arg|seq"):
+//   new            create a note and open the editor
+//   saveClose      save the active note and close the editor (back / 保存)
+//   trashNote      move the active note to the trash (undoable snackbar)
+//   download       download the open note as .txt
+//   trashOpen / trashClose
+//   restoreAll / emptyTrash
+//   upload         cloud upload (after the confirm dialog)
+//   downloadFetch  fetch cloud notes and open the cloud dialog
+//   dlSelectNew / dlClear / dlApply
+//   login / logout
+//   undo           run the snackbar's undo
+//   snackTimer|token   ask the page to report back after 5 s
+//
+// page → Wren (pageEvent "kind|..."):
+//   auth|in|<name>        auth|out
+//   logindone
+//   view|<view>|<open|close>
+//   result|<ok|error>|<message>
+//   errmsg|<title>|<message>
+//   cloudready
+//   dlcount|<n>
+//   cloudclose
+//   snack|<0|1>|<message>
+//   snacktimeout|<token>
+//   closemenu             accmenu             escape
+
+class Parts {
+  static of(text, separator, count) {
+    var parts = []
+    var rest = text
+    while (parts.count < count - 1) {
+      var index = rest.indexOf(separator)
+      if (index == -1) break
+      parts.add(rest[0...index])
+      if (index + 1 >= rest.count) {
+        rest = ""
+        break
+      }
+      rest = rest[(index + 1)..-1]
+    }
+    parts.add(rest)
+    return parts
+  }
+}
+
+class App {
+  construct new() {
+    _seq = 0
+    _view = "list"
+    _menu = ""
+    _dialog = ""
+    _askMode = ""
+    _snackToken = 0
+
+    UI.set("askTitle", "")
+    UI.set("askText", "")
+    UI.set("accName", "")
+    UI.set("editorStatus", "")
+    UI.set("editorTitle", "")
+    UI.set("editorBody", "")
+    UI.set("searchQuery", "")
+    UI.set("snackbarMsg", "")
+    UI.set("dlApply", I18n.t("action.add"))
+
+    UI.hide("jobTicket")
+    UI.hide("pageEvent")
+    UI.hide("loggedArea")
+    UI.hide("loginBtn")
+    UI.hide("syncMenu")
+    UI.hide("accMenu")
+    UI.hide("editorView")
+    UI.hide("trashView")
+    UI.hide("busy")
+    UI.hide("askDialog")
+    UI.hide("cloudDialog")
+    UI.hide("snackbar")
+    UI.hide("snackbarUndo")
+  }
+
+  send(command) {
+    _seq = _seq + 1
+    UI.set("jobTicket", "%(command)|%(_seq)")
+  }
+
+  sendArg(command, argument) {
+    _seq = _seq + 1
+    UI.set("jobTicket", "%(command)|%(argument)|%(_seq)")
+  }
+
+  // ---- topbar ----------------------------------------------------------------
+
+  login() {
+    closeMenus()
+    UI.show("busy")
+    send("login")
+  }
+
+  logout() {
+    closeMenus()
+    UI.show("busy")
+    send("logout")
+  }
+
+  toggleSyncMenu() {
+    if (_menu == "sync") {
+      closeMenus()
+      return
+    }
+    closeMenus()
+    _menu = "sync"
+    UI.show("syncMenu")
+  }
+
+  toggleAccMenu() {
+    if (_menu == "acc") {
+      closeMenus()
+      return
+    }
+    closeMenus()
+    _menu = "acc"
+    UI.show("accMenu")
+  }
+
+  closeMenus() {
+    if (_menu == "") return
+    _menu = ""
+    UI.hide("syncMenu")
+    UI.hide("accMenu")
+  }
+
+  openAccountManage() {
+    closeMenus()
+    Location.open("https://search3958.github.io/accounts/index.html", true)
+  }
+
+  addNote() {
+    closeMenus()
+    send("new")
+  }
+
+  // ---- cloud -----------------------------------------------------------------
+
+  syncUpload() {
+    closeMenus()
+    ask(I18n.t("upload.title"), I18n.t("upload.text"), I18n.t("upload.ok"), false, "upload")
+  }
+
+  syncDownload() {
+    closeMenus()
+    UI.show("busy")
+    send("downloadFetch")
+  }
+
+  dlSelectNew() { send("dlSelectNew") }
+  dlClear() { send("dlClear") }
+  dlApply() { send("dlApply") }
+
+  dlCancel() {
+    UI.hide("cloudDialog")
+    _dialog = ""
+  }
+
+  // ---- editor ----------------------------------------------------------------
+
+  editorBack() { send("saveClose") }
+  saveNote() { send("saveClose") }
+  trashNote() { send("trashNote") }
+  downloadNote() { send("download") }
+
+  // ---- trash -----------------------------------------------------------------
+
+  openTrash() {
+    closeMenus()
+    send("trashOpen")
+  }
+
+  closeTrash() { send("trashClose") }
+  restoreAll() { send("restoreAll") }
+
+  emptyTrash() {
+    ask(I18n.t("trash.emptyTitle"), I18n.t("trash.emptyText"), I18n.t("trash.emptyOk"), false, "emptyTrash")
+  }
+
+  // ---- dialogs & snackbar ----------------------------------------------------
+
+  ask(title, text, okLabel, single, mode) {
+    _askMode = mode
+    UI.set("askTitle", title)
+    UI.set("askText", text)
+    UI.set("askOkBtn", okLabel)
+    if (single) {
+      UI.hide("askCancelBtn")
+    } else {
+      UI.show("askCancelBtn")
+    }
+    _dialog = "ask"
+    UI.show("askDialog")
+  }
+
+  showMessage(title, text) {
+    _askMode = ""
+    UI.set("askTitle", title)
+    UI.set("askText", text)
+    UI.set("askOkBtn", I18n.t("action.close"))
+    UI.hide("askCancelBtn")
+    _dialog = "ask"
+    UI.show("askDialog")
+  }
+
+  askOk() {
+    UI.hide("askDialog")
+    _dialog = ""
+    var mode = _askMode
+    _askMode = ""
+    if (mode == "upload") {
+      UI.show("busy")
+      send("upload")
+    } else if (mode == "emptyTrash") {
+      send("emptyTrash")
+    }
+  }
+
+  askCancel() {
+    UI.hide("askDialog")
+    _dialog = ""
+    _askMode = ""
+  }
+
+  snackUndo() {
+    _snackToken = _snackToken + 1
+    UI.hide("snackbar")
+    send("undo")
+  }
+
+  showSnack(undoFlag, message) {
+    UI.set("snackbarMsg", message)
+    if (undoFlag) {
+      UI.show("snackbarUndo")
+    } else {
+      UI.hide("snackbarUndo")
+    }
+    UI.show("snackbar")
+    _snackToken = _snackToken + 1
+    sendArg("snackTimer", "%(_snackToken)")
+  }
+
+  setApplyCount(count) {
+    var base = I18n.t("action.add")
+    if (count > 0) {
+      UI.set("dlApply", "%(base)（%(count)件）")
+      DOM.setAttr("dlApply", "disabled", "false")
+    } else {
+      UI.set("dlApply", base)
+      DOM.setAttr("dlApply", "disabled", "true")
+    }
+  }
+
+  handleEscape() {
+    if (_menu != "") {
+      closeMenus()
+      return
+    }
+    if (_dialog == "ask") {
+      askCancel()
+      return
+    }
+    if (_dialog == "cloud") {
+      dlCancel()
+      return
+    }
+    if (_view == "editor") {
+      editorBack()
+    } else if (_view == "trash") {
+      closeTrash()
+    }
+  }
+
+  // ---- messages from the page -------------------------------------------------
+
+  pageEventChanged() {
+    var value = UI.get("pageEvent")
+    if (value == "") return
+    var head = Parts.of(value, "|", 2)
+    var kind = head[0]
+    var rest = head.count > 1 ? head[1] : ""
+
+    if (kind == "auth") {
+      var fields = Parts.of(rest, "|", 2)
+      var state = fields.count > 0 ? fields[0] : ""
+      var name = fields.count > 1 ? fields[1] : ""
+      if (state == "in") {
+        UI.set("accName", name)
+        UI.hide("loginBtn")
+        UI.show("loggedArea")
+      } else {
+        UI.set("accName", "")
+        closeMenus()
+        UI.hide("loggedArea")
+        UI.show("loginBtn")
+      }
+      return
+    }
+    if (kind == "logindone") {
+      UI.hide("busy")
+      return
+    }
+    if (kind == "view") {
+      var fields = Parts.of(rest, "|", 2)
+      var view = fields.count > 0 ? fields[0] : ""
+      var move = fields.count > 1 ? fields[1] : ""
+      if (view == "editor") {
+        if (move == "open") {
+          _view = "editor"
+          UI.show("editorView")
+        } else {
+          _view = "list"
+          UI.hide("editorView")
+        }
+      } else if (view == "trash") {
+        if (move == "open") {
+          _view = "trash"
+          UI.show("trashView")
+        } else {
+          _view = "list"
+          UI.hide("trashView")
+        }
+      }
+      return
+    }
+    if (kind == "result") {
+      var fields = Parts.of(rest, "|", 2)
+      var tone = fields.count > 0 ? fields[0] : ""
+      var message = fields.count > 1 ? fields[1] : ""
+      UI.hide("busy")
+      showMessage(tone == "ok" ? I18n.t("msg.done") : I18n.t("msg.error"), message)
+      return
+    }
+    if (kind == "errmsg") {
+      var fields = Parts.of(rest, "|", 2)
+      var title = fields.count > 0 ? fields[0] : I18n.t("msg.error")
+      var message = fields.count > 1 ? fields[1] : ""
+      UI.hide("busy")
+      showMessage(title, message)
+      return
+    }
+    if (kind == "cloudready") {
+      UI.hide("busy")
+      setApplyCount(0)
+      _dialog = "cloud"
+      UI.show("cloudDialog")
+      return
+    }
+    if (kind == "dlcount") {
+      var count = Num.fromString(rest)
+      setApplyCount(count is Num ? count : 0)
+      return
+    }
+    if (kind == "cloudclose") {
+      UI.hide("cloudDialog")
+      _dialog = ""
+      return
+    }
+    if (kind == "snack") {
+      var fields = Parts.of(rest, "|", 2)
+      var undoFlag = fields.count > 0 && fields[0] == "1"
+      var message = fields.count > 1 ? fields[1] : ""
+      showSnack(undoFlag, message)
+      return
+    }
+    if (kind == "snacktimeout") {
+      if (rest == _snackToken.toString) UI.hide("snackbar")
+      return
+    }
+    if (kind == "closemenu") {
+      closeMenus()
+      return
+    }
+    if (kind == "accmenu") {
+      toggleAccMenu()
+      return
+    }
+    if (kind == "escape") {
+      handleEscape()
+      return
+    }
+  }
+}

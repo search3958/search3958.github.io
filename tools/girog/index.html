@@ -6,79 +6,165 @@
 <title>記録メモ</title>
 <meta name="description" content="記録をカード形式で整理できるシンプルな記録メモ管理画面。">
 <link rel="icon" type="image/png" href="https://search3958.github.io/project/logos/girog_main.svg">
+<link rel="canonical" href="https://search3958.github.io/tools/girog/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:title" content="記録メモ">
+<meta property="og:description" content="記録をカード形式で整理できるシンプルな記録メモ管理画面。">
+<meta property="og:url" content="https://search3958.github.io/tools/girog/">
+<meta property="og:site_name" content="Sentaro Tools">
+<meta property="og:image" content="https://search3958.github.io/project/logos/3958logo_main.svg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="記録メモ">
+<meta name="twitter:description" content="記録をカード形式で整理できるシンプルな記録メモ管理画面。">
+<meta name="twitter:image" content="https://search3958.github.io/project/logos/3958logo_main.svg">
+
+<!-- Loading splash: the 記録メモ icon is shown until mosaicboard is ready. -->
+<script src="/frameworks/favicon-splash.js"
+        data-root="#app-root" data-bg="#F8F8F9" data-accent="#1A73E8"></script>
+
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6151036058675874"
      crossorigin="anonymous"></script>
 
-<!-- アイコン・フォント -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+<!-- フォントと既存のM3カラーテーマ -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-
-<!-- 既存のM3カラーテーマ -->
 <link rel="stylesheet" href="../m3color.css">
 
 <!-- 0F8 アカウントクライアント -->
 <script src="https://search3958.github.io/frameworks/client-service.js"></script>
-<script type="importmap">
-    {
-      "imports": {
-        "@material/web/": "https://esm.run/@material/web/"
-      }
-    }
-  </script>
-  <script type="module">
-    import '@material/web/all.js';
-    import {styles as typescaleStyles} from '@material/web/typography/md-typescale-styles.js';
-
-    document.adoptedStyleSheets.push(typescaleStyles.styleSheet);
-  </script>
 
 <style>
-  /* 余白リセットは自前の要素だけに限定する（md-* 要素や md-dialog の UA 既定の margin:auto を壊さないため） */
   *, *::before, *::after { box-sizing: border-box; }
-  /* ダイアログ内のMaterial Webスロット要素には、全体リセットを適用しない */
-  :is(html, body, div, section, header, main, article, p, form, textarea, input, button, span, ul, li, h3):not(md-dialog *) {
-    margin: 0;
-    padding: 0;
-  }
   [hidden] { display: none !important; }
 
-  html, body { width: 100%; height: 100%; overflow: hidden; }
-  body {
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #F8F8F9; }
+  html { color-scheme: light; }
+  body { font-family: 'Noto Sans JP', sans-serif; }
+
+  /* The 52px site header is fixed at the top; the mosaicboard window owns the
+     rest of the viewport. No page scroll: the window content scrolls itself. */
+  #app-root { position: fixed; top: 52px; right: 0; bottom: 0; left: 0; }
+
+  /* mosaicboard tokens → the original 記録メモ colours (tools/m3color.css). */
+  #app-root .mb-window {
+    --mb-primary: var(--md-sys-color-primary) !important;
+    --mb-on-primary: var(--md-sys-color-on-primary) !important;
+    --mb-primary-hover: var(--theme-primary-hover) !important;
+    --mb-primary-active: var(--theme-primary-pressed) !important;
+    --mb-primary-tint: var(--md-sys-color-primary-fixed-dim) !important;
+    --mb-primary-container: var(--md-sys-color-primary-fixed) !important;
+    --mb-on-primary-container: var(--md-sys-color-on-primary-fixed) !important;
+    --mb-secondary-container: var(--md-sys-color-secondary-container) !important;
+    --mb-on-secondary-container: var(--md-sys-color-on-secondary-container) !important;
+    --mb-surface: var(--theme-white) !important;
+    --mb-surface-container-low: var(--md-sys-color-surface-container-low) !important;
+    --mb-surface-container: var(--md-sys-color-surface-container) !important;
+    --mb-surface-container-high: var(--md-sys-color-surface-container-high) !important;
+    --mb-background: var(--md-sys-color-surface) !important;
+    --mb-on-surface: var(--md-sys-color-on-surface) !important;
+    --mb-on-surface-variant: var(--md-sys-color-on-surface-variant) !important;
+    --mb-outline: var(--md-sys-color-outline) !important;
+    --mb-outline-variant: var(--md-sys-color-outline-variant) !important;
+    --mb-inverse-surface: var(--md-sys-color-inverse-surface) !important;
+    --mb-error: var(--md-sys-color-error) !important;
+    --mb-error-container: var(--md-sys-color-error-container) !important;
     font-family: 'Noto Sans JP', sans-serif;
     background: var(--md-sys-color-surface);
     color: var(--md-sys-color-on-surface);
   }
-  button, input, textarea { font: inherit; color: inherit; }
-  md-icon { font-family: 'Material Symbols Outlined'; }
+  #app-root .mb-window-content { padding: 0; background: var(--md-sys-color-surface); scroll-behavior: auto; }
+  #app-root .mb-window-content > .mb-column[data-mb-id="page"] { max-width: none; width: 100%; margin: 0; }
+  #app-root [data-mb-id="page"] { gap: 0; }
 
-  /* ---------- 一覧 ---------- */
-  .list-view { height: 100%; overflow: auto; }
-  .topbar {
-    position: sticky; top: 0; z-index: 10;
-    display: flex; align-items: center; gap: 12px;
+  /* ---------- 一覧：トップバー ---------- */
+  #app-root [data-mb-id="topbar"] {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; gap: 12px; flex-wrap: nowrap;
     padding: 12px 20px; min-height: 72px;
     background: var(--md-sys-color-surface);
   }
-  .title { font-size: 24px; font-weight: 500; white-space: nowrap; padding-right: 8px; }
-  .search {
-    flex: 1; max-width: 640px; margin: 0 auto; display: flex; align-items: center; gap: 8px;
+  #app-root [data-mb-id="appTitle"] {
+    font-size: 24px !important; font-weight: 500; line-height: 1.2;
+    white-space: nowrap; padding-right: 8px; flex: 0 0 auto;
+    color: var(--md-sys-color-on-surface);
+  }
+  #app-root [data-mb-id="searchBox"] {
+    flex: 1 1 0; min-width: 0; max-width: 640px; margin: 0 auto;
+    display: flex; align-items: center; gap: 8px; flex-wrap: nowrap;
     height: 48px; padding: 0 16px; border-radius: 24px;
     background: var(--md-sys-color-surface-container-high);
   }
-  .search input {
-    flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 16px;
+  #app-root [data-mb-id="searchBox"] .mb-symbol {
+    width: 22px; height: 22px; font-size: 22px; color: var(--md-sys-color-on-surface-variant);
   }
-  .right-actions { display: flex; align-items: center; gap: 8px; }
-  .logged-area { display: flex; align-items: center; gap: 8px; }
+  #app-root [data-mb-id="searchInput"] {
+    flex: 1 1 0; min-width: 0; width: auto; height: 100%; min-height: 0;
+    padding: 0; margin: 0; border: 0; border-radius: 0;
+    background: transparent; box-shadow: none;
+    font-family: inherit; font-size: 16px; color: var(--md-sys-color-on-surface);
+  }
+  #app-root [data-mb-id="searchInput"]:hover,
+  #app-root [data-mb-id="searchInput"]:focus { background: transparent; box-shadow: none; }
+  #app-root [data-mb-id="rightActions"] {
+    flex: 0 0 auto; display: flex; align-items: center; gap: 8px; flex-wrap: nowrap;
+  }
+  #app-root [data-mb-id="loggedArea"] {
+    display: flex; align-items: center; gap: 8px; flex-wrap: nowrap;
+  }
+  #app-root [data-mb-id="syncWrap"], #app-root [data-mb-id="accWrap"] { position: relative; flex: 0 0 auto; gap: 0; }
+
+  /* Buttons: flat and tonal-grey like the original Material Web buttons. */
+  #app-root .mb-button { filter: none; }
+  #app-root .mb-button:hover { filter: none; }
+  #app-root .mb-button .mb-symbol { font-size: 18px; }
+  #app-root .mb-button.mb-icon-only .mb-symbol { font-size: 24px; }
+  #app-root .mb-button-tonal { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+  #app-root .mb-button-tonal:hover, #app-root .mb-button-tonal:active { background: var(--md-sys-color-surface-container-highest); }
+  #app-root .mb-button-text { font-size: 14px; font-weight: 500; padding: 0 12px; }
+  #app-root [data-mb-id="loginBtn"], #app-root [data-mb-id="addBtn"], #app-root [data-mb-id="saveBtn"] {
+    min-height: 40px; padding: 0 24px; font-size: 14px; font-weight: 500; gap: 8px;
+  }
+
+  /* Popover menus (同期 / アカウント) */
+  #app-root [data-mb-id="syncMenu"], #app-root [data-mb-id="accMenu"] {
+    position: absolute; top: calc(100% + 8px); right: 0; z-index: 60;
+    display: flex; flex-direction: column; gap: 0; align-items: stretch;
+    min-width: 220px; max-width: 340px; padding: 8px;
+    background: var(--mb-surface); color: var(--md-sys-color-on-surface);
+    border-radius: 12px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18), 0 1px 3px rgba(0, 0, 0, 0.12);
+  }
+  #app-root [data-mb-id="syncMenu"] { min-width: 300px; }
+  #app-root [data-mb-id="syncMenu"] .mb-button,
+  #app-root [data-mb-id="accMenu"] .mb-button {
+    align-self: stretch; justify-content: flex-start; text-align: left;
+    width: 100%; min-height: 40px; height: auto; padding: 8px 12px;
+    gap: 10px; border-radius: 8px;
+    color: var(--md-sys-color-on-surface);
+    font-size: 13.5px; font-weight: 500; line-height: 1.4; letter-spacing: 0;
+    white-space: nowrap;
+  }
+  #app-root [data-mb-id="syncMenu"] .mb-button .mb-symbol,
+  #app-root [data-mb-id="accMenu"] .mb-button .mb-symbol { color: var(--md-sys-color-on-surface-variant); }
+  #app-root [data-mb-id="accName"] {
+    display: block; padding: 8px 12px 10px; font-size: 13px !important;
+    color: var(--md-sys-color-on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #app-root [data-mb-id="accName"]:empty { display: none; }
+
   .avatar {
     width: 40px; height: 40px; border-radius: 50%; border: 0; padding: 0; overflow: hidden; cursor: pointer;
     background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container);
-    font-weight: 500; display: flex; align-items: center; justify-content: center;
+    font-family: inherit; font-weight: 500; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
   }
   .avatar img { width: 100%; height: 100%; object-fit: cover; }
-  .anchor-wrap { position: relative; }
 
-  .content { padding: 8px 28px 48px; }
+  /* ---------- 一覧：カードグリッド ---------- */
+  #app-root [data-mb-id="content"] { padding: 8px 28px 48px; }
+  #app-root [data-mb-id="gridHost"] { display: block; }
   .grid {
     display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 20px; max-width: 1280px; margin: 0 auto;
@@ -92,7 +178,7 @@
     border: 1px solid var(--md-sys-color-outline-variant);
     transition: box-shadow 0.2s;
   }
-  .card:hover { box-shadow: 0 6px 18px rgba(0,0,0,0.08); }
+  .card:hover { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08); }
   .card-title { font-size: 18px; font-weight: 600; line-height: 1.3; word-break: break-word; }
   .card-body {
     font-size: 14px; line-height: 1.6; white-space: pre-wrap; word-break: break-word;
@@ -101,60 +187,54 @@
   }
   .card-date { margin-top: auto; font-size: 13px; color: var(--md-sys-color-on-surface-variant); }
   .empty { grid-column: 1 / -1; text-align: center; padding: 96px 16px; color: var(--md-sys-color-on-surface-variant); font-size: 16px; }
-  .listing-ad {
-    display: block;
-    width: 100%;
-    min-width: 0;
-    margin: 4px auto;
-    overflow: hidden;
-  }
+  .listing-ad { display: block; width: 100%; min-width: 0; margin: 4px auto; overflow: hidden; }
 
   /* ---------- 全画面ビュー（編集・ゴミ箱） ---------- */
-  .fullview {
-    position: fixed; inset: 0; z-index: 100; display: none; flex-direction: column;
+  #app-root [data-mb-id="editorView"], #app-root [data-mb-id="trashView"], #app-root [data-mb-id="cloudDialog"] {
+    position: fixed; top: 52px; left: 0; right: 0; bottom: 0; z-index: 100;
+    display: flex; flex-direction: column; gap: 0;
+    background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface);
+  }
+  #app-root [data-mb-id="editorBar"], #app-root [data-mb-id="trashBar"] {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap;
+    height: 72px; min-height: 72px; padding: 0 16px; flex: 0 0 auto;
+    border-bottom: 1px solid var(--md-sys-color-outline-variant);
     background: var(--md-sys-color-surface);
   }
-  .fullview.active { display: flex; }
-  .fullview-bar {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    height: 72px; padding: 0 16px; border-bottom: 1px solid var(--md-sys-color-outline-variant);
-    flex-shrink: 0;
+  #app-root [data-mb-id="editorActions"], #app-root [data-mb-id="trashLeft"], #app-root [data-mb-id="trashActions"] {
+    display: flex; align-items: center; gap: 8px; flex-wrap: nowrap;
   }
-  .fullview-bar .group { display: flex; align-items: center; gap: 8px; }
-  .fullview-scroll {
-    flex: 1;
-    min-height: 0;
-    overflow: auto;
-    overflow-anchor: none;
-    scroll-behavior: auto;
+  #app-root [data-mb-id="trashHeading"] { font-size: 18px !important; font-weight: 500; white-space: nowrap; }
+  #app-root [data-mb-id="editorScroll"], #app-root [data-mb-id="trashScroll"] {
+    flex: 1 1 auto; min-height: 0; overflow: auto; overflow-anchor: none; scroll-behavior: auto; gap: 0;
   }
-
-  .editor-content { width: min(980px, calc(100% - 48px)); margin: 0 auto; padding: 56px 0 120px; }
-  .editor-title, .editor-body {
-    display: block;
-    width: 100%; border: 0; outline: 0; resize: none; background: transparent;
-    overflow-anchor: none;
+  #app-root [data-mb-id="editorContent"] {
+    width: min(980px, calc(100% - 48px)); margin: 0 auto; padding: 56px 0 120px; gap: 0;
   }
-  .editor-title {
+  #app-root [data-mb-id="editorTitle"], #app-root [data-mb-id="editorBody"] {
+    display: block; width: 100%; border: 0; outline: 0; resize: none; background: transparent;
+    overflow-anchor: none; padding: 0; border-radius: 0; box-shadow: none !important;
+    color: var(--md-sys-color-on-surface); font-family: inherit;
+  }
+  #app-root [data-mb-id="editorTitle"] {
     font-size: clamp(32px, 4.5vw, 52px); line-height: 1.15; font-weight: 600;
-    margin-bottom: 28px; overflow: hidden;
+    margin-bottom: 28px; overflow: hidden; height: auto; min-height: 0;
   }
   /* 本文欄は固定高にして、入力ごとの自動伸長による親スクロールのずれを防ぐ */
-  .editor-body {
-    font-size: 18px;
-    line-height: 1.85;
-    height: 60vh;
-    min-height: 240px;
-    max-height: calc(100vh - 180px);
-    overflow: auto;
-    overscroll-behavior: contain;
+  #app-root [data-mb-id="editorBody"] {
+    font-size: 18px; line-height: 1.85; height: 60vh; min-height: 240px;
+    max-height: calc(100vh - 180px); overflow: auto; overscroll-behavior: contain;
   }
-  .editor-title::placeholder, .editor-body::placeholder, .search input::placeholder {
+  #app-root [data-mb-id="editorStatus"] {
+    display: block; margin-top: 20px; font-size: 13px !important;
     color: var(--md-sys-color-on-surface-variant);
   }
-  .editor-status { margin-top: 20px; font-size: 13px; color: var(--md-sys-color-on-surface-variant); }
+  #app-root [data-mb-id="editorTitle"]::placeholder,
+  #app-root [data-mb-id="editorBody"]::placeholder,
+  #app-root [data-mb-id="searchInput"]::placeholder { color: var(--md-sys-color-on-surface-variant); }
 
-  .trash-content { width: min(900px, calc(100% - 40px)); margin: 0 auto; padding: 24px 0 64px; }
+  /* ---------- ゴミ箱リスト ---------- */
+  #app-root [data-mb-id="trashHost"] { display: block; width: min(900px, calc(100% - 40px)); margin: 0 auto; padding: 24px 0 64px; }
   .trash-list { display: flex; flex-direction: column; gap: 10px; }
   .trash-item {
     display: flex; align-items: center; justify-content: space-between; gap: 16px;
@@ -164,215 +244,168 @@
   }
   .trash-text { min-width: 0; overflow: hidden; }
   .trash-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .trash-body {
-    font-size: 13px; color: var(--md-sys-color-on-surface-variant);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px;
-  }
+  .trash-body { font-size: 13px; color: var(--md-sys-color-on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
   .trash-item-actions { display: flex; gap: 8px; flex: 0 0 auto; }
-
-  /* ---------- スナックバー ---------- */
-  .snackbar {
-    position: fixed; left: 50%; bottom: 24px; z-index: 300;
-    display: flex; align-items: center; gap: 16px;
-    min-width: 260px; max-width: calc(100% - 32px); padding: 12px 16px; border-radius: 12px;
-    background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface);
-    box-shadow: 0 12px 32px rgba(0,0,0,0.25);
-    transform: translate(-50%, calc(100% + 40px)); opacity: 0; pointer-events: none;
-    transition: transform 0.22s ease, opacity 0.22s ease;
+  .trash-btn {
+    border: 0; background: transparent; cursor: pointer; font: inherit; font-size: 14px; font-weight: 500;
+    color: var(--md-sys-color-primary); height: 40px; padding: 0 12px; border-radius: 20px; white-space: nowrap;
   }
-  .snackbar.active { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
-  .snackbar button {
-    border: 0; background: transparent; cursor: pointer; font-weight: 600;
-    color: var(--md-sys-color-inverse-primary); padding: 6px 8px;
-  }
+  .trash-btn:hover { background: color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent); }
 
-  .busy {
-    position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center;
+  /* ---------- 処理中 ---------- */
+  #app-root [data-mb-id="busy"] {
+    position: fixed; top: 52px; left: 0; right: 0; bottom: 0; z-index: 3000;
+    display: flex; align-items: center; justify-content: center; gap: 0;
     background: #fff7;
   }
+  #app-root [data-mb-id="busySpinner"] { width: 48px; height: 48px; }
 
-  .dl-tools { display: flex; gap: 8px; flex-wrap: wrap; padding-bottom: 8px; }
-  .supporting { font-size: 12px; }
-  .ask-text { margin: 0; }
-  #cloudList .cloud-note-row { cursor: pointer; }
-  #cloudList .cloud-native-checkbox {
+  /* ---------- 汎用確認 / メッセージ ダイアログ ---------- */
+  #app-root [data-mb-id="askDialog"] {
+    position: fixed; top: 52px; left: 0; right: 0; bottom: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: center; gap: 0;
+    padding: 16px; background: rgba(0, 0, 0, 0.32);
+  }
+  #app-root [data-mb-id="askPanel"] {
+    display: flex; flex-direction: column; gap: 16px;
+    width: min(360px, 100%); min-width: 280px; max-width: 560px; padding: 24px;
+    background: var(--theme-white); color: var(--md-sys-color-on-surface);
+    border-radius: 28px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.24);
+  }
+  #app-root [data-mb-id="askTitle"] { display: block; font-size: 20px !important; font-weight: 500; line-height: 1.4; }
+  #app-root [data-mb-id="askText"] { display: block; font-size: 14px !important; line-height: 1.65; color: var(--md-sys-color-on-surface-variant); white-space: pre-wrap; word-break: break-word; }
+  #app-root [data-mb-id="askActions"] { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: nowrap; }
+
+  /* ---------- クラウドからダウンロード（全画面） ---------- */
+  #app-root [data-mb-id="cloudDialog"] { z-index: 200; }
+  #app-root [data-mb-id="cloudBar"] { display: flex; align-items: center; min-height: 72px; padding: 0 24px; flex: 0 0 auto; flex-wrap: nowrap; }
+  #app-root [data-mb-id="cloudHeading"] { font-size: 24px !important; font-weight: 400; white-space: nowrap; }
+  #app-root [data-mb-id="cloudTools"] { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 20px 8px; flex: 0 0 auto; }
+  #app-root [data-mb-id="cloudListHost"] {
+    display: block; flex: 1 1 auto; min-height: 0; overflow: auto; padding: 4px 12px 8px;
+  }
+  #app-root [data-mb-id="cloudActions"] { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: nowrap; padding: 12px 20px 20px; flex: 0 0 auto; }
+  #app-root .cloud-note-row {
+    display: flex; align-items: center; padding: 10px 12px; border-radius: 12px; cursor: pointer;
+    outline: none;
+  }
+  #app-root .cloud-note-row:hover { background: var(--md-sys-color-surface-container-low); }
+  #app-root .cloud-note-row:focus-visible { background: var(--md-sys-color-surface-container-low); }
+  #app-root .cloud-note-row.is-selected { background: var(--md-sys-color-secondary-container); }
+  #app-root .cloud-note-row.is-existing { opacity: 0.7; }
+  #app-root .cloud-note-row .cloud-native-checkbox {
     appearance: auto; -webkit-appearance: checkbox;
     width: 20px; height: 20px; min-width: 20px; margin: 0 16px 0 4px;
     padding: 0; accent-color: var(--md-sys-color-primary, #6750a4);
     cursor: pointer; flex: 0 0 auto;
   }
-  #cloudList .cloud-note-row.is-selected { background: var(--md-sys-color-secondary-container); }
-  #cloudList .cloud-note-row.is-existing { opacity: .7; }
-  #cloudList .cloud-note-copy { min-width: 0; }
+  #app-root .cloud-note-copy { min-width: 0; flex: 1 1 auto; }
+  #app-root .cloud-note-headline { font-size: 16px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #app-root .supporting { display: block; font-size: 12px; line-height: 1.5; color: var(--md-sys-color-on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  /* ダイアログ：幅の下限と内側の余白を確保 */
-  md-dialog:not([fullscreen]) { min-width: 280px; max-width: 560px; }
-  md-dialog [slot="actions"] { gap: 8px; }
+  /* ---------- スナックバー ---------- */
+  #app-root [data-mb-id="snackbar"] {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+    z-index: 300; display: flex; align-items: center; gap: 16px; flex-wrap: nowrap;
+    min-width: 260px; max-width: calc(100% - 32px); padding: 12px 16px; border-radius: 12px;
+    background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+  }
+  #app-root [data-mb-id="snackbarMsg"] {
+    font-size: 14px !important; line-height: 1.4; color: var(--md-sys-color-inverse-on-surface);
+  }
+  #app-root [data-mb-id="snackbarUndo"] {
+    min-height: 0; height: auto; padding: 6px 8px; border-radius: 8px;
+    color: var(--md-sys-color-inverse-primary); font-size: 14px; font-weight: 600;
+  }
+  #app-root [data-mb-id="snackbarUndo"]:hover { background: rgba(255, 255, 255, 0.08); }
+
+  /* Site footer (poured into the app's scroll area) */
+  #app-root .mb-window-content > footer {
+    box-sizing: border-box; width: min(1280px, calc(100% - 56px)); margin: 0 auto;
+    padding: 28px 0 8px; border-top: 1px solid rgba(0, 0, 0, 0.08);
+  }
+  #app-root footer > img { width: 120px; height: 120px; }
+  #app-root footer a { color: inherit; text-decoration: none; }
+  #app-root footer a:hover { text-decoration: underline; }
 
   @media (max-width: 600px) {
-    .topbar { padding: 10px 12px; }
-    .title { display: none; }
-    .content { padding: 8px 14px 40px; }
-    .editor-content { width: calc(100% - 32px); padding-top: 32px; }
-    .fullview-bar { padding: 0 8px; }
-    .right-actions { gap: 4px; }
-    .editor-body { height: 58vh; max-height: calc(100dvh - 160px); }
+    #app-root [data-mb-id="topbar"] { padding: 10px 12px; }
+    #app-root [data-mb-id="appTitle"] { display: none; }
+    #app-root [data-mb-id="content"] { padding: 8px 14px 40px; }
+    #app-root [data-mb-id="editorContent"] { width: calc(100% - 32px); padding-top: 32px; }
+    #app-root [data-mb-id="editorBar"], #app-root [data-mb-id="trashBar"] { padding: 0 8px; }
+    #app-root [data-mb-id="rightActions"] { gap: 4px; }
+    #app-root [data-mb-id="loggedArea"] { gap: 4px; }
+    #app-root [data-mb-id="editorBody"] { height: 58vh; max-height: calc(100dvh - 160px); }
+    #app-root [data-mb-id="syncMenu"], #app-root [data-mb-id="accMenu"] {
+      position: fixed; top: 124px; left: 12px; right: 12px; max-width: none; min-width: 0;
+    }
+    #app-root [data-mb-id="syncMenu"] .mb-button,
+    #app-root [data-mb-id="accMenu"] .mb-button { white-space: normal; }
+    #app-root .mb-window-content > footer { width: calc(100% - 28px); padding-top: 22px; }
+    #app-root footer { font-size: 15px; }
+  }
+  @media (max-width: 400px) {
+    #app-root [data-mb-id="addBtn"] { padding: 0 16px; }
+    #app-root [data-mb-id="loginBtn"] { padding: 0 16px; }
   }
 </style>
-<link rel="canonical" href="https://search3958.github.io/tools/girog/">
-<meta name="robots" content="index, follow, max-image-preview:large">
-<meta property="og:type" content="website">
-<meta property="og:title" content="記録メモ">
-<meta property="og:description" content="記録をカード形式で整理できるシンプルな記録メモ管理画面。">
-<meta property="og:url" content="https://search3958.github.io/tools/girog/">
-<meta property="og:site_name" content="Sentaro Tools">
-<meta property="og:image" content="https://search3958.github.io/project/logos/3958logo_main.svg">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="記録メモ">
-<meta name="twitter:description" content="記録をカード形式で整理できるシンプルな記録メモ管理画面。">
-<meta name="twitter:image" content="https://search3958.github.io/project/logos/3958logo_main.svg">
 </head>
 <body>
 
-<!-- ================= 一覧画面 ================= -->
-<section class="list-view" id="listView">
-  <header class="topbar">
-    <div class="title">記録メモ</div>
+<noscript>
+  <p style="max-width:720px;margin:16px auto;padding:12px 14px;border:1px solid #D93025;border-radius:12px;color:#D93025;font-size:13px">
+    記録メモを使うには JavaScript を有効にしてください。
+  </p>
+</noscript>
 
-    <div class="search">
-      <md-icon>search</md-icon>
-      <input type="search" id="searchInput" placeholder="検索..." autocomplete="off" aria-label="記録メモを検索">
-    </div>
+<div id="app-root" class="app-root"></div>
 
-    <div class="right-actions">
-      <md-filled-tonal-icon-button id="trashOpenBtn" aria-label="ゴミ箱"><md-icon>delete</md-icon></md-filled-tonal-icon-button>
+<!-- Shared mosaicboard engine (v5) + this app's manifest. `top=52` keeps the
+     window and every screen transition inside the area below the header. -->
+<link rel="preload" as="fetch" href="/frameworks/mosaicboard/v5/wren/dist/mosaicboard-wren.wasm" crossorigin="anonymous">
+<link rel="preload" as="style" href="/frameworks/mosaicboard/v5/web/style.css">
+<link rel="preload" as="style" href="/frameworks/mosaicboard/v5/web/icons.css">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/web/app.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/logger.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/loader.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/wren-engine.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/errors.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/runtime.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/parser.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/validator.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/icons.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/platform.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/state.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/events.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/http.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/storage.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/i18n.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/renderer/web/web-renderer.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/renderer/web/theme.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/renderer/web/motion.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/renderer/web/caret.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/renderer/web/squircle.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/renderer/web/web-platform.js">
+<script type="module"
+        src="/frameworks/mosaicboard/v5/web/app.js?app=./manifest.json&top=52"></script>
 
-      <!-- 未ログイン -->
-      <md-filled-tonal-button id="loginBtn" hidden>
-        <md-icon slot="icon">login</md-icon>ログイン
-      </md-filled-tonal-button>
-
-      <!-- ログイン中 -->
-      <div id="loggedArea" class="logged-area" hidden>
-        <div class="anchor-wrap">
-          <md-filled-tonal-icon-button id="syncBtn" aria-label="同期"><md-icon>sync</md-icon></md-filled-tonal-icon-button>
-          <md-menu id="syncMenu" anchor="syncBtn" positioning="popover">
-            <md-menu-item id="syncUp">
-              <div slot="headline">アップロード（この端末の内容で上書き）</div>
-              <md-icon slot="start">cloud_upload</md-icon>
-            </md-menu-item>
-            <md-menu-item id="syncDown">
-              <div slot="headline">ダウンロード（選んで追加）</div>
-              <md-icon slot="start">cloud_download</md-icon>
-            </md-menu-item>
-          </md-menu>
-        </div>
-      <md-filled-button id="addBtn">新規記録メモ</md-filled-button>
-
-        <div class="anchor-wrap">
-          <button class="avatar" id="accountBtn" aria-label="アカウント"></button>
-          <md-menu id="accMenu" anchor="accountBtn" positioning="popover">
-            <md-menu-item disabled id="accName"><div slot="headline"></div></md-menu-item>
-            <md-menu-item href="https://search3958.github.io/accounts/index.html" target="_blank" id="accManage">
-              <div slot="headline">アカウント管理</div>
-              <md-icon slot="start">manage_accounts</md-icon>
-            </md-menu-item>
-            <md-menu-item id="accLogout">
-              <div slot="headline">ログアウト</div>
-              <md-icon slot="start">logout</md-icon>
-            </md-menu-item>
-          </md-menu>
-        </div>
-      </div>
-
-    </div>
-  </header>
-
-  <main class="content">
-    <div class="grid" id="grid" aria-live="polite"></div>
-  </main>
-</section>
-
-<!-- ================= 編集画面（全画面） ================= -->
-<section class="fullview" id="editorView" aria-hidden="true">
-  <header class="fullview-bar">
-    <div class="group">
-      <md-icon-button id="editorBackBtn" aria-label="一覧へ戻る"><md-icon>arrow_back</md-icon></md-icon-button>
-    </div>
-    <div class="group">
-      <md-text-button id="downloadBtn"><md-icon slot="icon">download</md-icon>ダウンロード</md-text-button>
-      <md-text-button id="trashNoteBtn"><md-icon slot="icon">delete</md-icon>ゴミ箱へ</md-text-button>
-      <md-filled-button id="saveBtn">保存</md-filled-button>
-    </div>
-  </header>
-
-  <div class="fullview-scroll" id="editorScroll">
-    <div class="editor-content">
-      <textarea class="editor-title" id="editorTitle" rows="1" placeholder="タイトル"></textarea>
-      <textarea class="editor-body" id="editorBody" placeholder="メモの内容を入力..."></textarea>
-      <div class="editor-status" id="editorStatus"></div>
-    </div>
-  </div>
-</section>
-
-<!-- ================= ゴミ箱（全画面） ================= -->
-<section class="fullview" id="trashView" aria-hidden="true">
-  <header class="fullview-bar">
-    <div class="group">
-      <md-icon-button id="trashBackBtn" aria-label="閉じる"><md-icon>arrow_back</md-icon></md-icon-button>
-      <span style="font-size:18px;font-weight:500;">ゴミ箱</span>
-    </div>
-    <div class="group">
-      <md-text-button id="restoreAllBtn">全て復元</md-text-button>
-      <md-text-button id="emptyTrashBtn">全て削除</md-text-button>
-    </div>
-  </header>
-  <div class="fullview-scroll">
-    <div class="trash-content">
-      <div class="trash-list" id="trashList"></div>
-    </div>
-  </div>
-</section>
-
-<!-- 処理中 -->
-<div class="busy" id="busy" hidden><md-circular-progress indeterminate></md-circular-progress></div>
-
-<!-- 汎用確認 / メッセージ -->
-<md-dialog id="dlgAsk">
-  <div slot="headline" id="askTitle"></div>
-  <form slot="content" id="formAsk" method="dialog">
-    <p id="askText" class="ask-text"></p>
-  </form>
-  <div slot="actions">
-    <md-text-button id="askCancel" form="formAsk" value="cancel">キャンセル</md-text-button>
-    <md-filled-button id="askOk" form="formAsk" value="ok">OK</md-filled-button>
-  </div>
-</md-dialog>
-
-<!-- クラウドからダウンロード（全画面） -->
-<md-dialog id="dlDialog" fullscreen>
-  <div slot="headline">クラウドからダウンロード</div>
-  <div slot="content">
-    <div class="dl-tools">
-      <md-text-button id="dlSelectNew">この端末にない分をすべて選択</md-text-button>
-      <md-text-button id="dlClear">選択解除</md-text-button>
-    </div>
-    <md-list id="cloudList"></md-list>
-  </div>
-  <div slot="actions">
-    <md-text-button id="dlCancel">閉じる</md-text-button>
-    <md-filled-button id="dlApply" disabled>追加</md-filled-button>
-  </div>
-</md-dialog>
-
-<!-- スナックバー -->
-<div class="snackbar" id="snackbar">
-  <span id="snackbarMsg"></span>
-  <button id="snackbarUndo" type="button" hidden>元に戻す</button>
-</div>
+<!-- Site header and footer (the script builds both; the small script below
+     moves the footer into the app's scroll area so it closes the window). -->
+<script src="/frameworks/headerv2.js"></script>
 
 <script>
-(() => {
+/* ---------------------------------------------------------------------------
+   記録メモ engine — ported from the previous page. The data layer is unchanged:
+   localStorage "notes", OF8Account (Artichoke) auth + sync including the batch
+   upload via OF8Account.setItems (2 round trips), the card grid, the trash list,
+   the cloud download list, the listing ads and the .txt download. The screen
+   itself (topbar, editor, dialogs, snackbar, menus, busy) is mosaicboard
+   app/main.ui + app/logic.wren; actions arrive through `jobTicket` and state
+   changes are reported back through `pageEvent`.
+   --------------------------------------------------------------------------- */
+(function () {
   "use strict";
 
   const OF8 = window.OF8Account;
@@ -381,11 +414,24 @@
   const NOTE_PREFIX = "record-memo/v1/notes/";
   const cloudKey = uid => NOTE_PREFIX + uid;
 
-  const $ = id => document.getElementById(id);
-  const esc = s => String(s ?? "").replace(/[&<>\'"]/g, t => ({
+  const field = id => document.querySelector(`#app-root [data-mb-id="${id}"]`);
+  const esc = s => String(s ?? "").replace(/[&<>'"]/g, t => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;"
   }[t]));
   const genId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+
+  // ================= ブリッジ（mosaicboard の状態と pageEvent） =================
+  function setState(key, value) {
+    try { window.mosaicboard.runtime.state.set(key, value); } catch (e) { /* ignore */ }
+  }
+  function event() {
+    const el = field("pageEvent");
+    if (!el) return;
+    const text = Array.prototype.slice.call(arguments).map(v => String(v === undefined || v === null ? "" : v)).join("|").replace(/[\r\n]+/g, " ");
+    el.value = text;
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  }
 
   // ================= データ =================
   let notes = (() => {
@@ -417,7 +463,8 @@
 
   let activeId = null;
   let view = { user: null, query: "" };
-  let snackUndo = null, snackTimer = null;
+  let snackUndo = null;
+  let attached = false;
 
   function saveNotes() {
     try {
@@ -440,65 +487,21 @@
     return `${date.getFullYear()}/${String(date.getMonth() + 1).padStart(2, "0")}/${String(date.getDate()).padStart(2, "0")} 編集済み`;
   }
 
-  // ================= ダイアログ・処理中・スナックバー =================
-  function ask({ title, text, ok = "OK", single = false }) {
-    return new Promise(resolve => {
-      const d = $("dlgAsk");
-      if (!d) {
-        console.error('[記録メモ] ダイアログ要素 "dlgAsk" が見つかりません。');
-        resolve(false);
-        return;
-      }
-      $("askTitle").textContent = title;
-      $("askText").textContent = text;
-      $("askOk").textContent = ok;
-      $("askCancel").hidden = single;
-      const onClose = () => {
-        d.removeEventListener("close", onClose);
-        resolve(single || d.returnValue === "ok");
-      };
-      d.addEventListener("close", onClose);
-      d.show();
-    });
-  }
-  const msg = (title, text) => ask({ title, text, ok: "閉じる", single: true });
-
-  async function withBusy(fn) {
-    const busy = $("busy");
-    if (!busy) {
-      console.error('[記録メモ] 処理中表示 "busy" が見つかりません。');
-      return fn();
-    }
-    busy.hidden = false;
-    try { return await fn(); } finally { busy.hidden = true; }
-  }
-  async function guard(fn, okText) {
-    try {
-      await withBusy(fn);
-      if (okText) await msg("完了", okText);
-    } catch (e) {
-      console.error("[記録メモ] 操作に失敗しました。", e);
-      await msg("エラー", e.message || String(e));
-    }
-  }
-
+  // ================= スナックバー =================
   function showSnackbar(text, undo = null) {
-    $("snackbarMsg").textContent = text;
-    $("snackbarUndo").hidden = !undo;
     snackUndo = undo;
-    $("snackbar").classList.add("active");
-    clearTimeout(snackTimer);
-    snackTimer = setTimeout(() => {
-      $("snackbar").classList.remove("active");
-      snackUndo = null;
-    }, 5000);
+    event("snack", undo ? "1" : "0", text);
   }
-  $("snackbarUndo").onclick = () => {
+  function runUndo() {
     if (snackUndo) snackUndo();
     snackUndo = null;
-    $("snackbar").classList.remove("active");
-    clearTimeout(snackTimer);
-  };
+  }
+  function scheduleSnackHide(token) {
+    window.setTimeout(() => {
+      if (token === undefined) return;
+      event("snacktimeout", token);
+    }, 5000);
+  }
 
   // 同時書き込みを直列化（OF8の競合対策）
   let opQueue = Promise.resolve();
@@ -523,43 +526,62 @@
   // ログアウト時：ログインボタン / ログイン時：アカウントアイコン（排他的に切り替え）
   function renderAuth() {
     const u = view.user;
-    $("loginBtn").hidden = !!u;
-    $("loggedArea").hidden = !u;
-    if (!u) return;
-    const btn = $("accountBtn");
-    if (u.icon) {
-      btn.innerHTML = `<img alt="" src="data:${esc(u.iconMimeType || "image/png")};base64,${esc(u.icon)}">`;
-    } else {
-      btn.textContent = (u.name || u.id || "?").slice(0, 1);
+    const host = field("avatarHost");
+    if (!u) {
+      if (host) host.replaceChildren();
+      event("auth", "out");
+      return;
     }
-    $("accName").querySelector("[slot=headline]").textContent = u.name || u.id;
+    if (host) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "avatar";
+      btn.setAttribute("aria-label", "アカウント");
+      if (u.icon) {
+        const img = document.createElement("img");
+        img.alt = "";
+        img.src = `data:${u.iconMimeType || "image/png"};base64,${u.icon}`;
+        btn.appendChild(img);
+      } else {
+        btn.textContent = (u.name || u.id || "?").slice(0, 1);
+      }
+      btn.addEventListener("click", () => event("accmenu"));
+      host.replaceChildren(btn);
+    }
+    event("auth", "in", u.name || u.id || "");
   }
 
-  $("loginBtn").onclick = async () => {
+  async function runLogin() {
     try {
       if (!OF8 || typeof OF8.login !== "function") throw new Error("アカウントサービスを読み込めませんでした。");
-      await withBusy(() => OF8.login());
+      await OF8.login();
+      event("logindone");
       await refreshAuth();
     } catch (e) {
       console.error("[記録メモ] ログインに失敗しました。", e);
-      await msg("ログインできませんでした", e.message);
+      event("errmsg", "ログインできませんでした", e.message || String(e));
     }
-  };
-  $("accountBtn").onclick = () => { $("accMenu").open = !$("accMenu").open; };
-  $("syncBtn").onclick = () => { $("syncMenu").open = !$("syncMenu").open; };
-  $("accLogout").onclick = () => guard(async () => {
-    if (!OF8 || typeof OF8.logout !== "function") throw new Error("アカウントサービスを読み込めませんでした。");
-    await OF8.logout();
-    await refreshAuth();
-  });
+  }
+
+  async function runLogout() {
+    try {
+      if (!OF8 || typeof OF8.logout !== "function") throw new Error("アカウントサービスを読み込めませんでした。");
+      await OF8.logout();
+      event("logindone");
+      await refreshAuth();
+    } catch (e) {
+      console.error("[記録メモ] 操作に失敗しました。", e);
+      event("errmsg", "エラー", e.message || String(e));
+    }
+  }
 
   // タブ復帰時・他オリジン（Artichoke 管理画面等）でのログアウト時にログイン表示を同期する。
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") refreshAuth();
+    if (document.visibilityState === "visible" && attached) refreshAuth();
   });
-  window.addEventListener("of8-account-state-changed", (event) => {
-    const detail = event && event.detail;
-    if (detail && detail.loggedIn === false) refreshAuth();
+  window.addEventListener("of8-account-state-changed", (ev) => {
+    const detail = ev && ev.detail;
+    if (attached && detail && detail.loggedIn === false) refreshAuth();
   });
 
   // ================= 同期：アップロード（強制上書き） =================
@@ -594,15 +616,15 @@
     console.info(`[記録メモ] クラウドへのアップロード完了（${notes.length}件）。`);
   }
 
-  $("syncUp").onclick = async () => {
-    const ok = await ask({
-      title: "クラウドを上書きしますか？",
-      text: "この端末のメモ（ゴミ箱を含む）でクラウドの内容を置き換えます。クラウド側にだけあるメモは削除されます。この操作は取り消せません。",
-      ok: "アップロード"
-    });
-    if (!ok) return;
-    await guard(uploadAll, "アップロードしました。");
-  };
+  async function runUpload() {
+    try {
+      await uploadAll();
+      event("result", "ok", "アップロードしました。");
+    } catch (e) {
+      console.error("[記録メモ] 操作に失敗しました。", e);
+      event("result", "error", e.message || String(e));
+    }
+  }
 
   // ================= 同期：ダウンロード（選択して追加） =================
   async function fetchCloudNotes() {
@@ -626,13 +648,14 @@
 
   let dlMap = new Map();
 
-  $("syncDown").onclick = async () => {
+  async function runFetchCloud() {
     let cloud;
     try {
-      cloud = await withBusy(fetchCloudNotes);
+      cloud = await fetchCloudNotes();
     } catch (e) {
       console.error("[記録メモ] クラウドの読み込みに失敗しました。", e);
-      return msg("エラー", e.message);
+      event("result", "error", e.message || String(e));
+      return;
     }
     const localUids = new Set(notes.map(n => n.uid));
     // この端末に無いものを上に、その中は新しい順
@@ -643,13 +666,13 @@
     });
     dlMap = new Map(cloud.map(n => [n.uid, n]));
     renderCloudList(cloud, localUids);
-    $("dlDialog").show();
-  };
+    event("cloudready");
+  }
 
   function renderCloudList(list, localUids) {
-    const el = $("cloudList");
+    const el = field("cloudListHost");
     if (!el) {
-      console.error('[記録メモ] ダウンロード一覧 "cloudList" が見つかりません。');
+      console.error('[記録メモ] ダウンロード一覧 "cloudListHost" が見つかりません。');
       return;
     }
     el.replaceChildren();
@@ -666,16 +689,14 @@
 
     list.forEach(n => {
       const exists = localUids.has(n.uid);
-      const item = document.createElement("md-list-item");
+      const item = document.createElement("div");
       item.className = `cloud-note-row${exists ? " is-existing" : ""}`;
       item.dataset.uid = n.uid;
 
-      // Material Web の md-checkbox はダイアログ内でクリック／状態反映が不安定な場合があるため、
       // ネイティブ checkbox を使用し、選択状態を DOM の checked プロパティで一元管理する。
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
       checkbox.className = "cloud-native-checkbox";
-      checkbox.slot = "start";
       checkbox.dataset.uid = n.uid;
       checkbox.checked = false;
       checkbox.disabled = exists;
@@ -687,25 +708,24 @@
 
       const copy = document.createElement("div");
       copy.className = "cloud-note-copy";
-      copy.slot = "headline";
       const headline = document.createElement("div");
+      headline.className = "cloud-note-headline";
       headline.textContent = `${n.title || "無題の記録メモ"}${n.isDeleted ? "（ゴミ箱）" : ""}`;
       const supporting = document.createElement("div");
-      supporting.slot = "supporting-text";
       supporting.className = "supporting";
       supporting.textContent = `${(n.content || "").slice(0, 80)}${exists ? "　※この端末にあり" : ""}`;
       copy.append(headline, supporting);
       item.append(checkbox, copy);
 
-      item.addEventListener("click", event => {
-        if (checkbox.disabled || event.composedPath().includes(checkbox)) return;
+      item.addEventListener("click", ev => {
+        if (checkbox.disabled || ev.composedPath().includes(checkbox)) return;
         checkbox.checked = !checkbox.checked;
         checkbox.dispatchEvent(new Event("change", { bubbles: true }));
       });
-      item.addEventListener("keydown", event => {
-        if (event.key !== "Enter" && event.key !== " ") return;
-        if (event.target === item) {
-          event.preventDefault();
+      item.addEventListener("keydown", ev => {
+        if (ev.key !== "Enter" && ev.key !== " ") return;
+        if (ev.target === item) {
+          ev.preventDefault();
           if (!checkbox.disabled) {
             checkbox.checked = !checkbox.checked;
             checkbox.dispatchEvent(new Event("change", { bubbles: true }));
@@ -720,9 +740,9 @@
   }
 
   function getSelectedCloudNotes() {
-    const el = $("cloudList");
+    const el = field("cloudListHost");
     if (!el) {
-      console.error('[記録メモ] ダウンロード一覧 "cloudList" が見つかりません。');
+      console.error('[記録メモ] ダウンロード一覧 "cloudListHost" が見つかりません。');
       return [];
     }
     return [...el.querySelectorAll('input.cloud-native-checkbox[type="checkbox"]')]
@@ -733,47 +753,41 @@
 
   function updateDlCount() {
     const selectedCount = getSelectedCloudNotes().length;
-    const applyButton = $("dlApply");
-    if (!applyButton) {
-      console.error('[記録メモ] 追加ボタン "dlApply" が見つかりません。');
-      return;
-    }
-    applyButton.textContent = selectedCount ? `追加（${selectedCount}件）` : "追加";
-    applyButton.disabled = selectedCount === 0;
+    event("dlcount", String(selectedCount));
   }
 
-  $("cloudList").addEventListener("change", updateDlCount);
-  $("dlSelectNew").onclick = () => {
-    const el = $("cloudList");
+  function selectNewCloudNotes() {
+    const el = field("cloudListHost");
     if (!el) {
-      console.error('[記録メモ] ダウンロード一覧 "cloudList" が見つかりません。');
+      console.error('[記録メモ] ダウンロード一覧 "cloudListHost" が見つかりません。');
       return;
     }
     const checkboxes = el.querySelectorAll('input.cloud-native-checkbox[type="checkbox"]');
     let selected = 0;
     checkboxes.forEach(checkbox => {
       checkbox.checked = !checkbox.disabled;
-      checkbox.closest("md-list-item")?.classList.toggle("is-selected", checkbox.checked);
+      checkbox.closest(".cloud-note-row")?.classList.toggle("is-selected", checkbox.checked);
       if (checkbox.checked) selected++;
     });
     updateDlCount();
     console.info(`[記録メモ] この端末にないメモを選択しました（${selected}件）。`);
-  };
-  $("dlClear").onclick = () => {
-    const el = $("cloudList");
+  }
+
+  function clearCloudSelection() {
+    const el = field("cloudListHost");
     if (!el) {
-      console.error('[記録メモ] ダウンロード一覧 "cloudList" が見つかりません。');
+      console.error('[記録メモ] ダウンロード一覧 "cloudListHost" が見つかりません。');
       return;
     }
     el.querySelectorAll('input.cloud-native-checkbox[type="checkbox"]').forEach(checkbox => {
       checkbox.checked = false;
-      checkbox.closest("md-list-item")?.classList.remove("is-selected");
+      checkbox.closest(".cloud-note-row")?.classList.remove("is-selected");
     });
     updateDlCount();
     console.info("[記録メモ] ダウンロード選択を解除しました。");
-  };
-  $("dlCancel").onclick = () => $("dlDialog").close();
-  $("dlApply").onclick = async () => {
+  }
+
+  function applyCloudSelection() {
     const picked = getSelectedCloudNotes();
     if (!picked.length) {
       console.warn("[記録メモ] 追加するメモが選択されていません。");
@@ -802,14 +816,14 @@
       }
     });
     saveNotes();
-    $("dlDialog").close();
+    event("cloudclose");
     renderNotes();
     const summary = [];
     if (addedCount) summary.push(`${addedCount}件を追加`);
     if (updatedCount) summary.push(`${updatedCount}件を更新`);
     showSnackbar(`${summary.join("、")}しました。`);
     console.info(`[記録メモ] クラウドから${addedCount}件を追加、${updatedCount}件を更新しました。`);
-  };
+  }
 
   // ================= 一覧広告 =================
   const ADSENSE_CLIENT = "ca-pub-6151036058675874";
@@ -842,11 +856,8 @@
 
   // ================= 一覧 =================
   function renderNotes() {
-    const grid = $("grid");
-    if (!grid) {
-      console.error('[記録メモ] 一覧要素 "grid" が見つかりません。');
-      return;
-    }
+    const grid = document.getElementById("grid");
+    if (!grid) return;
 
     const q = view.query;
     const list = notes.filter(n => !n.isDeleted &&
@@ -888,11 +899,6 @@
     console.info(`[記録メモ] 一覧を更新しました（メモ${list.length}件、広告${adElements.length}件）。`);
   }
 
-  $("searchInput").addEventListener("input", e => {
-    view.query = e.target.value.trim().toLowerCase();
-    renderNotes();
-  });
-
   // ================= 編集 =================
   function autoGrow(el) {
     if (!el) {
@@ -910,30 +916,15 @@
       return;
     }
     activeId = id;
-    const titleEl = $("editorTitle");
-    const bodyEl = $("editorBody");
-    titleEl.value = note.title;
-    bodyEl.value = note.content;
-    $("editorStatus").textContent = formatDate(note);
-    $("editorView").classList.add("active");
-    $("editorView").setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
+    const titleEl = field("editorTitle");
+    setState("editorTitle", note.title);
+    setState("editorBody", note.content);
+    setState("editorStatus", formatDate(note));
+    event("view", "editor", "open");
     // 初期表示後もタイトルは内容に合わせて伸長する。親スクロール位置は入力前の値に戻す。
     requestAnimationFrame(() => autoGrow(titleEl));
     console.info(`[記録メモ] 編集画面を開きました（id=${id}）。`);
   }
-
-  $("editorTitle").addEventListener("input", event => {
-    const editorScroll = $("editorScroll");
-    if (!editorScroll) {
-      console.error('[記録メモ] 編集スクロール領域 "editorScroll" が見つかりません。');
-      autoGrow(event.currentTarget);
-      return;
-    }
-    const previousScrollTop = editorScroll.scrollTop;
-    autoGrow(event.currentTarget);
-    editorScroll.scrollTop = previousScrollTop;
-  });
 
   function saveActive() {
     const note = findNote(activeId);
@@ -941,8 +932,8 @@
       console.error("[記録メモ] 保存対象のメモが見つかりません。");
       return false;
     }
-    note.title = $("editorTitle").value.trim() || "無題の記録メモ";
-    note.content = $("editorBody").value.trim();
+    note.title = field("editorTitle").value.trim() || "無題の記録メモ";
+    note.content = field("editorBody").value.trim();
     note.updatedAt = Date.now();
     saveNotes();
     console.info(`[記録メモ] メモを保存しました（id=${note.id}）。`);
@@ -951,25 +942,21 @@
 
   function closeEditor({ save = true } = {}) {
     if (save && activeId) saveActive();
-    $("editorView").classList.remove("active");
-    $("editorView").setAttribute("aria-hidden", "true");
-    document.body.style.overflow = "";
+    event("view", "editor", "close");
     activeId = null;
     renderNotes();
     console.info("[記録メモ] 編集画面を閉じました。");
   }
 
-  $("addBtn").onclick = () => {
+  function addNote() {
     const now = Date.now();
     const id = genId();
     notes.unshift({ id, uid: id, title: "", content: "", isDeleted: false, createdAt: now, updatedAt: now });
     saveNotes();
     openEditor(id);
-  };
-  $("editorBackBtn").onclick = () => closeEditor({ save: true });
-  $("saveBtn").onclick = () => { if (saveActive()) closeEditor({ save: false }); };
+  }
 
-  $("trashNoteBtn").onclick = () => {
+  function trashActiveNote() {
     const note = findNote(activeId);
     if (!note) {
       console.error("[記録メモ] ゴミ箱へ移動するメモが見つかりません。");
@@ -984,11 +971,11 @@
       const n = findNote(id);
       if (n) { n.isDeleted = false; n.updatedAt = Date.now(); saveNotes(); renderNotes(); }
     });
-  };
+  }
 
-  $("downloadBtn").onclick = () => {
-    const title = $("editorTitle").value.trim() || "記録メモ";
-    const blob = new Blob([`${title}\n\n${$("editorBody").value}`], { type: "text/plain;charset=utf-8" });
+  function downloadActive() {
+    const title = field("editorTitle").value.trim() || "記録メモ";
+    const blob = new Blob([`${title}\n\n${field("editorBody").value}`], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -998,26 +985,24 @@
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     console.info("[記録メモ] テキストファイルのダウンロードを開始しました。");
-  };
+  }
 
   // ================= ゴミ箱 =================
-  function openTrash() {
+  function openTrashView() {
     renderTrash();
-    $("trashView").classList.add("active");
-    $("trashView").setAttribute("aria-hidden", "false");
+    event("view", "trash", "open");
     console.info("[記録メモ] ゴミ箱を開きました。");
   }
-  function closeTrash() {
-    $("trashView").classList.remove("active");
-    $("trashView").setAttribute("aria-hidden", "true");
+  function closeTrashView() {
+    event("view", "trash", "close");
     renderNotes();
     console.info("[記録メモ] ゴミ箱を閉じました。");
   }
 
   function renderTrash() {
-    const el = $("trashList");
+    const el = field("trashHost");
     if (!el) {
-      console.error('[記録メモ] ゴミ箱一覧 "trashList" が見つかりません。');
+      console.error('[記録メモ] ゴミ箱一覧 "trashHost" が見つかりません。');
       return;
     }
     const deleted = notes.filter(n => n.isDeleted);
@@ -1026,6 +1011,9 @@
       el.innerHTML = `<div class="empty">ゴミ箱は空です。</div>`;
       return;
     }
+    const list = document.createElement("div");
+    list.className = "trash-list";
+    list.id = "trashList";
     deleted.forEach(note => {
       const item = document.createElement("div");
       item.className = "trash-item";
@@ -1035,8 +1023,8 @@
           <div class="trash-body">${esc(note.content)}</div>
         </div>
         <div class="trash-item-actions">
-          <md-text-button data-act="restore">復元</md-text-button>
-          <md-text-button data-act="purge">完全削除</md-text-button>
+          <button type="button" class="trash-btn" data-act="restore">復元</button>
+          <button type="button" class="trash-btn" data-act="purge">完全削除</button>
         </div>`;
       const restoreButton = item.querySelector('[data-act="restore"]');
       const purgeButton = item.querySelector('[data-act="purge"]');
@@ -1053,47 +1041,202 @@
         saveNotes(); renderTrash();
         showSnackbar("完全に削除しました。");
       };
-      el.appendChild(item);
+      list.appendChild(item);
     });
+    el.appendChild(list);
   }
 
-  $("trashOpenBtn").onclick = openTrash;
-  $("trashBackBtn").onclick = closeTrash;
-  $("restoreAllBtn").onclick = () => {
+  function restoreAllNotes() {
     const count = notes.filter(n => n.isDeleted).length;
     if (!count) return;
     notes.forEach(n => { if (n.isDeleted) { n.isDeleted = false; n.updatedAt = Date.now(); } });
     saveNotes(); renderTrash();
     showSnackbar(`${count}件を復元しました。`);
-  };
-  $("emptyTrashBtn").onclick = async () => {
+  }
+
+  function emptyTrashNotes() {
     const count = notes.filter(n => n.isDeleted).length;
     if (!count) return;
-    const ok = await ask({
-      title: "ゴミ箱を空にしますか？",
-      text: "ゴミ箱内の記録メモを完全に削除します。この操作は取り消せません。",
-      ok: "完全に削除"
-    });
-    if (!ok) return;
     notes = notes.filter(n => !n.isDeleted);
     saveNotes(); renderTrash();
     showSnackbar("ゴミ箱を空にしました。");
-  };
+  }
 
-  // ================= キーボード =================
-  document.addEventListener("keydown", e => {
-    if (e.key !== "Escape") return;
-    if ($("editorView").classList.contains("active")) closeEditor({ save: true });
-    else if ($("trashView").classList.contains("active")) closeTrash();
-  });
+  // ================= コマンド（Wren の jobTicket から） =================
+  function onTicket(text) {
+    if (!text) return;
+    const cut = text.indexOf("|");
+    const cmd = cut < 0 ? text : text.slice(0, cut);
+    const rest = cut < 0 ? "" : text.slice(cut + 1);
+    switch (cmd) {
+      case "new": addNote(); break;
+      case "saveClose": closeEditor({ save: true }); break;
+      case "trashNote": trashActiveNote(); break;
+      case "download": downloadActive(); break;
+      case "trashOpen": openTrashView(); break;
+      case "trashClose": closeTrashView(); break;
+      case "restoreAll": restoreAllNotes(); break;
+      case "emptyTrash": emptyTrashNotes(); break;
+      case "upload": runUpload(); break;
+      case "downloadFetch": runFetchCloud(); break;
+      case "dlSelectNew": selectNewCloudNotes(); break;
+      case "dlClear": clearCloudSelection(); break;
+      case "dlApply": applyCloudSelection(); break;
+      case "login": runLogin(); break;
+      case "logout": runLogout(); break;
+      case "undo": runUndo(); break;
+      case "snackTimer": scheduleSnackHide(rest.split("|")[0]); break;
+      default: console.warn("[記録メモ] 不明なコマンド:", cmd); break;
+    }
+  }
 
-  // ================= 初期化 =================
-  saveNotes();
-  renderNotes();
-  refreshAuth();
-  console.info("[記録メモ] 初期化が完了しました。");
+  // ---------- jobTicket watcher（mosaicboard の状態変更を受け取る） ----------
+  let watchers = Object.create(null);
+  function watch(id, handler, immediate) {
+    if (watchers[id]) return;
+    var watcher = { handler: handler, node: null, last: "" };
+    function later(text) {
+      window.setTimeout(function () {
+        try { handler(text); } catch (error) { console.error("[記録メモ] handler failed", error); }
+      }, 0);
+    }
+    function deliver(text) {
+      if (text === watcher.last) return;
+      watcher.last = text;
+      later(text);
+    }
+    watchers[id] = watcher;
+    function install() {
+      var node = field(id);
+      if (!node || node === watcher.node) return;
+      watcher.node = node;
+      watcher.last = String(node.value || "");
+      var proto = node.tagName === "TEXTAREA"
+        ? window.HTMLTextAreaElement.prototype
+        : window.HTMLInputElement.prototype;
+      var descriptor = Object.getOwnPropertyDescriptor(proto, "value");
+      try {
+        Object.defineProperty(node, "value", {
+          configurable: true,
+          get: function () { return descriptor.get.call(this); },
+          set: function (next) {
+            descriptor.set.call(this, next);
+            var text = String(next === undefined || next === null ? "" : next);
+            if (text === watcher.last) return;
+            watcher.last = text;
+            later(text);
+          }
+        });
+      } catch (error) {
+        console.error("[記録メモ] could not watch " + id, error);
+      }
+      if (immediate && watcher.last) later(watcher.last);
+    }
+    install();
+    window.setInterval(function () {
+      install();
+      var node = field(id);
+      if (!node) return;
+      deliver(String(node.value || ""));
+    }, 150);
+  }
+
+  // ================= 取り付け =================
+  function attach() {
+    if (attached) return true;
+    const gridHost = field("gridHost");
+    const trashHost = field("trashHost");
+    const cloudHost = field("cloudListHost");
+    const searchInput = field("searchInput");
+    const editorTitle = field("editorTitle");
+    if (!gridHost || !trashHost || !cloudHost || !searchInput || !editorTitle ||
+        !field("pageEvent") || !field("jobTicket") || !field("avatarHost")) return false;
+
+    gridHost.innerHTML = '<div class="grid" id="grid" aria-live="polite"></div>';
+
+    searchInput.addEventListener("input", () => {
+      view.query = String(searchInput.value || "").trim().toLowerCase();
+      renderNotes();
+    });
+
+    editorTitle.addEventListener("input", ev => {
+      const editorScroll = field("editorScroll");
+      if (!editorScroll) {
+        console.error('[記録メモ] 編集スクロール領域 "editorScroll" が見つかりません。');
+        autoGrow(ev.currentTarget);
+        return;
+      }
+      const previousScrollTop = editorScroll.scrollTop;
+      autoGrow(ev.currentTarget);
+      editorScroll.scrollTop = previousScrollTop;
+    });
+
+    // メニューの外側をクリックしたら閉じる（Wren が閉じる）
+    document.addEventListener("click", ev => {
+      const t = ev.target;
+      const inside = (id) => {
+        const el = field(id);
+        return !!(el && t && (el === t || el.contains(t)));
+      };
+      if (!inside("syncMenu") && !inside("syncBtn") && !inside("accMenu") && !inside("accWrap")) {
+        event("closemenu");
+      }
+    });
+
+    // Escape：開いているダイアログ・メニュー・ビューを閉じる（Wren が判断）
+    document.addEventListener("keydown", ev => {
+      if (ev.key === "Escape") event("escape");
+    });
+
+    attached = true;
+    saveNotes();
+    renderNotes();
+    refreshAuth();
+    watch("jobTicket", onTicket);
+    console.info("[記録メモ] 初期化が完了しました。");
+    return true;
+  }
+
+  function poll() {
+    if (attach()) return;
+    window.setTimeout(poll, 80);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", poll, { once: true });
+  } else {
+    poll();
+  }
 })();
 </script>
- <script src="https://search3958.github.io/check.js"></script>
+
+<script>
+  // Site footer: the footer the header script built is poured into the app's
+  // scroll area so it closes the window like every other page on the site.
+  (function () {
+    'use strict';
+    var footer = null;
+    var queued = false;
+    function place() {
+      queued = false;
+      var content = document.querySelector('#app-root .mb-window-content');
+      if (!content) return;
+      if (!footer || !footer.isConnected) {
+        footer = document.querySelector('#app-root .mb-window-content > footer') ||
+                 document.querySelector('body > footer') || footer;
+      }
+      if (!footer) return;
+      if (footer.parentElement !== content) content.appendChild(footer);
+    }
+    function queue() {
+      if (queued) return;
+      queued = true;
+      window.requestAnimationFrame(place);
+    }
+    new MutationObserver(queue).observe(document.body, { childList: true, subtree: true });
+    queue();
+  })();
+</script>
+
+<script src="https://search3958.github.io/check.js"></script>
 </body>
 </html>

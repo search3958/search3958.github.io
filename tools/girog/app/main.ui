@@ -1,0 +1,126 @@
+<window transition="smooth">
+  <column id="page" spacing="0">
+
+    <!-- ================= 一覧画面 ================= -->
+    <column id="listView" spacing="0">
+      <row id="topbar" spacing="12">
+        <text id="appTitle" size="24">@string/app.title</text>
+
+        <row id="searchBox" spacing="8">
+          <icon name="search" size="22"/>
+          <input id="searchInput" bind="searchQuery" placeholder="@string/search.placeholder"/>
+        </row>
+
+        <row id="rightActions" spacing="8">
+          <button id="trashOpenBtn" variant="tonal" size="s" icon="delete" on-click="openTrash"></button>
+          <button id="loginBtn" variant="tonal" size="s" icon="login" on-click="login">@string/action.login</button>
+
+          <row id="loggedArea" spacing="8">
+            <column id="syncWrap" spacing="0">
+              <button id="syncBtn" variant="tonal" size="s" icon="refresh" on-click="toggleSyncMenu"></button>
+              <column id="syncMenu" spacing="0">
+                <button id="syncUp" variant="text" size="s" icon="upload" on-click="syncUpload">@string/sync.up</button>
+                <button id="syncDown" variant="text" size="s" icon="download" on-click="syncDownload">@string/sync.down</button>
+              </column>
+            </column>
+
+            <button id="addBtn" variant="filled" size="m" on-click="addNote">@string/action.new</button>
+
+            <column id="accWrap" spacing="0">
+              <column id="avatarHost" spacing="0"></column>
+              <column id="accMenu" spacing="0">
+                <text id="accName" bind="accName" size="13"></text>
+                <button id="accManage" variant="text" size="s" icon="person" on-click="openAccountManage">@string/account.manage</button>
+                <button id="accLogout" variant="text" size="s" icon="logout" on-click="logout">@string/account.logout</button>
+              </column>
+            </column>
+          </row>
+        </row>
+      </row>
+
+      <column id="content" spacing="0">
+        <column id="gridHost" spacing="0"></column>
+      </column>
+    </column>
+
+    <!-- ================= 編集画面（全画面） ================= -->
+    <column id="editorView" spacing="0">
+      <row id="editorBar" spacing="8">
+        <button id="editorBackBtn" variant="text" size="s" icon="back" on-click="editorBack"></button>
+        <row id="editorActions" spacing="8">
+          <button id="downloadBtn" variant="text" size="s" icon="download" on-click="downloadNote">@string/action.download</button>
+          <button id="trashNoteBtn" variant="text" size="s" icon="delete" on-click="trashNote">@string/action.trash</button>
+          <button id="saveBtn" variant="filled" size="m" on-click="saveNote">@string/action.save</button>
+        </row>
+      </row>
+      <column id="editorScroll" spacing="0">
+        <column id="editorContent" spacing="0">
+          <textarea id="editorTitle" bind="editorTitle" rows="1" placeholder="@string/editor.title"></textarea>
+          <textarea id="editorBody" bind="editorBody" placeholder="@string/editor.body"></textarea>
+          <text id="editorStatus" bind="editorStatus" size="13"></text>
+        </column>
+      </column>
+    </column>
+
+    <!-- ================= ゴミ箱（全画面） ================= -->
+    <column id="trashView" spacing="0">
+      <row id="trashBar" spacing="8">
+        <row id="trashLeft" spacing="8">
+          <button id="trashBackBtn" variant="text" size="s" icon="back" on-click="closeTrash"></button>
+          <text id="trashHeading" size="18">@string/trash.title</text>
+        </row>
+        <row id="trashActions" spacing="8">
+          <button id="restoreAllBtn" variant="text" size="s" on-click="restoreAll">@string/trash.restoreAll</button>
+          <button id="emptyTrashBtn" variant="text" size="s" on-click="emptyTrash">@string/trash.empty</button>
+        </row>
+      </row>
+      <column id="trashScroll" spacing="0">
+        <column id="trashHost" spacing="0"></column>
+      </column>
+    </column>
+
+    <!-- ================= 処理中 ================= -->
+    <column id="busy" spacing="0">
+      <progress id="busySpinner" indeterminate="true" width="48" height="48"/>
+    </column>
+
+    <!-- ================= 確認・メッセージ ダイアログ ================= -->
+    <column id="askDialog" spacing="0">
+      <column id="askPanel" spacing="0">
+        <text id="askTitle" bind="askTitle" size="20"></text>
+        <text id="askText" bind="askText" size="14"></text>
+        <row id="askActions" spacing="8">
+          <button id="askCancelBtn" variant="text" size="s" on-click="askCancel">@string/action.cancel</button>
+          <button id="askOkBtn" variant="filled" size="s" on-click="askOk">@string/action.ok</button>
+        </row>
+      </column>
+    </column>
+
+    <!-- ================= クラウドからダウンロード（全画面） ================= -->
+    <column id="cloudDialog" spacing="0">
+      <row id="cloudBar" spacing="8">
+        <text id="cloudHeading" size="24">@string/cloud.headline</text>
+      </row>
+      <row id="cloudTools" spacing="8">
+        <button id="dlSelectNew" variant="text" size="s" on-click="dlSelectNew">@string/cloud.selectNew</button>
+        <button id="dlClear" variant="text" size="s" on-click="dlClear">@string/cloud.clear</button>
+      </row>
+      <column id="cloudListHost" spacing="0"></column>
+      <row id="cloudActions" spacing="8">
+        <button id="dlCancel" variant="text" size="s" on-click="dlCancel">@string/action.close</button>
+        <button id="dlApply" variant="filled" size="s" disabled="true" on-click="dlApply">@string/action.add</button>
+      </row>
+    </column>
+
+    <!-- ================= スナックバー ================= -->
+    <row id="snackbar" spacing="16">
+      <text id="snackbarMsg" bind="snackbarMsg" size="14"></text>
+      <button id="snackbarUndo" variant="text" size="s" on-click="snackUndo">@string/snackbar.undo</button>
+    </row>
+
+    <!-- ブリッジ（Wren が隠す） -->
+    <input id="jobTicket" bind="jobTicket"/>
+    <input id="pageEvent" bind="pageEvent" on-change="pageEventChanged"/>
+    <space height="24"/>
+  </column>
+</window>

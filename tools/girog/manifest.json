@@ -1,0 +1,16 @@
+{
+  "name": "記録メモ",
+  "version": "3.0.0",
+  "description": "記録をカード形式で整理できるシンプルな記録メモ管理画面。mosaicboard v5 + Wren で描画し、既存のレイアウトを維持しています。",
+  "entry": { "ui": "app/main.ui", "wren": "app/logic.wren" },
+  "theme": { "primary": "#1A73E8" },
+  "transition": "smooth",
+  "defaultLocale": "ja",
+  "locales": {
+    "ja": "locales/ja.json"
+  },
+  "runtime": {
+    "logLevel": "info",
+    "appClass": "App"
+  }
+}
