@@ -5,6 +5,8 @@ summary: "已將 Search3958 的 0F8 帳戶整合至 SK Hub Systems 帳戶，並�
 source: "https://sk-hub.jp/press/0f8-sk-hub-id/"
 ---
 
+> **更新（2026-12-20）：** 0F8 帳戶已整合至 Artichoke Account。登入、密碼與儲存資料的管理請於 [Artichoke Account](https://artichoke-d-g.github.io/artichoke-account/) 進行。本文為 2026-12-06 時的發佈內容。
+
 **以同一個帳戶使用 SK Hub 與 Search3958 的服務**
 
 - 已將 Search3958 提供的 0F8 帳戶整合至 SK Hub Systems 帳戶，並更名為「SK Hub ID」。

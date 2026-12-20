@@ -5,6 +5,8 @@ summary: "Аккаунты 0F8 от Search3958 объединены с акка�
 source: "https://sk-hub.jp/press/0f8-sk-hub-id/"
 ---
 
+> **Обновление (2026-12-20):** Аккаунты 0F8 объединены с Artichoke Account. Вход, смена пароля и управление сохранёнными данными теперь выполняются в [Artichoke Account](https://artichoke-d-g.github.io/artichoke-account/). Статья отражает содержание анонса от 2026-12-06.
+
 **Сервисы SK Hub и Search3958 — под одной учётной записью**
 
 - Аккаунты 0F8, которые предоставлял Search3958, объединены с аккаунтами SK Hub Systems и получили название «SK Hub ID».
