@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Artichoke Account — Test Console</title>
+  <meta name="description" content="Artichoke Account のログイン・移行・新ストレージ・パスキー管理を確認するテストコンソール。">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23141C24'/%3E%3Cpath d='M32 10c10 5 15 13 15 22 0 11-7 19-15 22-8-3-15-11-15-22 0-9 5-17 15-22Z' fill='%2300BBBB'/%3E%3Cpath d='M32 14v36M32 24l-8 5M32 24l8 5M32 34l-9 5M32 34l9 5' stroke='%23141C24' stroke-width='2.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./artichoke-test.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="https://artichoke-d-g.github.io/" target="_blank" rel="noopener" aria-label="Artichoke Development Group">
+        <svg class="brand-mark" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true">
+          <rect width="64" height="64" rx="10" fill="#00BBBB"/>
+          <path d="M32 9c10 5 15 14 15 23 0 11-7 19-15 22-8-3-15-11-15-22 0-9 5-18 15-23Z" fill="#141C24"/>
+          <path d="M32 15v34M32 25l-8 5M32 25l8 5M32 35l-9 5M32 35l9 5" stroke="#00BBBB" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        </svg>
+        <span class="brand-name">ARTICHOKE</span>
+        <span class="brand-sub">ACCOUNT TEST CONSOLE</span>
+      </a>
+      <a class="endpoint" href="https://artichoke-account.artichoke-dg.workers.dev/health" target="_blank" rel="noopener">
+        <span class="endpoint-dot" aria-hidden="true"></span>
+        <span>artichoke-account.artichoke-dg.workers.dev</span>
+      </a>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="shell hero-inner">
+      <div>
+        <p class="eyebrow">sentaro 系列 / Artichoke Account 中央システム</p>
+        <h1>ログイン・移行・新ストレージを試す</h1>
+        <p class="hero-lead">Worker がホストするログイン画面、端末に保存された認証状態、0F8 データの移行、<code>artichoke_storage</code> の読み書き、パスキー管理をこの画面から確認できます。</p>
+      </div>
+      <div class="hero-facts" aria-label="接続情報">
+        <div><span>系列</span><strong>sentaro</strong></div>
+        <div><span>API</span><strong>workers.dev</strong></div>
+        <div><span>トークン</span><strong>72h / 24h 更新</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <main class="shell">
+    <p class="page-notice">
+      テスト用コンソールです。ログイン後の資格情報（<code>token_id</code> と復号キー）は、このページのオリジンのブラウザ内 <code>localStorage</code> にのみ保存されます。復号キーは先頭 4 文字とマスクで表示します。
+    </p>
+
+    <div class="layout">
+      <div class="col">
+
+        <section class="panel" id="section-login" aria-labelledby="h-login">
+          <div class="panel-head">
+            <span class="panel-num">01</span>
+            <h2 id="h-login">ログイン</h2>
+            <span class="badge neutral">Worker /login</span>
+          </div>
+          <p class="panel-desc">認証は Worker ホストの <code>/login</code> 画面で行い、成功時に <code>token_id</code> と復号キーだけがこの画面へ返ります。</p>
+          <div class="panel-body">
+            <div class="field">
+              <span class="field-label">ログインモード</span>
+              <div class="seg" role="group" aria-label="ログインモード">
+                <button type="button" data-login-mode="password" aria-pressed="true">パスワード</button>
+                <button type="button" data-login-mode="passkey" aria-pressed="false">パスキー</button>
+                <button type="button" data-login-mode="both" aria-pressed="false">両方</button>
+              </div>
+              <p class="inline-note" id="login-mode-note">ID とパスワードでログインします。</p>
+            </div>
+            <div class="actions">
+              <button type="button" class="btn primary" id="login-popup">ポップアップでログイン</button>
+              <button type="button" class="btn" id="login-iframe">iframe でログイン</button>
+            </div>
+            <p class="hint">パスキーはブラウザの権限ポリシーの影響を受けにくいポップアップを推奨します。</p>
+            <p class="status" id="login-status" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <section class="panel" id="section-session" aria-labelledby="h-session">
+          <div class="panel-head">
+            <span class="panel-num">02</span>
+            <h2 id="h-session">ログイン状態</h2>
+            <span class="badge idle" id="session-badge">未ログイン</span>
+          </div>
+          <p class="panel-desc">端末に保存されている資格情報の状態です。24 時間を過ぎると、次のデータ要求時に自動更新されます。</p>
+          <div class="panel-body">
+            <p class="empty-state" id="session-empty">まだログインしていません。上の「ポップアップでログイン」から開始してください。</p>
+            <dl class="meta" id="session-grid" hidden>
+              <dt>系列</dt><dd id="s-series">—</dd>
+              <dt>アカウント ID</dt><dd id="s-id">—</dd>
+              <dt>token_id</dt><dd id="s-token">—</dd>
+              <dt>同期状態</dt><dd id="s-sync">—</dd>
+              <dt>有効期限</dt><dd id="s-expires">—</dd>
+              <dt>24 時間更新予定</dt><dd id="s-renew">—</dd>
+              <dt>ログイン方式</dt><dd id="s-mode">—</dd>
+              <dt>復号キー</dt><dd id="s-key">—</dd>
+            </dl>
+            <div class="actions">
+              <button type="button" class="btn" id="btn-renew" disabled>トークン手動更新</button>
+              <button type="button" class="btn" id="btn-reissue" disabled>再発行をテスト</button>
+            </div>
+            <p class="hint">手動更新は <code>POST /v1/token/renew</code> を呼びます。24 時間経過前は <code>renewal_not_due</code> が返るのが正常です。</p>
+            <p class="status" id="token-status" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <section class="panel" id="section-logout" aria-labelledby="h-logout">
+          <div class="panel-head">
+            <span class="panel-num">03</span>
+            <h2 id="h-logout">ログアウト</h2>
+            <span class="badge neutral">Worker /logout.html</span>
+          </div>
+          <p class="panel-desc">Worker ホストの確認画面を開き、確認後に全系列のトークンを失効させて端末の資格情報を削除します。</p>
+          <div class="panel-body">
+            <div class="actions">
+              <button type="button" class="btn" id="btn-logout-popup" disabled>ポップアップでログアウト</button>
+              <button type="button" class="btn" id="btn-logout-iframe" disabled>iframe でログアウト</button>
+            </div>
+            <p class="status" id="logout-status" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+
+      </div>
+
+      <div class="col">
+
+        <section class="panel" id="section-migrate" aria-labelledby="h-migrate">
+          <div class="panel-head">
+            <span class="panel-num">04</span>
+            <h2 id="h-migrate">既存 0F8 データ移行テスト</h2>
+            <span class="badge neutral">POST /v1/migrate</span>
+          </div>
+          <p class="panel-desc">既存 0F8 の暗号化ドメインを復号して <code>artichoke_storage</code> に複製します。<code>accounts.data</code> は変更しません。</p>
+          <div class="panel-body">
+            <form id="migrate-form" novalidate>
+              <div class="field">
+                <span class="field-label">認証情報の種類</span>
+                <div class="seg" role="group" aria-label="移行に使う秘密値">
+                  <button type="button" data-migrate-mode="password" aria-pressed="true">パスワード</button>
+                  <button type="button" data-migrate-mode="data_access_key" aria-pressed="false">data_access_key</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="migrate-secret" id="migrate-secret-label">パスワード</label>
+                <input class="input" id="migrate-secret" name="migrate-secret" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+              </div>
+              <div class="actions">
+                <button type="submit" class="btn primary" id="migrate-submit" disabled>移行を実行</button>
+              </div>
+              <p class="hint">秘密値は送信直前に画面からクリアし、状態や保存領域には保持しません。</p>
+            </form>
+            <p class="status" id="migrate-status" role="status" aria-live="polite"></p>
+            <div class="result" id="migrate-result" hidden></div>
+          </div>
+        </section>
+
+        <section class="panel" id="section-storage" aria-labelledby="h-storage">
+          <div class="panel-head">
+            <span class="panel-num">05</span>
+            <h2 id="h-storage">新ストレージ <span class="code-inline">artichoke_storage</span></h2>
+            <span class="badge neutral">put / get / list</span>
+          </div>
+          <p class="panel-desc">パスは平文、値は Worker の <code>STORAGE_MASTER_KEY</code> で暗号化して保存されます。</p>
+          <div class="panel-body">
+            <div class="field-grid">
+              <div class="field">
+                <label for="storage-path">パス（put / get）</label>
+                <input class="input mono" id="storage-path" type="text" value="test/artichoke-console/hello.txt" autocomplete="off" spellcheck="false">
+              </div>
+              <div class="field">
+                <label for="list-prefix">list の prefix</label>
+                <input class="input mono" id="list-prefix" type="text" value="" placeholder="例: test/" autocomplete="off" spellcheck="false">
+              </div>
+            </div>
+            <div class="field">
+              <label for="storage-value">値（put / get の結果）</label>
+              <textarea class="input mono" id="storage-value" rows="5" spellcheck="false">hello from artichoke-test.html</textarea>
+            </div>
+            <div class="actions">
+              <button type="button" class="btn primary" id="btn-storage-put" disabled>PUT で保存</button>
+              <button type="button" class="btn" id="btn-storage-get" disabled>GET で取得</button>
+              <button type="button" class="btn" id="btn-storage-list" disabled>LIST で一覧</button>
+            </div>
+            <p class="status" id="storage-status" role="status" aria-live="polite"></p>
+            <div class="result" id="storage-list" hidden></div>
+          </div>
+        </section>
+
+        <section class="panel" id="section-passkey" aria-labelledby="h-passkey">
+          <div class="panel-head">
+            <span class="panel-num">06</span>
+            <h2 id="h-passkey">パスワード・パスキー管理</h2>
+          </div>
+          <p class="panel-desc">中央 Worker に実装されている管理 API と、未実装の項目を区別して表示します。</p>
+          <div class="panel-body">
+            <div class="subhead">
+              <h3>パスワード</h3>
+              <span class="badge warn-badge">API 未実装</span>
+            </div>
+            <div class="note warn">
+              <p>パスワード変更用の Worker API はまだありません。既存 0F8 アカウントは <code>pw_hash1</code> / <code>pw_hash2</code> に <code>v1$pbkdf2-sha256$…</code> 形式のハッシュを持ち、データ復号鍵もパスワード由来です。認証だけを先に変更すると既存データと不整合になるため、変更 API は<strong>再暗号化または鍵分離</strong>の設計とセットで追加する必要があります（既存 0F8 ログイン互換は維持）。</p>
+              <p class="note-small">次の追加開発候補: 現在のパスワード確認 → 新パスワード設定 → 必要に応じたデータ鍵の付け替え。実装時は <code>accounts</code> テーブルの既存ハッシュ形式を壊さないこと。</p>
+            </div>
+
+            <div class="subhead">
+              <h3>パスキー</h3>
+              <span class="badge ok">API 実装済み</span>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="passkey-label">新しいパスキーのラベル</label>
+                <input class="input" id="passkey-label" type="text" maxlength="80" placeholder="例: iPhone" autocomplete="off">
+              </div>
+              <div class="field field-bottom">
+                <button type="button" class="btn" id="btn-passkey-register" disabled>パスキーを登録</button>
+              </div>
+            </div>
+            <div class="actions">
+              <button type="button" class="btn" id="btn-passkey-list" disabled>登録済みパスキーを一覧</button>
+            </div>
+            <div class="note warn">
+              <p><strong>RP ID の制約:</strong> Worker の <code>RP_ID</code> は <code>artichoke-d-g.github.io</code> です。WebAuthn では RP ID がページのオリジンと一致する必要があるため、このページ（<code>search3958.github.io</code>）や Worker の <code>workers.dev</code> 上では、パスキーの登録・認証はブラウザに <code>SecurityError</code> で拒否されます。パスキーを実際に使うには正規オリジン <code>https://artichoke-d-g.github.io</code> で SDK を実行してください。</p>
+            </div>
+            <p class="status" id="passkey-status" role="status" aria-live="polite"></p>
+            <div class="result" id="passkey-list" hidden></div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <footer class="footer">
+      <div>Artichoke Account test console · 系列 <code>sentaro</code> · <code>artichoke-client.js</code> を同じディレクトリから利用</div>
+      <div><a href="https://artichoke-account.artichoke-dg.workers.dev/health" target="_blank" rel="noopener">/health</a> · <a href="https://artichoke-account.artichoke-dg.workers.dev/login" target="_blank" rel="noopener">/login を単体で開く</a></div>
+    </footer>
+  </main>
+
+  <script type="module" src="./artichoke-test.js"></script>
+</body>
+</html>

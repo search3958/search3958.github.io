@@ -1,0 +1,525 @@
+// Artichoke Account — Web client SDK (zero dependencies, ES module).
+//
+// Responsibilities:
+//  - login (mode: 'password' | 'passkey' | 'both'), passkey registration through WebAuthn
+//  - device-local credential store: token_id + decrypt_key only (the key never leaves this device except to the Artichoke endpoint)
+//  - automatic token renewal after 24h with the same renewal_request_id reused on retry (30s server grace)
+//  - data requests with request_id deduplication, automatic recovery on token_reissue_required
+//  - logout via the Artichoke logout UI (popup or iframe, strict postMessage origin + nonce checks)
+
+export class ArtichokeError extends Error {
+  constructor(code, message, status = 0, details = null) {
+    super(message || code);
+    this.name = "ArtichokeError";
+    this.code = code;
+    this.status = status;
+    this.details = details || null;
+  }
+}
+
+export function memoryStorage() {
+  const map = new Map();
+  return {
+    getItem: (k) => (map.has(k) ? map.get(k) : null),
+    setItem: (k, v) => { map.set(k, String(v)); },
+    removeItem: (k) => { map.delete(k); },
+  };
+}
+
+function defaultStorage() {
+  try {
+    if (typeof localStorage !== "undefined") return localStorage;
+  } catch { /* access denied */ }
+  return memoryStorage();
+}
+
+const enc = new TextEncoder();
+
+function bytesToBase64Url(bytes) {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+function base64UrlToBytes(value) {
+  const padded = value + "=".repeat((4 - (value.length % 4)) % 4);
+  const binary = atob(padded.replace(/-/g, "+").replace(/_/g, "/"));
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+function randomToken(byteLength) {
+  const bytes = new Uint8Array(byteLength);
+  if (typeof crypto !== "undefined" && crypto.getRandomValues) crypto.getRandomValues(bytes);
+  else for (let i = 0; i < byteLength; i++) bytes[i] = Math.floor(Math.random() * 256);
+  return bytesToBase64Url(bytes).replace(/[-_]/g, "x");
+}
+
+function credentialsFromResponse(res) {
+  return {
+    id: res.id,
+    series_id: res.series_id,
+    token_id: res.token_id,
+    decrypt_key: res.decrypt_key,
+    issued_at: res.issued_at,
+    expires_at: res.expires_at,
+    renew_after: res.renew_after,
+    login_mode: res.login_mode || null,
+    degraded: !!res.degraded,
+    limited_to_series: res.limited_to_series || null,
+    failed_series: (res.sync && res.sync.failed_series) || [],
+  };
+}
+
+export class ArtichokeClient {
+  constructor({
+    baseUrl,
+    seriesId = "sentaro",
+    storage = null,
+    fetchImpl = null,
+    now = () => Date.now(),
+    webAuthn = null,
+    windowRef = null,
+    fetchTimeoutMs = 15000,
+    logoutTimeoutMs = 120000,
+    loginUiUrl = null,
+    loginTimeoutMs = 120000,
+  } = {}) {
+    if (!baseUrl) throw new Error("baseUrl is required");
+    this.baseUrl = String(baseUrl).replace(/\/+$/, "");
+    this.origin = new URL(this.baseUrl).origin;
+    this.seriesId = seriesId;
+    this.storage = storage || defaultStorage();
+    this.fetchImpl = fetchImpl || ((...args) => fetch(...args));
+    this.now = now;
+    this.webAuthn = webAuthn || (typeof navigator !== "undefined" ? navigator.credentials : null);
+    this.windowRef = windowRef || (typeof window !== "undefined" ? window : null);
+    this.fetchTimeoutMs = fetchTimeoutMs;
+    this.logoutTimeoutMs = logoutTimeoutMs;
+    // Login UI is hosted by the Artichoke Worker itself (/login, same origin as the API).
+    this.loginUiUrl = String(loginUiUrl || `${this.baseUrl}/login`);
+    this.loginTimeoutMs = loginTimeoutMs;
+    this.storageKey = `artichoke.v1.${seriesId}.credentials`;
+  }
+
+  // ---- device-local credential management -----------------------------------
+
+  loadCredentials() {
+    const raw = this.storage.getItem(this.storageKey);
+    if (!raw) return null;
+    try { return JSON.parse(raw); } catch { return null; }
+  }
+
+  saveCredentials(creds) {
+    this.storage.setItem(this.storageKey, JSON.stringify(creds));
+  }
+
+  clearCredentials() {
+    this.storage.removeItem(this.storageKey);
+  }
+
+  isLoggedIn() {
+    const c = this.loadCredentials();
+    return !!(c && c.token_id && c.decrypt_key && c.expires_at > this.now());
+  }
+
+  _newRequestId(prefix) {
+    return `${prefix}-${randomToken(18)}`.slice(0, 60);
+  }
+
+  async _post(path, body, { timeoutMs = this.fetchTimeoutMs } = {}) {
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    let timer;
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => { if (controller) controller.abort(); reject(new TypeError("request_timeout")); }, timeoutMs);
+    });
+    let res;
+    try {
+      res = await Promise.race([
+        this.fetchImpl(this.baseUrl + path, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+          credentials: "omit",
+          cache: "no-store",
+          ...(controller ? { signal: controller.signal } : {}),
+        }),
+        timeout,
+      ]);
+    } finally {
+      clearTimeout(timer);
+    }
+    const text = await res.text();
+    let json = null;
+    try { json = text ? JSON.parse(text) : null; } catch { /* non-JSON */ }
+    if (!res.ok || (json && json.ok === false)) {
+      const err = json && json.error ? json.error : {};
+      throw new ArtichokeError(err.code || `http_${res.status}`, err.message || res.statusText || "Request failed.", res.status, err);
+    }
+    return json;
+  }
+
+  // ---- login (6-step flow on the server) ------------------------------------
+
+  async _getAssertion(id) {
+    if (!this.webAuthn || !this.webAuthn.get) throw new ArtichokeError("webauthn_unavailable", "Passkeys are not available in this browser.");
+    const opt = await this._post("/v1/auth/passkey/options", { series_id: this.seriesId, id });
+    const pk = opt.options;
+    const publicKey = {
+      ...pk,
+      challenge: base64UrlToBytes(pk.challenge),
+      allowCredentials: (pk.allowCredentials || []).map((c) => ({ ...c, id: base64UrlToBytes(c.id) })),
+    };
+    const cred = await this.webAuthn.get({ publicKey });
+    const response = cred.response;
+    return {
+      challenge_id: opt.challenge_id,
+      credentialId: bytesToBase64Url(new Uint8Array(cred.rawId)),
+      authenticatorData: bytesToBase64Url(new Uint8Array(response.authenticatorData)),
+      clientDataJSON: bytesToBase64Url(new Uint8Array(response.clientDataJSON)),
+      signature: bytesToBase64Url(new Uint8Array(response.signature)),
+      ...(response.userHandle ? { userHandle: bytesToBase64Url(new Uint8Array(response.userHandle)) } : {}),
+    };
+  }
+
+  async login({ id, mode = "password", password, passkey } = {}) {
+    if (!id) throw new ArtichokeError("invalid_id", "ID is required.");
+    let assertion = passkey || null;
+    if ((mode === "passkey" || mode === "both") && !assertion) assertion = await this._getAssertion(id);
+    const body = { series_id: this.seriesId, id, mode };
+    if (password !== undefined) body.password = password;
+    if (assertion) body.passkey = assertion;
+    const res = await this._post("/v1/auth/login", body);
+    this.saveCredentials(credentialsFromResponse(res));
+    return res;
+  }
+
+  async registerPasskey({ label, credential } = {}) {
+    const c = this.loadCredentials();
+    if (!c) throw new ArtichokeError("not_logged_in", "Login first to register a passkey.");
+    const auth = { id: c.id, token_id: c.token_id, decrypt_key: c.decrypt_key };
+    const opt = await this._post("/v1/passkeys/register/options", auth);
+    let cred = credential;
+    if (!cred) {
+      if (!this.webAuthn || !this.webAuthn.create) throw new ArtichokeError("webauthn_unavailable", "Passkeys are not available in this browser.");
+      const pk = opt.options;
+      const publicKey = {
+        ...pk,
+        challenge: base64UrlToBytes(pk.challenge),
+        user: { ...pk.user, id: base64UrlToBytes(pk.user.id) },
+        excludeCredentials: (pk.excludeCredentials || []).map((e) => ({ ...e, id: base64UrlToBytes(e.id) })),
+      };
+      const created = await this.webAuthn.create({ publicKey });
+      cred = {
+        id: created.id,
+        rawId: bytesToBase64Url(new Uint8Array(created.rawId)),
+        type: created.type,
+        response: {
+          clientDataJSON: bytesToBase64Url(new Uint8Array(created.response.clientDataJSON)),
+          attestationObject: bytesToBase64Url(new Uint8Array(created.response.attestationObject)),
+          transports: typeof created.response.getTransports === "function" ? created.response.getTransports() : undefined,
+        },
+      };
+    }
+    return this._post("/v1/passkeys/register", { ...auth, challenge_id: opt.challenge_id, credential: cred, ...(label ? { label } : {}) });
+  }
+
+  async listPasskeys() {
+    const c = this.loadCredentials();
+    if (!c) throw new ArtichokeError("not_logged_in", "Login required.");
+    const res = await this._post("/v1/passkeys/list", { id: c.id, token_id: c.token_id, decrypt_key: c.decrypt_key });
+    return res.passkeys || [];
+  }
+
+  // ---- login via the Worker-hosted login screen (/login) ---------------------
+
+  _presentLoginUI(nonce, presentation, seriesId, loginMode, timeoutMs) {
+    const win = this.windowRef;
+    if (!win || !win.document) return Promise.reject(new ArtichokeError("window_unavailable", "Login UI needs a browser window."));
+    const query = `origin=${encodeURIComponent(this.origin)}&nonce=${encodeURIComponent(nonce)}&series=${encodeURIComponent(seriesId)}&mode=${encodeURIComponent(loginMode)}`;
+    const url = `${this.loginUiUrl}?${query}`;
+    let popup = null;
+    let iframe = null;
+    let targetWindow;
+    if (presentation === "popup") {
+      popup = win.open(url, "artichoke-login", "width=420,height=640");
+      if (!popup) return Promise.reject(new ArtichokeError("popup_blocked", "Login popup was blocked."));
+      targetWindow = popup;
+    } else {
+      iframe = win.document.createElement("iframe");
+      iframe.src = url;
+      iframe.setAttribute("sandbox", "allow-scripts allow-same-origin");
+      iframe.setAttribute("allow", "publickey-credentials-get; publickey-credentials-create");
+      iframe.setAttribute("title", "Artichoke login");
+      iframe.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;background:rgba(0,0,0,.35)";
+      win.document.body.appendChild(iframe);
+      targetWindow = iframe.contentWindow;
+    }
+    const waitMs = timeoutMs || this.loginTimeoutMs;
+    return new Promise((resolve, reject) => {
+      let done = false;
+      let timer = null;
+      const cleanup = () => {
+        if (timer) clearTimeout(timer);
+        win.removeEventListener("message", onMessage);
+        if (iframe && iframe.parentNode) iframe.parentNode.removeChild(iframe);
+        if (popup && typeof popup.close === "function") { try { popup.close(); } catch { /* ignore */ } }
+      };
+      const onMessage = (event) => {
+        if (done) return;
+        // Strict checks: only the Artichoke origin, only our window, only our nonce.
+        if (!event || event.origin !== this.origin) return;
+        if (targetWindow && event.source !== targetWindow) return;
+        const data = event.data;
+        if (!data || data.source !== "artichoke-login" || data.nonce !== nonce) return;
+        if (data.type === "artichoke-login-success") {
+          done = true;
+          cleanup();
+          resolve(data.credentials || null);
+        } else if (data.type === "artichoke-login-cancelled") {
+          done = true;
+          cleanup();
+          resolve(null);
+        }
+      };
+      win.addEventListener("message", onMessage);
+      timer = setTimeout(() => {
+        if (done) return;
+        done = true;
+        cleanup();
+        reject(new ArtichokeError("login_ui_timeout", "Login was not completed in time."));
+      }, waitMs);
+      if (timer && typeof timer.unref === "function") timer.unref();
+    });
+  }
+
+  // Opens the Worker-hosted login screen (/login) as an iframe or popup.
+  // The screen posts credentials (token_id + decrypt_key; never the password) back to this
+  // window with postMessage(targetOrigin = this.origin) and a nonce; origin/source/nonce are verified.
+  // mode: "iframe" | "popup" (how the login screen is presented)
+  // loginMode: "password" | "passkey" | "both" (how the user authenticates on that screen)
+  async loginWithUI({ mode = "iframe", loginMode = "password", seriesId = this.seriesId, timeoutMs = null } = {}) {
+    if (!["password", "passkey", "both"].includes(loginMode)) {
+      throw new ArtichokeError("invalid_mode", "loginMode must be password, passkey or both.");
+    }
+    const nonce = randomToken(18);
+    const credentials = await this._presentLoginUI(nonce, mode, seriesId, loginMode, timeoutMs);
+    if (!credentials) return { ok: false, cancelled: true };
+    if (
+      typeof credentials !== "object" ||
+      typeof credentials.id !== "string" || !credentials.id ||
+      typeof credentials.token_id !== "string" || !credentials.token_id ||
+      typeof credentials.decrypt_key !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(credentials.decrypt_key) ||
+      !Number.isFinite(credentials.expires_at)
+    ) {
+      throw new ArtichokeError("invalid_login_response", "The login page returned an invalid response.");
+    }
+    const stored = {
+      id: credentials.id,
+      series_id: credentials.series_id || seriesId,
+      token_id: credentials.token_id,
+      decrypt_key: credentials.decrypt_key,
+      issued_at: credentials.issued_at,
+      expires_at: credentials.expires_at,
+      renew_after: credentials.renew_after,
+      login_mode: credentials.login_mode || null,
+      degraded: !!credentials.degraded,
+      limited_to_series: credentials.limited_to_series || null,
+      failed_series: Array.isArray(credentials.failed_series) ? credentials.failed_series : [],
+    };
+    this.saveCredentials(stored);
+    return { ok: true, ...stored };
+  }
+
+  // ---- renewal (24h) --------------------------------------------------------
+
+  // One renewal attempt. On network failure the same renewal_request_id stays stored,
+  // so a retry within the server's 30-second grace window reuses it.
+  async renew() {
+    const c = this.loadCredentials();
+    if (!c) throw new ArtichokeError("not_logged_in", "No credentials stored on this device.");
+    if (!c.pending_renewal_request_id) {
+      c.pending_renewal_request_id = this._newRequestId("ren");
+      this.saveCredentials(c);
+    }
+    const renewalRequestId = c.pending_renewal_request_id;
+    let res;
+    try {
+      res = await this._post("/v1/token/renew", {
+        id: c.id, token_id: c.token_id, decrypt_key: c.decrypt_key, renewal_request_id: renewalRequestId,
+      });
+    } catch (err) {
+      if (err instanceof ArtichokeError && (err.code === "token_revoked" || err.code === "token_expired" || err.code === "renewal_retry_window_expired")) {
+        this.clearCredentials();
+        err.needRelogin = true;
+      }
+      throw err;
+    }
+    const next = credentialsFromResponse(res);
+    if (res.degraded) {
+      next.degraded = true;
+      next.limited_to_series = res.limited_to_series;
+      next.failed_series = (res.sync && res.sync.failed_series) || [];
+    }
+    this.saveCredentials(next);
+    return res;
+  }
+
+  async renewWithRetry({ attempts = 2, retryDelayMs = 400 } = {}) {
+    let lastErr;
+    for (let i = 0; i < attempts; i++) {
+      try {
+        return await this.renew();
+      } catch (err) {
+        lastErr = err;
+        // Deterministic 4xx (e.g. renewal_not_due) are not retried; network errors / 5xx are.
+        if (err instanceof ArtichokeError && err.status > 0 && err.status < 500) throw err;
+        if (i < attempts - 1) await new Promise((r) => setTimeout(r, retryDelayMs));
+      }
+    }
+    throw lastErr;
+  }
+
+  async reissue() {
+    const c = this.loadCredentials();
+    if (!c) throw new ArtichokeError("not_logged_in", "No credentials stored on this device.");
+    const res = await this._post("/v1/token/reissue", { id: c.id, token_id: c.token_id, decrypt_key: c.decrypt_key });
+    this.saveCredentials(credentialsFromResponse(res));
+    return res;
+  }
+
+  // ---- data access (4-step flow on the server) ------------------------------
+
+  // Sends `request` = { method, path, body?, query? } with a request_id.
+  // Automatically renews when renew_after has passed, reissues when the administrator
+  // requested recovery, and retries network failures with the same request_id (dedup-safe).
+  async request(request, { requestId, seriesId, autoRenew = true } = {}) {
+    let c = this.loadCredentials();
+    if (!c) throw new ArtichokeError("not_logged_in", "No credentials stored on this device.");
+    const now = this.now();
+    if (now >= c.expires_at) {
+      this.clearCredentials();
+      throw new ArtichokeError("token_expired", "Token has expired; login again.");
+    }
+    if (autoRenew && now >= c.renew_after) {
+      try {
+        await this.renewWithRetry();
+        c = this.loadCredentials();
+      } catch (err) {
+        if (err && err.needRelogin) throw err;
+        // renewal_not_due etc. → continue with the still-valid token
+      }
+    }
+    const id = requestId || this._newRequestId("req");
+    const send = (creds, reqId) => this._post("/v1/data", {
+      id: creds.id, token_id: creds.token_id, decrypt_key: creds.decrypt_key, request_id: reqId, request,
+      ...(seriesId ? { series_id: seriesId } : {}),
+    });
+    try {
+      return await send(c, id);
+    } catch (err) {
+      if (err instanceof ArtichokeError && err.code === "token_reissue_required") {
+        await this.reissue();
+        const fresh = this.loadCredentials();
+        return send(fresh, this._newRequestId("req"));
+      }
+      if (err instanceof ArtichokeError && ["token_revoked", "token_expired", "invalid_token", "token_rejected"].includes(err.code)) {
+        this.clearCredentials();
+        err.needRelogin = true;
+        throw err;
+      }
+      if (!(err instanceof ArtichokeError) || err.status >= 500) {
+        // Network error / 5xx: retry once with the same request_id — the series dedups by request_id.
+        try { return await send(c, id); }
+        catch (retryErr) {
+          if (retryErr instanceof ArtichokeError && retryErr.code === "token_reissue_required") {
+            await this.reissue();
+            return send(this.loadCredentials(), this._newRequestId("req"));
+          }
+          throw retryErr;
+        }
+      }
+      throw err;
+    }
+  }
+
+  // ---- logout (steps 0-4) ---------------------------------------------------
+
+  _presentLogoutUI(nonce, mode) {
+    const win = this.windowRef;
+    if (!win || !win.document) return Promise.reject(new ArtichokeError("window_unavailable", "Logout UI needs a browser window."));
+    const url = `${this.baseUrl}/logout.html?origin=${encodeURIComponent(this.origin)}&nonce=${encodeURIComponent(nonce)}`;
+    let popup = null;
+    let iframe = null;
+    let targetWindow;
+    if (mode === "popup") {
+      popup = win.open(url, "artichoke-logout", "width=420,height=440");
+      if (!popup) return Promise.reject(new ArtichokeError("popup_blocked", "Logout popup was blocked."));
+      targetWindow = popup;
+    } else {
+      iframe = win.document.createElement("iframe");
+      iframe.src = url;
+      iframe.setAttribute("sandbox", "allow-scripts allow-same-origin");
+      iframe.setAttribute("title", "Artichoke logout");
+      iframe.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;background:rgba(0,0,0,.35)";
+      win.document.body.appendChild(iframe);
+      targetWindow = iframe.contentWindow;
+    }
+    return new Promise((resolve, reject) => {
+      let done = false;
+      let timer = null;
+      const cleanup = () => {
+        if (timer) clearTimeout(timer);
+        win.removeEventListener("message", onMessage);
+        if (iframe && iframe.parentNode) iframe.parentNode.removeChild(iframe);
+        if (popup && typeof popup.close === "function") { try { popup.close(); } catch { /* ignore */ } }
+      };
+      const onMessage = (event) => {
+        if (done) return;
+        // Strict origin check: only the Artichoke origin may answer, and only from our window.
+        if (!event || event.origin !== this.origin) return;
+        if (targetWindow && event.source !== targetWindow) return;
+        const data = event.data;
+        if (!data || data.source !== "artichoke-logout" || data.nonce !== nonce) return;
+        done = true;
+        cleanup();
+        if (data.type === "artichoke-logout-confirmed") resolve(true);
+        else if (data.type === "artichoke-logout-cancelled") resolve(false);
+      };
+      win.addEventListener("message", onMessage);
+      timer = setTimeout(() => {
+        if (done) return;
+        done = true;
+        cleanup();
+        reject(new ArtichokeError("logout_ui_timeout", "Logout was not confirmed in time."));
+      }, this.logoutTimeoutMs);
+      if (timer && typeof timer.unref === "function") timer.unref();
+    });
+  }
+
+  // Step 0: show logout UI (popup or iframe). Step 1-4: server revokes on all series and notifies client.
+  // If the token is already expired/revoked the server answers already_invalid → we only clear local state.
+  async logout({ mode = "iframe" } = {}) {
+    const c = this.loadCredentials();
+    if (!c) return { ok: true, logged_out: true, already_invalid: true, client_only: true };
+    const nonce = randomToken(18);
+    const confirmed = await this._presentLogoutUI(nonce, mode);
+    if (!confirmed) return { ok: false, cancelled: true };
+    let res;
+    try {
+      res = await this._post("/v1/auth/logout", { id: c.id, token_id: c.token_id, decrypt_key: c.decrypt_key });
+    } catch (err) {
+      if (err instanceof ArtichokeError && (err.code === "invalid_decrypt_key" || err.code === "invalid_token")) {
+        // Token belongs to something else / was already purged — treat as already invalid on server.
+        res = { ok: true, logged_out: true, already_invalid: true, client_only: true };
+      } else {
+        throw err;
+      }
+    }
+    this.clearCredentials();
+    return res;
+  }
+}
+
+export default ArtichokeClient;
