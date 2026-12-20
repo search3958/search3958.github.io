@@ -550,19 +550,45 @@ body {
   gap: 8px;
 }
 
-/* --- Text fields (Material 2 filled field: soft fill, bottom line) --- */
+/* --- Text fields (Material 2 filled field: soft fill, bottom line) ---
+   Text input motion is part of the shared engine so every tool gets the same
+   feel without writing CSS:
+   - the fill tone eases between rest / hover / focus (background-color);
+   - the focus underline is a 2px Primary gradient line that grows out from the
+     centre of the bottom edge (background-size 0% -> 100% on the same
+     emphasised curve as the other Material 3 Expressive widgets) while the
+     resting 1px grey bottom border fades to transparent in step. The result
+     is the same 2px Primary line as before, reached smoothly instead of in a
+     single frame;
+   - the caret is the gliding proxy from renderer/web/caret.js (default on,
+     `caret="native"` opts out; see below).
+   Padding, radius (top-only 4px, squircle-clipped) and height never change,
+   so nothing around the field moves while it animates. `prefers-reduced-motion`
+   collapses every duration to 1ms at the end of this file. */
 .mb-input,
 .mb-textarea {
   font: inherit;
   color: var(--mb-on-surface);
-  background: var(--mb-surface-container-high);
+  background-color: var(--mb-surface-container-high);
+  /* Painted as a background gradient (not an inset box-shadow) because only a
+     background size can be interpolated cleanly: the line sits at the bottom
+     of the border box, behind the text, and never affects layout. */
+  background-image: linear-gradient(var(--mb-primary), var(--mb-primary));
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: 0% 2px;
+  background-origin: border-box;
   border: none;
   border-bottom: 1px solid var(--mb-outline);
   border-radius: var(--mb-radius-field) var(--mb-radius-field) 0 0;
   padding: 14px 14px 12px;
   width: 100%;
   max-width: 100%;
-  transition: background-color 150ms var(--mb-ease), box-shadow 150ms var(--mb-ease);
+  transition:
+    background-color 150ms var(--mb-ease),
+    border-color 220ms var(--mb-ease),
+    background-size 260ms var(--mb-ease-emphasized),
+    box-shadow 150ms var(--mb-ease);
   caret-color: var(--mb-primary);
 }
 
@@ -571,24 +597,31 @@ body {
 .mb-textarea::placeholder { color: var(--mb-on-surface-variant); }
 
 .mb-input:hover,
-.mb-textarea:hover { background: var(--mb-surface-container); }
+.mb-textarea:hover { background-color: var(--mb-surface-container); }
 
 .mb-input:focus,
 .mb-textarea:focus {
   outline: none;
-  background: var(--mb-surface-container);
-  box-shadow: inset 0 -1px 0 0 var(--mb-primary);
+  background-color: var(--mb-surface-container);
+  border-bottom-color: transparent;
+  background-size: 100% 2px;
 }
 
 .mb-textarea { resize: vertical; min-height: 96px; line-height: 1.55; }
 
-/* Wrapper for the opt-in smooth caret (caret="smooth"). */
+/* Legacy wrapper class from the first opt-in caret revision. The proxy caret
+   now lives directly under <body> (position: fixed) so text fields are never
+   wrapped and no tool layout can shift; the rule stays for compatibility. */
 .mb-caret-host { position: relative; display: block; width: 100%; max-width: 100%; }
 
+/* Gliding caret proxy for text fields, attached to every <input>/<textarea> by
+   default (renderer/web/caret.js). It is fixed to the viewport at the field's
+   measured position and fades/glides through the transitions below. */
 .mb-caret {
-  position: absolute;
+  position: fixed;
   left: 0;
   top: 0;
+  z-index: 2900;
   width: 2px;
   border-radius: 1px;
   background: var(--mb-primary);

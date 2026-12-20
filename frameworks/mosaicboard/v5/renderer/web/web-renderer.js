@@ -860,7 +860,12 @@ export class WebRenderer {
     if (isTextarea) el.rows = node.attrs.rows !== undefined ? Number(node.attrs.rows) : 3;
     el.value = node.value ?? '';
     if (node.attrs.placeholder !== undefined) el.placeholder = node.attrs.placeholder;
-    el._mbCaretMode = node.attrs.caret === 'smooth' ? 'smooth' : 'native';
+    // Smooth text input motion is the shared default for every tool (mosaicboard
+    // v5): the gliding caret is attached unless the app writes caret="native".
+    // The proxy is a fixed overlay outside the field (see caret.js), so making
+    // it the default inserts no wrapper and cannot shift any layout. The
+    // focus underline / fill transitions live in web/style.css.
+    el._mbCaretMode = node.attrs.caret === 'native' ? 'native' : 'smooth';
     this._listen(el, 'input', () => {
       if (this.callbacks?.onInput) this.callbacks.onInput(node, el.value);
     });
@@ -872,7 +877,11 @@ export class WebRenderer {
     return el;
   }
 
-  /** Attaches the opt-in gliding caret once the field is in the document. */
+  /**
+   * Attaches the gliding caret once the field is in the document. Every
+   * <input>/<textarea> gets it by default; `caret="native"` leaves the
+   * browser caret untouched.
+   */
   _attachCarets() {
     for (const [node, el] of this.nodeMap) {
       if ((node.tag !== 'input' && node.tag !== 'textarea') || el._mbCaretMode !== 'smooth') continue;
@@ -2138,7 +2147,12 @@ export class WebRenderer {
       case 'input':
       case 'textarea': {
         const value = String(rawValue ?? '');
-        if (el.value !== value) el.value = value;
+        if (el.value !== value) {
+          el.value = value;
+          // A programmatic change (clear button, sample, restore) moves the
+          // caret too; let the gliding proxy follow it when the field is focused.
+          if (this.document.activeElement === el) this._caretHandles.get(node)?.refresh?.();
+        }
         break;
       }
       case 'fab':
