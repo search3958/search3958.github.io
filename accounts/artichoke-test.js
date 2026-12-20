@@ -551,8 +551,7 @@ function init() {
       });
       const note = $("login-mode-note");
       if (loginMode === "password") note.textContent = "ID とパスワードでログインします。";
-      else if (loginMode === "passkey") note.textContent = "登録済みのパスキーでログインします（ポップアップ推奨）。";
-      else note.textContent = "パスワードとパスキーの両方で確認します（ポップアップ推奨）。";
+      else note.textContent = "登録済みのパスキーでログインします（ポップアップ推奨）。";
       setStatus($("login-status"), "", "");
     });
   });

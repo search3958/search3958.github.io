@@ -1,7 +1,7 @@
 // Artichoke Account — Web client SDK (zero dependencies, ES module).
 //
 // Responsibilities:
-//  - login (mode: 'password' | 'passkey' | 'both'), passkey registration through WebAuthn
+//  - login (mode: 'password' | 'passkey'; the backend still accepts legacy 'both'), passkey registration through WebAuthn
 //  - device-local credential store: token_id + decrypt_key only (the key never leaves this device except to the Artichoke endpoint)
 //  - automatic token renewal after 24h with the same renewal_request_id reused on retry (30s server grace)
 //  - data requests with request_id deduplication, automatic recovery on token_reissue_required
@@ -307,10 +307,10 @@ export class ArtichokeClient {
   // The screen posts credentials (token_id + decrypt_key; never the password) back to this
   // window with postMessage(targetOrigin = this.requesterOrigin) and a nonce; origin/source/nonce are verified.
   // mode: "iframe" | "popup" (how the login screen is presented)
-  // loginMode: "password" | "passkey" | "both" (how the user authenticates on that screen)
+  // loginMode: "password" | "passkey" (how the user authenticates on that screen; 2 choices)
   async loginWithUI({ mode = "iframe", loginMode = "password", seriesId = this.seriesId, timeoutMs = null } = {}) {
-    if (!["password", "passkey", "both"].includes(loginMode)) {
-      throw new ArtichokeError("invalid_mode", "loginMode must be password, passkey or both.");
+    if (!["password", "passkey"].includes(loginMode)) {
+      throw new ArtichokeError("invalid_mode", "loginMode must be password or passkey.");
     }
     const nonce = randomToken(18);
     const credentials = await this._presentLoginUI(nonce, mode, seriesId, loginMode, timeoutMs);

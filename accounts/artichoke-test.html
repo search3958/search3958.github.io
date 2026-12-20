@@ -60,13 +60,13 @@
           <p class="panel-desc">認証は Worker ホストの <code>/login</code> 画面で行い、成功時に <code>token_id</code> と復号キーだけがこの画面へ返ります。</p>
           <div class="panel-body">
             <div class="field">
-              <span class="field-label">ログインモード</span>
-              <div class="seg" role="group" aria-label="ログインモード">
+              <span class="field-label">ログイン方法</span>
+              <div class="seg" role="group" aria-label="ログイン方法">
                 <button type="button" data-login-mode="password" aria-pressed="true">パスワード</button>
                 <button type="button" data-login-mode="passkey" aria-pressed="false">パスキー</button>
-                <button type="button" data-login-mode="both" aria-pressed="false">両方</button>
               </div>
               <p class="inline-note" id="login-mode-note">ID とパスワードでログインします。</p>
+              <p class="hint">パスワードとパスキーはどちらもアカウントに設定できます。ログイン時はこの 2 つのうち、どちらか一方を選びます。</p>
             </div>
             <div class="actions">
               <button type="button" class="btn primary" id="login-popup">ポップアップでログイン</button>
