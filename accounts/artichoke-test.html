@@ -196,11 +196,11 @@
           <div class="panel-body">
             <div class="subhead">
               <h3>パスワード</h3>
-              <span class="badge warn-badge">API 未実装</span>
+              <span class="badge warn-badge">Artichoke 中央側 未実装</span>
             </div>
             <div class="note warn">
-              <p>パスワード変更用の Worker API はまだありません。既存 0F8 アカウントは <code>pw_hash1</code> / <code>pw_hash2</code> に <code>v1$pbkdf2-sha256$…</code> 形式のハッシュを持ち、データ復号鍵もパスワード由来です。認証だけを先に変更すると既存データと不整合になるため、変更 API は<strong>再暗号化または鍵分離</strong>の設計とセットで追加する必要があります（既存 0F8 ログイン互換は維持）。</p>
-              <p class="note-small">次の追加開発候補: 現在のパスワード確認 → 新パスワード設定 → 必要に応じたデータ鍵の付け替え。実装時は <code>accounts</code> テーブルの既存ハッシュ形式を壊さないこと。</p>
+              <p>Artichoke 中央 Worker にパスワード変更 API はまだありません。既存 0F8 系列 Worker（<code>sentaro-0f8-accounts</code>）には <code>POST /v1/account/password</code> があり、現在パスワード確認 → 新パスワードで全ドメインを再暗号化 → 全端末ログアウトまで実装済みです。</p>
+              <p>ただし Artichoke の <code>/v1/data</code> はこのパスをプロキシせず、Artichoke トークンとは認証形式も違うため、この画面からは直接呼べません。中央 Worker に対応する変更 API を追加し、<code>pw_hash1</code> / <code>pw_hash2</code> の <code>v1$pbkdf2-sha256$…</code> 形式と 0F8 ログイン互換を保ったまま再暗号化できるようにするのが次の追加開発候補です。</p>
             </div>
 
             <div class="subhead">
