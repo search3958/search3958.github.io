@@ -565,21 +565,31 @@
   // ================= 同期：アップロード（強制上書き） =================
   async function uploadAll() {
     if (!OF8 || typeof OF8.sync !== "function") throw new Error("アカウント同期サービスを利用できません。");
-    const { items } = await OF8.sync();
     const localKeys = new Set(notes.map(n => cloudKey(n.uid)));
-    // このアプリの階層のうち、端末に無いものはクラウドから削除
-    for (const k of Object.keys(items || {})) {
-      if (k.startsWith(NOTE_PREFIX) && !localKeys.has(k)) {
-        await serial(() => OF8.removeItem(k));
-      }
-    }
     // 端末の内容を書き込み（ゴミ箱も含む）
+    const updates = {};
     for (const n of notes) {
-      const value = JSON.stringify({
+      updates[cloudKey(n.uid)] = JSON.stringify({
         uid: n.uid, title: n.title, content: n.content, isDeleted: n.isDeleted,
         createdAt: n.createdAt, updatedAt: n.updatedAt
       });
-      await serial(() => OF8.setItem(cloudKey(n.uid), value));
+    }
+    // このアプリの階層のうち、端末に無いものはクラウドから削除
+    const removals = items => Object.keys(items || {})
+      .filter(k => k.startsWith(NOTE_PREFIX) && !localKeys.has(k));
+
+    if (typeof OF8.setItems === "function") {
+      // 一括更新: クラウドを 1 回読み込み、削除と全メモの書き込みをまとめて 1 回で保存する（往復 2 回）。
+      await serial(() => OF8.setItems(updates, removals));
+    } else {
+      // 旧クライアント（setItems 未搭載）向けの従来ルート。
+      const { items } = await OF8.sync();
+      for (const k of removals(items || {})) {
+        await serial(() => OF8.removeItem(k));
+      }
+      for (const [k, value] of Object.entries(updates)) {
+        await serial(() => OF8.setItem(k, value));
+      }
     }
     console.info(`[記録メモ] クラウドへのアップロード完了（${notes.length}件）。`);
   }

@@ -1915,6 +1915,128 @@
     });
   }
 
+  // ---------------------------------------------------------------------------
+  // 一括更新: 複数キーの追加・更新・削除を「読み込み 1 回 + 書き込み 1 回」で保存する。
+  // 既存の setItem / removeItem は 1 キーごとに読み込み→書き込みを行うため、
+  // 多数のキーをまとめて変えると往復回数が増える。setItems / batch は全変更を
+  // メモリ上で適用してから domains/<origin> を 1 回だけ書き戻す。
+  //   updates : { key: value } または [[key, value], ...]（値は setItem と同じく String 化）
+  //   removals: 削除するキーの配列、または (items) => キー配列 の関数。
+  //             関数は読み込んだ最新の items（コピー）を受け取る。副作用の無い関数にすること。
+  //   removals を適用したあとに updates を適用する（同じキーなら updates が勝つ）。
+  // ---------------------------------------------------------------------------
+  function normalizeBatchUpdates(updates) {
+    const out = {};
+    if (!updates) return out;
+    if (Array.isArray(updates)) {
+      for (const pair of updates) {
+        if (Array.isArray(pair) && pair.length >= 2) out[String(pair[0])] = String(pair[1]);
+      }
+      return out;
+    }
+    if (typeof updates === "object") {
+      for (const [k, v] of Object.entries(updates)) out[String(k)] = String(v);
+    }
+    return out;
+  }
+
+  function applyItemChanges(data, setMap, removals) {
+    const items = { ...(data && data.items && typeof data.items === "object" ? data.items : {}) };
+    if (removals !== undefined && removals !== null) {
+      const removeKeys = typeof removals === "function" ? removals({ ...items }) : removals;
+      if (Array.isArray(removeKeys)) {
+        for (const k of removeKeys) delete items[String(k)];
+      }
+    }
+    for (const [k, v] of Object.entries(setMap)) items[k] = v;
+    return { v: 1, items };
+  }
+
+  // 一括書き込みの同時実行を直列化する（読み込み→書き込みの間に別の一括書き込みが割り込むと更新が消えるため）。
+  let batchWriteQueue = Promise.resolve();
+  function queueBatchWrite(task) {
+    const run = batchWriteQueue.then(task, task);
+    batchWriteQueue = run.then(() => {}, () => {});
+    return run;
+  }
+
+  function setItems(updates, removals) {
+    const setMap = normalizeBatchUpdates(updates);
+    return queueBatchWrite(async () => {
+      const state = await ensureState();
+      if (state.backend === "artichoke") {
+        let lastError = null;
+        try {
+          const art = await getArtichokeClient();
+          const current = await artReadDomain(art);
+          const next = applyItemChanges(current, setMap, removals);
+          const confirmed = await artWriteDomain(art, next);
+          writeCache(confirmed);
+          clientLog("artichoke_data_saved_batch", {
+            keys: Object.keys(confirmed.items).length,
+            updated: Object.keys(setMap).length,
+          });
+          return confirmed;
+        } catch (error) {
+          lastError = error;
+          if (isArtichokeAuthError(error)) {
+            const recovered = await tryRecoverArtichokeAuth();
+            if (recovered) {
+              try {
+                const art = await getArtichokeClient();
+                const current = await artReadDomain(art);
+                const next = applyItemChanges(current, setMap, removals);
+                const confirmed = await artWriteDomain(art, next);
+                writeCache(confirmed);
+                return confirmed;
+              } catch (retryError) {
+                lastError = retryError;
+              }
+            }
+          }
+          if (await canFallbackToOf8()) {
+            clientLog("artichoke_write_failed_fallback_of8", { code: errorCodeOf(lastError) });
+            const current = await syncFromServerLegacy();
+            const next = applyItemChanges(current, setMap, removals);
+            const confirmed = await saveWholeObjectLegacy(next);
+            // saveWholeObject と同じく、Artichoke 側に書けなかったのでこの端末は当面 0F8 側を正とする。
+            try {
+              const link = getLinkedState();
+              if (link && state.artichoke && state.artichoke.id === link.id) {
+                saveLinkedState(link.id, { dataFallback: true, dataFallbackAt: Date.now(), dataFallbackCode: errorCodeOf(lastError) });
+                invalidateState();
+              }
+            } catch { /* ignore */ }
+            return confirmed;
+          }
+          throw lastError;
+        }
+      }
+      if (state.backend === "of8") {
+        const current = await syncFromServerLegacy();
+        const next = applyItemChanges(current, setMap, removals);
+        return saveWholeObjectLegacy(next);
+      }
+      throw new Error("ログインしていません。もう一度ログインしてください。");
+    });
+  }
+
+  // ops: [{ type: "set", key, value }, { type: "remove", key }, ...]（type の別名 op も可）
+  function batch(ops) {
+    const updates = {};
+    const removals = [];
+    for (const item of Array.isArray(ops) ? ops : []) {
+      if (!item || typeof item !== "object") continue;
+      const type = item.type || item.op;
+      if (type === "set" || type === "put") {
+        updates[String(item.key)] = String(item.value);
+      } else if (type === "remove" || type === "delete") {
+        removals.push(String(item.key));
+      }
+    }
+    return setItems(updates, removals);
+  }
+
   async function clear() {
     const state = await ensureState();
     if (state.backend === "artichoke") {
@@ -2039,6 +2161,8 @@
     getItem,
     setItem,
     removeItem,
+    setItems,
+    batch,
     clear,
     deleteDomainData,
     keys,
