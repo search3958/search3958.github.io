@@ -37,6 +37,17 @@ function defaultStorage() {
 
 const enc = new TextEncoder();
 
+// --- Safari / ITP-safe SSO redirect roundtrip ----------------------------------------
+// sessionStorage record: { v:1, state, at, returnTo } while a redirect is in flight, then
+// { v:1, at, result } after it returned (used as a short cooldown so we never loop).
+const SSO_REDIRECT_KEY = "artichoke.sso.redirect.v1";
+// localStorage record (credential storage): set on logout so an immediate reload does not
+// bounce through /v1/sso/check and straight back again.
+const LOGGED_OUT_KEY = "artichoke.v1.loggedOut";
+const SSO_HANDOFF_CODE_RE = /^[A-Za-z0-9_-]{43}$/;
+export const SSO_REDIRECT_DEFAULT_COOLDOWN_MS = 60 * 1000;
+export const LOGGED_OUT_SUPPRESSION_MS = 10 * 60 * 1000;
+
 function bytesToBase64Url(bytes) {
   let binary = "";
   for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
@@ -88,6 +99,8 @@ export class ArtichokeClient {
     loginUiUrl = null,
     loginTimeoutMs = 120000,
     requesterOrigin = null,
+    sessionStorage: sessionStore = null,
+    suppressLoggedOutMs = LOGGED_OUT_SUPPRESSION_MS,
   } = {}) {
     if (!baseUrl) throw new Error("baseUrl is required");
     this.baseUrl = String(baseUrl).replace(/\/+$/, "");
@@ -115,6 +128,185 @@ export class ArtichokeClient {
     this.loginUiUrl = String(loginUiUrl || `${this.baseUrl}/login`);
     this.loginTimeoutMs = loginTimeoutMs;
     this.storageKey = `artichoke.v1.${this.seriesId ?? "common"}.credentials`;
+    // sessionStorage holds only the redirect state (CSRF state + cooldown); never credentials.
+    let store = sessionStore || (this.windowRef && this.windowRef.sessionStorage) || null;
+    if (!store) {
+      try { if (typeof sessionStorage !== "undefined") store = sessionStorage; } catch { /* access denied */ }
+    }
+    this.sessionStorage = store || memoryStorage();
+    this.suppressLoggedOutMs = Number.isFinite(Number(suppressLoggedOutMs)) && Number(suppressLoggedOutMs) >= 0
+      ? Number(suppressLoggedOutMs)
+      : LOGGED_OUT_SUPPRESSION_MS;
+  }
+
+  // ---- device-local credential management -----------------------------------
+
+  // ---- Safari / ITP-safe SSO redirect roundtrip -----------------------------
+
+  _readSsoRedirectRecord() {
+    try {
+      const raw = this.sessionStorage.getItem(SSO_REDIRECT_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : null;
+    } catch { return null; }
+  }
+
+  _writeSsoRedirectRecord(value) {
+    try { this.sessionStorage.setItem(SSO_REDIRECT_KEY, JSON.stringify(value)); } catch { /* ignore */ }
+  }
+
+  _setLoggedOutFlag() {
+    try { this.storage.setItem(LOGGED_OUT_KEY, JSON.stringify({ v: 1, at: this.now() })); } catch { /* ignore */ }
+  }
+
+  _clearLoggedOutFlag() {
+    try { this.storage.removeItem(LOGGED_OUT_KEY); } catch { /* ignore */ }
+  }
+
+  // True for a short while after a logout on this origin: automatic redirect SSO stays off.
+  isLoggedOutSuppressed() {
+    try {
+      const raw = this.storage.getItem(LOGGED_OUT_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      const at = Number(parsed && parsed.at);
+      if (!Number.isFinite(at)) return false;
+      return this.now() - at < this.suppressLoggedOutMs;
+    } catch { return false; }
+  }
+
+  _stripUrlHash(value) {
+    const s = String(value || "");
+    const i = s.indexOf("#");
+    return i >= 0 ? s.slice(0, i) : s;
+  }
+
+  // Removes the result fragment from the address bar/history immediately (history.replaceState).
+  _replaceLocationWithoutHash() {
+    const win = this.windowRef;
+    const loc = win && win.location;
+    if (!loc) return;
+    let target = null;
+    try {
+      const pathname = typeof loc.pathname === "string" && loc.pathname ? loc.pathname : "/";
+      const search = typeof loc.search === "string" ? loc.search : "";
+      target = pathname + search;
+    } catch { target = null; }
+    try {
+      const hist = (win && win.history) || (typeof history !== "undefined" ? history : null);
+      if (hist && typeof hist.replaceState === "function" && target) {
+        hist.replaceState(null, "", target);
+        return;
+      }
+    } catch { /* fall through */ }
+    try { if (loc && typeof loc.hash === "string" && loc.hash) loc.hash = ""; } catch { /* ignore */ }
+  }
+
+  // Called at page start. If the URL carries #artichoke_sso_code=... (or #artichoke_sso_none=1)
+  // from /v1/sso/check, strip the fragment first, verify the CSRF state against the value saved
+  // by checkSSOViaRedirect(), then exchange the single-use code for this device's credentials.
+  // Never throws: returns { ok, handled, reason? } so callers can simply continue to the gate.
+  async completeSSORedirect() {
+    const win = this.windowRef;
+    const loc = win && win.location;
+    const rawHash = loc && typeof loc.hash === "string" ? loc.hash : "";
+    if (!rawHash || rawHash.indexOf("artichoke_sso_") < 0) {
+      return { ok: false, handled: false, reason: "no_redirect" };
+    }
+    let params;
+    try { params = new URLSearchParams(rawHash.replace(/^#/, "")); } catch { return { ok: false, handled: false, reason: "invalid_fragment" }; }
+    const code = params.get("artichoke_sso_code") || "";
+    const none = params.get("artichoke_sso_none");
+    const state = params.get("state") || "";
+    if (!code && none === null) return { ok: false, handled: false, reason: "no_redirect" };
+
+    // Always remove the fragment before doing anything else — the code must not stay in the URL.
+    this._replaceLocationWithoutHash();
+
+    const now = this.now();
+    const finish = (patch) => this._writeSsoRedirectRecord({ v: 1, at: now, ...patch });
+    const record = this._readSsoRedirectRecord();
+    const expected = record && typeof record.state === "string" ? record.state : "";
+    if (!expected || !state || state !== expected) {
+      finish({ result: "state_mismatch" });
+      return { ok: false, handled: true, reason: "state_mismatch" };
+    }
+    if (none !== null) {
+      finish({ result: "none" });
+      return { ok: false, handled: true, reason: "none" };
+    }
+    if (!SSO_HANDOFF_CODE_RE.test(code)) {
+      finish({ result: "invalid_code" });
+      return { ok: false, handled: true, reason: "invalid_code" };
+    }
+    if (this.isLoggedIn()) {
+      const creds = this.loadCredentials();
+      this._clearLoggedOutFlag();
+      finish({ result: "cached" });
+      return { ok: true, handled: true, cached: true, ...creds };
+    }
+    try {
+      const res = await this._post("/v1/sso/exchange", { code });
+      if (!res || typeof res.token_id !== "string" || typeof res.decrypt_key !== "string" || !Number.isFinite(res.expires_at)) {
+        finish({ result: "invalid_response" });
+        return { ok: false, handled: true, reason: "invalid_response" };
+      }
+      const stored = credentialsFromResponse(res);
+      this.saveCredentials(stored);
+      this._clearLoggedOutFlag();
+      finish({ result: "ok" });
+      return { ok: true, handled: true, ...stored };
+    } catch (err) {
+      const reason = err instanceof ArtichokeError ? (err.code || `http_${err.status}`) : "unavailable";
+      finish({ result: "error", reason });
+      return { ok: false, handled: true, reason };
+    }
+  }
+
+  // Top-level redirect to the Worker's /v1/sso/check. On the Worker origin the artichoke_sso
+  // cookie is first-party, so it reaches the Worker even in Safari/ITP where a background fetch
+  // from this page gets no cookie. Loop guard: a recent attempt (within cooldownMs, including the
+  // result of a completed roundtrip) stops another redirect until the cooldown passes.
+  async checkSSOViaRedirect({ returnTo = null, cooldownMs = SSO_REDIRECT_DEFAULT_COOLDOWN_MS } = {}) {
+    if (this.isLoggedIn()) return { ok: false, skipped: true, reason: "already_logged_in" };
+    const win = this.windowRef;
+    const loc = win && win.location;
+    if (!loc) return { ok: false, reason: "navigation_unavailable" };
+    const now = this.now();
+    const record = this._readSsoRedirectRecord();
+    const lastAt = record ? Number(record.at) : NaN;
+    if (Number.isFinite(lastAt) && now - lastAt < cooldownMs) {
+      return { ok: false, skipped: true, reason: "cooldown" };
+    }
+    const target = this._stripUrlHash(returnTo || loc.href || "");
+    if (!target) return { ok: false, reason: "return_to_unavailable" };
+    const state = randomToken(18);
+    this._writeSsoRedirectRecord({ v: 1, state, at: now, returnTo: target });
+    const url = `${this.baseUrl}/v1/sso/check?return_to=${encodeURIComponent(target)}&state=${encodeURIComponent(state)}`;
+    try {
+      if (typeof loc.assign === "function") loc.assign(url);
+      else loc.href = url;
+    } catch {
+      return { ok: false, reason: "navigation_failed" };
+    }
+    return { ok: true, redirecting: true, state };
+  }
+
+  // First the fast background fetch (trySilentSSO); only when that fails (Safari/ITP drops the
+  // third-party cookie) fall back to the top-level /v1/sso/check roundtrip. Redirect is off right
+  // after a logout and whenever a recent attempt is still in its cooldown.
+  async ensureSilentSSO({ returnTo = null, cooldownMs = SSO_REDIRECT_DEFAULT_COOLDOWN_MS, redirect = true } = {}) {
+    if (this.isLoggedIn()) return { ok: true, cached: true, ...this.loadCredentials() };
+    const silent = await this.trySilentSSO();
+    if (silent && silent.ok) return silent;
+    if (!redirect) return silent;
+    if (this.isLoggedOutSuppressed()) return { ok: false, reason: "logged_out", silent };
+    const redirected = await this.checkSSOViaRedirect({ returnTo, cooldownMs });
+    if (redirected && redirected.ok) {
+      return { ok: false, redirecting: true, state: redirected.state, reason: silent.reason || "sso_unavailable" };
+    }
+    return { ok: false, reason: (redirected && redirected.reason) || (silent && silent.reason) || "sso_unavailable", redirect: redirected };
   }
 
   // ---- device-local credential management -----------------------------------
@@ -160,6 +352,7 @@ export class ArtichokeClient {
     }
     const stored = credentialsFromResponse(res);
     this.saveCredentials(stored);
+    this._clearLoggedOutFlag();
     return { ok: true, ...stored };
   }
 
@@ -241,6 +434,7 @@ export class ArtichokeClient {
     if (assertion) body.passkey = assertion;
     const res = await this._post("/v1/auth/login", body);
     this.saveCredentials(credentialsFromResponse(res));
+    this._clearLoggedOutFlag();
     return res;
   }
 
@@ -255,6 +449,7 @@ export class ArtichokeClient {
     if (name) body.name = name;
     const res = await this._post("/v1/auth/register", body);
     this.saveCredentials(credentialsFromResponse(res));
+    this._clearLoggedOutFlag();
     return res;
   }
 
@@ -400,6 +595,7 @@ export class ArtichokeClient {
       failed_series: Array.isArray(credentials.failed_series) ? credentials.failed_series : [],
     };
     this.saveCredentials(stored);
+    this._clearLoggedOutFlag();
     return { ok: true, ...stored };
   }
 
@@ -589,6 +785,8 @@ export class ArtichokeClient {
       }
     }
     this.clearCredentials();
+    // Right after a logout, automatic redirect SSO stays off for a while (no bounce back in).
+    this._setLoggedOutFlag();
     return res;
   }
 }

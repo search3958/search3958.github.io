@@ -1145,6 +1145,16 @@ import { styles as typescaleStyles } from "@material/web/typography/md-typescale
 
     bindEvents();
     startGreetingClock();
+    // 他オリジン（Artichoke 管理画面等）でのログアウト・セッション失効が同期されたら、
+    // ログイン画面へ戻す（client-service.js が発火する of8-account-state-changed）。
+    window.addEventListener("of8-account-state-changed", (event) => {
+      const detail = event && event.detail;
+      if (!detail || detail.loggedIn !== false) return;
+      if (required("dashboard-card").classList.contains("account-hidden")) return;
+      clearSession();
+      resetLoginView(detail.message || "ログアウトしました。");
+      log("session_synced_logged_out", { reason: detail.reason || "" });
+    });
     const hasSession = hasOf8Session();
 
     if (hasSession) {

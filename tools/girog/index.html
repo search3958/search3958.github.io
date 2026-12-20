@@ -553,6 +553,15 @@
     await refreshAuth();
   });
 
+  // タブ復帰時・他オリジン（Artichoke 管理画面等）でのログアウト時にログイン表示を同期する。
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") refreshAuth();
+  });
+  window.addEventListener("of8-account-state-changed", (event) => {
+    const detail = event && event.detail;
+    if (detail && detail.loggedIn === false) refreshAuth();
+  });
+
   // ================= 同期：アップロード（強制上書き） =================
   async function uploadAll() {
     if (!OF8 || typeof OF8.sync !== "function") throw new Error("アカウント同期サービスを利用できません。");

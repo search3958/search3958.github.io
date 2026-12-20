@@ -59,6 +59,9 @@
   // この例外は完全一致で判定し、他のドメインには適用しません。
   const ALLOWED_SAME_ORIGIN = "https://search3958.github.io";
 
+  // アカウント状態が変わった（ログイン・ログアウト・他オリジンでの失効同期）ことを画面へ知らせるイベント。
+  const ACCOUNT_STATE_EVENT = "of8-account-state-changed";
+
   const td = new TextDecoder();
 
   let artichokeSdkPromise = null;
@@ -868,6 +871,47 @@
     }
   }
 
+  function notifyAccountStateChanged(detail) {
+    try {
+      if (typeof window !== "undefined" && typeof window.dispatchEvent === "function" && typeof CustomEvent === "function") {
+        window.dispatchEvent(new CustomEvent(ACCOUNT_STATE_EVENT, { detail }));
+      }
+    } catch { /* ignore */ }
+  }
+
+  // 端末の Artichoke 資格情報がまだ有効かを読み取り専用 API（パスキー一覧）で確認する。
+  // 認証エラー（他オリジンでのログアウト等で失効）→ "invalid"、通信・サーバー障害 → "unavailable"
+  // （通信エラーでは誤ってログアウトしない）。
+  async function verifyArtichokeCreds(art) {
+    try {
+      await art.listPasskeys();
+      return "valid";
+    } catch (error) {
+      if (isArtichokeAuthError(error)) return "invalid";
+      const status = error && typeof error.status === "number" ? error.status : 0;
+      if (status === 401 || status === 403) return "invalid";
+      clientLog("artichoke_verify_unavailable", { code: errorCodeOf(error), message: errorMessageOf(error) });
+      return "unavailable";
+    }
+  }
+
+  // 他オリジン（Artichoke 管理画面等）でのログアウト・失効をこのオリジンにも同期する。
+  // Artichoke 端末資格情報・0F8 Cookie・データキャッシュを破棄して未ログイン状態に戻す。
+  function discardArtichokeSessionLocally(art, { id = null, reason = "session_invalid" } = {}) {
+    try { if (art && typeof art.clearCredentials === "function") art.clearCredentials(); } catch { /* ignore */ }
+    clearLocalSession();
+    clearLoginNextFlag();
+    setLoggedOutFlag(id);
+    invalidateState();
+    clientLog("remote_logout_synced", { id, reason });
+    notifyAccountStateChanged({
+      loggedIn: false,
+      reason,
+      id: id || null,
+      message: "別のページでログアウトしたか、ログインの有効期限が切れました。もう一度ログインしてください。",
+    });
+  }
+
   function artDomainPath() {
     return `domains/${getOrigin()}`;
   }
@@ -1092,6 +1136,31 @@
     let art = null;
     try { art = await getArtichokeClient(); } catch { art = null; }
 
+    // Safari/ITP 対応: このページが /v1/sso/check から #artichoke_sso_code=... で戻ってきた場合は、
+    // 何より先にフラグメントを消してワンタイムコードを交換する（資格情報は端末に保存される）。
+    if (art && typeof art.completeSSORedirect === "function") {
+      try { await art.completeSSORedirect(); } catch { /* ignore */ }
+    }
+
+    let artCreds = art && art.isLoggedIn() ? art.loadCredentials() : null;
+    let artViaSso = false;
+    let remoteInvalidated = false;
+    if (art && !artCreds && art.loadCredentials()) {
+      // 期限切れ・壊れた端末資格情報は掃除する
+      try { art.clearCredentials(); } catch { /* ignore */ }
+    }
+
+    // 端末の Artichoke 資格情報が他オリジンでのログアウト等で失効していないか確認する
+    // （起動時・タブ復帰時の同期）。通信エラー時は "unavailable" で現状維持。
+    if (art && artCreds) {
+      const check = await verifyArtichokeCreds(art);
+      if (check === "invalid") {
+        discardArtichokeSessionLocally(art, { id: artCreds.id || null, reason: "session_invalid" });
+        artCreds = null;
+        remoteInvalidated = true;
+      }
+    }
+
     const cookies = readOf8SessionCookies();
     let of8Id = null;
     let of8Valid = false;
@@ -1102,15 +1171,8 @@
       if (!of8Valid) clientLog("of8_session_invalid");
     }
 
-    let artCreds = art && art.isLoggedIn() ? art.loadCredentials() : null;
-    let artViaSso = false;
-    if (art && !artCreds && art.loadCredentials()) {
-      // 期限切れ・壊れた端末資格情報は掃除する
-      try { art.clearCredentials(); } catch { /* ignore */ }
-    }
-
     const linkedState = getLinkedState();
-    const suppressed = isLoggedOutSuppressed();
+    const suppressed = remoteInvalidated || isLoggedOutSuppressed();
 
     // 中央 SSO Cookie は必要なときだけ確認する（未ログインのページ読み込みでは通信しない）。
     if (art && !artCreds) {
@@ -1519,6 +1581,7 @@
         clearLoginNextFlag();
         invalidateState();
         clientLog("artichoke_login_completed", { id });
+        notifyAccountStateChanged({ loggedIn: true, id, reason: "login" });
         try { await ensureState({ force: true }); } catch { /* ignore */ }
         let account = { id };
         try { account = (await buildArtichokeAccountInfo(art)).account; } catch { /* ignore */ }
@@ -1612,6 +1675,7 @@
     invalidateState();
 
     clientLog("logout_completed", { artichoke: !!art });
+    notifyAccountStateChanged({ loggedIn: false, reason: "logout", id: id || null, message: "" });
   }
 
   async function getItem(key) {
@@ -1793,6 +1857,7 @@
     authState,
     artichokeConfig: ARTICHOKE_CONFIG,
     stateKeys: ARTICHOKE_STATE_KEYS,
+    stateEvent: ACCOUNT_STATE_EVENT,
   });
 
   clientLog("client_service_ready", {
@@ -1807,5 +1872,17 @@
     setTimeout(() => {
       ensureState().catch(() => { /* ignore */ });
     }, 0);
+  } catch { /* ignore */ }
+
+  // タブ復帰時: 他オリジン（Artichoke 管理画面等）でのログアウトを同期し、ログイン中の
+  // Artichoke 資格情報を失効チェックする（通信エラーでは誤ログアウトしない）。
+  try {
+    if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+      document.addEventListener("visibilitychange", () => {
+        if (typeof document.visibilityState === "string" && document.visibilityState !== "visible") return;
+        invalidateState();
+        ensureState({ force: true }).catch(() => { /* ignore */ });
+      });
+    }
   } catch { /* ignore */ }
 })();
