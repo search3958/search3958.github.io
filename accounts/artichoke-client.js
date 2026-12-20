@@ -3,6 +3,8 @@
 // Responsibilities:
 //  - login (mode: 'password' | 'passkey'; the backend still accepts legacy 'both'), passkey registration through WebAuthn
 //  - device-local credential store: token_id + decrypt_key only (the key never leaves this device except to the Artichoke endpoint)
+//  - silent single sign-on: when the central Worker's HttpOnly SSO cookie is valid, trySilentSSO() / ensureSession()
+//    obtain a fresh token_id + decrypt_key for the same account without asking the user for anything
 //  - automatic token renewal after 24h with the same renewal_request_id reused on retry (30s server grace)
 //  - data requests with request_id deduplication, automatic recovery on token_reissue_required
 //  - logout via the Artichoke logout UI (popup or iframe, strict postMessage origin + nonce checks)
@@ -98,7 +100,10 @@ export class ArtichokeClient {
       || (typeof window !== "undefined" && window && window.location && window.location.origin)
       || this.origin,
     ).replace(/\/+$/, "");
-    this.seriesId = seriesId;
+    // seriesId: a series app (e.g. Sentaro) names its series. `null` / "" is the common
+    // Artichoke client: no series is chosen or sent, and the Worker finds the account's
+    // series automatically across every enabled series.
+    this.seriesId = (seriesId === null || seriesId === undefined || seriesId === "") ? null : String(seriesId);
     this.storage = storage || defaultStorage();
     this.fetchImpl = fetchImpl || ((...args) => fetch(...args));
     this.now = now;
@@ -109,7 +114,7 @@ export class ArtichokeClient {
     // Login UI is hosted by the Artichoke Worker itself (/login, same origin as the API).
     this.loginUiUrl = String(loginUiUrl || `${this.baseUrl}/login`);
     this.loginTimeoutMs = loginTimeoutMs;
-    this.storageKey = `artichoke.v1.${seriesId}.credentials`;
+    this.storageKey = `artichoke.v1.${this.seriesId ?? "common"}.credentials`;
   }
 
   // ---- device-local credential management -----------------------------------
@@ -133,11 +138,44 @@ export class ArtichokeClient {
     return !!(c && c.token_id && c.decrypt_key && c.expires_at > this.now());
   }
 
+  // ---- central single sign-on (no extra input) --------------------------------
+
+  // Asks the central Worker for a fresh token using the HttpOnly single sign-on cookie
+  // (artichoke_sso) that a previous login on this browser set on the Worker origin. The cookie
+  // never carries a decrypt key or raw token: the Worker confirms the anchor token is still
+  // active and mints a new token for the same account/series; the decrypt key is returned once
+  // and kept on this device only, exactly like a normal login. Never throws for "no SSO
+  // session": returns { ok: false, reason } so callers can fall back to the login UI.
+  async trySilentSSO() {
+    if (this.isLoggedIn()) return { ok: true, cached: true, ...this.loadCredentials() };
+    let res;
+    try {
+      res = await this._post("/v1/sso/issue", {}, { credentials: "include" });
+    } catch (err) {
+      if (err instanceof ArtichokeError) return { ok: false, reason: err.code || `http_${err.status}` };
+      return { ok: false, reason: "unavailable" };
+    }
+    if (!res || typeof res.token_id !== "string" || typeof res.decrypt_key !== "string" || !Number.isFinite(res.expires_at)) {
+      return { ok: false, reason: "invalid_response" };
+    }
+    const stored = credentialsFromResponse(res);
+    this.saveCredentials(stored);
+    return { ok: true, ...stored };
+  }
+
+  // Returns the current device session, or obtains one from the central SSO session without
+  // asking the user for anything. { ok: false } means the user has to sign in through the UI.
+  async ensureSession() {
+    if (this.isLoggedIn()) return { ok: true, ...this.loadCredentials() };
+    if (this.loadCredentials()) this.clearCredentials(); // expired / stale local credentials
+    return this.trySilentSSO();
+  }
+
   _newRequestId(prefix) {
     return `${prefix}-${randomToken(18)}`.slice(0, 60);
   }
 
-  async _post(path, body, { timeoutMs = this.fetchTimeoutMs } = {}) {
+  async _post(path, body, { timeoutMs = this.fetchTimeoutMs, credentials = "include" } = {}) {
     const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
     let timer;
     const timeout = new Promise((_, reject) => {
@@ -150,7 +188,9 @@ export class ArtichokeClient {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
-          credentials: "omit",
+          // "include" so the central SSO cookie is sent/stored (the Worker allows credentials only
+          // for the origins listed in ALLOWED_ORIGINS).
+          credentials,
           cache: "no-store",
           ...(controller ? { signal: controller.signal } : {}),
         }),
@@ -173,7 +213,7 @@ export class ArtichokeClient {
 
   async _getAssertion(id) {
     if (!this.webAuthn || !this.webAuthn.get) throw new ArtichokeError("webauthn_unavailable", "Passkeys are not available in this browser.");
-    const opt = await this._post("/v1/auth/passkey/options", { series_id: this.seriesId, id });
+    const opt = await this._post("/v1/auth/passkey/options", { ...(this.seriesId ? { series_id: this.seriesId } : {}), id });
     const pk = opt.options;
     const publicKey = {
       ...pk,
@@ -196,10 +236,24 @@ export class ArtichokeClient {
     if (!id) throw new ArtichokeError("invalid_id", "ID is required.");
     let assertion = passkey || null;
     if ((mode === "passkey" || mode === "both") && !assertion) assertion = await this._getAssertion(id);
-    const body = { series_id: this.seriesId, id, mode };
+    const body = { ...(this.seriesId ? { series_id: this.seriesId } : {}), id, mode };
     if (password !== undefined) body.password = password;
     if (assertion) body.passkey = assertion;
     const res = await this._post("/v1/auth/login", body);
+    this.saveCredentials(credentialsFromResponse(res));
+    return res;
+  }
+
+  // Create a new account on the series (POST /v1/auth/register) and complete the 6-step login in one call.
+  // The returned credentials (token_id + decrypt_key) are stored on this device just like login().
+  async register({ id, password, name, seriesId = this.seriesId } = {}) {
+    if (!id) throw new ArtichokeError("invalid_id", "ID is required.");
+    if (typeof password !== "string" || Array.from(password).length < 8 || Array.from(password).length > 128) {
+      throw new ArtichokeError("invalid_password", "Password must be 8-128 characters.");
+    }
+    const body = { ...(seriesId ? { series_id: seriesId } : {}), id, password };
+    if (name) body.name = name;
+    const res = await this._post("/v1/auth/register", body);
     this.saveCredentials(credentialsFromResponse(res));
     return res;
   }
@@ -243,10 +297,12 @@ export class ArtichokeClient {
 
   // ---- login via the Worker-hosted login screen (/login) ---------------------
 
-  _presentLoginUI(nonce, presentation, seriesId, loginMode, timeoutMs) {
+  _presentLoginUI(nonce, presentation, seriesId, loginMode, timeoutMs, tab = "login") {
     const win = this.windowRef;
     if (!win || !win.document) return Promise.reject(new ArtichokeError("window_unavailable", "Login UI needs a browser window."));
-    const query = `origin=${encodeURIComponent(this.requesterOrigin)}&nonce=${encodeURIComponent(nonce)}&series=${encodeURIComponent(seriesId)}&mode=${encodeURIComponent(loginMode)}`;
+    // The series is never picked on the login screen: a series app passes it silently in the URL,
+    // the common Artichoke client leaves it out so the Worker auto-detects the series.
+    const query = `origin=${encodeURIComponent(this.requesterOrigin)}&nonce=${encodeURIComponent(nonce)}${seriesId ? `&series=${encodeURIComponent(seriesId)}` : ""}&mode=${encodeURIComponent(loginMode)}${tab === "register" ? "&tab=register" : ""}`;
     const url = `${this.loginUiUrl}?${query}`;
     let popup = null;
     let iframe = null;
@@ -310,12 +366,16 @@ export class ArtichokeClient {
   // window with postMessage(targetOrigin = this.requesterOrigin) and a nonce; origin/source/nonce are verified.
   // mode: "iframe" | "popup" (how the login screen is presented)
   // loginMode: "password" | "passkey" (how the user authenticates on that screen; 2 choices)
-  async loginWithUI({ mode = "iframe", loginMode = "password", seriesId = this.seriesId, timeoutMs = null } = {}) {
+  // tab: "login" | "register" (which tab of the login screen opens first; both tabs stay reachable)
+  async loginWithUI({ mode = "iframe", loginMode = "password", seriesId = this.seriesId, timeoutMs = null, tab = "login" } = {}) {
     if (!["password", "passkey"].includes(loginMode)) {
       throw new ArtichokeError("invalid_mode", "loginMode must be password or passkey.");
     }
+    if (!["login", "register"].includes(tab)) {
+      throw new ArtichokeError("invalid_tab", "tab must be login or register.");
+    }
     const nonce = randomToken(18);
-    const credentials = await this._presentLoginUI(nonce, mode, seriesId, loginMode, timeoutMs);
+    const credentials = await this._presentLoginUI(nonce, mode, seriesId, loginMode, timeoutMs, tab);
     if (!credentials) return { ok: false, cancelled: true };
     if (
       typeof credentials !== "object" ||
@@ -328,7 +388,7 @@ export class ArtichokeClient {
     }
     const stored = {
       id: credentials.id,
-      series_id: credentials.series_id || seriesId,
+      series_id: credentials.series_id || seriesId || null,
       token_id: credentials.token_id,
       decrypt_key: credentials.decrypt_key,
       issued_at: credentials.issued_at,

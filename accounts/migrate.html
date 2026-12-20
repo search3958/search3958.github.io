@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0F8 データの引き継ぎ — Sentaro</title>
+<meta name="description" content="Sentaro の 0F8 アカウントに保存しているデータを Artichoke アカウントへ自動で引き継ぎます。">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f8f8f9">
+<link rel="icon" href="https://search3958.github.io/project/logos/3958logo_main.svg">
+<link rel="stylesheet" href="./migrate.css">
+</head>
+<body>
+<main class="migrate-page">
+  <header class="migrate-header">
+    <svg class="migrate-logo" viewBox="0 0 20 20" role="img" aria-label="Artichoke">
+      <path d="M19.4142 9.41421C19.7032 9.70324 19.8478 9.84776 19.9239 10.0315C20 10.2153 20 10.4197 20 10.8284V18C20 18.9428 20 19.4142 19.7071 19.7071C19.4142 20 18.9428 20 18 20H10.8284C10.4197 20 10.2153 20 10.0315 19.9239C9.84776 19.8478 9.70324 19.7032 9.41421 19.4142L5 15H13C13.9428 15 14.4142 15 14.7071 14.7071C15 14.4142 15 13.9428 15 13V5L19.4142 9.41421ZM9.17157 0C9.58032 0 9.7847 0 9.96847 0.0761205C10.1522 0.152241 10.2968 0.296756 10.5858 0.585786L15 5H7C6.05719 5 5.58579 5 5.29289 5.29289C5 5.58579 5 6.05719 5 7V15L0.585786 10.5858C0.296756 10.2968 0.152241 10.1522 0.0761205 9.96847C0 9.7847 0 9.58032 0 9.17157V2C0 1.05719 0 0.585786 0.292893 0.292893C0.585786 0 1.05719 0 2 0H9.17157Z" fill="#141C24"/>
+      <path d="M19.4142 9.41421C19.7032 9.70324 19.8478 9.84776 19.9239 10.0315C20 10.2153 20 10.4197 20 10.8284V18C20 18.9428 20 19.4142 19.7071 19.7071C19.4142 20 18.9428 20 18 20H10.8284C10.4197 20 10.2153 20 10.0315 19.9239C9.84776 19.8478 9.70324 19.7032 9.41421 19.4142L5 15H13C13.9428 15 14.4142 15 14.7071 14.7071C15 14.4142 15 13.9428 15 13V5L19.4142 9.41421Z" fill="#00BBBB"/>
+    </svg>
+    <p class="migrate-eyebrow">Sentaro × Artichoke Account</p>
+    <h1 class="migrate-title">0F8 データの引き継ぎ</h1>
+    <p class="migrate-lead">Sentaro の 0F8 アカウントに保存しているデータを、Artichoke アカウントへ引き継ぎます。元のデータはそのまま残ります。</p>
+  </header>
+
+  <section class="migrate-card" aria-live="polite">
+    <div id="view-checking" class="migrate-view">
+      <h2 class="migrate-view-title">確認しています</h2>
+      <p class="migrate-status" id="checking-text">ログイン状態と引き継ぐデータを確認しています…</p>
+    </div>
+
+    <div id="view-done" class="migrate-view" hidden>
+      <div class="migrate-mark" id="done-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      </div>
+      <h2 class="migrate-view-title" id="done-title">引き継ぎが完了しました</h2>
+      <p class="migrate-status" id="done-text"></p>
+      <dl class="migrate-counts">
+        <div class="migrate-count"><dt>完了</dt><dd id="done-count">0 件</dd></div>
+        <div class="migrate-count"><dt>スキップ</dt><dd id="skipped-count">0 件</dd></div>
+      </dl>
+      <p class="migrate-note">0F8 アカウントのデータは変更・削除していません。これまでどおり 0F8 でも使えます。</p>
+      <div class="migrate-actions">
+        <a class="migrate-btn ghost" href="https://artichoke-d-g.github.io/artichoke-account/">Artichoke Account を開く</a>
+      </div>
+    </div>
+
+    <div id="view-auto" class="migrate-view" hidden>
+      <div class="migrate-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      </div>
+      <h2 class="migrate-view-title">追加の操作は必要ありません</h2>
+      <p class="migrate-status">Sentaro で Artichoke を通してログインした時点で、0F8 のデータは自動で引き継がれます。引き継ぎ済みの場合は、そのまま使い続けられます。</p>
+      <p class="migrate-note">この端末に 0F8 のログインが残っている場合は、<a href="./account-login.html">0F8 にログイン</a>してからこのページをもう一度開くと、自動で引き継ぎます。</p>
+      <div class="migrate-actions">
+        <a class="migrate-btn ghost" href="https://artichoke-d-g.github.io/artichoke-account/">Artichoke Account を開く</a>
+      </div>
+    </div>
+
+    <div id="view-login" class="migrate-view" hidden>
+      <h2 class="migrate-view-title">Artichoke にログイン</h2>
+      <p class="migrate-status" id="login-text">引き継ぎを続けるには、Artichoke アカウントでログインしてください。</p>
+      <div class="migrate-actions">
+        <button id="login-button" class="migrate-btn" type="button">ログインして引き継ぐ</button>
+        <a class="migrate-btn ghost" href="./account-login.html">0F8 にログイン</a>
+      </div>
+    </div>
+
+    <div id="view-error" class="migrate-view" hidden>
+      <h2 class="migrate-view-title">引き継ぎができませんでした</h2>
+      <p id="error-text" class="migrate-status error"></p>
+      <div class="migrate-actions">
+        <button id="retry-button" class="migrate-btn" type="button">もう一度試す</button>
+        <a class="migrate-btn ghost" href="./account-login.html">0F8 にログイン</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="migrate-footer">
+    <a href="https://artichoke-d-g.github.io/artichoke-account/">Artichoke Account</a>
+    <span aria-hidden="true">·</span>
+    <a href="./index.html">0F8 Account</a>
+  </footer>
+</main>
+<script src="https://search3958.github.io/frameworks/client-service.js"></script>
+<script type="module" src="./migrate.js"></script>
+</body>
+</html>

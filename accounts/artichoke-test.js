@@ -595,6 +595,16 @@ function init() {
   $("btn-passkey-register").addEventListener("click", onPasskeyRegister);
 
   renderSession();
+  // Central SSO: with no credentials in this origin's localStorage, a valid Artichoke single
+  // sign-on cookie signs in silently (no extra input).
+  if (!client.isLoggedIn()) {
+    client.trySilentSSO().then((res) => {
+      if (res && res.ok) {
+        setStatus($("login-status"), "Artichoke の中央 SSO セッションで自動ログインしました（追加入力なし）。", "info");
+        renderSession();
+      }
+    }).catch(() => {});
+  }
   setInterval(renderSession, 15000);
 }
 
