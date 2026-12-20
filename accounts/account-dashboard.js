@@ -1149,7 +1149,17 @@ import { styles as typescaleStyles } from "@material/web/typography/md-typescale
     // ログイン画面へ戻す（client-service.js が発火する of8-account-state-changed）。
     window.addEventListener("of8-account-state-changed", (event) => {
       const detail = event && event.detail;
-      if (!detail || detail.loggedIn !== false) return;
+      if (!detail) return;
+      if (detail.loggedIn === true) {
+        // 未ログイン表示だったこのページが、タブ復帰での即時 SSO 成立などでログイン状態になった。
+        if (required("dashboard-card").classList.contains("account-hidden")) {
+          load()
+            .then(() => log("session_restored_loaded"))
+            .catch((error) => errorLog("session_restore_load_failed", error));
+        }
+        return;
+      }
+      if (detail.loggedIn !== false) return;
       if (required("dashboard-card").classList.contains("account-hidden")) return;
       clearSession();
       resetLoginView(detail.message || "ログアウトしました。");
@@ -1176,7 +1186,24 @@ import { styles as typescaleStyles } from "@material/web/typography/md-typescale
         resetLoginView("セッションを確認できませんでした。再度ログインしてください。");
       }
     } else {
-      log("no_existing_session");
+      // client-service.js が起動時に即時 SSO（裏 fetch → /v1/sso/check 往復 → コード交換）を
+      // 解決中かもしれません。その結果を待ってから未ログインを表示します（先に決めつけない）。
+      const client = of8Client();
+      let state = null;
+      if (client && typeof client.authState === "function") {
+        try { state = await client.authState(); } catch (error) { errorLog("auth_state_failed", error); }
+      }
+      if (state && state.backend !== "none") {
+        try {
+          await load();
+          log("existing_artichoke_session_loaded");
+        } catch (error) {
+          errorLog("artichoke_session_load_failed", error);
+          resetLoginView("セッションを確認できませんでした。再度ログインしてください。");
+        }
+      } else {
+        log("no_existing_session");
+      }
     }
     log("ready", {
       managementOriginAllowed: isManagementOrigin(),

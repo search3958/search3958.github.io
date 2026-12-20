@@ -71,6 +71,15 @@
   let lastKnownBackend = null;
   const RECONCILE_TTL_MS = 30 * 1000;
 
+  // ボタン不要の即時 SSO（Safari/ITP 対応）: 裏 fetch で SSO Cookie が届かないときだけ
+  // /v1/sso/check をトップレベルで 1 往復する。1 タブ 60 秒に 1 回まで（SDK の sessionStorage
+  // クールダウン）＋ このページ読み込みでは 1 回だけ。往復前に元の URL の #... を控えて戻す。
+  const SSO_REDIRECT_COOLDOWN_MS = 60 * 1000;
+  const SSO_RETURN_STORAGE_KEY = "sentaro.artichoke.ssoReturn.v1";
+  const SSO_RETURN_TTL_MS = 2 * 60 * 1000;
+  let autoRedirectAttempted = false;
+  let pageStartedLoggedIn = false;
+
   const ARTICHOKE_AUTH_ERROR_CODES = new Set([
     "token_revoked",
     "token_expired",
@@ -900,6 +909,8 @@
   // Artichoke 端末資格情報・0F8 Cookie・データキャッシュを破棄して未ログイン状態に戻す。
   function discardArtichokeSessionLocally(art, { id = null, reason = "session_invalid" } = {}) {
     try { if (art && typeof art.clearCredentials === "function") art.clearCredentials(); } catch { /* ignore */ }
+    // このタブでも自動リダイレクト SSO を一時抑止する（タブ単位・10 分）。
+    try { if (art && typeof art._setLoggedOutFlag === "function") art._setLoggedOutFlag(); } catch { /* ignore */ }
     clearLocalSession();
     clearLoginNextFlag();
     setLoggedOutFlag(id);
@@ -1133,17 +1144,135 @@
     }
   }
 
+  // -------------------------------------------------------------------------
+  // ボタン不要の即時 SSO（Safari/ITP 対応のトップレベル往復）
+  // -------------------------------------------------------------------------
+
+  function isTopLevelWindow() {
+    try {
+      return typeof window !== "undefined" && window.top === window.self;
+    } catch {
+      return false;
+    }
+  }
+
+  function readSsoReturnRecord() {
+    try {
+      const raw = sessionStorage.getItem(SSO_RETURN_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function clearSsoReturnRecord() {
+    try { sessionStorage.removeItem(SSO_RETURN_STORAGE_KEY); } catch { /* ignore */ }
+  }
+
+  // /v1/sso/check へ送る前に、往復後も残す「クエリ付きパス」と元のフラグメント（#...）を控える。
+  // クエリは return_to がそのまま運び、フラグメントは completeSSORedirect が消した直後に戻す。
+  function rememberReturnTarget() {
+    const path = location.pathname + location.search;
+    try {
+      sessionStorage.setItem(SSO_RETURN_STORAGE_KEY, JSON.stringify({
+        v: 1,
+        at: Date.now(),
+        path,
+        hash: location.hash || "",
+      }));
+    } catch { /* ignore */ }
+    return path;
+  }
+
+  function restoreReturnTarget() {
+    const rec = readSsoReturnRecord();
+    if (!rec || rec.v !== 1) return;
+    const here = location.pathname + location.search;
+    const at = Number(rec.at);
+    const fresh = Number.isFinite(at) && Date.now() - at < SSO_RETURN_TTL_MS;
+    if (!fresh || rec.path !== here) {
+      clearSsoReturnRecord();
+      return;
+    }
+    clearSsoReturnRecord();
+    const hash = typeof rec.hash === "string" ? rec.hash : "";
+    if (!hash || hash.length < 2 || location.hash) return;
+    try {
+      history.replaceState(history.state, "", here + hash);
+    } catch {
+      try { location.hash = hash; } catch { /* ignore */ }
+    }
+  }
+
+  // 招待リンクのフラグメント（Winetime の #invite=...）のように、ページ自身が URL の # を
+  // 状態として読むものは往復で失われやすいので、自動リダイレクトの対象から外してその場の URL を守る。
+  function hasProtectedFragment() {
+    try {
+      return /^#(?:.*&)?invite=/.test(location.hash || "");
+    } catch {
+      return true;
+    }
+  }
+
+  // このページ読み込みで、トップレベルの /v1/sso/check 往復を試してよいか。
+  function canAutoRedirectSSO(art) {
+    if (!art || typeof art.checkSSOViaRedirect !== "function") return false;
+    if (autoRedirectAttempted || pageStartedLoggedIn) return false;
+    if (!isTopLevelWindow()) return false; // iframe 内では遷移しない
+    if (hasProtectedFragment()) return false;
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return false;
+    return true;
+  }
+
+  async function tryRedirectSSO(art) {
+    if (!canAutoRedirectSSO(art)) return { ok: false, skipped: true, reason: "not_allowed" };
+    autoRedirectAttempted = true;
+    rememberReturnTarget();
+    let res = null;
+    try {
+      res = await art.checkSSOViaRedirect({
+        returnTo: location.href.split("#")[0],
+        cooldownMs: SSO_REDIRECT_COOLDOWN_MS,
+      });
+    } catch (error) {
+      clientLog("sso_redirect_failed", { message: errorMessageOf(error) });
+      res = { ok: false, reason: "navigation_failed" };
+    }
+    if (res && res.ok && res.redirecting) {
+      clientLog("sso_redirect_started", { cooldownMs: SSO_REDIRECT_COOLDOWN_MS });
+      return res;
+    }
+    // リダイレクトしなかった（クールダウン中等）→ 控えたフラグメントは使わない
+    clearSsoReturnRecord();
+    clientLog("sso_redirect_skipped", { reason: res && res.reason });
+    return res || { ok: false, reason: "unavailable" };
+  }
+
   async function computeState() {
     let art = null;
     try { art = await getArtichokeClient(); } catch { art = null; }
 
     // Safari/ITP 対応: このページが /v1/sso/check から #artichoke_sso_code=... で戻ってきた場合は、
     // 何より先にフラグメントを消してワンタイムコードを交換する（資格情報は端末に保存される）。
+    // completeSSORedirect は最初の await より前に同期的に #artichoke_sso_* を消すので、
+    // その直後に往復前の元のフラグメント（#...）を戻す（ページのスクリプトが走る前に元の URL 状態へ）。
+    let ssoCompletion = null;
     if (art && typeof art.completeSSORedirect === "function") {
-      try { await art.completeSSORedirect(); } catch { /* ignore */ }
+      try { ssoCompletion = art.completeSSORedirect(); } catch { ssoCompletion = null; }
+    }
+    restoreReturnTarget();
+    if (ssoCompletion) {
+      try { await ssoCompletion; } catch { /* ignore */ }
     }
 
     let artCreds = art && art.isLoggedIn() ? art.loadCredentials() : null;
+    if (artCreds) {
+      // このページ読み込み時点でログイン済みだった → このページでは自動リダイレクト SSO を始めない
+      // （タブ復帰・他ページでのログアウト後の再計算で勝手に画面を遷移させない）。
+      pageStartedLoggedIn = true;
+    }
     let artViaSso = false;
     let remoteInvalidated = false;
     if (art && !artCreds && art.loadCredentials()) {
@@ -1175,17 +1304,30 @@
     const linkedState = getLinkedState();
     const suppressed = remoteInvalidated || isLoggedOutSuppressed();
 
-    // 中央 SSO Cookie は必要なときだけ確認する（未ログインのページ読み込みでは通信しない）。
+    // 中央 SSO Cookie（artichoke_sso）は必要なときだけ確認する。
+    //  - ログアウト直後の抑止中 → 再ログインしない（サーバー側の失効完了が確認できたらローカル抑止を解除）。
+    //  - 0F8 のみログイン済み → いまのセッションは壊さず、裏 fetch で見えるときだけ Artichoke にも自動ログイン。
+    //  - 0F8 も Artichoke も未ログイン → ボタン不要の即時 SSO。まず高速な裏 fetch（trySilentSSO）、
+    //    失敗（Safari/ITP 等）したときだけ /v1/sso/check をトップレベルで 1 往復する。
+    let ssoRedirect = null;
     if (art && !artCreds) {
-      const wantSso = suppressed || of8Valid || !!(linkedState && linkedState.linked);
-      if (wantSso) {
+      const tabLoggedOut = !suppressed
+        && typeof art.isLoggedOutSuppressed === "function"
+        && art.isLoggedOutSuppressed();
+      if (suppressed) {
         const sso = await ssoSessionInfo();
-        if (suppressed) {
-          if (sso.ok && sso.authenticated === false) {
-            // ログアウトはサーバー側でも完了している → 抑制フラグを解除（以後の新しいログインは自動で同期する）
-            clearLoggedOutFlag();
-          }
-        } else if (sso.authenticated === true) {
+        if (sso.ok && sso.authenticated === false) {
+          // ログアウトはサーバー側でも完了している → 抑制フラグを解除（以後の新しいログインは自動で同期する）
+          clearLoggedOutFlag();
+        }
+      } else if (tabLoggedOut) {
+        // このタブでログアウトした直後（タブ単位・10 分）は自動リダイレクト SSO を抑止する。
+        clientLog("sso_redirect_suppressed_tab_logout");
+      } else if (of8Valid) {
+        // 0F8 のみログイン済み: 現在のセッションは維持し、次回ログインのフラグを立てる。
+        // 画面を勝手にリダイレクトして作業を中断しない（SSO Cookie が裏 fetch で見えるときだけ静かに Artichoke にもログイン）。
+        const sso = await ssoSessionInfo();
+        if (sso.authenticated === true) {
           try {
             const issued = await art.trySilentSSO();
             if (issued && issued.ok) {
@@ -1195,6 +1337,31 @@
             }
           } catch (error) {
             clientLog("silent_sso_failed", { code: errorCodeOf(error) });
+          }
+        }
+      } else {
+        // 0F8 も Artichoke も未ログイン: ログインボタンを押さずに即時 SSO を試す。
+        let silent = null;
+        try {
+          silent = await art.trySilentSSO();
+        } catch (error) {
+          silent = { ok: false, reason: "unavailable" };
+          clientLog("silent_sso_failed", { code: errorCodeOf(error), message: errorMessageOf(error) });
+        }
+        if (silent && silent.ok) {
+          artCreds = art.loadCredentials();
+          artViaSso = true;
+          clientLog("silent_sso_completed", { id: artCreds && artCreds.id, series_id: artCreds && artCreds.series_id });
+        } else {
+          const reason = silent && typeof silent.reason === "string" ? silent.reason : "unavailable";
+          // Safari/ITP では裏 fetch に Cookie が届かず 401（sso_session_invalid）になる。
+          // 通信断（unavailable）やサーバー障害（http_5xx・invalid_response）ではページを巻き込んで遷移しない。
+          const canRedirect = reason === "sso_session_invalid" || reason === "not_logged_in"
+            || reason === "http_401" || reason === "http_403" || reason === "forbidden";
+          if (canRedirect) {
+            ssoRedirect = await tryRedirectSSO(art);
+          } else {
+            clientLog("sso_redirect_not_needed", { reason });
           }
         }
       }
@@ -1227,8 +1394,16 @@
           clientLog("auto_migration_pending", { id: artId, reason: migration && migration.reason });
         }
       }
+    } else if (artValid && !of8Valid) {
+      // ② Artichoke にのみログイン済み（Artichoke 管理画面からの即時 SSO 交換・ログインを含む）→
+      // この端末では 0F8 Cookie が無くても Artichoke セッションだけでログイン状態として使えるようにする。
+      if (!link || !link.linked || link.id !== artId) {
+        link = saveLinkedState(artId, { migrated: false, source: "artichoke-sso", linkedAt: Date.now() });
+        clientLog("auto_linked_artichoke_only", { id: artId });
+      }
+      clearLoginNextFlag();
     } else if (of8Valid && !artValid) {
-      // ② 0F8 のみログイン済み・Artichoke 未ログイン → セッションは維持し、次回ログインのフラグを立てる
+      // ③ 0F8 のみログイン済み・Artichoke 未ログイン → セッションは維持し、次回ログインのフラグを立てる
       setLoginNextFlag(of8Id, "of8_only");
       clientLog("login_next_flag_ready", { id: of8Id });
     } else if (of8Valid && artValid && artId && of8Id && artId !== of8Id) {
@@ -1262,6 +1437,7 @@
       migration,
       backend,
       accountId,
+      ssoRedirect,
     };
 
     // 別タブ・別ページでのログアウト等でセッションが失われた（ログイン済み → 未ログイン）ときは、
@@ -1273,6 +1449,12 @@
         reason: "session_lost",
         message: "別のページでログアウトしたか、ログインの有効期限が切れました。もう一度ログインしてください。",
       });
+    }
+    // 逆に、このページでは未ログインだった状態からログイン状態になった（タブ復帰での SSO 成立・戻る操作等）
+    // ときも通知する。
+    if (lastKnownBackend === "none" && backend !== "none" && !remoteInvalidated) {
+      clientLog("session_restored_synced", { backend });
+      notifyAccountStateChanged({ loggedIn: true, reason: "session_restored", id: accountId, message: "" });
     }
     lastKnownBackend = backend;
     return nextState;
@@ -1684,6 +1866,8 @@
     // 3) ローカルのセッション・Cookie・資格情報・キャッシュを破棄
     clearLocalSession();
     clearLoginNextFlag();
+    // ログアウト直後は、このタブでも自動リダイレクト SSO を抑止する（SDK のタブ単位フラグ・10 分）。
+    try { if (art && typeof art._setLoggedOutFlag === "function") art._setLoggedOutFlag(); } catch { /* ignore */ }
     // ログアウト直後にサイレント SSO で再ログインしないよう、サーバー側の失効を確認するまで抑制する。
     setLoggedOutFlag(id || null);
     invalidateState();
@@ -1845,6 +2029,7 @@
       of8Valid: state.of8.valid,
       artichokeValid: state.artichoke.valid,
       artichokeViaSSO: state.artichoke.viaSSO,
+      ssoRedirecting: !!(state.ssoRedirect && state.ssoRedirect.redirecting),
     };
   }
 
