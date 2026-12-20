@@ -872,21 +872,44 @@
     return `domains/${getOrigin()}`;
   }
 
-  // Artichoke ストレージの domains/<origin> を読む（無ければ null）。
+  // Artichoke のデータ API は、series 側の内部ステータス（例: GET の 404 not_found）を
+  // HTTP 200 の { ok: true, response: { ok: true, status: 404, data: { ok: false, error } } }
+  // に包んで返すことがある。外側の ok だけを見ず、内側の data / status / error まで確認する。
+  function artStorageFailure(res, fallbackMessage) {
+    const inner = res && res.response;
+    const d = inner && inner.data;
+    const err = (d && d.error) || (inner && inner.error) || {};
+    const e = new Error(typeof err.message === "string" && err.message ? err.message : fallbackMessage);
+    if (typeof err.code === "string" && err.code) {
+      e.code = err.code;
+      if (ARTICHOKE_AUTH_ERROR_CODES.has(err.code)) e.needRelogin = true;
+    }
+    if (inner && Number.isFinite(inner.status)) e.status = inner.status;
+    return e;
+  }
+
+  // Artichoke ストレージの domains/<origin> を読む（未保存なら null）。
   async function artStorageGet(art, path) {
+    let res;
     try {
-      const res = await art.request({
+      res = await art.request({
         method: "GET",
         path: "/v1/storage/get",
         body: { path },
       });
-      const d = res && res.response && res.response.data;
-      if (!d || d.ok !== true) throw new Error("storage_get_failed");
-      return typeof d.value === "string" ? d.value : null;
     } catch (error) {
-      if (error && error.code === "not_found") return null;
+      if (error && (error.code === "not_found" || error.status === 404)) return null;
       throw error;
     }
+    const inner = res && res.response;
+    const d = inner && inner.data;
+    if (d && d.ok === true) {
+      return typeof d.value === "string" ? d.value : null;
+    }
+    const err = (d && d.error) || (inner && inner.error) || {};
+    // 未保存のパス（初回利用のドメインなど）は「空」として扱い、エラーにしない。
+    if (err.code === "not_found" || (inner && inner.status === 404)) return null;
+    throw artStorageFailure(res, "storage_get_failed");
   }
 
   async function artStoragePut(art, path, value) {
@@ -895,12 +918,10 @@
       path: "/v1/storage/put",
       body: { path, value },
     });
-    const d = res && res.response && res.response.data;
+    const inner = res && res.response;
+    const d = inner && inner.data;
     if (!d || d.ok !== true || d.stored !== true) {
-      const err = (d && d.error) || {};
-      const e = new Error(err.message || "Storage write failed.");
-      if (err.code) e.code = err.code;
-      throw e;
+      throw artStorageFailure(res, "Storage write failed.");
     }
     return true;
   }
