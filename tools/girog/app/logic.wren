@@ -1,19 +1,22 @@
-// 記録メモ — Wren owns the screen: which view / dialog / menu / snackbar is
-// open, their labels and the busy overlay. Every action is routed to the page
-// engine through `jobTicket`; the engine keeps the original data layer
-// (localStorage "notes", OF8Account auth + batch upload/download via setItems,
-// the card / trash / cloud list hosts, the listing ads and .txt download).
+// 記録メモ — Wren owns the overlays (menus, confirm/message dialog, busy
+// spinner, snackbar) and the screen-aware Escape handling. Every action is
+// routed to the page engine through `jobTicket`; the engine keeps the original
+// data layer (localStorage "notes", OF8Account auth + batch upload/download via
+// setItems, the card / trash / cloud list hosts, the listing ads and .txt
+// download) and owns the mosaicboard screens: main (list), editor, trash and
+// cloud are separate <window> screens navigated with the engine's smooth
+// container-transform transition, so Wren no longer shows/hides full views.
 //
 // Wren → page (jobTicket "command|seq", or "command|arg|seq"):
-//   new            create a note and open the editor
-//   saveClose      save the active note and close the editor (back / 保存)
-//   trashNote      move the active note to the trash (undoable snackbar)
+//   new            create a note and open the editor screen
+//   saveClose      save the active note and go back to the list screen
+//   trashNote      move the active note to the trash (back to list, undoable snackbar)
 //   download       download the open note as .txt
 //   trashOpen / trashClose
 //   restoreAll / emptyTrash
 //   upload         cloud upload (after the confirm dialog)
-//   downloadFetch  fetch cloud notes and open the cloud dialog
-//   dlSelectNew / dlClear / dlApply
+//   downloadFetch  fetch cloud notes, then open the cloud screen
+//   dlSelectNew / dlClear / dlApply / cloudClose
 //   login / logout
 //   undo           run the snackbar's undo
 //   snackTimer|token   ask the page to report back after 5 s
@@ -21,12 +24,11 @@
 // page → Wren (pageEvent "kind|..."):
 //   auth|in|<name>        auth|out
 //   logindone
-//   view|<view>|<open|close>
+//   screen|<main|editor|trash|cloud>   a screen has just been mounted
 //   result|<ok|error>|<message>
 //   errmsg|<title>|<message>
 //   cloudready
 //   dlcount|<n>
-//   cloudclose
 //   snack|<0|1>|<message>
 //   snacktimeout|<token>
 //   closemenu             accmenu             escape
@@ -53,7 +55,7 @@ class Parts {
 class App {
   construct new() {
     _seq = 0
-    _view = "list"
+    _screen = "main"
     _menu = ""
     _dialog = ""
     _askMode = ""
@@ -62,12 +64,8 @@ class App {
     UI.set("askTitle", "")
     UI.set("askText", "")
     UI.set("accName", "")
-    UI.set("editorStatus", "")
-    UI.set("editorTitle", "")
-    UI.set("editorBody", "")
     UI.set("searchQuery", "")
     UI.set("snackbarMsg", "")
-    UI.set("dlApply", I18n.t("action.add"))
 
     UI.hide("jobTicket")
     UI.hide("pageEvent")
@@ -75,11 +73,8 @@ class App {
     UI.hide("loginBtn")
     UI.hide("syncMenu")
     UI.hide("accMenu")
-    UI.hide("editorView")
-    UI.hide("trashView")
     UI.hide("busy")
     UI.hide("askDialog")
-    UI.hide("cloudDialog")
     UI.hide("snackbar")
     UI.hide("snackbarUndo")
   }
@@ -162,10 +157,7 @@ class App {
   dlClear() { send("dlClear") }
   dlApply() { send("dlApply") }
 
-  dlCancel() {
-    UI.hide("cloudDialog")
-    _dialog = ""
-  }
+  dlCancel() { send("cloudClose") }
 
   // ---- editor ----------------------------------------------------------------
 
@@ -262,6 +254,34 @@ class App {
     }
   }
 
+  // ---- screen lifecycle ------------------------------------------------------
+
+  // Every screen mounts with all of its elements visible; the fresh mount is
+  // reset here (before the first paint) to the resting state of that screen.
+  resetScreen(name) {
+    _screen = name
+    _menu = ""
+    _dialog = ""
+    _askMode = ""
+    _snackToken = _snackToken + 1
+    UI.hide("jobTicket")
+    UI.hide("pageEvent")
+    if (name == "main") {
+      UI.hide("loggedArea")
+      UI.hide("loginBtn")
+      UI.hide("syncMenu")
+      UI.hide("accMenu")
+      UI.hide("askDialog")
+      UI.hide("snackbar")
+      UI.hide("snackbarUndo")
+      UI.hide("busy")
+    } else if (name == "trash") {
+      UI.hide("askDialog")
+      UI.hide("snackbar")
+      UI.hide("snackbarUndo")
+    }
+  }
+
   handleEscape() {
     if (_menu != "") {
       closeMenus()
@@ -271,14 +291,12 @@ class App {
       askCancel()
       return
     }
-    if (_dialog == "cloud") {
-      dlCancel()
-      return
-    }
-    if (_view == "editor") {
+    if (_screen == "editor") {
       editorBack()
-    } else if (_view == "trash") {
+    } else if (_screen == "trash") {
       closeTrash()
+    } else if (_screen == "cloud") {
+      dlCancel()
     }
   }
 
@@ -292,6 +310,7 @@ class App {
     var rest = head.count > 1 ? head[1] : ""
 
     if (kind == "auth") {
+      if (_screen != "main") return
       var fields = Parts.of(rest, "|", 2)
       var state = fields.count > 0 ? fields[0] : ""
       var name = fields.count > 1 ? fields[1] : ""
@@ -308,63 +327,40 @@ class App {
       return
     }
     if (kind == "logindone") {
-      UI.hide("busy")
+      if (_screen == "main") UI.hide("busy")
       return
     }
-    if (kind == "view") {
-      var fields = Parts.of(rest, "|", 2)
-      var view = fields.count > 0 ? fields[0] : ""
-      var move = fields.count > 1 ? fields[1] : ""
-      if (view == "editor") {
-        if (move == "open") {
-          _view = "editor"
-          UI.show("editorView")
-        } else {
-          _view = "list"
-          UI.hide("editorView")
-        }
-      } else if (view == "trash") {
-        if (move == "open") {
-          _view = "trash"
-          UI.show("trashView")
-        } else {
-          _view = "list"
-          UI.hide("trashView")
-        }
-      }
+    if (kind == "screen") {
+      resetScreen(rest)
       return
     }
     if (kind == "result") {
       var fields = Parts.of(rest, "|", 2)
       var tone = fields.count > 0 ? fields[0] : ""
       var message = fields.count > 1 ? fields[1] : ""
-      UI.hide("busy")
-      showMessage(tone == "ok" ? I18n.t("msg.done") : I18n.t("msg.error"), message)
+      if (_screen == "main") {
+        UI.hide("busy")
+        showMessage(tone == "ok" ? I18n.t("msg.done") : I18n.t("msg.error"), message)
+      }
       return
     }
     if (kind == "errmsg") {
       var fields = Parts.of(rest, "|", 2)
       var title = fields.count > 0 ? fields[0] : I18n.t("msg.error")
       var message = fields.count > 1 ? fields[1] : ""
-      UI.hide("busy")
-      showMessage(title, message)
+      if (_screen == "main") {
+        UI.hide("busy")
+        showMessage(title, message)
+      }
       return
     }
     if (kind == "cloudready") {
-      UI.hide("busy")
-      setApplyCount(0)
-      _dialog = "cloud"
-      UI.show("cloudDialog")
+      if (_screen == "main") UI.hide("busy")
       return
     }
     if (kind == "dlcount") {
       var count = Num.fromString(rest)
       setApplyCount(count is Num ? count : 0)
-      return
-    }
-    if (kind == "cloudclose") {
-      UI.hide("cloudDialog")
-      _dialog = ""
       return
     }
     if (kind == "snack") {
@@ -375,7 +371,7 @@ class App {
       return
     }
     if (kind == "snacktimeout") {
-      if (rest == _snackToken.toString) UI.hide("snackbar")
+      if (rest == _snackToken.toString && (_screen == "main" || _screen == "trash")) UI.hide("snackbar")
       return
     }
     if (kind == "closemenu") {

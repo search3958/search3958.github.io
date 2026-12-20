@@ -1,0 +1,26 @@
+<window transition="smooth" back="false">
+  <column id="page" spacing="0">
+
+    <!-- ================= 編集画面（独立ウィンドウ） ================= -->
+    <row id="editorBar" spacing="8">
+      <button id="editorBackBtn" variant="text" size="s" icon="back" on-click="editorBack"></button>
+      <row id="editorActions" spacing="8">
+        <button id="downloadBtn" variant="text" size="s" icon="download" on-click="downloadNote">@string/action.download</button>
+        <button id="trashNoteBtn" variant="text" size="s" icon="delete" on-click="trashNote">@string/action.trash</button>
+        <button id="saveBtn" variant="filled" size="m" on-click="saveNote">@string/action.save</button>
+      </row>
+    </row>
+
+    <column id="editorScroll" spacing="0">
+      <column id="editorContent" spacing="0">
+        <textarea id="editorTitle" bind="editorTitle" rows="1" placeholder="@string/editor.title"></textarea>
+        <textarea id="editorBody" bind="editorBody" placeholder="@string/editor.body"></textarea>
+        <text id="editorStatus" bind="editorStatus" size="13"></text>
+      </column>
+    </column>
+
+    <!-- ブリッジ（Wren が隠す） -->
+    <input id="jobTicket" bind="jobTicket"/>
+    <input id="pageEvent" bind="pageEvent" on-change="pageEventChanged"/>
+  </column>
+</window>

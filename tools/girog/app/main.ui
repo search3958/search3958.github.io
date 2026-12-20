@@ -1,4 +1,4 @@
-<window transition="smooth">
+<window transition="smooth" back="false">
   <column id="page" spacing="0">
 
     <!-- ================= 一覧画面 ================= -->
@@ -43,42 +43,6 @@
       </column>
     </column>
 
-    <!-- ================= 編集画面（全画面） ================= -->
-    <column id="editorView" spacing="0">
-      <row id="editorBar" spacing="8">
-        <button id="editorBackBtn" variant="text" size="s" icon="back" on-click="editorBack"></button>
-        <row id="editorActions" spacing="8">
-          <button id="downloadBtn" variant="text" size="s" icon="download" on-click="downloadNote">@string/action.download</button>
-          <button id="trashNoteBtn" variant="text" size="s" icon="delete" on-click="trashNote">@string/action.trash</button>
-          <button id="saveBtn" variant="filled" size="m" on-click="saveNote">@string/action.save</button>
-        </row>
-      </row>
-      <column id="editorScroll" spacing="0">
-        <column id="editorContent" spacing="0">
-          <textarea id="editorTitle" bind="editorTitle" rows="1" placeholder="@string/editor.title"></textarea>
-          <textarea id="editorBody" bind="editorBody" placeholder="@string/editor.body"></textarea>
-          <text id="editorStatus" bind="editorStatus" size="13"></text>
-        </column>
-      </column>
-    </column>
-
-    <!-- ================= ゴミ箱（全画面） ================= -->
-    <column id="trashView" spacing="0">
-      <row id="trashBar" spacing="8">
-        <row id="trashLeft" spacing="8">
-          <button id="trashBackBtn" variant="text" size="s" icon="back" on-click="closeTrash"></button>
-          <text id="trashHeading" size="18">@string/trash.title</text>
-        </row>
-        <row id="trashActions" spacing="8">
-          <button id="restoreAllBtn" variant="text" size="s" on-click="restoreAll">@string/trash.restoreAll</button>
-          <button id="emptyTrashBtn" variant="text" size="s" on-click="emptyTrash">@string/trash.empty</button>
-        </row>
-      </row>
-      <column id="trashScroll" spacing="0">
-        <column id="trashHost" spacing="0"></column>
-      </column>
-    </column>
-
     <!-- ================= 処理中 ================= -->
     <column id="busy" spacing="0">
       <progress id="busySpinner" indeterminate="true" width="48" height="48"/>
@@ -94,22 +58,6 @@
           <button id="askOkBtn" variant="filled" size="s" on-click="askOk">@string/action.ok</button>
         </row>
       </column>
-    </column>
-
-    <!-- ================= クラウドからダウンロード（全画面） ================= -->
-    <column id="cloudDialog" spacing="0">
-      <row id="cloudBar" spacing="8">
-        <text id="cloudHeading" size="24">@string/cloud.headline</text>
-      </row>
-      <row id="cloudTools" spacing="8">
-        <button id="dlSelectNew" variant="text" size="s" on-click="dlSelectNew">@string/cloud.selectNew</button>
-        <button id="dlClear" variant="text" size="s" on-click="dlClear">@string/cloud.clear</button>
-      </row>
-      <column id="cloudListHost" spacing="0"></column>
-      <row id="cloudActions" spacing="8">
-        <button id="dlCancel" variant="text" size="s" on-click="dlCancel">@string/action.close</button>
-        <button id="dlApply" variant="filled" size="s" disabled="true" on-click="dlApply">@string/action.add</button>
-      </row>
     </column>
 
     <!-- ================= スナックバー ================= -->

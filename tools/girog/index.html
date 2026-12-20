@@ -43,9 +43,12 @@
   html { color-scheme: light; }
   body { font-family: 'Noto Sans JP', sans-serif; }
 
-  /* The 52px site header is fixed at the top; the mosaicboard window owns the
-     rest of the viewport. No page scroll: the window content scrolls itself. */
-  #app-root { position: fixed; top: 52px; right: 0; bottom: 0; left: 0; }
+  /* The mosaicboard window owns the whole viewport (no site header/footer on
+     this page). No page scroll: the window content scrolls itself. */
+  #app-root { position: fixed; top: 0; right: 0; bottom: 0; left: 0; }
+
+  /* Bridge inputs Wren/engine use (jobTicket / pageEvent) never show. */
+  #app-root [data-mb-id="jobTicket"], #app-root [data-mb-id="pageEvent"] { display: none !important; }
 
   /* mosaicboard tokens → the original 記録メモ colours (tools/m3color.css). */
   #app-root .mb-window {
@@ -74,7 +77,23 @@
     background: var(--md-sys-color-surface);
     color: var(--md-sys-color-on-surface);
   }
+  /* Keep every screen window bounded to the viewport even when AdSense (ads in
+     the list grid) injects an inline `height: auto !important` onto ancestors:
+     max-height clamps the flex window and the content still scrolls inside. */
+  #app-root .mb-window {
+    height: 100% !important;
+    max-height: 100vh !important;
+    max-height: 100dvh !important;
+  }
   #app-root .mb-window-content { padding: 0; background: var(--md-sys-color-surface); scroll-behavior: auto; }
+  #app-root .mb-window-content:has(> [data-mb-id="page"] > [data-mb-id="editorBar"]),
+  #app-root .mb-window-content:has(> [data-mb-id="page"] > [data-mb-id="trashBar"]),
+  #app-root .mb-window-content:has(> [data-mb-id="page"] > [data-mb-id="cloudBar"]) { overflow: hidden; }
+  #app-root [data-mb-id="page"]:has(> [data-mb-id="editorBar"]),
+  #app-root [data-mb-id="page"]:has(> [data-mb-id="trashBar"]),
+  #app-root [data-mb-id="page"]:has(> [data-mb-id="cloudBar"]) {
+    height: 100vh; height: 100dvh; min-height: 0; flex: 1 1 auto;
+  }
   #app-root .mb-window-content > .mb-column[data-mb-id="page"] { max-width: none; width: 100%; margin: 0; }
   #app-root [data-mb-id="page"] { gap: 0; }
 
@@ -127,39 +146,58 @@
     min-height: 40px; padding: 0 24px; font-size: 14px; font-weight: 500; gap: 8px;
   }
 
-  /* Popover menus (同期 / アカウント) */
+  /* Popover menus (同期 / アカウント) — mosaicboard v5 menu design:
+     white surface, 20px squircle panel, elevation drop-shadow, full-width
+     48px rows with achromatic icons and a neutral hover surface. */
   #app-root [data-mb-id="syncMenu"], #app-root [data-mb-id="accMenu"] {
     position: absolute; top: calc(100% + 8px); right: 0; z-index: 60;
     display: flex; flex-direction: column; gap: 0; align-items: stretch;
-    min-width: 220px; max-width: 340px; padding: 8px;
-    background: var(--mb-surface); color: var(--md-sys-color-on-surface);
-    border-radius: 12px;
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18), 0 1px 3px rgba(0, 0, 0, 0.12);
+    min-width: 220px; max-width: 340px; padding: 0; overflow: hidden;
+    background: var(--mb-surface); color: var(--mb-on-surface);
+    border-radius: 20px;
+    filter: var(--mb-drop-4);
+    transform-origin: top right;
   }
   #app-root [data-mb-id="syncMenu"] { min-width: 300px; }
   #app-root [data-mb-id="syncMenu"] .mb-button,
   #app-root [data-mb-id="accMenu"] .mb-button {
     align-self: stretch; justify-content: flex-start; text-align: left;
-    width: 100%; min-height: 40px; height: auto; padding: 8px 12px;
-    gap: 10px; border-radius: 8px;
-    color: var(--md-sys-color-on-surface);
-    font-size: 13.5px; font-weight: 500; line-height: 1.4; letter-spacing: 0;
+    width: 100%; min-height: 48px; height: auto; padding: 0 20px;
+    gap: 12px; border-radius: 0; filter: none;
+    color: var(--mb-on-surface); background: transparent;
+    font-size: 15px; font-weight: 500; line-height: 1.4; letter-spacing: 0.01em;
     white-space: nowrap;
+    transition: background-color 140ms var(--mb-ease);
+  }
+  #app-root [data-mb-id="syncMenu"] .mb-button:hover,
+  #app-root [data-mb-id="syncMenu"] .mb-button:active,
+  #app-root [data-mb-id="accMenu"] .mb-button:hover,
+  #app-root [data-mb-id="accMenu"] .mb-button:active {
+    background: var(--mb-surface-container-high); filter: none; transform: none;
   }
   #app-root [data-mb-id="syncMenu"] .mb-button .mb-symbol,
-  #app-root [data-mb-id="accMenu"] .mb-button .mb-symbol { color: var(--md-sys-color-on-surface-variant); }
+  #app-root [data-mb-id="accMenu"] .mb-button .mb-symbol {
+    color: var(--mb-on-surface-variant); font-size: 20px;
+  }
   #app-root [data-mb-id="accName"] {
-    display: block; padding: 8px 12px 10px; font-size: 13px !important;
-    color: var(--md-sys-color-on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    display: block; padding: 16px 20px 12px; margin-bottom: 4px;
+    font-size: 13px !important; font-weight: 500; line-height: 1.4;
+    color: var(--mb-on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    border-bottom: 1px solid var(--mb-outline-variant);
   }
   #app-root [data-mb-id="accName"]:empty { display: none; }
 
+  /* Account avatar: same tonal pill language as mosaicboard's icon buttons. */
   .avatar {
     width: 40px; height: 40px; border-radius: 50%; border: 0; padding: 0; overflow: hidden; cursor: pointer;
-    background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container);
+    background: var(--mb-primary-container); color: var(--mb-on-primary-container);
     font-family: inherit; font-weight: 500; font-size: 16px;
     display: flex; align-items: center; justify-content: center;
+    transition: background-color 160ms var(--mb-ease), transform 120ms var(--mb-ease);
   }
+  .avatar:hover { background: var(--mb-primary-tint); }
+  .avatar:active { transform: scale(0.94); }
+  .avatar:focus-visible { outline: 3px solid var(--mb-primary-tint); outline-offset: -3px; }
   .avatar img { width: 100%; height: 100%; object-fit: cover; }
 
   /* ---------- 一覧：カードグリッド ---------- */
@@ -189,18 +227,19 @@
   .empty { grid-column: 1 / -1; text-align: center; padding: 96px 16px; color: var(--md-sys-color-on-surface-variant); font-size: 16px; }
   .listing-ad { display: block; width: 100%; min-width: 0; margin: 4px auto; overflow: hidden; }
 
-  /* ---------- 全画面ビュー（編集・ゴミ箱） ---------- */
-  #app-root [data-mb-id="editorView"], #app-root [data-mb-id="trashView"], #app-root [data-mb-id="cloudDialog"] {
-    position: fixed; top: 52px; left: 0; right: 0; bottom: 0; z-index: 100;
-    display: flex; flex-direction: column; gap: 0;
-    background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface);
-  }
+  /* ---------- 独立画面（編集・ゴミ箱・クラウド） ----------
+     Each is its own mosaicboard <window> screen; the page column fills the
+     window so its inner scroll area (editorScroll / trashScroll / cloud list)
+     scrolls instead of the window content. */
+
   #app-root [data-mb-id="editorBar"], #app-root [data-mb-id="trashBar"] {
     display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap;
     height: 72px; min-height: 72px; padding: 0 16px; flex: 0 0 auto;
     border-bottom: 1px solid var(--md-sys-color-outline-variant);
     background: var(--md-sys-color-surface);
   }
+  #app-root [data-mb-id="editorBar"] .mb-button,
+  #app-root [data-mb-id="trashBar"] .mb-button { white-space: nowrap; flex: 0 0 auto; }
   #app-root [data-mb-id="editorActions"], #app-root [data-mb-id="trashLeft"], #app-root [data-mb-id="trashActions"] {
     display: flex; align-items: center; gap: 8px; flex-wrap: nowrap;
   }
@@ -254,7 +293,7 @@
 
   /* ---------- 処理中 ---------- */
   #app-root [data-mb-id="busy"] {
-    position: fixed; top: 52px; left: 0; right: 0; bottom: 0; z-index: 3000;
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 3000;
     display: flex; align-items: center; justify-content: center; gap: 0;
     background: #fff7;
   }
@@ -262,22 +301,21 @@
 
   /* ---------- 汎用確認 / メッセージ ダイアログ ---------- */
   #app-root [data-mb-id="askDialog"] {
-    position: fixed; top: 52px; left: 0; right: 0; bottom: 0; z-index: 1000;
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 1000;
     display: flex; align-items: center; justify-content: center; gap: 0;
     padding: 16px; background: rgba(0, 0, 0, 0.32);
   }
   #app-root [data-mb-id="askPanel"] {
     display: flex; flex-direction: column; gap: 16px;
     width: min(360px, 100%); min-width: 280px; max-width: 560px; padding: 24px;
-    background: var(--theme-white); color: var(--md-sys-color-on-surface);
-    border-radius: 28px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.24);
+    background: var(--mb-surface); color: var(--mb-on-surface);
+    border-radius: 28px; filter: var(--mb-drop-4);
   }
   #app-root [data-mb-id="askTitle"] { display: block; font-size: 20px !important; font-weight: 500; line-height: 1.4; }
   #app-root [data-mb-id="askText"] { display: block; font-size: 14px !important; line-height: 1.65; color: var(--md-sys-color-on-surface-variant); white-space: pre-wrap; word-break: break-word; }
   #app-root [data-mb-id="askActions"] { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: nowrap; }
 
-  /* ---------- クラウドからダウンロード（全画面） ---------- */
-  #app-root [data-mb-id="cloudDialog"] { z-index: 200; }
+  /* ---------- クラウドからダウンロード（独立画面） ---------- */
   #app-root [data-mb-id="cloudBar"] { display: flex; align-items: center; min-height: 72px; padding: 0 24px; flex: 0 0 auto; flex-wrap: nowrap; }
   #app-root [data-mb-id="cloudHeading"] { font-size: 24px !important; font-weight: 400; white-space: nowrap; }
   #app-root [data-mb-id="cloudTools"] { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 20px 8px; flex: 0 0 auto; }
@@ -305,7 +343,7 @@
 
   /* ---------- スナックバー ---------- */
   #app-root [data-mb-id="snackbar"] {
-    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+    position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%);
     z-index: 300; display: flex; align-items: center; gap: 16px; flex-wrap: nowrap;
     min-width: 260px; max-width: calc(100% - 32px); padding: 12px 16px; border-radius: 12px;
     background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface);
@@ -320,15 +358,6 @@
   }
   #app-root [data-mb-id="snackbarUndo"]:hover { background: rgba(255, 255, 255, 0.08); }
 
-  /* Site footer (poured into the app's scroll area) */
-  #app-root .mb-window-content > footer {
-    box-sizing: border-box; width: min(1280px, calc(100% - 56px)); margin: 0 auto;
-    padding: 28px 0 8px; border-top: 1px solid rgba(0, 0, 0, 0.08);
-  }
-  #app-root footer > img { width: 120px; height: 120px; }
-  #app-root footer a { color: inherit; text-decoration: none; }
-  #app-root footer a:hover { text-decoration: underline; }
-
   @media (max-width: 600px) {
     #app-root [data-mb-id="topbar"] { padding: 10px 12px; }
     #app-root [data-mb-id="appTitle"] { display: none; }
@@ -339,16 +368,32 @@
     #app-root [data-mb-id="loggedArea"] { gap: 4px; }
     #app-root [data-mb-id="editorBody"] { height: 58vh; max-height: calc(100dvh - 160px); }
     #app-root [data-mb-id="syncMenu"], #app-root [data-mb-id="accMenu"] {
-      position: fixed; top: 124px; left: 12px; right: 12px; max-width: none; min-width: 0;
+      position: fixed; top: 72px; left: 12px; right: 12px; max-width: none; min-width: 0;
     }
     #app-root [data-mb-id="syncMenu"] .mb-button,
     #app-root [data-mb-id="accMenu"] .mb-button { white-space: normal; }
-    #app-root .mb-window-content > footer { width: calc(100% - 28px); padding-top: 22px; }
-    #app-root footer { font-size: 15px; }
   }
   @media (max-width: 400px) {
     #app-root [data-mb-id="addBtn"] { padding: 0 16px; }
     #app-root [data-mb-id="loginBtn"] { padding: 0 16px; }
+  }
+  /* 320px: keep the search pill usable next to every topbar action. */
+  @media (max-width: 360px) {
+    #app-root [data-mb-id="topbar"] { padding: 10px 8px; gap: 8px; }
+    #app-root [data-mb-id="searchBox"] { padding: 0 10px; gap: 6px; }
+    #app-root [data-mb-id="searchBox"] .mb-symbol { width: 20px; height: 20px; font-size: 20px; }
+    #app-root [data-mb-id="searchInput"] { min-width: 36px; font-size: 14px; }
+    #app-root [data-mb-id="rightActions"] { gap: 4px; }
+    #app-root [data-mb-id="loggedArea"] { gap: 4px; }
+    #app-root [data-mb-id="addBtn"] { padding: 0 10px; font-size: 12px; min-height: 40px; gap: 4px; }
+    #app-root [data-mb-id="loginBtn"] { padding: 0 10px; font-size: 12px; gap: 4px; }
+    #app-root [data-mb-id="syncBtn"], #app-root [data-mb-id="trashOpenBtn"] { width: 36px; min-height: 36px; height: 36px; padding: 0; }
+    .avatar { width: 36px; height: 36px; }
+    #app-root [data-mb-id="editorBar"], #app-root [data-mb-id="trashBar"] { padding: 0 4px; gap: 2px; }
+    #app-root [data-mb-id="editorActions"], #app-root [data-mb-id="trashActions"], #app-root [data-mb-id="trashLeft"] { gap: 2px; }
+    #app-root [data-mb-id="editorBar"] .mb-button-text,
+    #app-root [data-mb-id="trashBar"] .mb-button-text { padding: 0 6px; font-size: 12px; gap: 4px; }
+    #app-root [data-mb-id="saveBtn"] { padding: 0 12px; font-size: 12px; min-height: 36px; }
   }
 </style>
 </head>
@@ -362,8 +407,8 @@
 
 <div id="app-root" class="app-root"></div>
 
-<!-- Shared mosaicboard engine (v5) + this app's manifest. `top=52` keeps the
-     window and every screen transition inside the area below the header. -->
+<!-- Shared mosaicboard engine (v5) + this app's manifest. The app owns the
+     whole viewport (no site header/footer), so no top inset is passed. -->
 <link rel="preload" as="fetch" href="/frameworks/mosaicboard/v5/wren/dist/mosaicboard-wren.wasm" crossorigin="anonymous">
 <link rel="preload" as="style" href="/frameworks/mosaicboard/v5/web/style.css">
 <link rel="preload" as="style" href="/frameworks/mosaicboard/v5/web/icons.css">
@@ -389,11 +434,9 @@
 <link rel="modulepreload" href="/frameworks/mosaicboard/v5/renderer/web/squircle.js">
 <link rel="modulepreload" href="/frameworks/mosaicboard/v5/renderer/web/web-platform.js">
 <script type="module"
-        src="/frameworks/mosaicboard/v5/web/app.js?app=./manifest.json&top=52"></script>
+        src="/frameworks/mosaicboard/v5/web/app.js?app=./manifest.json"></script>
 
-<!-- Site header and footer (the script builds both; the small script below
-     moves the footer into the app's scroll area so it closes the window). -->
-<script src="/frameworks/headerv2.js"></script>
+<!-- The Sentaro site header/footer is intentionally not loaded on this page. -->
 
 <script>
 /* ---------------------------------------------------------------------------
@@ -414,7 +457,16 @@
   const NOTE_PREFIX = "record-memo/v1/notes/";
   const cloudKey = uid => NOTE_PREFIX + uid;
 
-  const field = id => document.querySelector(`#app-root [data-mb-id="${id}"]`);
+  // Lookups always target the currently mounted mosaicboard screen: during a
+  // transition the outgoing screen is still in the DOM behind the new one.
+  const currentRoot = () => {
+    const mb = window.mosaicboard;
+    return (mb && mb.renderer && mb.renderer.root) || document.getElementById("app-root");
+  };
+  const field = id => {
+    const root = currentRoot();
+    return root ? root.querySelector(`[data-mb-id="${id}"]`) : null;
+  };
   const esc = s => String(s ?? "").replace(/[&<>'"]/g, t => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;"
   }[t]));
@@ -431,6 +483,206 @@
     el.value = text;
     el.dispatchEvent(new Event("input", { bubbles: true }));
     el.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  // ================= 画面遷移（mosaicboard screens: smooth） =================
+  // 編集・ゴミ箱・クラウドは main.ui の上に重ねるのではなく、manifest の
+  // screens で定義した独立した <window> 画面。エンジンの smooth 遷移（押した
+  // カード／ボタンの矩形から内容が広がり、戻ると同じ矩形へ縮む）で切り替える。
+  const EASE_STANDARD = "cubic-bezier(0.2, 0, 0, 1)";
+  const EASE_EMPHASIZED = "cubic-bezier(0.05, 0.7, 0.1, 1)";
+  const EASE_CLOSE = "cubic-bezier(1, 0, 0.52, 0.94)";
+  let navBusy = false;
+  let listScrollTop = 0;
+
+  function reducedMotion() {
+    try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; }
+  }
+
+  // エンジンは押された要素の矩形を起点に smooth 遷移を始める。カードや一覧は
+  // 通常の DOM なので、renderer の captureOrigin と同じ形の起点をここで作る。
+  function originSnapshot(el) {
+    if (!el || typeof el.getBoundingClientRect !== "function") return null;
+    const rect = el.getBoundingClientRect();
+    if (!rect || (rect.width === 0 && rect.height === 0)) return null;
+    let radius = 16;
+    try {
+      const parsed = Number.parseFloat(getComputedStyle(el).borderTopLeftRadius);
+      if (Number.isFinite(parsed)) radius = parsed;
+    } catch (e) { /* keep default */ }
+    const cap = Math.max(rect.width, rect.height) / 2;
+    radius = Math.max(0, Math.min(radius, cap));
+    return {
+      rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+      radius,
+      transition: "smooth",
+      node: null,
+      el
+    };
+  }
+
+  function setOrigin(origin) {
+    const renderer = window.mosaicboard && window.mosaicboard.renderer;
+    if (renderer) renderer._pendingOrigin = origin || null;
+  }
+
+  function captureListScroll() {
+    const rt = window.mosaicboard && window.mosaicboard.runtime;
+    if (!rt || rt.currentScreen !== "main") return;
+    const content = currentRoot().querySelector(".mb-window-content");
+    if (content) listScrollTop = content.scrollTop;
+  }
+
+  function restoreListScroll() {
+    const content = currentRoot().querySelector(".mb-window-content");
+    if (!content || !listScrollTop) return;
+    try { content.scrollTo({ top: listScrollTop, left: 0, behavior: "instant" }); }
+    catch (e) { content.scrollTop = listScrollTop; }
+  }
+
+  async function showScreen(name, originEl) {
+    const rt = window.mosaicboard && window.mosaicboard.runtime;
+    if (!rt || navBusy) return false;
+    if (rt.currentScreen === name) { await onScreenMounted(name); return true; }
+    navBusy = true;
+    captureListScroll();
+    setOrigin(originSnapshot(originEl));
+    try {
+      await rt.navigate(name);
+      await onScreenMounted(name);
+      return true;
+    } catch (e) {
+      console.error("[記録メモ] 画面遷移に失敗しました。", name, e);
+      setOrigin(null);
+      return false;
+    } finally {
+      navBusy = false;
+    }
+  }
+
+  async function leaveScreen() {
+    const rt = window.mosaicboard && window.mosaicboard.runtime;
+    if (!rt || navBusy) return false;
+    if (!rt.history || rt.history.length === 0) return false;
+    navBusy = true;
+    setOrigin(null);
+    try {
+      await rt.back();
+      await onScreenMounted(rt.currentScreen);
+      return true;
+    } catch (e) {
+      console.error("[記録メモ] 前の画面へ戻れませんでした。", e);
+      return false;
+    } finally {
+      navBusy = false;
+    }
+  }
+
+  // ================= オーバーレイの動き（mosaicboard モーション） =================
+  // メニュー・確認ダイアログ・処理中・スナックバーを、mosaicboard のメニュー
+  // ／ダイアログと同じ曲線（scale + fade + blur）で開閉する。高さ 0 からの
+  // 「上から落ちてくる」開閉は使わない。
+  const OVERLAY_IDS = new Set(["syncMenu", "accMenu", "askDialog", "busy", "snackbar"]);
+
+  function animateSafe(el, keyframes, options) {
+    if (!el || typeof el.animate !== "function" || reducedMotion()) return null;
+    try { return el.animate(keyframes, Object.assign({ fill: "none" }, options)); } catch (e) { return null; }
+  }
+
+  function stopOverlayAnim(el) {
+    const list = el._girogAnims;
+    if (list) list.forEach(a => { try { a.cancel(); } catch (e) { /* ignore */ } });
+    el._girogAnims = null;
+    el._girogHidePending = null;
+  }
+
+  function playOverlay(el, id, phase) {
+    const anims = [];
+    const push = (target, frames, options) => {
+      const anim = animateSafe(target, frames, options);
+      if (anim) anims.push(anim);
+      return anim;
+    };
+    if (id === "syncMenu" || id === "accMenu") {
+      if (phase === "enter") {
+        push(el, [
+          { opacity: 0, transform: "scale(0.92) translateY(-6px)" },
+          { opacity: 1, transform: "none" }
+        ], { duration: 200, easing: EASE_EMPHASIZED });
+      } else {
+        push(el, [
+          { opacity: 1, transform: "none" },
+          { opacity: 0, transform: "scale(0.94)" }
+        ], { duration: 140, easing: EASE_CLOSE });
+      }
+    } else if (id === "askDialog") {
+      const panel = el.querySelector('[data-mb-id="askPanel"]');
+      if (phase === "enter") {
+        push(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: EASE_STANDARD });
+        if (panel) push(panel, [
+          { opacity: 0, transform: "scale(0.9) translateY(10px)", filter: "blur(6px)" },
+          { opacity: 1, transform: "none", filter: "blur(0px)" }
+        ], { duration: 280, easing: EASE_EMPHASIZED });
+      } else {
+        push(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: EASE_STANDARD });
+        if (panel) push(panel, [
+          { opacity: 1, transform: "none", filter: "blur(0px)" },
+          { opacity: 0, transform: "scale(0.94)", filter: "blur(4px)" }
+        ], { duration: 150, easing: EASE_CLOSE });
+      }
+    } else if (id === "busy") {
+      if (phase === "enter") push(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: EASE_STANDARD });
+      else push(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: EASE_STANDARD });
+    } else if (id === "snackbar") {
+      if (phase === "enter") {
+        push(el, [
+          { opacity: 0, transform: "translateX(-50%) translateY(12px) scale(0.94)" },
+          { opacity: 1, transform: "translateX(-50%) translateY(0) scale(1)" }
+        ], { duration: 220, easing: EASE_STANDARD });
+      } else {
+        push(el, [
+          { opacity: 1, transform: "translateX(-50%) translateY(0) scale(1)" },
+          { opacity: 0, transform: "translateX(-50%) translateY(6px) scale(0.96)" }
+        ], { duration: 150, easing: EASE_CLOSE });
+      }
+    }
+    const done = anims.length
+      ? Promise.all(anims.map(a => a.finished.catch(() => {})))
+      : Promise.resolve();
+    el._girogAnims = anims.length ? anims : null;
+    done.then(() => { if (el._girogAnims === anims) el._girogAnims = null; });
+    return done;
+  }
+
+  function toggleOverlay(el, visible) {
+    if (!el) return;
+    const id = el.getAttribute("data-mb-id") || "";
+    if (!OVERLAY_IDS.has(id)) { el.hidden = !visible; return; }
+    if (reducedMotion()) { stopOverlayAnim(el); el.hidden = !visible; return; }
+    stopOverlayAnim(el);
+    if (visible) {
+      el.hidden = false;
+      el._girogShown = true;
+      playOverlay(el, id, "enter");
+      return;
+    }
+    if (!el._girogShown || el.hidden) { el.hidden = true; return; }
+    el._girogShown = false;
+    const done = playOverlay(el, id, "exit");
+    el._girogHidePending = done;
+    done.then(() => {
+      if (el._girogHidePending === done) {
+        el._girogHidePending = null;
+        if (!el._girogShown) el.hidden = true;
+      }
+    });
+  }
+
+  function installOverlayMotion() {
+    const renderer = window.mosaicboard && window.mosaicboard.renderer;
+    if (!renderer || renderer.__girogOverlayMotion) return;
+    renderer._toggleVisible = function (el, visible) { toggleOverlay(el, visible); };
+    renderer.__girogOverlayMotion = true;
   }
 
   // ================= データ =================
@@ -527,8 +779,10 @@
   function renderAuth() {
     const u = view.user;
     const host = field("avatarHost");
+    // アカウント表示は一覧（main）画面にのみ置かれている。
+    if (!host) return;
     if (!u) {
-      if (host) host.replaceChildren();
+      host.replaceChildren();
       event("auth", "out");
       return;
     }
@@ -647,6 +901,8 @@
   }
 
   let dlMap = new Map();
+  let cloudList = [];
+  let cloudLocalUids = new Set();
 
   async function runFetchCloud() {
     let cloud;
@@ -665,8 +921,11 @@
       return (b.updatedAt || 0) - (a.updatedAt || 0);
     });
     dlMap = new Map(cloud.map(n => [n.uid, n]));
-    renderCloudList(cloud, localUids);
+    cloudList = cloud;
+    cloudLocalUids = localUids;
     event("cloudready");
+    // 同期ボタンから別ウィンドウ（cloud 画面）へスムーズに広がる。一覧はマウント時に描画する。
+    await showScreen("cloud", field("syncBtn"));
   }
 
   function renderCloudList(list, localUids) {
@@ -787,7 +1046,7 @@
     console.info("[記録メモ] ダウンロード選択を解除しました。");
   }
 
-  function applyCloudSelection() {
+  async function applyCloudSelection() {
     const picked = getSelectedCloudNotes();
     if (!picked.length) {
       console.warn("[記録メモ] 追加するメモが選択されていません。");
@@ -816,11 +1075,10 @@
       }
     });
     saveNotes();
-    event("cloudclose");
-    renderNotes();
     const summary = [];
     if (addedCount) summary.push(`${addedCount}件を追加`);
     if (updatedCount) summary.push(`${updatedCount}件を更新`);
+    await leaveScreen();
     showSnackbar(`${summary.join("、")}しました。`);
     console.info(`[記録メモ] クラウドから${addedCount}件を追加、${updatedCount}件を更新しました。`);
   }
@@ -855,8 +1113,19 @@
   }
 
   // ================= 一覧 =================
+  function ensureGrid() {
+    const host = field("gridHost");
+    if (!host) return null;
+    let grid = host.querySelector(".grid");
+    if (!grid) {
+      host.innerHTML = '<div class="grid" id="grid" aria-live="polite"></div>';
+      grid = host.querySelector(".grid");
+    }
+    return grid;
+  }
+
   function renderNotes() {
-    const grid = document.getElementById("grid");
+    const grid = ensureGrid();
     if (!grid) return;
 
     const q = view.query;
@@ -880,9 +1149,9 @@
         <div class="card-title">${esc(note.title || "無題の記録メモ")}</div>
         ${note.content ? `<div class="card-body">${esc(note.content)}</div>` : ""}
         <div class="card-date">${esc(formatDate(note))}</div>`;
-      card.addEventListener("click", () => openEditor(note.id));
+        card.addEventListener("click", () => openEditor(note.id, card));
       card.addEventListener("keydown", e => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openEditor(note.id); }
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openEditor(note.id, card); }
       });
       frag.appendChild(card);
 
@@ -909,20 +1178,18 @@
     el.style.height = `${el.scrollHeight}px`;
   }
 
-  function openEditor(id) {
+  async function openEditor(id, originEl) {
     const note = findNote(id);
     if (!note) {
       console.error(`[記録メモ] 編集対象のメモが見つかりません（id=${id}）。`);
       return;
     }
     activeId = id;
-    const titleEl = field("editorTitle");
     setState("editorTitle", note.title);
     setState("editorBody", note.content);
     setState("editorStatus", formatDate(note));
-    event("view", "editor", "open");
-    // 初期表示後もタイトルは内容に合わせて伸長する。親スクロール位置は入力前の値に戻す。
-    requestAnimationFrame(() => autoGrow(titleEl));
+    // 押したカードの矩形から編集画面（別ウィンドウ）が広がる。
+    await showScreen("editor", originEl);
     console.info(`[記録メモ] 編集画面を開きました（id=${id}）。`);
   }
 
@@ -940,23 +1207,23 @@
     return true;
   }
 
-  function closeEditor({ save = true } = {}) {
+  async function closeEditor({ save = true } = {}) {
     if (save && activeId) saveActive();
-    event("view", "editor", "close");
     activeId = null;
-    renderNotes();
+    // 戻るのは逆再生の smooth 遷移（編集画面が押したカードの矩形へ縮む）。
+    await leaveScreen();
     console.info("[記録メモ] 編集画面を閉じました。");
   }
 
-  function addNote() {
+  async function addNote() {
     const now = Date.now();
     const id = genId();
     notes.unshift({ id, uid: id, title: "", content: "", isDeleted: false, createdAt: now, updatedAt: now });
     saveNotes();
-    openEditor(id);
+    await openEditor(id, field("addBtn"));
   }
 
-  function trashActiveNote() {
+  async function trashActiveNote() {
     const note = findNote(activeId);
     if (!note) {
       console.error("[記録メモ] ゴミ箱へ移動するメモが見つかりません。");
@@ -966,7 +1233,7 @@
     note.updatedAt = Date.now();
     saveNotes();
     const id = note.id;
-    closeEditor({ save: false });
+    await closeEditor({ save: false });
     showSnackbar("ゴミ箱へ移動しました。", () => {
       const n = findNote(id);
       if (n) { n.isDeleted = false; n.updatedAt = Date.now(); saveNotes(); renderNotes(); }
@@ -988,15 +1255,18 @@
   }
 
   // ================= ゴミ箱 =================
-  function openTrashView() {
-    renderTrash();
-    event("view", "trash", "open");
+  async function openTrashView() {
+    // ゴミ箱ボタンの矩形から別ウィンドウ（trash 画面）が広がる。一覧はマウント時に描画する。
+    await showScreen("trash", field("trashOpenBtn"));
     console.info("[記録メモ] ゴミ箱を開きました。");
   }
-  function closeTrashView() {
-    event("view", "trash", "close");
-    renderNotes();
+  async function closeTrashView() {
+    await leaveScreen();
     console.info("[記録メモ] ゴミ箱を閉じました。");
+  }
+  async function closeCloudView() {
+    await leaveScreen();
+    console.info("[記録メモ] クラウド画面を閉じました。");
   }
 
   function renderTrash() {
@@ -1082,6 +1352,7 @@
       case "dlSelectNew": selectNewCloudNotes(); break;
       case "dlClear": clearCloudSelection(); break;
       case "dlApply": applyCloudSelection(); break;
+      case "cloudClose": closeCloudView(); break;
       case "login": runLogin(); break;
       case "logout": runLogout(); break;
       case "undo": runUndo(); break;
@@ -1094,7 +1365,7 @@
   let watchers = Object.create(null);
   function watch(id, handler, immediate) {
     if (watchers[id]) return;
-    var watcher = { handler: handler, node: null, last: "" };
+    var watcher = { handler: handler, node: null, last: "", install: null };
     function later(text) {
       window.setTimeout(function () {
         try { handler(text); } catch (error) { console.error("[記録メモ] handler failed", error); }
@@ -1132,6 +1403,7 @@
       }
       if (immediate && watcher.last) later(watcher.last);
     }
+    watcher.install = install;
     install();
     window.setInterval(function () {
       install();
@@ -1140,29 +1412,46 @@
       deliver(String(node.value || ""));
     }, 150);
   }
-
-  // ================= 取り付け =================
-  function attach() {
-    if (attached) return true;
-    const gridHost = field("gridHost");
-    const trashHost = field("trashHost");
-    const cloudHost = field("cloudListHost");
-    const searchInput = field("searchInput");
-    const editorTitle = field("editorTitle");
-    if (!gridHost || !trashHost || !cloudHost || !searchInput || !editorTitle ||
-        !field("pageEvent") || !field("jobTicket") || !field("avatarHost")) return false;
-
-    gridHost.innerHTML = '<div class="grid" id="grid" aria-live="polite"></div>';
-
-    searchInput.addEventListener("input", () => {
-      view.query = String(searchInput.value || "").trim().toLowerCase();
-      renderNotes();
+  function ensureWatchers() {
+    Object.keys(watchers).forEach(function (id) {
+      try { if (watchers[id].install) watchers[id].install(); } catch (error) { /* ignore */ }
     });
+  }
 
-    editorTitle.addEventListener("input", ev => {
+  // ================= 画面ごとの取り付け =================
+  function seedState() {
+    try {
+      const state = window.mosaicboard.runtime.state;
+      ["editorTitle", "editorBody", "editorStatus"].forEach(key => {
+        if (!state.has(key)) state.define(key, "");
+      });
+    } catch (e) {
+      console.error("[記録メモ] 状態の初期化に失敗しました。", e);
+    }
+  }
+
+  function initMainScreen() {
+    const searchInput = field("searchInput");
+    if (searchInput) {
+      view.query = String(searchInput.value || "").trim().toLowerCase();
+      searchInput.addEventListener("input", () => {
+        view.query = String(searchInput.value || "").trim().toLowerCase();
+        renderNotes();
+      });
+    }
+    renderNotes();
+    restoreListScroll();
+    // 直前までログインしていた場合はまずその表示を出し、サービスに確認する。
+    renderAuth();
+    refreshAuth();
+  }
+
+  function initEditorScreen() {
+    const titleEl = field("editorTitle");
+    if (!titleEl) return;
+    titleEl.addEventListener("input", ev => {
       const editorScroll = field("editorScroll");
       if (!editorScroll) {
-        console.error('[記録メモ] 編集スクロール領域 "editorScroll" が見つかりません。');
         autoGrow(ev.currentTarget);
         return;
       }
@@ -1170,29 +1459,66 @@
       autoGrow(ev.currentTarget);
       editorScroll.scrollTop = previousScrollTop;
     });
+    // 初期表示後もタイトルは内容に合わせて伸長する。
+    requestAnimationFrame(() => { if (titleEl.isConnected) autoGrow(titleEl); });
+  }
 
-    // メニューの外側をクリックしたら閉じる（Wren が閉じる）
+  function renderCloudScreen() {
+    renderCloudList(cloudList, cloudLocalUids);
+  }
+
+  async function onScreenMounted(name) {
+    event("screen", name);
+    ensureWatchers();
+    if (name === "main") {
+      initMainScreen();
+    } else if (name === "editor") {
+      initEditorScreen();
+    } else if (name === "trash") {
+      renderTrash();
+    } else if (name === "cloud") {
+      renderCloudScreen();
+    }
+  }
+
+  function attach() {
+    if (attached) return true;
+    if (!window.mosaicboard || !window.mosaicboard.runtime || !window.mosaicboard.renderer) return false;
+    if (!field("gridHost") || !field("pageEvent") || !field("jobTicket") || !field("avatarHost")) return false;
+
+    seedState();
+    installOverlayMotion();
+
+    // メニューの外側をクリックしたら閉じる（Wren が閉じる）。
+    // メニューが開いているときだけ送る：pageEvent の change は engine の
+    // dispatch を通り、遷移開始前の起点（_pendingOrigin）を消してしまうため。
     document.addEventListener("click", ev => {
       const t = ev.target;
       const inside = (id) => {
         const el = field(id);
         return !!(el && t && (el === t || el.contains(t)));
       };
-      if (!inside("syncMenu") && !inside("syncBtn") && !inside("accMenu") && !inside("accWrap")) {
-        event("closemenu");
-      }
+      if (inside("syncMenu") || inside("syncBtn") || inside("accMenu") || inside("accWrap")) return;
+      // カードは編集画面へ遷移する（Wren のメニュー状態は screen イベントでリセットされる）。
+      const root = currentRoot();
+      const cardEl = t && t.closest ? t.closest(".card") : null;
+      if (cardEl && root && root.contains(cardEl)) return;
+      const menuOpen = ["syncMenu", "accMenu"].some(id => {
+        const el = field(id);
+        return !!(el && !el.hidden && el._girogShown);
+      });
+      if (menuOpen) event("closemenu");
     });
 
-    // Escape：開いているダイアログ・メニュー・ビューを閉じる（Wren が判断）
+    // Escape：開いているダイアログ・メニュー・画面を閉じる（Wren が判断）
     document.addEventListener("keydown", ev => {
       if (ev.key === "Escape") event("escape");
     });
 
     attached = true;
     saveNotes();
-    renderNotes();
-    refreshAuth();
     watch("jobTicket", onTicket);
+    onScreenMounted("main");
     console.info("[記録メモ] 初期化が完了しました。");
     return true;
   }
@@ -1207,34 +1533,6 @@
     poll();
   }
 })();
-</script>
-
-<script>
-  // Site footer: the footer the header script built is poured into the app's
-  // scroll area so it closes the window like every other page on the site.
-  (function () {
-    'use strict';
-    var footer = null;
-    var queued = false;
-    function place() {
-      queued = false;
-      var content = document.querySelector('#app-root .mb-window-content');
-      if (!content) return;
-      if (!footer || !footer.isConnected) {
-        footer = document.querySelector('#app-root .mb-window-content > footer') ||
-                 document.querySelector('body > footer') || footer;
-      }
-      if (!footer) return;
-      if (footer.parentElement !== content) content.appendChild(footer);
-    }
-    function queue() {
-      if (queued) return;
-      queued = true;
-      window.requestAnimationFrame(place);
-    }
-    new MutationObserver(queue).observe(document.body, { childList: true, subtree: true });
-    queue();
-  })();
 </script>
 
 <script src="https://search3958.github.io/check.js"></script>

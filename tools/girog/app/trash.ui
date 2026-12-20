@@ -1,0 +1,42 @@
+<window transition="smooth" back="false">
+  <column id="page" spacing="0">
+
+    <!-- ================= ゴミ箱（独立ウィンドウ） ================= -->
+    <row id="trashBar" spacing="8">
+      <row id="trashLeft" spacing="8">
+        <button id="trashBackBtn" variant="text" size="s" icon="back" on-click="closeTrash"></button>
+        <text id="trashHeading" size="18">@string/trash.title</text>
+      </row>
+      <row id="trashActions" spacing="8">
+        <button id="restoreAllBtn" variant="text" size="s" on-click="restoreAll">@string/trash.restoreAll</button>
+        <button id="emptyTrashBtn" variant="text" size="s" on-click="emptyTrash">@string/trash.empty</button>
+      </row>
+    </row>
+
+    <column id="trashScroll" spacing="0">
+      <column id="trashHost" spacing="0"></column>
+    </column>
+
+    <!-- ================= 確認・メッセージ ダイアログ ================= -->
+    <column id="askDialog" spacing="0">
+      <column id="askPanel" spacing="0">
+        <text id="askTitle" bind="askTitle" size="20"></text>
+        <text id="askText" bind="askText" size="14"></text>
+        <row id="askActions" spacing="8">
+          <button id="askCancelBtn" variant="text" size="s" on-click="askCancel">@string/action.cancel</button>
+          <button id="askOkBtn" variant="filled" size="s" on-click="askOk">@string/action.ok</button>
+        </row>
+      </column>
+    </column>
+
+    <!-- ================= スナックバー ================= -->
+    <row id="snackbar" spacing="16">
+      <text id="snackbarMsg" bind="snackbarMsg" size="14"></text>
+      <button id="snackbarUndo" variant="text" size="s" on-click="snackUndo">@string/snackbar.undo</button>
+    </row>
+
+    <!-- ブリッジ（Wren が隠す） -->
+    <input id="jobTicket" bind="jobTicket"/>
+    <input id="pageEvent" bind="pageEvent" on-change="pageEventChanged"/>
+  </column>
+</window>
