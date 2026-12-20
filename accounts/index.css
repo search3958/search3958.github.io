@@ -1,5 +1,5 @@
 /* Sentaro — アカウントの案内ページ（Artichoke Account に統一）。
- * 本体のアカウント管理は Artichoke Account。ここは最小の案内とログアウトだけを置く。
+ * 本体のアカウント管理は Artichoke Account。ここは最小の案内だけを置く。
  * migrate.css と同じトーン（薄いグレー背景＋白カード＋ブランド色 #00BBBB） */
 
 :root {
@@ -10,7 +10,6 @@
   --brand-ink: #04262a;
   --ink: #141C24;
   --muted: #5f6368;
-  --line: #dadce0;
   --surface: #ffffff;
   --page: #f8f8f9;
 }
@@ -28,7 +27,6 @@ body {
   line-height: 1.6;
 }
 a { color: var(--brand-deep); }
-[hidden] { display: none !important; }
 
 .accounts-main {
   flex: 1 0 auto;
@@ -74,39 +72,6 @@ a { color: var(--brand-deep); }
 }
 .accounts-primary:hover { background: var(--brand-hover); box-shadow: 0 1px 2px rgba(60, 64, 67, .30); }
 .accounts-primary:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-
-.accounts-session {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 13px;
-  text-align: left;
-}
-.accounts-session-text { min-width: 0; overflow-wrap: anywhere; }
-.accounts-session-text strong { color: var(--ink); font-weight: 600; }
-.accounts-logout {
-  flex: none;
-  min-height: 36px;
-  padding: 6px 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: transparent;
-  color: var(--brand-deep);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.accounts-logout:hover { background: var(--page); }
-.accounts-logout:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-.accounts-logout:disabled { opacity: .55; cursor: wait; }
-
-.accounts-message { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
 
 .accounts-migrate { margin: 18px 0 0; font-size: 13px; }
 .accounts-migrate a { color: var(--brand-deep); text-underline-offset: 2px; }
