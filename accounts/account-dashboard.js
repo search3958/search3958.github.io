@@ -1,5 +1,6 @@
 import "@material/web/all.js";
 import { styles as typescaleStyles } from "@material/web/typography/md-typescale-styles.js";
+import { ArtichokeClient } from "./artichoke-client.js";
 
 (() => {
   "use strict";
@@ -14,9 +15,13 @@ import { styles as typescaleStyles } from "@material/web/typography/md-typescale
   const LOGIN_URL = "https://search3958.github.io/support/accounts/account-login.html";
   const GREETING_UPDATE_INTERVAL_MS = 60 * 1000;
   const LOGIN_STATE_STORAGE = "__of8_dashboard_login_state_v2__";
+  // Artichoke Account（中央 Worker・sentaro 系列）— ログイン/ログアウトは client-service.js と連携
+  const ARTICHOKE_BASE = "https://artichoke-account.artichoke-dg.workers.dev";
+  const artichoke = new ArtichokeClient({ baseUrl: ARTICHOKE_BASE, seriesId: "sentaro" });
 
   let currentAccount = null;
   let greetingTimer = null;
+  let artichokeOnly = false;
 
   function log(event, details = {}) {
     console.log("[0f8-dashboard]", event, details);
@@ -170,7 +175,13 @@ import { styles as typescaleStyles } from "@material/web/typography/md-typescale
     delCookie(LEGACY_TOKEN_COOKIE);
     delCookie(LEGACY_SIGNATURE_COOKIE);
     localStorage.removeItem(DATA_KEY_STORAGE);
+    try { artichoke.clearCredentials(); } catch { /* ignore */ }
+    try {
+      localStorage.removeItem("artichoke.v1.sentaro.credentials");
+      localStorage.removeItem("artichoke.v1.common.credentials");
+    } catch { /* ignore */ }
     currentAccount = null;
+    artichokeOnly = false;
     log("session_cleared");
   }
 
@@ -293,7 +304,7 @@ import { styles as typescaleStyles } from "@material/web/typography/md-typescale
       log("icon_not_set");
     }
 
-    const allowed = isManagementOrigin();
+    const allowed = isManagementOrigin() && !artichokeOnly;
     setDisabled("open-name-dialog", !allowed);
     setDisabled("select-icon-button", !allowed);
     setDisabled("remove-icon", !allowed);
@@ -302,6 +313,8 @@ import { styles as typescaleStyles } from "@material/web/typography/md-typescale
     setDisabled("delete-account", !allowed);
     if (allowed) {
       setStatus("management-origin-status", "プロフィール・パスワード・アカウント操作を管理できます。", "success");
+    } else if (artichokeOnly) {
+      setStatus("management-origin-status", "Artichoke アカウントでログインしています。名前・アイコン・パスワードなどの一部の管理操作は 0F8 アカウントへのログインが必要です。", "error");
     } else {
       setStatus("management-origin-status", "プロフィール・パスワード変更と一部の管理操作は search3958.github.io からのみ許可されます。", "error");
     }
@@ -545,7 +558,10 @@ import { styles as typescaleStyles } from "@material/web/typography/md-typescale
     if (!usage || !Array.isArray(usage.domains)) {
       throw new Error("容量情報の形式が不正です。");
     }
+    renderUsage(usage);
+  }
 
+  function renderUsage(usage) {
     required("usage-total").textContent = `${Number(usage.dataChars || 0).toLocaleString()}文字 / ${formatBytes(Number(usage.dataBytes))}`;
     required("usage-icon").textContent = formatBytes(Number(usage.iconBytes));
     required("usage-account-total").textContent = formatBytes(Number(usage.accountStorageBytes));
@@ -599,12 +615,16 @@ import { styles as typescaleStyles } from "@material/web/typography/md-typescale
         }
         deleteButton.disabled = true;
         try {
-          await api("/v1/account/domain", {
-            method: "DELETE",
-            body: { domain: row.domain },
-          });
+          if (artichokeOnly) {
+            await artichoke.request({ method: "DELETE", path: "/v1/storage/delete", body: { path: `domains/${row.domain}` } });
+          } else {
+            await api("/v1/account/domain", {
+              method: "DELETE",
+              body: { domain: row.domain },
+            });
+          }
           log("domain_deleted", { domain: row.domain });
-          await loadUsage();
+          if (artichokeOnly) await loadArtichokeUsage(); else await loadUsage();
           setStatus("usage-status", `${row.domain} の保存データを削除しました。`, "success");
         } catch (error) {
           errorLog("domain_delete_failed", error, { domain: row.domain });
@@ -629,14 +649,143 @@ import { styles as typescaleStyles } from "@material/web/typography/md-typescale
     });
   }
 
+  function hasOf8Session() {
+    return Boolean(
+      sessionCookie(TOKEN_COOKIE, LEGACY_TOKEN_COOKIE) &&
+      sessionCookie(SIGNATURE_COOKIE, LEGACY_SIGNATURE_COOKIE) &&
+      localStorage.getItem(DATA_KEY_STORAGE),
+    );
+  }
+
+  function artichokeLocalCreds() {
+    try {
+      const c = artichoke.loadCredentials();
+      if (c && typeof c.id === "string" && typeof c.token_id === "string" && typeof c.decrypt_key === "string" && c.expires_at > Date.now()) return c;
+    } catch { /* ignore */ }
+    return null;
+  }
+
+  async function ssoAvailable() {
+    try {
+      const res = await fetch(`${ARTICHOKE_BASE}/v1/sso/session`, {
+        method: "GET",
+        headers: { Accept: "application/json" },
+        cache: "no-store",
+        credentials: "include",
+      });
+      const data = await res.json().catch(() => null);
+      return !!(res.ok && data && data.authenticated === true);
+    } catch { return false; }
+  }
+
+  async function ensureArtichokeCreds() {
+    const local = artichokeLocalCreds();
+    if (local) return local;
+    try { artichoke.clearCredentials(); } catch { /* ignore */ }
+    if (!(await ssoAvailable())) return null;
+    try {
+      const sso = await artichoke.trySilentSSO();
+      if (sso && sso.ok) return artichokeLocalCreds();
+    } catch (error) {
+      log("artichoke_silent_sso_failed", { message: error.message });
+    }
+    return null;
+  }
+
+  async function fetchArtichokeAccountInfo(creds) {
+    let account = { id: creds.id, name: creds.id, icon: null, iconMimeType: null };
+    try {
+      const res = await fetch(`${API_BASE}/v1/public/accounts/${encodeURIComponent(creds.id)}`, {
+        headers: { Accept: "application/json" },
+        cache: "no-store",
+      });
+      if (res.ok) {
+        const data = await res.json().catch(() => null);
+        if (data && data.ok === true && data.account && typeof data.account === "object") {
+          account = { ...account, ...data.account };
+        }
+      }
+    } catch { /* ignore */ }
+    return account;
+  }
+
+  async function loadArtichokeUsage() {
+    setStatus("usage-status", "容量を取得しています…");
+    const res = await artichoke.request({ method: "GET", path: "/v1/storage/list", body: { prefix: "" } });
+    const data = res && res.response && res.response.data;
+    if (!data || data.ok !== true || !Array.isArray(data.items)) {
+      throw new Error("容量情報を取得できませんでした。");
+    }
+    let dataChars = 0;
+    let dataBytes = 0;
+    const domainMap = new Map();
+    for (const item of data.items) {
+      if (!item || typeof item.path !== "string") continue;
+      const chars = Number(item.value_chars) || 0;
+      dataChars += chars;
+      dataBytes += chars;
+      if (item.path.startsWith("domains/")) {
+        const domain = item.path.slice("domains/".length);
+        const row = domainMap.get(domain) || { domain, encryptedChars: 0, encryptedBytes: 0 };
+        row.encryptedChars += chars;
+        row.encryptedBytes += chars;
+        domainMap.set(domain, row);
+      }
+    }
+    renderUsage({
+      version: 2,
+      dataChars,
+      dataBytes,
+      iconBytes: 0,
+      accountInfoBytes: 0,
+      tokenBytes: 0,
+      accountStorageBytes: dataBytes,
+      maxDataChars: 200000,
+      domains: [...domainMap.values()].sort((a, b) => b.encryptedBytes - a.encryptedBytes),
+    });
+    log("artichoke_usage_loaded", { items: data.items.length });
+  }
+
   async function load() {
-    const data = await api("/v1/account/info");
-    renderAccount(data.account);
-    await loadUsage();
-    log("dashboard_loaded", { id: data.account.id });
+    if (hasOf8Session()) {
+      try {
+        const data = await api("/v1/account/info");
+        artichokeOnly = false;
+        renderAccount(data.account);
+        await loadUsage();
+        log("dashboard_loaded", { id: data.account.id, backend: "of8" });
+        return;
+      } catch (error) {
+        log("of8_load_failed_try_artichoke", { message: error.message });
+      }
+    }
+    const creds = await ensureArtichokeCreds();
+    if (!creds) throw new Error("セッションを確認できませんでした。再度ログインしてください。");
+    artichokeOnly = true;
+    const account = await fetchArtichokeAccountInfo(creds);
+    renderAccount(account);
+    try {
+      await loadArtichokeUsage();
+    } catch (error) {
+      errorLog("artichoke_usage_failed", error);
+      setStatus("usage-status", "", "");
+    }
+    log("dashboard_loaded", { id: account.id, backend: "artichoke" });
   }
 
   async function login() {
+    if (window.OF8Account && typeof window.OF8Account.login === "function") {
+      // client-service.js 経由: Artichoke ログイン（中央ログイン＋ログイン時自動移行）を表示する。
+      // Artichoke が失敗したときは client-service.js 側が従来の 0F8 ログインへフォールバックする。
+      const result = await window.OF8Account.login();
+      log("login_completed", { provider: result && result.provider, cookieSaved: Boolean(sessionCookie(TOKEN_COOKIE, LEGACY_TOKEN_COOKIE)) });
+      await load();
+      return;
+    }
+    await loginLegacy();
+  }
+
+  async function loginLegacy() {
     const state = base64Url(crypto.getRandomValues(new Uint8Array(24)));
     const popupUrl = new URL(LOGIN_URL);
     const returnOrigin = location.origin.toLowerCase();
@@ -787,16 +936,34 @@ import { styles as typescaleStyles } from "@material/web/typography/md-typescale
     if (!isManagementOrigin()) {
       throw new Error("全端末からのログアウトは search3958.github.io からのみ許可されています。");
     }
-    await api("/v1/auth/logout-all", {
-      method: "POST",
-      body: {},
-    });
-    clearSession();
+    if (!artichokeOnly && hasOf8Session()) {
+      await api("/v1/auth/logout-all", {
+        method: "POST",
+        body: {},
+      });
+    }
+    if (window.OF8Account && typeof window.OF8Account.logout === "function") {
+      // Artichoke ごと一括ログアウト（Artichoke の全系列トークン・SSO セッション・0F8 ローカルセッション）
+      await window.OF8Account.logout();
+    } else {
+      clearSession();
+    }
     resetLoginView("すべての端末からログアウトしました。");
     log("logout_all_completed");
   }
 
   async function logout() {
+    if (window.OF8Account && typeof window.OF8Account.logout === "function") {
+      try {
+        // Artichoke ごと一括ログアウト（中央 Worker の /v1/auth/logout で Cookie 削除＋全系列トークン失効）
+        await window.OF8Account.logout();
+      } finally {
+        clearSession();
+        resetLoginView("ログアウトしました。");
+        log("logout_completed");
+      }
+      return;
+    }
     try {
       await api("/v1/auth/logout", {
         method: "POST",
@@ -1028,11 +1195,7 @@ import { styles as typescaleStyles } from "@material/web/typography/md-typescale
 
     bindEvents();
     startGreetingClock();
-    const hasSession = Boolean(
-      sessionCookie(TOKEN_COOKIE, LEGACY_TOKEN_COOKIE) &&
-      sessionCookie(SIGNATURE_COOKIE, LEGACY_SIGNATURE_COOKIE) &&
-      localStorage.getItem(DATA_KEY_STORAGE),
-    );
+    const hasSession = hasOf8Session();
 
     if (hasSession) {
       try {
@@ -1041,6 +1204,15 @@ import { styles as typescaleStyles } from "@material/web/typography/md-typescale
       } catch (error) {
         errorLog("session_load_failed", error);
         clearSession();
+        resetLoginView("セッションを確認できませんでした。再度ログインしてください。");
+      }
+    } else if (artichokeLocalCreds() || (await ssoAvailable())) {
+      // Artichoke にログイン済みなら、追加入力なし（サイレント SSO 含む）でログイン状態を表示する
+      try {
+        await load();
+        log("existing_artichoke_session_loaded");
+      } catch (error) {
+        errorLog("artichoke_session_load_failed", error);
         resetLoginView("セッションを確認できませんでした。再度ログインしてください。");
       }
     } else {

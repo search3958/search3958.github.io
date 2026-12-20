@@ -1,6 +1,22 @@
 
-/* 0F8 Account Client Service v2
- * Rename this file to client-service.js when deploying.
+/* 0F8 Account Client Service v3 (Sentaro — Artichoke Account linked)
+ *
+ * v2 の公開 API（window.OF8Account の関数名・戻り値の形）はそのまま維持し、
+ * 裏で Artichoke Account（中央 Worker: https://artichoke-account.artichoke-dg.workers.dev,
+ * seriesId: "sentaro"）と連携します。
+ *
+ *  - 両方ログイン済み（0F8 セッション ＋ Artichoke セッション／サイレント SSO）→ 自動で紐付け、
+ *    0F8 の既存データを Artichoke の artichoke_storage（domains/<origin>）へ自動移行（元の 0F8
+ *    accounts.data は書き換えない・移行済みはスキップ）。
+ *  - 0F8 のみログイン済み・Artichoke 未ログイン → 現在のセッションは切らずに
+ *    「次回ログイン時に Artichoke ログインを出す」フラグ（sentaro.artichoke.loginNext）を立てる。
+ *  - 紐付け済み（sentaro.artichoke.linked）→ 片方（Artichoke か 0F8）でログインしていれば、
+ *    もう片方も追加入力なしで自動的に有効になる。
+ *  - ログアウト → Artichoke ごと一括ログアウト（中央 Worker の /v1/auth/logout で
+ *    artichoke_sso Cookie 削除＋全系列トークン失効＋0F8 ローカルセッション破棄）。
+ *  - Artichoke が使えない／失敗したときは従来の 0F8 に安全にフォールバックする。
+ *
+ * 機微情報（パスワード・トークン・復号キー）は localStorage の状態フラグには保存しません。
  */
 (() => {
   "use strict";
@@ -18,11 +34,48 @@
     popupHeight: 720,
   });
 
+  // Artichoke Account（中央 Worker）連携の設定。
+  const ARTICHOKE_CONFIG = Object.freeze({
+    apiBase: "https://artichoke-account.artichoke-dg.workers.dev",
+    seriesId: "sentaro",
+    // 公開済みの Artichoke Web クライアント SDK（ES module）を動的 import する。
+    sdkUrl: "https://search3958.github.io/accounts/artichoke-client.js",
+  });
+
+  // localStorage に置く状態フラグ（どれも機微情報ではない）。値は JSON 文字列。
+  const ARTICHOKE_STATE_KEYS = Object.freeze({
+    linked: "sentaro.artichoke.linked",
+    loginNext: "sentaro.artichoke.loginNext",
+    loggedOut: "sentaro.artichoke.loggedOut",
+  });
+
+  // このオリジンに残っている Artichoke の端末資格情報キー（ログアウト時に掃除する）。
+  const ARTICHOKE_CREDENTIAL_KEYS = Object.freeze([
+    "artichoke.v1.sentaro.credentials",
+    "artichoke.v1.common.credentials",
+  ]);
+
   // 同一オリジンでのログインを許可する管理サイト。
   // この例外は完全一致で判定し、他のドメインには適用しません。
   const ALLOWED_SAME_ORIGIN = "https://search3958.github.io";
 
   const td = new TextDecoder();
+
+  let artichokeSdkPromise = null;
+  let artichokeClient = null;
+  let reconcileCache = null;
+  let reconcileInFlight = null;
+  const RECONCILE_TTL_MS = 30 * 1000;
+
+  const ARTICHOKE_AUTH_ERROR_CODES = new Set([
+    "token_revoked",
+    "token_expired",
+    "invalid_token",
+    "token_rejected",
+    "invalid_decrypt_key",
+    "not_logged_in",
+    "sso_session_invalid",
+  ]);
 
   function clientLog(event, details = {}) {
     console.log("[0f8-client]", event, details);
@@ -35,6 +88,18 @@
       error instanceof Error ? error.message : String(error),
       details,
     );
+  }
+
+  function errorMessageOf(error) {
+    return error instanceof Error ? error.message : String(error);
+  }
+
+  function errorCodeOf(error) {
+    return error && typeof error.code === "string" ? error.code : "";
+  }
+
+  function isArtichokeAuthError(error) {
+    return !!error && (ARTICHOKE_AUTH_ERROR_CODES.has(error.code) || error.needRelogin === true);
   }
 
   function getOrigin() {
@@ -161,6 +226,16 @@
     localStorage.removeItem(
       `${OF8_CLIENT_CONFIG.storageDataKey}:${getOrigin()}`,
     );
+
+    for (const key of ARTICHOKE_CREDENTIAL_KEYS) {
+      try {
+        localStorage.removeItem(key);
+      } catch { /* localStorage unavailable */ }
+    }
+
+    try {
+      sessionStorage.removeItem("__of8_login_state_v2__");
+    } catch { /* sessionStorage unavailable */ }
 
     clientLog("local_session_cleared");
   }
@@ -636,7 +711,223 @@
     );
   }
 
-  async function syncFromServer() {
+  // -------------------------------------------------------------------------
+  // Artichoke Account integration (v3)
+  // -------------------------------------------------------------------------
+
+  function readStoredJson(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function writeStoredJson(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch (error) {
+      clientLog("state_store_failed", { key, message: errorMessageOf(error) });
+    }
+  }
+
+  function removeStored(key) {
+    try {
+      localStorage.removeItem(key);
+    } catch { /* ignore */ }
+  }
+
+  function getLinkedState() {
+    const s = readStoredJson(ARTICHOKE_STATE_KEYS.linked);
+    if (s && s.v === 1 && s.linked === true && typeof s.id === "string" && s.id) return s;
+    return null;
+  }
+
+  function saveLinkedState(id, patch = {}) {
+    const prev = getLinkedState();
+    const sameAccount = !!(prev && prev.id === id);
+    const next = {
+      v: 1,
+      id,
+      linked: true,
+      linkedAt: sameAccount && prev.linkedAt ? prev.linkedAt : Date.now(),
+      ...patch,
+    };
+    if (next.migratedAt === undefined) delete next.migratedAt;
+    writeStoredJson(ARTICHOKE_STATE_KEYS.linked, next);
+    return next;
+  }
+
+  function setLoginNextFlag(id, reason) {
+    const prev = readStoredJson(ARTICHOKE_STATE_KEYS.loginNext);
+    const next = {
+      v: 1,
+      id: id || null,
+      at: Date.now(),
+      reason: reason || "of8_only",
+    };
+    if (prev && prev.id === next.id && prev.at && Date.now() - prev.at < 60 * 1000) return; // avoid noisy rewrites
+    writeStoredJson(ARTICHOKE_STATE_KEYS.loginNext, next);
+  }
+
+  function clearLoginNextFlag() {
+    removeStored(ARTICHOKE_STATE_KEYS.loginNext);
+  }
+
+  function getLoginNextFlag() {
+    return readStoredJson(ARTICHOKE_STATE_KEYS.loginNext);
+  }
+
+  function setLoggedOutFlag(id) {
+    writeStoredJson(ARTICHOKE_STATE_KEYS.loggedOut, { v: 1, id: id || null, at: Date.now() });
+  }
+
+  function clearLoggedOutFlag() {
+    removeStored(ARTICHOKE_STATE_KEYS.loggedOut);
+  }
+
+  function isLoggedOutSuppressed() {
+    return !!readStoredJson(ARTICHOKE_STATE_KEYS.loggedOut);
+  }
+
+  function loadArtichokeSdk() {
+    if (!artichokeSdkPromise) {
+      artichokeSdkPromise = import(ARTICHOKE_CONFIG.sdkUrl).catch((error) => {
+        artichokeSdkPromise = null;
+        clientLog("artichoke_sdk_unavailable", { message: errorMessageOf(error) });
+        throw error;
+      });
+    }
+    return artichokeSdkPromise;
+  }
+
+  async function getArtichokeClient() {
+    if (artichokeClient) return artichokeClient;
+    const mod = await loadArtichokeSdk();
+    artichokeClient = new mod.ArtichokeClient({
+      baseUrl: ARTICHOKE_CONFIG.apiBase,
+      seriesId: ARTICHOKE_CONFIG.seriesId,
+    });
+    return artichokeClient;
+  }
+
+  // 0F8 のセッション（Cookie のトークンと署名）を通信なしで確認する。
+  function readOf8SessionCookies() {
+    const token = getSessionCookie(
+      OF8_CLIENT_CONFIG.cookieToken,
+      OF8_CLIENT_CONFIG.legacyCookieToken,
+    );
+    const signature = getSessionCookie(
+      OF8_CLIENT_CONFIG.cookieSignature,
+      OF8_CLIENT_CONFIG.legacyCookieSignature,
+    );
+    return { token: token || "", signature: signature || "" };
+  }
+
+  // 0F8 セッションの有効性を問い合わせる（期待される 401 でも console.error は出さない）。
+  async function of8Introspect(token, signature) {
+    try {
+      const response = await fetch(`${OF8_CLIENT_CONFIG.apiBase}/v1/auth/introspect`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ token, signature }),
+        cache: "no-store",
+        credentials: "omit",
+      });
+      const data = await response.json().catch(() => null);
+      return !!(response.ok && data && data.valid === true);
+    } catch (error) {
+      clientLog("of8_introspect_unavailable", { message: errorMessageOf(error) });
+      return false;
+    }
+  }
+
+  // 中央 SSO Cookie（artichoke_sso）が有効かの確認（読み取りのみ・200 を返す）。
+  async function ssoSessionInfo() {
+    try {
+      const response = await fetch(`${ARTICHOKE_CONFIG.apiBase}/v1/sso/session`, {
+        method: "GET",
+        headers: { Accept: "application/json" },
+        cache: "no-store",
+        credentials: "include",
+      });
+      const data = await response.json().catch(() => null);
+      return {
+        ok: response.ok,
+        authenticated: !!(data && data.authenticated === true),
+        id: data && typeof data.id === "string" ? data.id : null,
+        series_id: data && typeof data.series_id === "string" ? data.series_id : null,
+        expires_at: data && Number.isFinite(data.expires_at) ? data.expires_at : null,
+      };
+    } catch (error) {
+      clientLog("sso_session_check_unavailable", { message: errorMessageOf(error) });
+      return { ok: false, authenticated: false };
+    }
+  }
+
+  function artDomainPath() {
+    return `domains/${getOrigin()}`;
+  }
+
+  // Artichoke ストレージの domains/<origin> を読む（無ければ null）。
+  async function artStorageGet(art, path) {
+    try {
+      const res = await art.request({
+        method: "GET",
+        path: "/v1/storage/get",
+        body: { path },
+      });
+      const d = res && res.response && res.response.data;
+      if (!d || d.ok !== true) throw new Error("storage_get_failed");
+      return typeof d.value === "string" ? d.value : null;
+    } catch (error) {
+      if (error && error.code === "not_found") return null;
+      throw error;
+    }
+  }
+
+  async function artStoragePut(art, path, value) {
+    const res = await art.request({
+      method: "PUT",
+      path: "/v1/storage/put",
+      body: { path, value },
+    });
+    const d = res && res.response && res.response.data;
+    if (!d || d.ok !== true || d.stored !== true) {
+      const err = (d && d.error) || {};
+      const e = new Error(err.message || "Storage write failed.");
+      if (err.code) e.code = err.code;
+      throw e;
+    }
+    return true;
+  }
+
+  function parseDomainPayload(raw) {
+    if (typeof raw !== "string") return { v: 1, items: {} };
+    let parsed;
+    try { parsed = JSON.parse(raw); } catch { parsed = null; }
+    if (parsed && parsed.v === 1 && parsed.items && typeof parsed.items === "object" && !Array.isArray(parsed.items)) {
+      return parsed;
+    }
+    return { v: 1, items: {} };
+  }
+
+  async function artReadDomain(art) {
+    const raw = await artStorageGet(art, artDomainPath());
+    if (raw === null) return { v: 1, items: {} };
+    return parseDomainPayload(raw);
+  }
+
+  async function artWriteDomain(art, next) {
+    await artStoragePut(art, artDomainPath(), JSON.stringify(next));
+    return next;
+  }
+
+  // 従来の 0F8 /v1/data 読み書き（フォールバックおよび未移行セッション用）。
+  async function syncFromServerLegacy() {
     const result = await request(
       "/v1/data",
       { dataAccess: true },
@@ -657,17 +948,7 @@
     return data;
   }
 
-  async function saveWholeObject(next) {
-    if (
-      !next ||
-      next.v !== 1 ||
-      !next.items ||
-      typeof next.items !== "object" ||
-      Array.isArray(next.items)
-    ) {
-      throw new Error("Invalid client data object.");
-    }
-
+  async function saveWholeObjectLegacy(next) {
     const confirmed = await request(
       "/v1/data",
       {
@@ -691,7 +972,443 @@
     return data;
   }
 
-  async function login() {
+  async function clearLegacy() {
+    const result = await request(
+      "/v1/data",
+      {
+        method: "DELETE",
+        dataAccess: true,
+      },
+    );
+
+    localStorage.removeItem(domainDataCacheKey());
+
+    clientLog("current_domain_data_deleted", {
+      deleted: result.deleted === true,
+    });
+
+    return { v: 1, items: {} };
+  }
+
+  // 0F8 の既存データを Artichoke の artichoke_storage へ移行する（元の 0F8 データは読み取りのみ）。
+  //  - 中央 Worker の /v1/artichoke/migrate（data_access_key）で全ドメインを移行（移行済みは already）
+  //  - このオリジンの domains/<origin> がまだ無ければ、0F8 /v1/data の内容をクライアント側で複製
+  // 既に Artichoke 側にデータがあれば上書きしない（後から書いた Artichoke 側のデータを守る）。
+  async function migrate0F8ToArtichoke(art, id) {
+    let accessKey = "";
+    try { accessKey = localStorage.getItem(OF8_CLIENT_CONFIG.storageKey) || ""; } catch { accessKey = ""; }
+    if (!/^[A-Za-z0-9_-]{43}$/.test(accessKey)) {
+      return { ok: false, reason: "no_data_access_key" };
+    }
+
+    let serverStatus = "unknown";
+    try {
+      const creds = art.loadCredentials();
+      if (creds && creds.token_id) {
+        const res = await art._post("/v1/artichoke/migrate", {
+          id,
+          token_id: creds.token_id,
+          decrypt_key: creds.decrypt_key,
+          data_access_key: accessKey,
+        });
+        if (res && res.migrated === true) serverStatus = "migrated";
+        else if (res && res.already === true) serverStatus = "already";
+        else if (res && res.empty === true) serverStatus = "empty";
+        clientLog("artichoke_migrate_api", {
+          id,
+          status: serverStatus,
+          domains_count: res && res.domains_count,
+          items_count: res && res.items_count,
+        });
+      }
+    } catch (error) {
+      serverStatus = "api_failed";
+      clientLog("artichoke_migrate_api_failed", { id, code: errorCodeOf(error), message: errorMessageOf(error) });
+    }
+
+    const path = artDomainPath();
+    let existing = null;
+    try {
+      existing = await artStorageGet(art, path);
+    } catch (error) {
+      clientLog("artichoke_migration_storage_check_failed", { code: errorCodeOf(error) });
+      return { ok: false, reason: "storage_check_failed" };
+    }
+
+    if (existing !== null) {
+      // artichoke_storage に既にある → 移行済みとして扱う（上書きしない）。
+      return { ok: true, status: serverStatus === "migrated" ? "migrated" : "already" };
+    }
+
+    let payload = null;
+    try {
+      payload = await syncFromServerLegacy();
+    } catch (error) {
+      clientLog("artichoke_migration_source_read_failed", { message: errorMessageOf(error) });
+      return { ok: false, reason: "source_read_failed" };
+    }
+    const items = payload && payload.items ? Object.keys(payload.items).length : 0;
+    if (items === 0) {
+      // 0F8 側にこのオリジンのデータが無い。サーバー移行の結果（empty / already / migrated）で判断する。
+      if (serverStatus === "empty" || serverStatus === "already" || serverStatus === "migrated") {
+        return { ok: true, status: serverStatus };
+      }
+      return { ok: true, status: "empty" };
+    }
+
+    try {
+      await artStoragePut(art, path, JSON.stringify(payload));
+      writeCache(payload);
+      clientLog("artichoke_migration_client_copied", { id, items });
+      return { ok: true, status: "client-copied", items };
+    } catch (error) {
+      clientLog("artichoke_migration_client_copy_failed", { code: errorCodeOf(error), message: errorMessageOf(error) });
+      return { ok: false, reason: "put_failed" };
+    }
+  }
+
+  async function computeState() {
+    let art = null;
+    try { art = await getArtichokeClient(); } catch { art = null; }
+
+    const cookies = readOf8SessionCookies();
+    let of8Id = null;
+    let of8Valid = false;
+    const of8Present = !!(cookies.token && cookies.signature);
+    if (of8Present) {
+      try { of8Id = decodeTokenId(cookies.token); } catch { of8Id = null; }
+      of8Valid = await of8Introspect(cookies.token, cookies.signature);
+      if (!of8Valid) clientLog("of8_session_invalid");
+    }
+
+    let artCreds = art && art.isLoggedIn() ? art.loadCredentials() : null;
+    let artViaSso = false;
+    if (art && !artCreds && art.loadCredentials()) {
+      // 期限切れ・壊れた端末資格情報は掃除する
+      try { art.clearCredentials(); } catch { /* ignore */ }
+    }
+
+    const linkedState = getLinkedState();
+    const suppressed = isLoggedOutSuppressed();
+
+    // 中央 SSO Cookie は必要なときだけ確認する（未ログインのページ読み込みでは通信しない）。
+    if (art && !artCreds) {
+      const wantSso = suppressed || of8Valid || !!(linkedState && linkedState.linked);
+      if (wantSso) {
+        const sso = await ssoSessionInfo();
+        if (suppressed) {
+          if (sso.ok && sso.authenticated === false) {
+            // ログアウトはサーバー側でも完了している → 抑制フラグを解除（以後の新しいログインは自動で同期する）
+            clearLoggedOutFlag();
+          }
+        } else if (sso.authenticated === true) {
+          try {
+            const issued = await art.trySilentSSO();
+            if (issued && issued.ok) {
+              artCreds = art.loadCredentials();
+              artViaSso = true;
+              clientLog("silent_sso_completed", { id: artCreds && artCreds.id, series_id: artCreds && artCreds.series_id });
+            }
+          } catch (error) {
+            clientLog("silent_sso_failed", { code: errorCodeOf(error) });
+          }
+        }
+      }
+    }
+
+    const artValid = !!(artCreds && artCreds.token_id && artCreds.decrypt_key && artCreds.expires_at > Date.now());
+    const artId = artValid ? artCreds.id : null;
+
+    let link = getLinkedState();
+    let migration = null;
+
+    if (artValid && of8Valid && artId && of8Id && artId === of8Id) {
+      // ① 両方ログイン済み（同一アカウント）→ 自動で紐付け、未移行なら自動移行
+      if (!link || !link.linked || link.id !== artId) {
+        link = saveLinkedState(artId, { migrated: false, source: "auto-detect", linkedAt: Date.now() });
+        clientLog("auto_linked", { id: artId });
+      }
+      clearLoginNextFlag();
+      if (!link.migrated && !link.dataFallback) {
+        migration = await migrate0F8ToArtichoke(art, artId);
+        if (migration && migration.ok) {
+          link = saveLinkedState(artId, {
+            migrated: true,
+            migratedAt: Date.now(),
+            migrationStatus: migration.status,
+            migratedItems: migration.items === undefined ? null : migration.items,
+          });
+          clientLog("auto_migration_done", { id: artId, status: migration.status });
+        } else {
+          clientLog("auto_migration_pending", { id: artId, reason: migration && migration.reason });
+        }
+      }
+    } else if (of8Valid && !artValid) {
+      // ② 0F8 のみログイン済み・Artichoke 未ログイン → セッションは維持し、次回ログインのフラグを立てる
+      setLoginNextFlag(of8Id, "of8_only");
+      clientLog("login_next_flag_ready", { id: of8Id });
+    } else if (of8Valid && artValid && artId && of8Id && artId !== of8Id) {
+      clientLog("account_mismatch", { of8_id: of8Id, artichoke_id: artId });
+    }
+
+    // データの読み書き先を決める。
+    let backend = "none";
+    let accountId = null;
+    const linkedWithArt = !!(link && link.linked) && artValid && artId === link.id;
+    if (linkedWithArt) {
+      const fallbackToOf8 = !!(link.dataFallback && of8Valid && of8Id === artId);
+      if (!fallbackToOf8 && (link.migrated || !of8Valid || of8Id !== artId)) {
+        backend = "artichoke";
+        accountId = artId;
+      } else {
+        backend = "of8";
+        accountId = of8Id;
+      }
+    } else if (of8Valid) {
+      backend = "of8";
+      accountId = of8Id;
+    }
+
+    return {
+      of8: { present: of8Present, valid: of8Valid, id: of8Id },
+      artichoke: { available: !!art, valid: artValid, id: artId, viaSSO: artViaSso, creds: artValid ? artCreds : null },
+      linked: link,
+      loginNext: getLoginNextFlag(),
+      suppressed,
+      migration,
+      backend,
+      accountId,
+    };
+  }
+
+  function ensureState({ force = false } = {}) {
+    if (!force && reconcileCache && Date.now() - reconcileCache.at < RECONCILE_TTL_MS) {
+      return Promise.resolve(reconcileCache.state);
+    }
+    if (!force && reconcileInFlight) return reconcileInFlight;
+    const run = (async () => {
+      try {
+        const state = await computeState();
+        reconcileCache = { at: Date.now(), state };
+        return state;
+      } finally {
+        if (reconcileInFlight === run) reconcileInFlight = null;
+      }
+    })();
+    reconcileInFlight = run;
+    return run;
+  }
+
+  function invalidateState() {
+    reconcileCache = null;
+  }
+
+  async function tryRecoverArtichokeAuth() {
+    try {
+      const art = await getArtichokeClient();
+      try { art.clearCredentials(); } catch { /* ignore */ }
+      if (isLoggedOutSuppressed()) return false;
+      const sso = await ssoSessionInfo();
+      if (!sso.authenticated) return false;
+      const issued = await art.trySilentSSO();
+      if (issued && issued.ok) {
+        invalidateState();
+        clientLog("artichoke_session_recovered");
+        return true;
+      }
+    } catch (error) {
+      clientLog("artichoke_recover_failed", { code: errorCodeOf(error), message: errorMessageOf(error) });
+    }
+    return false;
+  }
+
+  async function canFallbackToOf8() {
+    const cookies = readOf8SessionCookies();
+    if (!cookies.token || !cookies.signature) return false;
+    return of8Introspect(cookies.token, cookies.signature);
+  }
+
+  async function buildArtichokeAccountInfo(art) {
+    const creds = art.loadCredentials();
+    if (!creds || !creds.id) {
+      const error = new Error("ログインしていません。もう一度ログインしてください。");
+      error.code = "not_logged_in";
+      throw error;
+    }
+    let account = { id: creds.id, name: creds.id, icon: null, iconMimeType: null };
+    try {
+      const res = await fetch(`${OF8_CLIENT_CONFIG.apiBase}/v1/public/accounts/${encodeURIComponent(creds.id)}`, {
+        headers: { Accept: "application/json" },
+        cache: "no-store",
+      });
+      if (res.ok) {
+        const data = await res.json().catch(() => null);
+        if (data && data.ok === true && data.account && typeof data.account === "object") {
+          account = { ...account, ...data.account };
+        }
+      }
+    } catch (error) {
+      clientLog("artichoke_public_profile_unavailable", { message: errorMessageOf(error) });
+    }
+    return {
+      ok: true,
+      account,
+      permissions: { read: true, write: true },
+      expiresAt: creds.expires_at,
+      provider: "artichoke",
+    };
+  }
+
+  async function buildArtichokeUsage(art) {
+    const res = await art.request({
+      method: "GET",
+      path: "/v1/storage/list",
+      body: { prefix: "" },
+    });
+    const d = res && res.response && res.response.data;
+    if (!d || d.ok !== true || !Array.isArray(d.items)) {
+      const e = new Error("容量情報を取得できませんでした。");
+      e.code = "usage_unavailable";
+      throw e;
+    }
+    let dataChars = 0;
+    let dataBytes = 0;
+    const domainMap = new Map();
+    for (const item of d.items) {
+      if (!item || typeof item.path !== "string") continue;
+      const chars = Number(item.value_chars) || 0;
+      dataChars += chars;
+      dataBytes += chars;
+      if (item.path.startsWith("domains/")) {
+        const domain = item.path.slice("domains/".length);
+        const row = domainMap.get(domain) || { domain, encryptedChars: 0, encryptedBytes: 0 };
+        row.encryptedChars += chars;
+        row.encryptedBytes += chars;
+        domainMap.set(domain, row);
+      }
+    }
+    return {
+      ok: true,
+      usage: {
+        version: 2,
+        dataChars,
+        dataBytes,
+        iconBytes: 0,
+        accountInfoBytes: 0,
+        tokenBytes: 0,
+        accountStorageBytes: dataBytes,
+        maxDataChars: 200000,
+        domains: [...domainMap.values()].sort((a, b) => b.encryptedBytes - a.encryptedBytes),
+      },
+      provider: "artichoke",
+    };
+  }
+
+  // -------------------------------------------------------------------------
+  // Data API (backend: Artichoke when linked, 0F8 fallback)
+  // -------------------------------------------------------------------------
+
+  async function syncFromServer() {
+    const state = await ensureState();
+    if (state.backend === "artichoke") {
+      let lastError = null;
+      try {
+        const art = await getArtichokeClient();
+        const data = await artReadDomain(art);
+        writeCache(data);
+        clientLog("artichoke_data_synced", { keys: Object.keys(data.items).length });
+        return data;
+      } catch (error) {
+        lastError = error;
+        if (isArtichokeAuthError(error)) {
+          const recovered = await tryRecoverArtichokeAuth();
+          if (recovered) {
+            try {
+              const art = await getArtichokeClient();
+              const data = await artReadDomain(art);
+              writeCache(data);
+              return data;
+            } catch (retryError) {
+              lastError = retryError;
+            }
+          }
+        }
+        if (await canFallbackToOf8()) {
+          clientLog("artichoke_read_failed_fallback_of8", { code: errorCodeOf(lastError) });
+          return syncFromServerLegacy();
+        }
+        throw lastError;
+      }
+    }
+    if (state.backend === "of8") {
+      return syncFromServerLegacy();
+    }
+    throw new Error("ログインしていません。もう一度ログインしてください。");
+  }
+
+  async function saveWholeObject(next) {
+    if (
+      !next ||
+      next.v !== 1 ||
+      !next.items ||
+      typeof next.items !== "object" ||
+      Array.isArray(next.items)
+    ) {
+      throw new Error("Invalid client data object.");
+    }
+
+    const state = await ensureState();
+    if (state.backend === "artichoke") {
+      let lastError = null;
+      try {
+        const art = await getArtichokeClient();
+        const confirmed = await artWriteDomain(art, next);
+        writeCache(confirmed);
+        clientLog("artichoke_data_saved", { keys: Object.keys(confirmed.items).length });
+        return confirmed;
+      } catch (error) {
+        lastError = error;
+        if (isArtichokeAuthError(error)) {
+          const recovered = await tryRecoverArtichokeAuth();
+          if (recovered) {
+            try {
+              const art = await getArtichokeClient();
+              const confirmed = await artWriteDomain(art, next);
+              writeCache(confirmed);
+              return confirmed;
+            } catch (retryError) {
+              lastError = retryError;
+            }
+          }
+        }
+        if (await canFallbackToOf8()) {
+          clientLog("artichoke_write_failed_fallback_of8", { code: errorCodeOf(lastError) });
+          const confirmed = await saveWholeObjectLegacy(next);
+          // Artichoke 側に書けなかったので、この端末は当面 0F8 側を正とする（データを取りこぼさない）。
+          try {
+            const link = getLinkedState();
+            if (link && state.artichoke && state.artichoke.id === link.id) {
+              saveLinkedState(link.id, { dataFallback: true, dataFallbackAt: Date.now(), dataFallbackCode: errorCodeOf(lastError) });
+              invalidateState();
+            }
+          } catch { /* ignore */ }
+          return confirmed;
+        }
+        throw lastError;
+      }
+    }
+    if (state.backend === "of8") {
+      return saveWholeObjectLegacy(next);
+    }
+    throw new Error("ログインしていません。もう一度ログインしてください。");
+  }
+
+  // -------------------------------------------------------------------------
+  // Login / Logout
+  // -------------------------------------------------------------------------
+
+  // 従来の 0F8 ログインポップアップ（Artichoke が使えないときの互換フォールバック）。
+  async function loginLegacy() {
     const { popup, state, url } = openPopup();
 
     // メッセージの受信監視を開始してから、
@@ -727,14 +1444,134 @@
       throw new Error("ログイン画面を開けませんでした。");
     }
 
-    return resultPromise;
+    const result = await resultPromise;
+
+    try {
+      const id = decodeTokenId(result.accessToken);
+      // 0F8 のみのログインになったので、次回ログイン時に Artichoke ログインを出すフラグを立てる。
+      setLoginNextFlag(id, "legacy_of8_login");
+    } catch { /* ignore */ }
+    clearLoggedOutFlag();
+    invalidateState();
+    try { await ensureState({ force: true }); } catch { /* ignore */ }
+
+    return result;
+  }
+
+  async function login() {
+    // ユーザーが明示的にログイン操作をした → ログアウト直後の自動 SSO 抑制を解除する。
+    clearLoggedOutFlag();
+
+    let art = null;
+    try { art = await getArtichokeClient(); } catch { art = null; }
+
+    if (art) {
+      let cancelled = false;
+      try {
+        const res = await art.loginWithUI({
+          mode: "popup",
+          loginMode: "password",
+        });
+        if (!res || res.cancelled) {
+          cancelled = true;
+          throw new Error("ログイン画面が閉じられました。");
+        }
+        const creds = art.loadCredentials();
+        const id = (creds && creds.id) || res.id;
+        const prev = getLinkedState();
+        const sameAccount = !!(prev && prev.id === id);
+        let alreadyMigrated = sameAccount && prev.migrated === true;
+        if (!alreadyMigrated) {
+          // パスワードログインでは中央 Worker がログイン時に 0F8 → Artichoke へ自動移行する。
+          // このオリジンの保存先ができていれば移行済みとして記録する（無ければ未移行のまま）。
+          try {
+            const existing = await artStorageGet(art, artDomainPath());
+            if (existing !== null) alreadyMigrated = true;
+          } catch { /* ignore */ }
+        }
+        saveLinkedState(id, {
+          migrated: alreadyMigrated,
+          migratedAt: alreadyMigrated ? (sameAccount && prev.migratedAt ? prev.migratedAt : Date.now()) : undefined,
+          dataFallback: sameAccount && prev.dataFallback === true ? true : undefined,
+          via: "artichoke-login",
+        });
+        clearLoginNextFlag();
+        invalidateState();
+        clientLog("artichoke_login_completed", { id });
+        try { await ensureState({ force: true }); } catch { /* ignore */ }
+        let account = { id };
+        try { account = (await buildArtichokeAccountInfo(art)).account; } catch { /* ignore */ }
+        return {
+          ok: true,
+          provider: "artichoke",
+          account,
+          linked: true,
+          id,
+        };
+      } catch (error) {
+        if (cancelled || errorMessageOf(error) === "ログイン画面が閉じられました。") {
+          throw error;
+        }
+        clientLog("artichoke_login_failed_fallback_of8", {
+          code: errorCodeOf(error),
+          message: errorMessageOf(error),
+        });
+        // 以下で従来の 0F8 ログインへフォールバックする
+      }
+    }
+
+    return loginLegacy();
   }
 
   async function logout() {
-    const token = getCookie(
-      OF8_CLIENT_CONFIG.cookieToken,
-    );
+    const art = await getArtichokeClient().catch(() => null);
+    const cookies = readOf8SessionCookies();
+    const token = cookies.token;
 
+    let id = null;
+    const linked = getLinkedState();
+    if (linked && linked.id) id = linked.id;
+    if (token) {
+      try { id = decodeTokenId(token) || id; } catch { /* ignore */ }
+    }
+    const artCreds = art ? art.loadCredentials() : null;
+    if (artCreds && artCreds.id) id = artCreds.id;
+
+    // 1) 中央 Artichoke の /v1/auth/logout（artichoke_sso Cookie 削除＋SSO セッション失効＋
+    //    SSO 経由で発行した全トークン・全系列トークンの失効）。端末資格情報が無くても、
+    //    分かっている id だけで Cookie セッションの失効と Cookie 削除を行う。
+    if (art) {
+      if (artCreds && artCreds.token_id && artCreds.decrypt_key) {
+        try {
+          await art._post("/v1/auth/logout", {
+            id: artCreds.id,
+            token_id: artCreds.token_id,
+            decrypt_key: artCreds.decrypt_key,
+          });
+          clientLog("artichoke_logout_completed", { id: artCreds.id });
+        } catch (error) {
+          clientLog("artichoke_logout_primary_failed", { code: errorCodeOf(error) });
+          if (id) {
+            try {
+              await art._post("/v1/auth/logout", { id });
+              clientLog("artichoke_logout_cookie_session_completed", { id });
+            } catch (fallbackError) {
+              clientLog("artichoke_logout_failed", { code: errorCodeOf(fallbackError) });
+            }
+          }
+        }
+      } else if (id) {
+        try {
+          await art._post("/v1/auth/logout", { id });
+          clientLog("artichoke_logout_cookie_session_completed", { id });
+        } catch (error) {
+          clientLog("artichoke_logout_failed", { code: errorCodeOf(error) });
+        }
+      }
+      try { art.clearCredentials(); } catch { /* ignore */ }
+    }
+
+    // 2) 従来の 0F8 セッションのログアウト（サーバー側トークン失効）
     if (token) {
       try {
         await request(
@@ -746,9 +1583,14 @@
       }
     }
 
+    // 3) ローカルのセッション・Cookie・資格情報・キャッシュを破棄
     clearLocalSession();
+    clearLoginNextFlag();
+    // ログアウト直後にサイレント SSO で再ログインしないよう、サーバー側の失効を確認するまで抑制する。
+    setLoggedOutFlag(id || null);
+    invalidateState();
 
-    clientLog("logout_completed");
+    clientLog("logout_completed", { artichoke: !!art });
   }
 
   async function getItem(key) {
@@ -791,21 +1633,34 @@
   }
 
   async function clear() {
-    const result = await request(
-      "/v1/data",
-      {
-        method: "DELETE",
-        dataAccess: true,
-      },
-    );
-
-    localStorage.removeItem(domainDataCacheKey());
-
-    clientLog("current_domain_data_deleted", {
-      deleted: result.deleted === true,
-    });
-
-    return { v: 1, items: {} };
+    const state = await ensureState();
+    if (state.backend === "artichoke") {
+      let lastError = null;
+      try {
+        const art = await getArtichokeClient();
+        await art.request({ method: "DELETE", path: "/v1/storage/delete", body: { path: artDomainPath() } });
+        localStorage.removeItem(domainDataCacheKey());
+        clientLog("artichoke_domain_data_deleted");
+        return { v: 1, items: {} };
+      } catch (error) {
+        lastError = error;
+        if (isArtichokeAuthError(error)) {
+          const recovered = await tryRecoverArtichokeAuth();
+          if (recovered) {
+            try {
+              const art = await getArtichokeClient();
+              await art.request({ method: "DELETE", path: "/v1/storage/delete", body: { path: artDomainPath() } });
+              localStorage.removeItem(domainDataCacheKey());
+              return { v: 1, items: {} };
+            } catch (retryError) { lastError = retryError; }
+          }
+        }
+        if (await canFallbackToOf8()) return clearLegacy();
+        throw lastError;
+      }
+    }
+    if (state.backend === "of8") return clearLegacy();
+    throw new Error("ログインしていません。もう一度ログインしてください。");
   }
 
   async function deleteDomainData() {
@@ -827,6 +1682,19 @@
   }
 
   async function accountInfo() {
+    const state = await ensureState();
+    if (state.backend === "artichoke") {
+      try {
+        const art = await getArtichokeClient();
+        return await buildArtichokeAccountInfo(art);
+      } catch (error) {
+        if (await canFallbackToOf8()) {
+          clientLog("artichoke_account_info_fallback_of8", { code: errorCodeOf(error) });
+          return request("/v1/account/info");
+        }
+        throw error;
+      }
+    }
     return request("/v1/account/info");
   }
 
@@ -835,6 +1703,19 @@
   }
 
   async function usage() {
+    const state = await ensureState();
+    if (state.backend === "artichoke") {
+      try {
+        const art = await getArtichokeClient();
+        return await buildArtichokeUsage(art);
+      } catch (error) {
+        if (await canFallbackToOf8()) {
+          clientLog("artichoke_usage_fallback_of8", { code: errorCodeOf(error) });
+          return request("/v1/account/usage");
+        }
+        throw error;
+      }
+    }
     return request("/v1/account/usage");
   }
 
@@ -843,32 +1724,29 @@
   }
 
   async function isLoggedIn() {
-    const token = getSessionCookie(
-      OF8_CLIENT_CONFIG.cookieToken,
-      OF8_CLIENT_CONFIG.legacyCookieToken,
-    );
-
-    const signature = getSessionCookie(
-      OF8_CLIENT_CONFIG.cookieSignature,
-      OF8_CLIENT_CONFIG.legacyCookieSignature,
-    );
-
-    if (!token || !signature) return false;
-
     try {
-      const result = await request(
-        "/v1/auth/introspect",
-        {
-          method: "POST",
-          body: { token, signature },
-        },
-      );
-
-      return result.valid === true;
+      const state = await ensureState();
+      return state.backend !== "none";
     } catch (error) {
-      clientError("session_check_failed", error);
+      clientLog("session_check_failed", { message: errorMessageOf(error) });
       return false;
     }
+  }
+
+  // 画面・テスト向けの読み取り専用ステータス（資格情報は含めない）。
+  async function authState() {
+    const state = await ensureState();
+    return {
+      backend: state.backend,
+      accountId: state.accountId,
+      linked: !!(state.linked && state.linked.linked),
+      linkedId: state.linked ? state.linked.id : null,
+      migrated: !!(state.linked && state.linked.migrated === true),
+      loginNext: !!state.loginNext,
+      of8Valid: state.of8.valid,
+      artichokeValid: state.artichoke.valid,
+      artichokeViaSSO: state.artichoke.viaSSO,
+    };
   }
 
   window.OF8Account = Object.freeze({
@@ -890,10 +1768,23 @@
     sync: syncFromServer,
     constants: OF8_CLIENT_CONFIG,
     readCache,
+    // v3 additions (non-breaking)
+    authState,
+    artichokeConfig: ARTICHOKE_CONFIG,
+    stateKeys: ARTICHOKE_STATE_KEYS,
   });
 
   clientLog("client_service_ready", {
-    version: 2,
+    version: 3,
     origin: location.origin,
+    artichoke: ARTICHOKE_CONFIG.apiBase,
+    series: ARTICHOKE_CONFIG.seriesId,
   });
+
+  // ページ読み込み直後に一度だけ状態確認を走らせる（両方ログイン済みなら操作なしで自動紐付け）。
+  try {
+    setTimeout(() => {
+      ensureState().catch(() => { /* ignore */ });
+    }, 0);
+  } catch { /* ignore */ }
 })();
