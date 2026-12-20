@@ -258,7 +258,9 @@ export class ArtichokeClient {
     } else {
       iframe = win.document.createElement("iframe");
       iframe.src = url;
-      iframe.setAttribute("sandbox", "allow-scripts allow-same-origin");
+      // allow-forms is required: the login screen submits its <form> to /v1/auth/login.
+      // Without it, Chromium blocks the submit event itself inside a sandboxed frame.
+      iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms");
       iframe.setAttribute("allow", "publickey-credentials-get; publickey-credentials-create");
       iframe.setAttribute("title", "Artichoke login");
       iframe.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;background:rgba(0,0,0,.35)";
