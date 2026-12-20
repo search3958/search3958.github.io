@@ -175,7 +175,7 @@ color: #80868b;
 cursor: not-allowed;
 }
 
-.account-field input:invalid:not(:placeholder-shown) {
+.account-field input:user-invalid {
 border-color: #d93025;
 }
 
