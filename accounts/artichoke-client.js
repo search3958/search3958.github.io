@@ -38,11 +38,10 @@ function defaultStorage() {
 const enc = new TextEncoder();
 
 // --- Safari / ITP-safe SSO redirect roundtrip ----------------------------------------
-// sessionStorage record: { v:1, state, at, returnTo } while a redirect is in flight, then
-// { v:1, at, result } after it returned (used as a short cooldown so we never loop).
+// sessionStorage record (per tab): { v:1, state, at, returnTo } while a redirect is in flight,
+// then { v:1, at, result } after it returned (used as a short cooldown so we never loop).
+// The logged-out suppression flag is per-tab as well (see isLoggedOutSuppressed).
 const SSO_REDIRECT_KEY = "artichoke.sso.redirect.v1";
-// localStorage record (credential storage): set on logout so an immediate reload does not
-// bounce through /v1/sso/check and straight back again.
 const LOGGED_OUT_KEY = "artichoke.v1.loggedOut";
 const SSO_HANDOFF_CODE_RE = /^[A-Za-z0-9_-]{43}$/;
 export const SSO_REDIRECT_DEFAULT_COOLDOWN_MS = 60 * 1000;
@@ -157,17 +156,20 @@ export class ArtichokeClient {
   }
 
   _setLoggedOutFlag() {
-    try { this.storage.setItem(LOGGED_OUT_KEY, JSON.stringify({ v: 1, at: this.now() })); } catch { /* ignore */ }
+    try { this.sessionStorage.setItem(LOGGED_OUT_KEY, JSON.stringify({ v: 1, at: this.now() })); } catch { /* ignore */ }
   }
 
   _clearLoggedOutFlag() {
-    try { this.storage.removeItem(LOGGED_OUT_KEY); } catch { /* ignore */ }
+    try { this.sessionStorage.removeItem(LOGGED_OUT_KEY); } catch { /* ignore */ }
   }
 
-  // True for a short while after a logout on this origin: automatic redirect SSO stays off.
+  // True for a short while after a logout in THIS tab: automatic redirect SSO stays off so the
+  // page does not bounce straight back through /v1/sso/check. Kept in sessionStorage on purpose:
+  // a NEW tab (e.g. opened after logging in again on another origin) is not suppressed and can
+  // pick up the fresh central SSO session with one redirect.
   isLoggedOutSuppressed() {
     try {
-      const raw = this.storage.getItem(LOGGED_OUT_KEY);
+      const raw = this.sessionStorage.getItem(LOGGED_OUT_KEY);
       if (!raw) return false;
       const parsed = JSON.parse(raw);
       const at = Number(parsed && parsed.at);
