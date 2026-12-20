@@ -859,6 +859,7 @@
   }
 
   // 中央 SSO Cookie（artichoke_sso）が有効かの確認（読み取りのみ・200 を返す）。
+  // あわせて Artichoke 側の同意記録（利用規約・プライバシーポリシー）を consent として返す。
   async function ssoSessionInfo() {
     try {
       const response = await fetch(`${ARTICHOKE_CONFIG.apiBase}/v1/sso/session`, {
@@ -874,10 +875,46 @@
         id: data && typeof data.id === "string" ? data.id : null,
         series_id: data && typeof data.series_id === "string" ? data.series_id : null,
         expires_at: data && Number.isFinite(data.expires_at) ? data.expires_at : null,
+        consent: consentInfoOf(data && data.consent),
       };
     } catch (error) {
       clientLog("sso_session_check_unavailable", { message: errorMessageOf(error) });
-      return { ok: false, authenticated: false };
+      return { ok: false, authenticated: false, consent: { agreed: false, policy_version: null } };
+    }
+  }
+
+  // Artichoke の同意記録（{ agreed, policy_version }）。未記録・規約更新後・不明は agreed:false。
+  function consentInfoOf(raw) {
+    return {
+      agreed: !!(raw && raw.agreed === true),
+      policy_version: raw && typeof raw.policy_version === "string" ? raw.policy_version : null,
+    };
+  }
+
+  function consentAgreedOf(sso) {
+    return !!(sso && sso.consent && sso.consent.agreed === true);
+  }
+
+  // 端末の Artichoke 資格情報で現在の同意記録を読む（記録はしない・確認のみ）。
+  // 通信失敗や未記録は agreed:false として扱い、自動同期（サイレント SSO・自動連携）を止める。
+  async function fetchArtichokeConsent(creds) {
+    if (!creds || typeof creds.id !== "string" || typeof creds.token_id !== "string" || typeof creds.decrypt_key !== "string") {
+      return { agreed: false, policy_version: null, available: false };
+    }
+    try {
+      const response = await fetch(`${ARTICHOKE_CONFIG.apiBase}/v1/account/consent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ id: creds.id, token_id: creds.token_id, decrypt_key: creds.decrypt_key }),
+        cache: "no-store",
+        credentials: "omit",
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data || data.ok !== true) return { agreed: false, policy_version: null, available: false };
+      return { ...consentInfoOf(data.consent), available: true };
+    } catch (error) {
+      clientLog("artichoke_consent_check_unavailable", { message: errorMessageOf(error) });
+      return { agreed: false, policy_version: null, available: false };
     }
   }
 
@@ -889,20 +926,22 @@
     } catch { /* ignore */ }
   }
 
-  // 端末の Artichoke 資格情報がまだ有効かを読み取り専用 API（パスキー一覧）で確認する。
-  // 認証エラー（他オリジンでのログアウト等で失効）→ "invalid"、通信・サーバー障害 → "unavailable"
-  // （通信エラーでは誤ってログアウトしない）。
+  // 端末の Artichoke 資格情報がまだ有効かを読み取り専用 API（パスキー一覧）で確認し、あわせて
+  // 利用規約・プライバシーポリシーへの同意記録を読む。
+  // 認証エラー（他オリジンでのログアウト等で失効）→ status:"invalid"、通信・サーバー障害 → "unavailable"
+  // （通信エラーでは誤ってログアウトしない）。consent は確認できるまで agreed:false。
   async function verifyArtichokeCreds(art) {
+    const creds = art && typeof art.loadCredentials === "function" ? art.loadCredentials() : null;
     try {
       await art.listPasskeys();
-      return "valid";
     } catch (error) {
-      if (isArtichokeAuthError(error)) return "invalid";
+      if (isArtichokeAuthError(error)) return { status: "invalid", consent: null };
       const status = error && typeof error.status === "number" ? error.status : 0;
-      if (status === 401 || status === 403) return "invalid";
+      if (status === 401 || status === 403) return { status: "invalid", consent: null };
       clientLog("artichoke_verify_unavailable", { code: errorCodeOf(error), message: errorMessageOf(error) });
-      return "unavailable";
+      return { status: "unavailable", consent: null };
     }
+    return { status: "valid", consent: creds ? await fetchArtichokeConsent(creds) : null };
   }
 
   // 他オリジン（Artichoke 管理画面等）でのログアウト・失効をこのオリジンにも同期する。
@@ -1275,6 +1314,9 @@
     }
     let artViaSso = false;
     let remoteInvalidated = false;
+    // 利用規約・プライバシーポリシーへの同意が Artichoke 側の記録で確認できたときだけ true。
+    // false のあいだは自動同期（サイレント SSO・リダイレクト SSO・自動連携・自動移行）を行わない。
+    let syncConsentOk = false;
     if (art && !artCreds && art.loadCredentials()) {
       // 期限切れ・壊れた端末資格情報は掃除する
       try { art.clearCredentials(); } catch { /* ignore */ }
@@ -1282,12 +1324,15 @@
 
     // 端末の Artichoke 資格情報が他オリジンでのログアウト等で失効していないか確認する
     // （起動時・タブ復帰時の同期）。通信エラー時は "unavailable" で現状維持。
+    // あわせて同意記録を読み、同意が確認できたアカウントだけ同期を許可する。
     if (art && artCreds) {
       const check = await verifyArtichokeCreds(art);
-      if (check === "invalid") {
+      if (check.status === "invalid") {
         discardArtichokeSessionLocally(art, { id: artCreds.id || null, reason: "session_invalid" });
         artCreds = null;
         remoteInvalidated = true;
+      } else if (check.status === "valid" && check.consent && check.consent.agreed === true) {
+        syncConsentOk = true;
       }
     }
 
@@ -1326,13 +1371,17 @@
       } else if (of8Valid) {
         // 0F8 のみログイン済み: 現在のセッションは維持し、次回ログインのフラグを立てる。
         // 画面を勝手にリダイレクトして作業を中断しない（SSO Cookie が裏 fetch で見えるときだけ静かに Artichoke にもログイン）。
+        // 同意が記録されていないアカウントは この自動ログイン（サイレント SSO）をしない。
         const sso = await ssoSessionInfo();
-        if (sso.authenticated === true) {
+        if (sso.authenticated === true && !consentAgreedOf(sso)) {
+          clientLog("silent_sso_skipped_consent_required", { id: sso.id || null });
+        } else if (sso.authenticated === true) {
           try {
             const issued = await art.trySilentSSO();
             if (issued && issued.ok) {
               artCreds = art.loadCredentials();
               artViaSso = true;
+              syncConsentOk = true;
               clientLog("silent_sso_completed", { id: artCreds && artCreds.id, series_id: artCreds && artCreds.series_id });
             }
           } catch (error) {
@@ -1341,9 +1390,17 @@
         }
       } else {
         // 0F8 も Artichoke も未ログイン: ログインボタンを押さずに即時 SSO を試す。
+        // ただし同意が記録されていないアカウントは自動同期をしない（同意は /v1/sso/session の
+        // consent で判定する。未同意なら /v1/sso/issue も /v1/sso/check 往復も行わない）。
         let silent = null;
         try {
-          silent = await art.trySilentSSO();
+          const sso = await ssoSessionInfo();
+          if (sso.authenticated === true && !consentAgreedOf(sso)) {
+            silent = { ok: false, reason: "consent_required" };
+            clientLog("sso_skipped_consent_required", { id: sso.id || null });
+          } else {
+            silent = await art.trySilentSSO();
+          }
         } catch (error) {
           silent = { ok: false, reason: "unavailable" };
           clientLog("silent_sso_failed", { code: errorCodeOf(error), message: errorMessageOf(error) });
@@ -1351,11 +1408,13 @@
         if (silent && silent.ok) {
           artCreds = art.loadCredentials();
           artViaSso = true;
+          syncConsentOk = true;
           clientLog("silent_sso_completed", { id: artCreds && artCreds.id, series_id: artCreds && artCreds.series_id });
         } else {
           const reason = silent && typeof silent.reason === "string" ? silent.reason : "unavailable";
           // Safari/ITP では裏 fetch に Cookie が届かず 401（sso_session_invalid）になる。
           // 通信断（unavailable）やサーバー障害（http_5xx・invalid_response）ではページを巻き込んで遷移しない。
+          // consent_required も対象外（同意が記録されるまでトップレベル遷移しない）。
           const canRedirect = reason === "sso_session_invalid" || reason === "not_logged_in"
             || reason === "http_401" || reason === "http_403" || reason === "forbidden";
           if (canRedirect) {
@@ -1375,23 +1434,28 @@
 
     if (artValid && of8Valid && artId && of8Id && artId === of8Id) {
       // ① 両方ログイン済み（同一アカウント）→ 自動で紐付け、未移行なら自動移行
-      if (!link || !link.linked || link.id !== artId) {
-        link = saveLinkedState(artId, { migrated: false, source: "auto-detect", linkedAt: Date.now() });
-        clientLog("auto_linked", { id: artId });
-      }
-      clearLoginNextFlag();
-      if (!link.migrated && !link.dataFallback) {
-        migration = await migrate0F8ToArtichoke(art, artId);
-        if (migration && migration.ok) {
-          link = saveLinkedState(artId, {
-            migrated: true,
-            migratedAt: Date.now(),
-            migrationStatus: migration.status,
-            migratedItems: migration.items === undefined ? null : migration.items,
-          });
-          clientLog("auto_migration_done", { id: artId, status: migration.status });
-        } else {
-          clientLog("auto_migration_pending", { id: artId, reason: migration && migration.reason });
+      //    同意が確認できないアカウントは自動連携（紐付け・自動移行）をしない。
+      if (!syncConsentOk) {
+        clientLog("auto_link_skipped_consent_required", { id: artId });
+      } else {
+        if (!link || !link.linked || link.id !== artId) {
+          link = saveLinkedState(artId, { migrated: false, source: "auto-detect", linkedAt: Date.now() });
+          clientLog("auto_linked", { id: artId });
+        }
+        clearLoginNextFlag();
+        if (!link.migrated && !link.dataFallback) {
+          migration = await migrate0F8ToArtichoke(art, artId);
+          if (migration && migration.ok) {
+            link = saveLinkedState(artId, {
+              migrated: true,
+              migratedAt: Date.now(),
+              migrationStatus: migration.status,
+              migratedItems: migration.items === undefined ? null : migration.items,
+            });
+            clientLog("auto_migration_done", { id: artId, status: migration.status });
+          } else {
+            clientLog("auto_migration_pending", { id: artId, reason: migration && migration.reason });
+          }
         }
       }
     } else if (artValid && !of8Valid) {
@@ -1489,6 +1553,11 @@
       if (isLoggedOutSuppressed()) return false;
       const sso = await ssoSessionInfo();
       if (!sso.authenticated) return false;
+      // 同意が記録されていないアカウントは自動リカバリ（サイレント SSO）をしない。
+      if (!consentAgreedOf(sso)) {
+        clientLog("artichoke_recover_skipped_consent_required", { id: sso.id || null });
+        return false;
+      }
       const issued = await art.trySilentSSO();
       if (issued && issued.ok) {
         invalidateState();
