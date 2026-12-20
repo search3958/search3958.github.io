@@ -26,11 +26,7 @@ body { font-family: var(--skid-font); font-weight: 300; color: var(--skid-ink); 
 .skid-bar { background: rgba(255, 255, 255, .9); border-bottom: 1px solid #d5deee; }
 .skid-bar-brand, .skid-bar-brand span { color: #051766; font-weight: 400; }
 .site-header, .site-header * { font-family: var(--skid-font); }
-#sk-gate .sk-gate-card { border: 1px solid #d5deee; box-shadow: none; border-radius: 28px; }
-#sk-gate h1 { font-weight: 300; letter-spacing: 0; }
-#sk-gate a.sk-gate-btn { background: #051766; color: #fff; }
-#sk-gate a.sk-gate-btn:hover { background: #0a2288; }
-.sk-blocked #sk-gate { background: none; }
+/* 直接開いたときの案内（#sk-gate）の見た目は、index.html の <style> にある */
 
 /* ================= 作り直した画面（.sd-*） ================= */
 .sd-page { min-height: calc(100vh - 52px); }
