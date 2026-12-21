@@ -23,7 +23,7 @@
 (function () {
   'use strict';
 
-  var DEFAULT_API_BASE = 'https://adservice.sentaro.workers.dev';
+  var DEFAULT_API_BASE = 'https://adservice.takesen2278.workers.dev';
 
   var STATUS_LABEL = {
     awaiting_payment: '決済待ち',
@@ -103,7 +103,12 @@
     adminSummary: null,
     adminCampaigns: [],
     adminRecent: [],
-    plansFailed: false
+    plansFailed: false,
+    apiReachable: true,
+    adminSort: { key: '', dir: 'asc' },
+    adminSearch: '',
+    adminSelected: {},
+    columnsHidden: {}
   };
 
   var els = null;
@@ -190,7 +195,29 @@
     if (!chip) return;
     chip.classList.toggle('is-pending', kind === 'pending');
     chip.classList.toggle('is-ok', kind === 'ok');
-    chip.classList.toggle('is-err', kind === 'err');
+  }
+
+  /* Neutral inline notice shown when the API endpoint is unreachable.
+     No red error state: the console stays readable with placeholder data. */
+  function showApiNotice(endpoint) {
+    var host = field('apiNoticeHost');
+    STATE.apiReachable = false;
+    if (!host) return;
+    host.innerHTML = '' +
+      '<div class="ad-notice" role="status">' +
+        '<span class="ad-notice-icon mb-symbol mb-icon-info" aria-hidden="true"></span>' +
+        '<div class="ad-notice-body">' +
+          '<p class="ad-notice-title">API に接続できません</p>' +
+          '<p class="ad-notice-text">Worker のデプロイ後に接続してください。エンドポイント: <code>' + esc(endpoint) + '</code></p>' +
+        '</div>' +
+        '<button type="button" class="ad-btn is-text" data-goto-tab="settings">設定を開く</button>' +
+      '</div>';
+  }
+
+  function hideApiNotice() {
+    var host = field('apiNoticeHost');
+    STATE.apiReachable = true;
+    if (host) host.innerHTML = '';
   }
 
   /* ---------- API ---------------------------------------------------------- */
@@ -297,7 +324,9 @@
     var host = field('plansHost');
     if (!host) return;
     if (!STATE.plans.length) {
-      host.innerHTML = '<p class="ad-empty">プランを読み込めませんでした。API エンドポイントを確認して「接続して読み込む」を押してください。</p>';
+      host.innerHTML = STATE.plansFailed
+        ? '<div class="ad-empty"><b>プラン情報はまだありません</b><span>API に接続すると、プランと空き状況が表示されます。</span></div>'
+        : '<div class="ad-empty">読み込み中…</div>';
       return;
     }
     host.innerHTML = STATE.plans.map(function (plan) {
@@ -308,27 +337,26 @@
       var soldout = !plan.available && plan.used >= plan.slot_cap;
       var badgeClass = soldout ? 'is-danger' : (plan.available ? 'is-ok' : 'is-neutral');
       var badgeText = soldout ? '満員' : (plan.available ? '受付中' : '停止中');
+      var typeName = plan.slot_id === 'saetab_link' ? 'SaeTab リンク' : '共通バナー';
       return '' +
         '<article class="ad-plan' + (selected ? ' is-selected' : '') + '" data-plan-id="' + esc(plan.id) + '">' +
-          '<div class="ad-plan-top">' +
-            '<div class="ad-plan-main">' +
-              '<div class="ad-plan-name-row">' +
-                '<span class="ad-plan-radio" aria-hidden="true"></span>' +
-                '<h3 class="ad-plan-name">' + esc(plan.name) + '</h3>' +
-                '<span class="ad-badge ' + badgeClass + '">' + badgeText + '</span>' +
-              '</div>' +
-              '<p class="ad-plan-goal">' + esc(goalLabel(plan)) + '</p>' +
+          '<span class="ad-plan-radio" aria-hidden="true"></span>' +
+          '<div class="ad-plan-main">' +
+            '<div class="ad-plan-name-row">' +
+              '<h3 class="ad-plan-name">' + esc(plan.name) + '</h3>' +
+              '<span class="ad-badge ' + badgeClass + '">' + badgeText + '</span>' +
             '</div>' +
-            '<div class="ad-plan-price"><span class="ad-price-num">' + yen(plan.price_jpy) + '</span><span class="ad-price-unit">税込・都度</span></div>' +
+            '<p class="ad-plan-goal">' + esc(typeName) + ' ・ ' + esc(goalLabel(plan)) + '</p>' +
+            '<div class="ad-plan-usage">' +
+              '<span class="ad-plan-cap">枠 ' + used + ' / ' + plan.slot_cap + '（残り ' + plan.remaining + '）</span>' +
+              '<div class="ad-meter" aria-hidden="true"><span style="width:' + pct + '%"></span></div>' +
+            '</div>' +
           '</div>' +
-          '<div class="ad-plan-usage">' +
-            '<div class="ad-meter" aria-hidden="true"><span style="width:' + pct + '%"></span></div>' +
-            '<span class="ad-plan-cap">枠 ' + used + ' / ' + plan.slot_cap + '（残り ' + plan.remaining + '）</span>' +
-          '</div>' +
-          '<div class="ad-plan-foot">' +
-            '<span class="ad-plan-type">' + (plan.slot_id === 'saetab_link' ? 'SaeTab リンク' : '共通バナー') + '</span>' +
+          '<div class="ad-plan-side">' +
+            '<span class="ad-price-num">' + yen(plan.price_jpy) + '</span>' +
+            '<span class="ad-price-unit">税込・都度</span>' +
             '<button type="button" class="ad-plan-btn" data-plan-id="' + esc(plan.id) + '"' + (!plan.available ? ' disabled' : '') + '>' +
-              (selected ? '選択中' : (soldout ? '満員' : 'このプランを選ぶ')) +
+              (selected ? '選択中' : (soldout ? '満員' : '<span class="ad-btn-long">このプランを選ぶ</span><span class="ad-btn-short">選ぶ</span>')) +
             '</button>' +
           '</div>' +
         '</article>';
@@ -490,6 +518,13 @@
     setState(stateId, done ? doneText : todoText);
   }
 
+  function setProg(id, done, current) {
+    var el = field(id);
+    if (!el) return;
+    el.classList.toggle('is-done', !!done);
+    el.classList.toggle('is-current', !!current);
+  }
+
   function updateSteps() {
     var plan = selectedPlan();
     var planDone = !!plan;
@@ -507,6 +542,9 @@
     setStep('stepPlan', 'stepPlanState', planDone, '選択済み', '未選択');
     setStep('stepCreative', 'stepCreativeState', creativeDone, '入力済み', '未入力');
     setStep('stepAdvertiser', 'stepAdvertiserState', advDone, '入力済み', '未入力');
+    setProg('stepProg1', planDone, !planDone);
+    setProg('stepProg2', creativeDone, planDone && !creativeDone);
+    setProg('stepProg3', advDone, planDone && creativeDone && !advDone);
   }
 
   function onInputCapture(event) {
@@ -517,6 +555,10 @@
     var id = holder.getAttribute('data-mb-id');
     if (PREVIEW_FIELDS[id]) renderPreview();
     if (id === 'advertiserName' || id === 'advertiserEmail' || PREVIEW_FIELDS[id]) updateSteps();
+    if (id === 'adminSearch') {
+      STATE.adminSearch = String(target.value || '');
+      renderAdminCampaigns();
+    }
   }
 
   /* ---------- order result (creation + checkout) --------------------------- */
@@ -768,33 +810,36 @@
     var t = (summary && summary.today_stats) || {};
     var tot = (summary && summary.total_stats) || {};
     var ctr = Number(tot.impressions) > 0 ? ' ・ CTR ' + ((Number(tot.clicks || 0) / Number(tot.impressions)) * 100).toFixed(1) + '%' : '';
+    function kpiSub(parts) {
+      return parts.map(function (part) { return '<span class="ad-kpi-seg">' + esc(part) + '</span>'; }).join('');
+    }
     var cards = [
       {
         label: '配信中',
         value: has ? String(c.active || 0) : '—',
-        sub: has ? ('審査待ち ' + (c.pending_review || 0) + ' ・ 決済待ち ' + (c.awaiting_payment || 0) + ' ・ 停止中 ' + (c.paused || 0)) : '管理者接続で表示'
+        sub: has ? kpiSub(['審査待ち ' + (c.pending_review || 0), '決済待ち ' + (c.awaiting_payment || 0), '停止中 ' + (c.paused || 0)]) : kpiSub(['管理者接続で表示'])
       },
       {
         label: '表示回数',
         value: has ? Number(tot.impressions || 0).toLocaleString('ja-JP') : '—',
-        sub: has ? ('本日 +' + Number(t.impressions || 0).toLocaleString('ja-JP') + ' ・ 2秒以上完全表示') : '管理者接続で表示'
+        sub: has ? kpiSub(['本日 +' + Number(t.impressions || 0).toLocaleString('ja-JP'), '2秒以上完全表示']) : kpiSub(['管理者接続で表示'])
       },
       {
         label: 'クリック数',
         value: has ? Number(tot.clicks || 0).toLocaleString('ja-JP') : '—',
-        sub: has ? ('本日 +' + Number(t.clicks || 0).toLocaleString('ja-JP') + ctr) : '管理者接続で表示'
+        sub: has ? kpiSub(['本日 +' + Number(t.clicks || 0).toLocaleString('ja-JP') + ctr]) : kpiSub(['管理者接続で表示'])
       },
       {
         label: '売上（純額）',
         value: has ? yen(r.net_jpy) : '—',
-        sub: has ? ('支払済 ' + yen(r.gross_paid_jpy) + ' ・ 返金 ' + yen(r.refunded_jpy)) : '管理者接続で表示'
+        sub: has ? kpiSub(['支払済 ' + yen(r.gross_paid_jpy), '返金 ' + yen(r.refunded_jpy)]) : kpiSub(['管理者接続で表示'])
       }
     ];
-    host.innerHTML = '<div class="ad-kpi-grid">' + cards.map(function (card) {
-      return '<div class="ad-kpi">' +
+    host.innerHTML = '<div class="ad-kpi-grid">' + cards.map(function (card, index) {
+      return '<div class="ad-kpi' + (index === 0 ? ' is-featured' : '') + '">' +
         '<span class="ad-kpi-label">' + esc(card.label) + '</span>' +
         '<b class="ad-kpi-num">' + esc(card.value) + '</b>' +
-        '<span class="ad-kpi-sub">' + esc(card.sub) + '</span>' +
+        '<span class="ad-kpi-sub">' + card.sub + '</span>' +
       '</div>';
     }).join('') + '</div>' +
       (has ? '' : '<p class="ad-kpi-note">管理者トークンを接続すると、配信・売上の実数が表示されます（設定タブ）。</p>');
@@ -824,8 +869,8 @@
     }
     if (!slots.length) {
       host.innerHTML = STATE.plansFailed
-        ? '<p class="ad-empty">枠の空き状況を読み込めませんでした。API エンドポイントを確認してください。</p>'
-        : '<p class="ad-empty">読み込み中…</p>';
+        ? '<div class="ad-empty"><b>枠の空き状況はまだありません</b><span>API に接続すると、枠の利用状況が表示されます。</span></div>'
+        : '<div class="ad-empty">読み込み中…</div>';
       return;
     }
     host.innerHTML = '<div class="ad-slot-grid">' + slots.map(function (s) {
@@ -875,8 +920,8 @@
         '<td class="ad-td-camp"><div class="ad-camp-name">' + esc(c.advertiser_name) + '</div>' +
           '<div class="ad-camp-sub"><code>' + esc(c.id) + '</code> ・ ' + esc(fmtDateTime(c.created_at)) + '</div></td>' +
         '<td class="ad-td-plan" data-label="プラン"><div class="ad-plan-cell-name">' + esc(c.plan_name || c.plan_id) + '</div><div class="ad-cell-sub">' + yen(c.price_jpy) + '</div></td>' +
-        '<td class="ad-td-prog" data-label="進捗"><div class="ad-prog"><div class="ad-prog-top"><b>' + rate + '%</b><span>達成</span></div><div class="ad-meter" aria-hidden="true"><span style="width:' + rate + '%"></span></div></div></td>' +
-        '<td class="ad-td-num num" data-label="クリック"><span class="ad-num-main">' + Number(c.clicks_total || 0).toLocaleString('ja-JP') + '</span></td>' +
+        '<td class="ad-td-prog" data-label="進捗"><div class="ad-prog"><div class="ad-prog-top"><b>' + rate + '%</b><span>達成</span></div><div class="ad-meter" aria-hidden="true"><span style="width:' + rate + '%"></span></div><div class="ad-row-meta">クリック ' + Number(c.clicks_total || 0).toLocaleString('ja-JP') + '</div></div></td>' +
+        '<td class="ad-td-num ad-td-clicks num" data-label="クリック"><span class="ad-num-main">' + Number(c.clicks_total || 0).toLocaleString('ja-JP') + '</span></td>' +
       '</tr>';
   }
 
@@ -924,9 +969,24 @@
       out.push('<button type="button" class="ad-btn is-danger" data-admin-action="end" data-id="' + esc(c.id) + '" title="手動終了">終了</button>');
     }
     if (canRefund) {
-      out.push('<button type="button" class="ad-btn is-danger" data-admin-action="refund" data-id="' + esc(c.id) + '" data-payment-id="' + esc(p.id) + '" title="返金記録（' + esc(yen(p.amount_jpy)) + '）">返金 ' + esc(yen(p.amount_jpy)) + '</button>');
+      out.push('<button type="button" class="ad-btn is-danger" data-admin-action="refund" data-id="' + esc(c.id) + '" data-payment-id="' + esc(p.id) + '" title="返金記録（' + esc(yen(p.amount_jpy)) + '）">返金</button>');
     }
     return out.join('');
+  }
+
+  var COLUMN_DEFS = [
+    { key: 'plan', label: 'プラン' },
+    { key: 'prog', label: '表示 / 目標' },
+    { key: 'clicks', label: 'クリック' },
+    { key: 'days', label: '日数' },
+    { key: 'pay', label: '決済' }
+  ];
+
+  function campaignDays(c) {
+    var a = c.achievement || {};
+    var daysCurrent = a.days_current !== undefined && a.days_current !== null ? a.days_current : 0;
+    var goalDays = a.goal_days || c.goal_days || 0;
+    return { current: daysCurrent, goal: goalDays };
   }
 
   function campaignRowHtml(c) {
@@ -946,13 +1006,14 @@
       progTop = '<b>' + imp.toLocaleString('ja-JP') + '</b><span>/ ' + goalCount.toLocaleString('ja-JP') + '</span>';
       progSub = '2秒以上表示';
     }
-    var daysCurrent = a.days_current !== undefined && a.days_current !== null ? a.days_current : 0;
-    var goalDays = a.goal_days || c.goal_days || 0;
+    var days = campaignDays(c);
     var payText = p ? (PAYMENT_SHORT[p.status] || p.status) : 'なし';
     var payCls = !p ? 'is-muted' : (p.status === 'completed' ? 'is-ok' : ((p.status === 'failed' || p.status === 'refunded') ? 'is-danger' : 'is-muted'));
     var actions = adminActionsHtml(c);
+    var selected = !!STATE.adminSelected[c.id];
     return '' +
-      '<tr>' +
+      '<tr' + (selected ? ' class="is-selected"' : '') + '>' +
+        '<td class="ad-td-check"><input type="checkbox" class="ad-check" data-select-row="' + esc(c.id) + '"' + (selected ? ' checked' : '') + ' aria-label="' + esc(c.advertiser_name) + ' を選択"></td>' +
         '<td class="ad-td-status" data-label="ステータス">' + statusDotHtml(c.status) + '</td>' +
         '<td class="ad-td-camp">' +
           '<div class="ad-camp-name">' + esc(c.advertiser_name) + '</div>' +
@@ -962,40 +1023,135 @@
           '<div class="ad-plan-cell-name">' + esc(c.plan_name || c.plan_id) + '</div>' +
           '<div class="ad-cell-sub">' + yen(c.price_jpy) + '</div>' +
         '</td>' +
-        '<td class="ad-td-prog" data-label="表示 / 目標">' +
+        '<td class="ad-td-prog num" data-label="表示 / 目標">' +
           '<div class="ad-prog">' +
             '<div class="ad-prog-top">' + progTop + '</div>' +
             '<div class="ad-meter" aria-hidden="true"><span style="width:' + pct + '%"></span></div>' +
             '<div class="ad-prog-sub">' + esc(progSub) + '</div>' +
+            '<div class="ad-row-meta">クリック ' + clicks.toLocaleString('ja-JP') + ' ・ ' + days.current + ' / ' + days.goal + '日</div>' +
           '</div>' +
         '</td>' +
-        '<td class="ad-td-num num" data-label="クリック"><span class="ad-num-main">' + clicks.toLocaleString('ja-JP') + '</span></td>' +
-        '<td class="ad-td-num num" data-label="日数"><span class="ad-num-main">' + daysCurrent + ' / ' + goalDays + '日</span></td>' +
+        '<td class="ad-td-num ad-td-clicks num" data-label="クリック"><span class="ad-num-main">' + clicks.toLocaleString('ja-JP') + '</span></td>' +
+        '<td class="ad-td-num ad-td-days num" data-label="日数"><span class="ad-num-main">' + days.current + ' / ' + days.goal + '日</span></td>' +
         '<td class="ad-td-pay" data-label="決済"><span class="ad-pay-tag ' + payCls + '">' + esc(payText) + '</span></td>' +
         '<td class="ad-td-actions">' + (actions ? '<div class="ad-row-actions">' + actions + '</div>' : '') + '</td>' +
       '</tr>';
   }
 
+  function sortValue(c, key) {
+    if (key === 'status') return STATUS_ORDER[c.status] !== undefined ? STATUS_ORDER[c.status] : 9;
+    if (key === 'name') return String(c.advertiser_name || '').toLowerCase();
+    if (key === 'plan') return String(c.plan_name || c.plan_id || '').toLowerCase();
+    if (key === 'impressions') return Number(c.impressions_total || 0);
+    if (key === 'clicks') return Number(c.clicks_total || 0);
+    if (key === 'days') return Number(campaignDays(c).current || 0);
+    return 0;
+  }
+
+  function adminSortComparator() {
+    var sort = STATE.adminSort;
+    if (!sort.key) return compareCampaigns;
+    return function (a, b) {
+      var va = sortValue(a, sort.key);
+      var vb = sortValue(b, sort.key);
+      var cmp = 0;
+      if (typeof va === 'string' || typeof vb === 'string') cmp = String(va).localeCompare(String(vb));
+      else cmp = Number(va) - Number(vb);
+      if (cmp === 0) cmp = compareCampaigns(a, b);
+      return sort.dir === 'desc' ? -cmp : cmp;
+    };
+  }
+
+  function adminVisibleCampaigns() {
+    var q = (STATE.adminSearch || '').trim().toLowerCase();
+    var list = STATE.adminCampaigns.filter(function (c) {
+      if (!q) return true;
+      var hay = [c.advertiser_name, c.id, c.plan_name, c.plan_id, c.advertiser_email].join(' ').toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+    return list.sort(adminSortComparator());
+  }
+
+  function hostAllSelected(list) {
+    return list.length > 0 && list.every(function (c) { return !!STATE.adminSelected[c.id]; });
+  }
+
+  function updateAdminToolbarState(visibleList) {
+    var list = visibleList || adminVisibleCampaigns();
+    var countEl = field('adminCount');
+    var selectedIds = Object.keys(STATE.adminSelected).filter(function (id) { return STATE.adminSelected[id]; });
+    if (countEl) {
+      countEl.textContent = list.length + ' 件' + (selectedIds.length ? ' ・ ' + selectedIds.length + ' 件選択' : '');
+    }
+    var clearBtn = field('adminClearSelBtn');
+    if (clearBtn) clearBtn.style.display = selectedIds.length ? '' : 'none';
+    var all = hostAllSelected(list);
+    Array.prototype.forEach.call(document.querySelectorAll('#app-root [data-mb-id="adminListHost"] [data-select-all]'), function (box) {
+      box.checked = list.length > 0 && all;
+      box.indeterminate = !all && list.some(function (c) { return STATE.adminSelected[c.id]; });
+    });
+  }
+
+  function sortTh(key, label, cls) {
+    var active = STATE.adminSort.key === key;
+    var extra = active ? (STATE.adminSort.dir === 'desc' ? ' is-sorted-desc' : ' is-sorted-asc') : '';
+    return '<th' + (cls ? ' class="' + cls + extra + '"' : (extra ? ' class="' + extra.trim() + '"' : '')) + '>' +
+      '<button type="button" class="ad-th-sort" data-sort="' + key + '" title="' + label + ' で並び替え">' + label + '<span class="ad-sort-ind" aria-hidden="true"></span></button></th>';
+  }
+
   function renderAdminCampaigns() {
     var host = field('adminListHost');
     if (!host) return;
+    COLUMN_DEFS.forEach(function (col) {
+      host.classList.toggle('hide-col-' + col.key, !!STATE.columnsHidden[col.key]);
+    });
     if (!STATE.adminCampaigns.length) {
-      host.innerHTML = '<p class="ad-empty">該当するキャンペーンはありません。</p>';
+      host.innerHTML = '<div class="ad-gtable-wrap"><p class="ad-empty ad-empty-plain">該当するキャンペーンはありません。</p></div>';
+      updateAdminToolbarState([]);
       return;
     }
-    var sorted = STATE.adminCampaigns.slice().sort(compareCampaigns);
+    var sorted = adminVisibleCampaigns();
+    if (!sorted.length) {
+      host.innerHTML = '<div class="ad-gtable-wrap"><p class="ad-empty ad-empty-plain">検索条件に一致するキャンペーンはありません。</p></div>';
+      updateAdminToolbarState([]);
+      return;
+    }
     host.innerHTML = '' +
       '<div class="ad-gtable-wrap"><div class="ad-gtable-scroll">' +
         '<table class="ad-gtable ad-camp-table">' +
           '<thead><tr>' +
-            '<th>ステータス</th><th>キャンペーン</th><th>プラン</th>' +
-            '<th class="num">表示 / 目標</th><th class="num">クリック</th><th class="num">日数</th>' +
-            '<th>決済</th><th class="ad-th-actions">操作</th>' +
+            '<th class="ad-th-check"><input type="checkbox" class="ad-check" data-select-all aria-label="すべて選択"></th>' +
+            sortTh('status', 'ステータス') +
+            sortTh('name', 'キャンペーン') +
+            sortTh('plan', 'プラン', 'ad-th-plan') +
+            sortTh('impressions', '表示 / 目標', 'num ad-th-prog') +
+            sortTh('clicks', 'クリック', 'num ad-th-clicks') +
+            sortTh('days', '日数', 'num ad-th-days') +
+            '<th class="ad-th-pay">決済</th>' +
+            '<th class="ad-th-actions">操作</th>' +
           '</tr></thead>' +
           '<tbody>' + sorted.map(campaignRowHtml).join('') + '</tbody>' +
         '</table>' +
       '</div></div>';
-    wireBrokenImages(host);
+    updateAdminToolbarState(sorted);
+  }
+
+  function renderAdminColMenu() {
+    var body = field('adminBody');
+    if (!body || document.getElementById('adminColMenu')) return;
+    var menu = document.createElement('div');
+    menu.id = 'adminColMenu';
+    menu.className = 'ad-colmenu';
+    menu.hidden = true;
+    menu.innerHTML = '<p class="ad-colmenu-title">表示する列</p>' + COLUMN_DEFS.map(function (col) {
+      return '<label class="ad-colmenu-item"><input type="checkbox" class="ad-check" data-col-toggle="' + col.key + '"' + (STATE.columnsHidden[col.key] ? '' : ' checked') + '><span>' + col.label + '</span></label>';
+    }).join('');
+    body.appendChild(menu);
+  }
+
+  function clearAdminSelection() {
+    STATE.adminSelected = {};
+    renderAdminCampaigns();
   }
 
   function loadAdminCampaigns(filterOverride) {
@@ -1082,7 +1238,6 @@
         STATE.plansFailed = true;
         renderPlans();
         renderOverviewSlots();
-        if (!opts.silent) toast(errorMessage(res, 'プランを取得できませんでした'));
         return false;
       }
       STATE.plansFailed = false;
@@ -1109,20 +1264,24 @@
     });
   }
 
-  function connectApiCommand() {
+  function connectApiCommand(opts) {
+    opts = opts || {};
     var base = val('apiBase').trim().replace(/\/+$/, '');
-    if (!base) { toast('API エンドポイントを入力してください'); return; }
+    if (!base) { toast('API エンドポイントを入力してください'); return Promise.resolve(); }
     STATE.apiBase = base;
     try { window.localStorage.setItem('adservice.apiBase', base); } catch (e) { /* ignore */ }
     setChip('pending');
     emit('status', '接続中…');
-    loadConfig().then(function () {
-      return loadPlans().then(function (ok) {
+    return loadConfig().then(function () {
+      return loadPlans({ silent: true }).then(function (ok) {
         if (!ok) {
-          setChip('err');
-          emit('status', '接続できませんでした — API エンドポイントを確認してください');
+          setChip('idle');
+          showApiNotice(base);
+          emit('status', '接続できません — Worker のデプロイ後に接続してください');
+          if (opts.explicit) toast('API に接続できません。Worker のデプロイ後に接続してください');
           return;
         }
+        hideApiNotice();
         var mode = STATE.config ? STATE.config.payment_mode : 'unknown';
         var modeText = mode === 'square' ? 'Square' + (STATE.config.square_environment === 'production' ? ' 本番' : ' Sandbox') : (mode === 'mock' ? '模擬決済（ローカル）' : mode);
         setChip('ok');
@@ -1138,7 +1297,7 @@
     var parts = ticket.split('|');
     var command = parts[0];
     var arg = parts.length > 2 ? parts[1] : '';
-    if (command === 'connectApi') connectApiCommand();
+    if (command === 'connectApi') connectApiCommand({ explicit: true });
     else if (command === 'createOrder') createOrderCommand();
     else if (command === 'openCheckout') openCheckoutCommand();
     else if (command === 'refreshOrder') refreshOrder({});
@@ -1148,6 +1307,17 @@
     else if (command === 'refreshAdmin') {
       if (!STATE.adminToken) { toast('先に管理者トークンで接続してください'); return; }
       refreshAdminAll().then(function () { toast('最新の情報に更新しました'); });
+    } else if (command === 'refreshAll') {
+      if (STATE.adminToken) {
+        refreshAdminAll().then(function () { toast('最新の情報に更新しました'); });
+      } else {
+        connectApiCommand({ explicit: true });
+      }
+    } else if (command === 'clearSelection') {
+      clearAdminSelection();
+    } else if (command === 'toggleColumns') {
+      var colMenu = document.getElementById('adminColMenu');
+      if (colMenu) colMenu.hidden = !colMenu.hidden;
     } else if (command === 'adminFilter') {
       if (STATE.adminToken) loadAdminCampaigns(arg).then(function () { emit('adminok', STATE.adminCampaigns.length); });
     } else if (command === 'tab') {
@@ -1178,6 +1348,58 @@
     var actionBtn = target.closest('[data-admin-action]');
     if (actionBtn) {
       adminAction(actionBtn.getAttribute('data-admin-action'), actionBtn.getAttribute('data-id'), actionBtn.getAttribute('data-payment-id'));
+      return;
+    }
+
+    var gotoTab = target.closest('[data-goto-tab]');
+    if (gotoTab) {
+      var tabBtn = document.querySelector('#app-root .mb-tab[data-mb-value="' + gotoTab.getAttribute('data-goto-tab') + '"]');
+      if (tabBtn) tabBtn.click();
+      return;
+    }
+
+    var colToggle = target.closest('[data-col-toggle]');
+    if (colToggle) {
+      var colKey = colToggle.getAttribute('data-col-toggle');
+      STATE.columnsHidden[colKey] = !STATE.columnsHidden[colKey];
+      renderAdminCampaigns();
+      return;
+    }
+
+    var openMenu = document.getElementById('adminColMenu');
+    if (openMenu && !openMenu.hidden && !target.closest('#adminColMenu')) openMenu.hidden = true;
+
+    var sortBtn = target.closest('[data-sort]');
+    if (sortBtn) {
+      var sortKey = sortBtn.getAttribute('data-sort');
+      if (STATE.adminSort.key === sortKey) {
+        STATE.adminSort.dir = STATE.adminSort.dir === 'asc' ? 'desc' : 'asc';
+      } else {
+        STATE.adminSort.key = sortKey;
+        STATE.adminSort.dir = (sortKey === 'impressions' || sortKey === 'clicks' || sortKey === 'days') ? 'desc' : 'asc';
+      }
+      renderAdminCampaigns();
+      return;
+    }
+
+    var selectAll = target.closest('[data-select-all]');
+    if (selectAll) {
+      var visible = adminVisibleCampaigns();
+      if (selectAll.checked) {
+        visible.forEach(function (c) { STATE.adminSelected[c.id] = true; });
+      } else {
+        visible.forEach(function (c) { delete STATE.adminSelected[c.id]; });
+      }
+      renderAdminCampaigns();
+      return;
+    }
+
+    var selectRow = target.closest('[data-select-row]');
+    if (selectRow) {
+      var rowId = selectRow.getAttribute('data-select-row');
+      if (selectRow.checked) STATE.adminSelected[rowId] = true;
+      else delete STATE.adminSelected[rowId];
+      renderAdminCampaigns();
       return;
     }
   }
@@ -1229,6 +1451,8 @@
     } catch (e) { /* ignore */ }
 
     watch('jobTicket', onCommand);
+    renderAdminColMenu();
+    updateAdminToolbarState([]);
     renderPreview();
     renderOverview();
 

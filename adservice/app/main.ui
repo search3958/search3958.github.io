@@ -1,18 +1,32 @@
 <window transition="smooth" back="false">
   <column id="page" spacing="0">
+
+    <!-- ================= Top app bar (Google Ads Material) ================= -->
+    <row id="topBar" spacing="12">
+      <row id="topBrand" spacing="10">
+        <text id="brandBadge" size="13">Ad</text>
+        <text id="brandName" size="18">Ad Service</text>
+        <text id="brandSub" size="12">@string/brand.sub</text>
+        <row id="accountChip" spacing="6">
+          <text id="accountInitial" size="12">S</text>
+          <text id="accountName" size="13">@string/account.name</text>
+        </row>
+      </row>
+      <row id="topRight" spacing="6">
+        <button id="topRefreshBtn" variant="text" size="s" icon="refresh" on-click="refreshAll" width="36" height="36"/>
+        <row id="connChip" spacing="6">
+          <text id="connShort" bind="connShort" size="12">@string/api.idleShort</text>
+        </row>
+        <text id="avatarBadge" size="12">S</text>
+      </row>
+    </row>
+
     <row id="shell" spacing="0">
 
-      <!-- ================= Left navigation rail (Google Ads console style) ================= -->
+      <!-- ================= Left navigation (Google Ads style flat list) ================= -->
       <column id="sideNav" spacing="0">
-        <row id="brandRow" spacing="10">
-          <text id="brandBadge" size="14">Ad</text>
-          <column id="brandText" spacing="0">
-            <text id="brandName" size="15">Ad Service</text>
-            <text id="brandSub" size="11">@string/brand.sub</text>
-          </column>
-        </row>
-
         <button id="newCampaignBtn" variant="filled" size="s" icon="add" on-click="newCampaign">@string/nav.newCampaign</button>
+        <text id="navSectionLabel" size="11">@string/nav.section</text>
 
         <tabs id="mainTabs" bind="tab" on-change="tabChanged">
           <tab value="overview" panel="overviewPanel" icon="home">@string/tab.overview</tab>
@@ -21,39 +35,47 @@
           <tab value="status" panel="statusPanel" icon="search">@string/tab.status</tab>
           <tab value="settings" panel="settingsPanel" icon="settings">@string/tab.settings</tab>
         </tabs>
+
+        <column id="navFoot" spacing="2">
+          <text id="navFootTitle" size="11">Sentaro Ad Service</text>
+          <text id="navFootSub" size="11">v1.0.0</text>
+        </column>
       </column>
 
       <!-- ================= Workspace ================= -->
       <column id="workspace" spacing="0">
 
-        <!-- Top workspace header bar -->
+        <!-- Page title row -->
         <row id="workspaceBar" spacing="12">
-          <column id="workspaceTitleBox" spacing="0">
-            <text id="viewTitle" bind="viewTitle" size="20">@string/view.overview.title</text>
-            <text id="viewSubtitle" bind="viewSubtitle" size="12">@string/view.overview.sub</text>
+          <column id="workspaceTitleBox" spacing="2">
+            <text id="viewTitle" bind="viewTitle" size="22">@string/view.overview.title</text>
+            <text id="viewSubtitle" bind="viewSubtitle" size="13">@string/view.overview.sub</text>
           </column>
-          <row id="connChip" spacing="6">
-            <text id="connShort" bind="connShort" size="12">@string/api.idleShort</text>
+          <row id="dateChip" spacing="6">
+            <text id="dateChipText" size="12">@string/date.all</text>
           </row>
         </row>
 
-        <column id="workspaceBody" spacing="0">
+        <column id="workspaceBody" spacing="16">
+
+          <!-- Inline API notice host (neutral, filled by app.js when unreachable) -->
+          <column id="apiNoticeHost" spacing="0"></column>
 
           <!-- ---------- 概要 ---------- -->
           <column id="overviewPanel" spacing="16">
             <column id="overviewKpiHost" spacing="0"></column>
 
-            <column id="overviewSlotsCard" spacing="8">
+            <column id="overviewSlotsCard" spacing="12">
               <row id="slotsHeadRow" spacing="8">
-                <text id="slotsCardTitle" size="15">@string/overview.slotsTitle</text>
+                <text id="slotsCardTitle" size="16">@string/overview.slotsTitle</text>
                 <text id="slotsCardHint" size="12">@string/overview.slotsHint</text>
               </row>
               <column id="overviewSlotsHost" spacing="0"></column>
             </column>
 
-            <column id="overviewRecentCard" spacing="8">
+            <column id="overviewRecentCard" spacing="12">
               <row id="recentHeadRow" spacing="8">
-                <text id="recentCardTitle" size="15">@string/overview.recentTitle</text>
+                <text id="recentCardTitle" size="16">@string/overview.recentTitle</text>
                 <text id="recentCardHint" size="12">@string/overview.recentHint</text>
               </row>
               <column id="overviewRecentHost" spacing="0"></column>
@@ -62,41 +84,71 @@
 
           <!-- ---------- キャンペーン ---------- -->
           <column id="campaignsPanel" spacing="12">
-            <column id="campaignsConnectHint" spacing="8">
+            <column id="campaignsConnectHint" spacing="10">
               <text id="campaignsConnectText" size="13">@string/campaigns.connectHint</text>
-              <button id="gotoSettingsBtn" variant="outlined" size="s" icon="settings" on-click="goSettings">@string/tab.settings</button>
+              <button id="gotoSettingsBtn" variant="filled" size="s" icon="settings" on-click="goSettings">@string/tab.settings</button>
             </column>
 
-            <column id="adminBody" spacing="12">
+            <column id="adminBody" spacing="10">
               <row id="campaignsToolbar" spacing="8">
-                <text id="adminFilterLabel" size="12">@string/admin.filterLabel</text>
-                <select id="adminStatusFilter" bind="adminStatusFilter" on-change="adminFilterChanged">
-                  <option value="">@string/admin.filterAll</option>
-                  <option value="pending_review">@string/status.pending_review</option>
-                  <option value="active">@string/status.active</option>
-                  <option value="paused">@string/status.paused</option>
-                  <option value="awaiting_payment">@string/status.awaiting_payment</option>
-                  <option value="awaiting_creative">@string/status.awaiting_creative</option>
-                  <option value="completed">@string/status.completed</option>
-                  <option value="rejected">@string/status.rejected</option>
-                  <option value="refunded">@string/status.refunded</option>
-                  <option value="cancelled">@string/status.cancelled</option>
-                </select>
-                <button id="adminRefreshBtn" variant="outlined" size="s" icon="refresh" on-click="refreshAdmin">@string/admin.refresh</button>
+                <row id="filterGroup" spacing="8">
+                  <text id="adminFilterLabel" size="12">@string/admin.filterLabel</text>
+                  <select id="adminStatusFilter" bind="adminStatusFilter" on-change="adminFilterChanged">
+                    <option value="">@string/admin.filterAll</option>
+                    <option value="pending_review">@string/status.pending_review</option>
+                    <option value="active">@string/status.active</option>
+                    <option value="paused">@string/status.paused</option>
+                    <option value="awaiting_payment">@string/status.awaiting_payment</option>
+                    <option value="awaiting_creative">@string/status.awaiting_creative</option>
+                    <option value="completed">@string/status.completed</option>
+                    <option value="rejected">@string/status.rejected</option>
+                    <option value="refunded">@string/status.refunded</option>
+                    <option value="cancelled">@string/status.cancelled</option>
+                  </select>
+                  <text id="adminCount" size="12"></text>
+                  <button id="adminClearSelBtn" variant="text" size="s" on-click="clearSelection">@string/admin.clearSelection</button>
+                </row>
+                <row id="adminToolbarRight" spacing="8">
+                  <input id="adminSearch" placeholder="@string/admin.search"/>
+                  <button id="adminColumnsBtn" variant="text" size="s" icon="data" on-click="toggleColumns">@string/admin.columns</button>
+                  <button id="adminRefreshBtn" variant="text" size="s" icon="refresh" on-click="refreshAdmin" width="36" height="36"/>
+                </row>
               </row>
               <column id="adminListHost" spacing="0"></column>
             </column>
           </column>
 
           <!-- ---------- 新規出稿（3-step guided form + sticky preview） ---------- -->
-          <row id="orderPanel" spacing="20">
-            <column id="orderLeft" spacing="14">
+          <row id="orderPanel" spacing="24">
+            <column id="orderLeft" spacing="0">
+
+              <!-- Thin horizontal stepper -->
+              <row id="stepProgress" spacing="8">
+                <column id="stepProg1" spacing="4">
+                  <row id="stepProg1Head" spacing="6">
+                    <text id="stepProg1Num" size="11">1</text>
+                    <text id="stepProg1Label" size="12">@string/step.planTitle</text>
+                  </row>
+                </column>
+                <column id="stepProg2" spacing="4">
+                  <row id="stepProg2Head" spacing="6">
+                    <text id="stepProg2Num" size="11">2</text>
+                    <text id="stepProg2Label" size="12">@string/step.creativeTitle</text>
+                  </row>
+                </column>
+                <column id="stepProg3" spacing="4">
+                  <row id="stepProg3Head" spacing="6">
+                    <text id="stepProg3Num" size="11">3</text>
+                    <text id="stepProg3Label" size="12">@string/order.advertiser</text>
+                  </row>
+                </column>
+              </row>
 
               <!-- Step 1: プラン選択 -->
               <column id="stepPlan" spacing="10">
                 <row id="stepPlanHead" spacing="8">
                   <text id="stepPlanNum" size="12">1</text>
-                  <text id="stepPlanTitle" size="15">@string/step.planTitle</text>
+                  <text id="stepPlanTitle" size="16">@string/step.planTitle</text>
                   <text id="stepPlanHint" size="12">@string/plans.hint</text>
                   <text id="stepPlanState" bind="stepPlanState" size="12">@string/step.planTodo</text>
                 </row>
@@ -108,13 +160,13 @@
               <column id="stepCreative" spacing="10">
                 <row id="stepCreativeHead" spacing="8">
                   <text id="stepCreativeNum" size="12">2</text>
-                  <text id="stepCreativeTitle" size="15">@string/step.creativeTitle</text>
+                  <text id="stepCreativeTitle" size="16">@string/step.creativeTitle</text>
                   <text id="creativeType" bind="creativeType" size="12">@string/creative.typeNone</text>
                   <text id="stepCreativeState" bind="stepCreativeState" size="12">@string/step.inputTodo</text>
                 </row>
 
                 <!-- 共通バナー用フォーム -->
-                <column id="bannerFields" spacing="10">
+                <column id="bannerFields" spacing="12">
                   <column id="iconField" spacing="4">
                     <text id="iconLabel" size="12">@string/creative.icon</text>
                     <input id="iconUrl" placeholder="https://example.com/icon.png"/>
@@ -127,7 +179,7 @@
                     <text id="textLabel" size="12">@string/creative.text</text>
                     <textarea id="textInput" rows="2" placeholder="広告本文（160文字以内）"></textarea>
                   </column>
-                  <row id="link1Row" spacing="10">
+                  <row id="link1Row" spacing="12">
                     <column id="link1LabelField" spacing="4">
                       <text id="link1LabelText" size="12">@string/creative.link1Label</text>
                       <input id="link1Label" placeholder="詳しく見る"/>
@@ -137,7 +189,7 @@
                       <input id="link1Url" placeholder="https://example.com/"/>
                     </column>
                   </row>
-                  <row id="link2Row" spacing="10">
+                  <row id="link2Row" spacing="12">
                     <column id="link2LabelField" spacing="4">
                       <text id="link2LabelText" size="12">@string/creative.link2Label</text>
                       <input id="link2Label" placeholder="（任意）"/>
@@ -150,7 +202,7 @@
                 </column>
 
                 <!-- SaeTab リンク用フォーム -->
-                <column id="saetabFields" spacing="10">
+                <column id="saetabFields" spacing="12">
                   <column id="saetabIconField" spacing="4">
                     <text id="saetabIconLabel" size="12">@string/creative.icon</text>
                     <input id="saetabIconUrl" placeholder="https://example.com/icon.png"/>
@@ -170,10 +222,10 @@
               <column id="stepAdvertiser" spacing="10">
                 <row id="stepAdvertiserHead" spacing="8">
                   <text id="stepAdvertiserNum" size="12">3</text>
-                  <text id="stepAdvertiserTitle" size="15">@string/order.advertiser</text>
+                  <text id="stepAdvertiserTitle" size="16">@string/order.advertiser</text>
                   <text id="stepAdvertiserState" bind="stepAdvertiserState" size="12">@string/step.inputTodo</text>
                 </row>
-                <column id="advertiserFields" spacing="10">
+                <column id="advertiserFields" spacing="12">
                   <column id="nameField" spacing="4">
                     <text id="nameLabel" size="12">@string/order.name</text>
                     <input id="advertiserName" placeholder="例: サンプル商事"/>
@@ -190,9 +242,9 @@
               </column>
 
               <!-- 注文結果・決済 -->
-              <column id="orderResultCard" spacing="8">
+              <column id="orderResultCard" spacing="10">
                 <row id="resultHead" spacing="10">
-                  <text id="resultTitle" size="15">@string/result.title</text>
+                  <text id="resultTitle" size="16">@string/result.title</text>
                   <text id="resultStatus" bind="resultStatus" size="12"></text>
                 </row>
                 <column id="orderResultHost" spacing="0"></column>
@@ -207,9 +259,9 @@
 
             <!-- Sticky live preview + selected plan summary -->
             <column id="orderRight" spacing="0">
-              <column id="previewCard" spacing="8">
+              <column id="previewCard" spacing="10">
                 <row id="previewHead" spacing="8">
-                  <text id="previewTitle" size="12">@string/creative.preview</text>
+                  <text id="previewTitle" size="14">@string/creative.preview</text>
                   <text id="previewHint" size="12">@string/preview.hint</text>
                 </row>
                 <column id="creativePreviewHost" spacing="0"></column>
@@ -222,11 +274,9 @@
 
           <!-- ---------- 注文確認 ---------- -->
           <column id="statusPanel" spacing="12">
-            <column id="lookupCard" spacing="8">
-              <row id="lookupHead" spacing="8">
-                <text id="lookupTitle" size="15">@string/lookup.title</text>
-                <text id="lookupHelp" size="12">@string/lookup.help</text>
-              </row>
+            <column id="lookupCard" spacing="10">
+              <text id="lookupTitle" size="16">@string/lookup.title</text>
+              <text id="lookupHelp" size="12">@string/lookup.help</text>
               <row id="lookupRow" spacing="8">
                 <input id="lookupOrderId" placeholder="@string/lookup.orderId"/>
                 <input id="lookupToken" placeholder="@string/lookup.token"/>
@@ -238,22 +288,18 @@
 
           <!-- ---------- 設定 ---------- -->
           <column id="settingsPanel" spacing="12">
-            <column id="apiCard" spacing="8">
-              <row id="apiCardHead" spacing="8">
-                <text id="apiCardTitle" size="15">@string/settings.apiTitle</text>
-                <text id="apiLabel" size="12">@string/api.label</text>
-              </row>
+            <column id="apiCard" spacing="10">
+              <text id="apiCardTitle" size="16">@string/settings.apiTitle</text>
+              <text id="apiLabel" size="12">@string/api.label</text>
               <row id="apiRow" spacing="8">
                 <input id="apiBase" bind="apiBase" placeholder="https://adservice.example.workers.dev"/>
-                <button id="apiConnectBtn" variant="outlined" size="s" icon="refresh" on-click="connectApi">@string/api.connect</button>
+                <button id="apiConnectBtn" variant="filled" size="s" icon="refresh" on-click="connectApi">@string/api.connect</button>
               </row>
               <text id="connStatus" bind="connStatus" size="12">@string/api.idle</text>
             </column>
 
-            <column id="adminLoginCard" spacing="8">
-              <row id="adminLoginHead" spacing="8">
-                <text id="adminTitle" size="15">@string/admin.title</text>
-              </row>
+            <column id="adminLoginCard" spacing="10">
+              <text id="adminTitle" size="16">@string/admin.title</text>
               <text id="adminHelp" size="12">@string/admin.help</text>
               <row id="adminLoginRow" spacing="8">
                 <input id="adminToken" bind="adminToken" placeholder="@string/admin.tokenPlaceholder"/>

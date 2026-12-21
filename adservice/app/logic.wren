@@ -10,7 +10,8 @@
 //
 //   Wren → page (jobTicket "command|seq" or "command|arg|seq"):
 //     connectApi   createOrder   openCheckout   refreshOrder   submitCreative
-//     lookupOrder  connectAdmin  refreshAdmin   adminFilter|<value>   tab|<value>
+//     lookupOrder  connectAdmin  refreshAdmin   refreshAll   clearSelection   toggleColumns
+//     adminFilter|<value>   tab|<value>
 //
 //   page → Wren (pageEvent "kind|arg1|arg2|..."):
 //     toast|<message>
@@ -117,6 +118,9 @@ class App {
   lookupOrder() { send("lookupOrder") }
   connectAdmin() { send("connectAdmin") }
   refreshAdmin() { send("refreshAdmin") }
+  refreshAll() { send("refreshAll") }
+  clearSelection() { send("clearSelection") }
+  toggleColumns() { send("toggleColumns") }
   adminFilterChanged() { sendArg("adminFilter", UI.get("adminStatusFilter")) }
   tabChanged() {
     var view = UI.get("tab")
