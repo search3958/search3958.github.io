@@ -1,58 +1,59 @@
 <window transition="smooth" back="false">
   <column id="page" spacing="0">
 
-    <!-- ================= Top app bar (Google Ads Material) ================= -->
-    <row id="topBar" spacing="12">
-      <row id="topBrand" spacing="10">
-        <text id="brandBadge" size="13">Ad</text>
-        <text id="brandName" size="18">Ad Service</text>
-        <text id="brandSub" size="12">@string/brand.sub</text>
-        <row id="accountChip" spacing="6">
-          <text id="accountInitial" size="12">S</text>
-          <text id="accountName" size="13">@string/account.name</text>
-        </row>
-      </row>
-      <row id="topRight" spacing="6">
-        <button id="topRefreshBtn" variant="text" size="s" icon="refresh" on-click="refreshAll" width="36" height="36"/>
-        <row id="connChip" spacing="6">
-          <text id="connShort" bind="connShort" size="12">@string/api.idleShort</text>
-        </row>
-        <text id="avatarBadge" size="12">S</text>
-      </row>
-    </row>
-
     <row id="shell" spacing="0">
 
-      <!-- ================= Left navigation (Google Ads style flat list) ================= -->
+      <!-- ================= Sidebar (Nidele / Material 3 white sidebar) ================= -->
       <column id="sideNav" spacing="0">
-        <button id="newCampaignBtn" variant="filled" size="s" icon="add" on-click="newCampaign">@string/nav.newCampaign</button>
-        <text id="navSectionLabel" size="11">@string/nav.section</text>
+        <row id="brandRow" spacing="8">
+          <text id="brandBadge" size="13">Ad</text>
+          <column id="brandTextBox" spacing="0">
+            <text id="brandName" size="16">Ad Service</text>
+            <text id="brandSub" size="11">@string/brand.sub</text>
+          </column>
+        </row>
 
         <tabs id="mainTabs" bind="tab" on-change="tabChanged">
-          <tab value="overview" panel="overviewPanel" icon="home">@string/tab.overview</tab>
-          <tab value="campaigns" panel="campaignsPanel" icon="flag">@string/tab.campaigns</tab>
-          <tab value="order" panel="orderPanel" icon="add">@string/tab.order</tab>
-          <tab value="status" panel="statusPanel" icon="search">@string/tab.status</tab>
-          <tab value="settings" panel="settingsPanel" icon="settings">@string/tab.settings</tab>
+          <tab value="overview" panel="overviewPanel">@string/tab.overview</tab>
+          <tab value="campaigns" panel="campaignsPanel">@string/tab.campaigns</tab>
+          <tab value="order" panel="orderPanel">@string/tab.order</tab>
+          <tab value="status" panel="statusPanel">@string/tab.status</tab>
+          <tab value="settings" panel="settingsPanel">@string/tab.settings</tab>
         </tabs>
 
-        <column id="navFoot" spacing="2">
-          <text id="navFootTitle" size="11">Sentaro Ad Service</text>
-          <text id="navFootSub" size="11">v1.0.0</text>
+        <column id="sideFoot" spacing="12">
+          <column id="accountBox" spacing="10">
+            <row id="accountRow" spacing="10">
+              <text id="avatarBadge" size="12">S</text>
+              <column id="accountTextBox" spacing="0">
+                <text id="accountName" size="13">@string/account.name</text>
+                <text id="accountRole" size="11">@string/brand.sub</text>
+              </column>
+            </row>
+          </column>
+          <row id="sideFootRow" spacing="8">
+            <row id="connChip" spacing="6">
+              <text id="connShort" bind="connShort" size="12">@string/api.idleShort</text>
+            </row>
+            <button id="newCampaignBtn" variant="outlined" size="s" icon="add" on-click="newCampaign">@string/nav.newCampaign</button>
+          </row>
         </column>
       </column>
 
       <!-- ================= Workspace ================= -->
       <column id="workspace" spacing="0">
 
-        <!-- Page title row -->
+        <!-- Page head: big title + quiet actions (Nidele pageHead) -->
         <row id="workspaceBar" spacing="12">
           <column id="workspaceTitleBox" spacing="2">
-            <text id="viewTitle" bind="viewTitle" size="22">@string/view.overview.title</text>
+            <text id="viewTitle" bind="viewTitle" size="30">@string/view.overview.title</text>
             <text id="viewSubtitle" bind="viewSubtitle" size="13">@string/view.overview.sub</text>
           </column>
-          <row id="dateChip" spacing="6">
-            <text id="dateChipText" size="12">@string/date.all</text>
+          <row id="pageActions" spacing="6">
+            <row id="dateChip" spacing="6">
+              <text id="dateChipText" size="12">@string/date.all</text>
+            </row>
+            <button id="topRefreshBtn" variant="text" size="s" icon="refresh" on-click="refreshAll" width="40" height="40"/>
           </row>
         </row>
 

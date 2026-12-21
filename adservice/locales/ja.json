@@ -1,6 +1,6 @@
 {
   "brand.sub": "管理コンソール",
-  "nav.newCampaign": "新規キャンペーン",
+  "nav.newCampaign": "新規出稿",
   "app.eyebrow": "SENTARO AD SERVICE",
   "app.title": "Ad Service 管理コンソール",
   "app.lede": "Sentaro 独自の広告枠（Sentaro系列 共通バナー / SaeTab リンク）の出稿・入稿・決済・審査・配信状況をひとまとめに管理するコンソールです。決済は Square（まずは Sandbox）に対応し、配信と自動終了は Cloudflare Workers + D1 が担います。",
