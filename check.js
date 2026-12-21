@@ -153,8 +153,8 @@ POLICIES_URL: "https://search3958.github.io/policies/",
 FETCH_TIMEOUT: 8000,
 TERMS_NOTICE_SHOWN_KEY: "RedCheck_terms_notice_shown",
 ANALYTICS_ENABLED: true,
-ANALYTICS_SRC: "https://zs1.takesen2278.workers.dev/s.js",
-ANALYTICS_APP_ID: "a8698bd4-ce41-4a83-ab24-44985ae31b58"
+ANALYTICS_SRC: "https://www.googletagmanager.com/gtag/js?id=G-7N56NHPY3C",
+GA_MEASUREMENT_ID: "G-7N56NHPY3C"
 },
 STATE: {
 scriptSource: SCRIPT_SOURCE,
@@ -281,14 +281,18 @@ if (!this.CONFIG.ANALYTICS_ENABLED) return;
 if (this.STATE.analyticsLoaded) return;
 if (this.STATE.termsState !== "true") return;
 if (!document.head && !document.documentElement) return;
-if (document.querySelector('script[data-RedCheck-analytics="true"]')) {
+if (document.querySelector('script[data-RedCheck-analytics="true"]') || document.querySelector(`script[src="${this.CONFIG.ANALYTICS_SRC}"]`)) {
 this.STATE.analyticsLoaded = true;
 return;
 }
+window.dataLayer = window.dataLayer || [];
+function gtag() { window.dataLayer.push(arguments); }
+window.gtag = window.gtag || gtag;
+window.gtag("js", new Date());
+window.gtag("config", this.CONFIG.GA_MEASUREMENT_ID);
 const script = document.createElement("script");
 script.src = this.CONFIG.ANALYTICS_SRC;
 script.async = true;
-script.setAttribute("data-app", this.CONFIG.ANALYTICS_APP_ID);
 script.setAttribute("data-RedCheck-analytics", "true");
 script.addEventListener("error", () => {
 debugError("Analytics script failed to load", null);

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ad Service 管理コンソール | Sentaro</title>
+<meta name="description" content="Sentaro 独自の広告枠（Sentaro系列 共通バナー・SaeTab リンク）のプラン空き状況、出稿・入稿、決済（Square Sandbox）、審査・配信・達成率をまとめて管理できる Ad Service 管理コンソール。">
+<meta name="keywords" content="Sentaro, Ad Service, 広告枠, 共通バナー, SaeTab, Square, 広告管理, 出稿">
+<link rel="icon" href="https://search3958.github.io/project/logos/3958logo_main.svg">
+<link rel="canonical" href="https://search3958.github.io/adservice/">
+<meta name="theme-color" content="#FFFFFF">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ad Service 管理コンソール | Sentaro">
+<meta property="og:description" content="Sentaro 独自の広告枠の出稿・入稿・決済・審査・配信状況を管理するコンソール。">
+<meta property="og:url" content="https://search3958.github.io/adservice/">
+<meta property="og:site_name" content="Sentaro">
+<meta property="og:image" content="https://search3958.github.io/project/logos/3958logo_main.svg">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Ad Service 管理コンソール | Sentaro">
+<meta name="twitter:description" content="Sentaro 独自の広告枠の出稿・入稿・決済・審査・配信状況を管理するコンソール。">
+<meta name="twitter:image" content="https://search3958.github.io/project/logos/3958logo_main.svg">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Sentaro Ad Service 管理コンソール",
+  "url": "https://search3958.github.io/adservice/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "browserRequirements": "JavaScript 有効",
+  "inLanguage": "ja",
+  "description": "Sentaro 独自の広告枠（共通バナー・SaeTab リンク）の空き状況、出稿・入稿、決済、審査・配信・達成率を管理するコンソール。",
+  "isPartOf": { "@type": "WebSite", "name": "Sentaro", "url": "https://search3958.github.io" },
+  "publisher": { "@type": "Organization", "name": "Sentaro", "url": "https://search3958.github.io" }
+}
+</script>
+
+<!-- Loading splash: the Sentaro icon is shown until mosaicboard is ready. -->
+<script src="/frameworks/favicon-splash.js"
+        data-root="#app-root" data-bg="#FFFFFF" data-accent="#449966"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400..700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="./adservice.css">
+</head>
+<body>
+
+<noscript>
+  <p style="max-width:720px;margin:16px auto;padding:12px 14px;border:1px solid #B3261E;border-radius:12px;color:#B3261E;font-size:13px">
+    Ad Service 管理コンソールを使うには JavaScript を有効にしてください。
+  </p>
+</noscript>
+
+<div id="app-root" class="app-root"></div>
+
+<!-- Shared mosaicboard engine (v5) + this app's manifest. top=52 leaves room for the site header. -->
+<link rel="preload" as="fetch" href="/frameworks/mosaicboard/v5/wren/dist/mosaicboard-wren.wasm" crossorigin="anonymous">
+<link rel="preload" as="style" href="/frameworks/mosaicboard/v5/web/style.css">
+<link rel="preload" as="style" href="/frameworks/mosaicboard/v5/web/icons.css">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/web/app.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/logger.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/loader.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/wren-engine.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/errors.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/runtime.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/parser.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/validator.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/icons.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/platform.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/state.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/events.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/http.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/storage.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/core/i18n.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/renderer/web/web-renderer.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/renderer/web/theme.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/renderer/web/motion.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/renderer/web/caret.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/renderer/web/squircle.js">
+<link rel="modulepreload" href="/frameworks/mosaicboard/v5/renderer/web/web-platform.js">
+<script type="module"
+        src="/frameworks/mosaicboard/v5/web/app.js?app=./manifest.json&top=52"></script>
+
+<!-- Page engine: API calls + dynamic hosts (painted into mosaicboard hosts). -->
+<script src="./app.js"></script>
+
+<!-- Site header and footer (header script); the script below moves the footer
+     into the app's scroll area so it closes the window. -->
+<script src="/frameworks/headerv2.js"></script>
+<script>
+  (function () {
+    'use strict';
+    var footer = null;
+    var queued = false;
+    function place() {
+      queued = false;
+      var content = document.querySelector('#app-root .mb-window-content');
+      if (!content) return;
+      if (!footer || !footer.isConnected) {
+        footer = document.querySelector('#app-root .mb-window-content > footer') ||
+                 document.querySelector('body > footer') || footer;
+      }
+      if (!footer) return;
+      if (footer.parentElement !== content) content.appendChild(footer);
+    }
+    function queue() {
+      if (queued) return;
+      queued = true;
+      window.requestAnimationFrame(place);
+    }
+    new MutationObserver(queue).observe(document.body, { childList: true, subtree: true });
+    queue();
+  })();
+</script>
+
+<script src="https://search3958.github.io/check.js"></script>
+</body>
+</html>

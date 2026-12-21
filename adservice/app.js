@@ -1,0 +1,959 @@
+/* Sentaro Ad Service — 管理コンソール page engine.
+ *
+ * mosaicboard v5 renders the screen (app/main.ui) and Wren (app/logic.wren)
+ * owns the tab / form / visibility state. This script talks to the Cloudflare
+ * Workers + D1 API and draws the dynamic hosts:
+ *   plansHost            plan cards + live slot availability
+ *   creativePreviewHost  live preview for banner / SaeTab link creatives
+ *   orderResultHost      order + checkout summary
+ *   lookupResultHost     order status / achievement / daily stats
+ *   adminSummaryHost     admin KPIs
+ *   adminListHost        admin campaign cards with approve / pause / end / refund
+ *
+ * API base: ?api=… → localStorage "adservice.apiBase" → same origin on
+ * localhost/127.0.0.1 → DEFAULT_API_BASE.
+ */
+(function () {
+  'use strict';
+
+  var DEFAULT_API_BASE = 'https://adservice.sentaro.workers.dev';
+
+  var STATUS_LABEL = {
+    awaiting_payment: '決済待ち',
+    awaiting_creative: '入稿待ち',
+    pending_review: '審査待ち',
+    active: '配信中',
+    paused: '停止中',
+    completed: '完了',
+    rejected: '却下',
+    cancelled: 'キャンセル',
+    refunded: '返金済み'
+  };
+
+  var PAYMENT_LABEL = {
+    created: '未払い（発行済み）',
+    pending: '支払い待ち',
+    completed: '支払い済み',
+    failed: '決済失敗',
+    refunded: '返金済み'
+  };
+
+  var PLAN_BADGE = {
+    awaiting_payment: 'is-warn',
+    awaiting_creative: 'is-warn',
+    pending_review: 'is-info',
+    active: 'is-ok',
+    paused: 'is-warn',
+    completed: 'is-neutral',
+    rejected: 'is-danger',
+    cancelled: 'is-neutral',
+    refunded: 'is-danger'
+  };
+
+  var STATE = {
+    apiBase: '',
+    config: null,
+    plans: [],
+    slots: [],
+    selectedPlanId: '',
+    currentOrder: null,       // { id, token }
+    currentOrderData: null,   // { order, payment, payments, daily }
+    adminToken: '',
+    adminSummary: null,
+    adminCampaigns: []
+  };
+
+  var els = null;
+  var started = false;
+
+  /* ---------- tiny helpers ------------------------------------------------- */
+
+  function field(id) { return document.querySelector('#app-root [data-mb-id="' + id + '"]'); }
+  function val(id) { var node = field(id); return node ? String(node.value || '') : ''; }
+  function esc(text) {
+    return String(text === undefined || text === null ? '' : text)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function yen(n) { return '¥' + Number(n || 0).toLocaleString('ja-JP'); }
+  function fmtDateTime(iso) {
+    if (!iso) return '—';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    try {
+      return d.toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+    } catch (e) { return d.toISOString(); }
+  }
+  function rstate(key) {
+    try { return window.mosaicboard.runtime.state.get(key); } catch (e) { return undefined; }
+  }
+  function setState(key, value) {
+    try { window.mosaicboard.runtime.state.set(key, value); } catch (e) { /* ignore */ }
+  }
+  function emit() {
+    var node = field('pageEvent');
+    if (!node) return;
+    var text = Array.prototype.slice.call(arguments).map(function (v) {
+      return String(v === undefined || v === null ? '' : v).replace(/\|/g, '/');
+    }).join('|');
+    node.value = text;
+    node.dispatchEvent(new Event('input', { bubbles: true }));
+    node.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  function toast(message) { emit('toast', message); }
+
+  function legacyCopy(text) {
+    var area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.top = '-1000px';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(area);
+    return ok;
+  }
+  function copyText(text, message) {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { toast(message); })
+        .catch(function () { toast(legacyCopy(text) ? message : 'コピーできませんでした'); });
+    } else {
+      toast(legacyCopy(text) ? message : 'コピーできませんでした');
+    }
+  }
+
+  function errorMessage(res, fallback) {
+    if (res && res.json && res.json.error && res.json.error.message) {
+      var parts = [res.json.error.message];
+      if (Array.isArray(res.json.errors) && res.json.errors.length) {
+        parts.push(res.json.errors.slice(0, 3).map(function (e) { return e.message; }).join(' / '));
+      }
+      return parts.join(' — ');
+    }
+    if (res && res.error) return 'API に接続できません（' + res.error + '）';
+    return fallback || 'エラーが発生しました';
+  }
+
+  /* ---------- API ---------------------------------------------------------- */
+
+  function api(path, opts) {
+    opts = opts || {};
+    var base = (STATE.apiBase || '').replace(/\/+$/, '');
+    var headers = Object.assign({ 'Accept': 'application/json' }, opts.headers || {});
+    if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
+    return fetch(base + path, {
+      method: opts.method || 'GET',
+      headers: headers,
+      body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+      cache: 'no-store'
+    }).then(function (res) {
+      return res.text().then(function (text) {
+        var json = null;
+        try { json = JSON.parse(text); } catch (e) { json = null; }
+        return { ok: res.ok, status: res.status, json: json, text: text };
+      });
+    }).catch(function (err) {
+      return { ok: false, status: 0, json: null, error: String((err && err.message) || err) };
+    });
+  }
+
+  function resolveApiBase() {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var fromQuery = params.get('api');
+      if (fromQuery) return fromQuery.replace(/\/+$/, '');
+    } catch (e) { /* ignore */ }
+    try {
+      var saved = window.localStorage.getItem('adservice.apiBase');
+      if (saved) return saved.replace(/\/+$/, '');
+    } catch (e) { /* ignore */ }
+    if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+      return window.location.origin;
+    }
+    return DEFAULT_API_BASE;
+  }
+
+  /* ---------- jobTicket watcher (same bridge as the other tools) ----------- */
+
+  var watchers = Object.create(null);
+  function watch(id, handler, immediate) {
+    if (watchers[id]) return;
+    var watcher = { handler: handler, node: null, last: '' };
+    function later(text) {
+      window.setTimeout(function () {
+        try { handler(text); } catch (error) { console.error('[adservice] handler failed', error); }
+      }, 0);
+    }
+    function deliver(text) {
+      if (text === watcher.last) return;
+      watcher.last = text;
+      later(text);
+    }
+    watchers[id] = watcher;
+    function install() {
+      var node = field(id);
+      if (!node || node === watcher.node) return;
+      watcher.node = node;
+      watcher.last = String(node.value || '');
+      var proto = node.tagName === 'TEXTAREA'
+        ? window.HTMLTextAreaElement.prototype
+        : window.HTMLInputElement.prototype;
+      var descriptor = Object.getOwnPropertyDescriptor(proto, 'value');
+      try {
+        Object.defineProperty(node, 'value', {
+          configurable: true,
+          get: function () { return descriptor.get.call(this); },
+          set: function (next) {
+            descriptor.set.call(this, next);
+            var text = String(next === undefined || next === null ? '' : next);
+            if (text === watcher.last) return;
+            watcher.last = text;
+            later(text);
+          }
+        });
+      } catch (error) {
+        console.error('[adservice] could not watch ' + id, error);
+      }
+      if (immediate && watcher.last) later(watcher.last);
+    }
+    install();
+    window.setInterval(function () {
+      install();
+      var node = field(id);
+      if (!node) return;
+      deliver(String(node.value || ''));
+    }, 150);
+  }
+
+  /* ---------- plan cards --------------------------------------------------- */
+
+  function goalLabel(plan) {
+    if (plan.goal_type === 'click') {
+      return 'クリック ' + Number(plan.goal_count).toLocaleString('ja-JP') + '回以上 かつ ' + plan.goal_days + '日間以上';
+    }
+    return '2秒以上の完全表示 ' + Number(plan.goal_count).toLocaleString('ja-JP') + '回以上 かつ ' + plan.goal_days + '日間以上';
+  }
+
+  function renderPlans() {
+    var host = field('plansHost');
+    if (!host) return;
+    if (!STATE.plans.length) {
+      host.innerHTML = '<p class="ad-empty">プランを読み込めませんでした。API エンドポイントを確認して「接続して読み込む」を押してください。</p>';
+      return;
+    }
+    host.innerHTML = STATE.plans.map(function (plan) {
+      var used = plan.used || 0;
+      var cap = plan.slot_cap || 1;
+      var pct = Math.min(100, Math.round((used / cap) * 100));
+      var selected = plan.id === STATE.selectedPlanId;
+      var soldout = !plan.available && plan.used >= plan.slot_cap;
+      var badgeClass = soldout ? 'is-danger' : (plan.available ? 'is-ok' : 'is-neutral');
+      var badgeText = soldout ? '満員' : (plan.available ? '受付中' : '停止中');
+      return '' +
+        '<article class="ad-plan' + (selected ? ' is-selected' : '') + '" data-plan-id="' + esc(plan.id) + '">' +
+          '<div class="ad-plan-top">' +
+            '<div class="ad-plan-main">' +
+              '<h3 class="ad-plan-name">' + esc(plan.name) + '</h3>' +
+              '<p class="ad-plan-goal">' + esc(goalLabel(plan)) + '</p>' +
+            '</div>' +
+            '<div class="ad-plan-price"><span class="ad-price-num">' + yen(plan.price_jpy) + '</span><span class="ad-price-unit">税込・都度</span></div>' +
+          '</div>' +
+          '<div class="ad-plan-meta">' +
+            '<span class="ad-badge ' + badgeClass + '">' + badgeText + '</span>' +
+            '<span class="ad-plan-cap">枠 ' + used + ' / ' + plan.slot_cap + '（残り ' + plan.remaining + '）</span>' +
+          '</div>' +
+          '<div class="ad-meter" aria-hidden="true"><span style="width:' + pct + '%"></span></div>' +
+          '<div class="ad-plan-foot">' +
+            '<button type="button" class="ad-plan-btn" data-plan-id="' + esc(plan.id) + '"' + (!plan.available ? ' disabled' : '') + '>' +
+              (selected ? '選択中' : (soldout ? '満員' : 'このプランを選ぶ')) +
+            '</button>' +
+            '<span class="ad-plan-type">' + (plan.slot_id === 'saetab_link' ? 'SaeTab リンク' : '共通バナー') + '</span>' +
+          '</div>' +
+        '</article>';
+    }).join('');
+  }
+
+  function selectPlan(planId, opts) {
+    opts = opts || {};
+    var plan = STATE.plans.filter(function (p) { return p.id === planId; })[0];
+    if (!plan) {
+      STATE.selectedPlanId = '';
+      renderPlans();
+      emit('noselect');
+      return;
+    }
+    if (!plan.available && !opts.force) {
+      toast('このプランの枠は現在満員です');
+      return;
+    }
+    STATE.selectedPlanId = plan.id;
+    renderPlans();
+    emit('selected', plan.id, plan.slot_id, plan.name);
+    renderPreview();
+  }
+
+  /* ---------- creative form + live preview --------------------------------- */
+
+  var PREVIEW_FIELDS = {
+    iconUrl: true, titleInput: true, textInput: true,
+    link1Label: true, link1Url: true, link2Label: true, link2Url: true,
+    saetabIconUrl: true, saetabTitle: true, saetabUrl: true
+  };
+
+  function selectedPlan() {
+    return STATE.plans.filter(function (p) { return p.id === STATE.selectedPlanId; })[0] || null;
+  }
+
+  function collectCreative() {
+    var plan = selectedPlan();
+    if (!plan) return null;
+    if (plan.slot_id === 'saetab_link') {
+      return {
+        type: 'saetab_link',
+        icon_url: val('saetabIconUrl').trim(),
+        title: val('saetabTitle').trim(),
+        url: val('saetabUrl').trim()
+      };
+    }
+    var links = [];
+    var l1 = { label: val('link1Label').trim(), url: val('link1Url').trim() };
+    if (l1.label || l1.url) links.push(l1);
+    var l2 = { label: val('link2Label').trim(), url: val('link2Url').trim() };
+    if (l2.label || l2.url) links.push(l2);
+    return {
+      type: 'banner',
+      icon_url: val('iconUrl').trim(),
+      title: val('titleInput').trim(),
+      text: val('textInput').trim(),
+      links: links
+    };
+  }
+
+  function iconMarkup(url, title) {
+    var letter = esc((title || '?').trim().slice(0, 1) || '?');
+    var img = url ? '<img class="ad-icon-img" src="' + esc(url) + '" alt="" loading="lazy">' : '';
+    return '<span class="ad-icon-box"><span class="ad-icon-letter">' + letter + '</span>' + img + '</span>';
+  }
+
+  function hostOf(url) {
+    try { return new URL(url).host; } catch (e) { return url || ''; }
+  }
+
+  function wireBrokenImages(host) {
+    if (!host) return;
+    Array.prototype.forEach.call(host.querySelectorAll('img'), function (img) {
+      if (img.dataset.adWired) return;
+      img.dataset.adWired = '1';
+      img.addEventListener('error', function () { img.classList.add('is-broken'); });
+      img.addEventListener('load', function () { img.classList.remove('is-broken'); });
+    });
+  }
+
+  function creativePreviewHtml(creative) {
+    if (!creative) return '<p class="ad-empty">プランを選ぶと、ここに入稿内容のライブプレビューが表示されます。</p>';
+    if (creative.type === 'saetab_link') {
+      return '' +
+        '<div class="ad-pv-saetab">' +
+          iconMarkup(creative.icon_url, creative.title) +
+          '<span class="ad-pv-body">' +
+            '<span class="ad-pv-title">' + (esc(creative.title) || '<span class="ad-pv-ph">タイトル</span>') + '</span>' +
+            '<span class="ad-pv-url">' + esc(hostOf(creative.url) || 'リンク先 URL') + '</span>' +
+          '</span>' +
+          '<span class="ad-pv-arrow" aria-hidden="true">→</span>' +
+          '<span class="ad-pv-tag">広告</span>' +
+        '</div>';
+    }
+    var links = (creative.links || []).map(function (link) {
+      if (!link.label && !link.url) return '';
+      return '<span class="ad-pv-link">' + (esc(link.label) || 'リンク') + ' →</span>';
+    }).join('');
+    return '' +
+      '<div class="ad-pv-banner">' +
+        iconMarkup(creative.icon_url, creative.title) +
+        '<span class="ad-pv-body">' +
+          '<span class="ad-pv-title">' + (esc(creative.title) || '<span class="ad-pv-ph">タイトル</span>') + '</span>' +
+          '<span class="ad-pv-text">' + (esc(creative.text) || '<span class="ad-pv-ph">テキスト</span>') + '</span>' +
+          '<span class="ad-pv-links">' + (links || '<span class="ad-pv-ph">リンク</span>') + '</span>' +
+        '</span>' +
+        '<span class="ad-pv-tag">広告</span>' +
+      '</div>';
+  }
+
+  function renderPreview() {
+    var host = field('creativePreviewHost');
+    if (!host) return;
+    var plan = selectedPlan();
+    if (!plan) { host.innerHTML = creativePreviewHtml(null); return; }
+    host.innerHTML = creativePreviewHtml(collectCreative());
+    wireBrokenImages(host);
+  }
+
+  function onInputCapture(event) {
+    var target = event.target;
+    if (!target || !target.closest) return;
+    var holder = target.closest('[data-mb-id]');
+    if (!holder) return;
+    var id = holder.getAttribute('data-mb-id');
+    if (PREVIEW_FIELDS[id]) renderPreview();
+  }
+
+  /* ---------- order result (creation + checkout) --------------------------- */
+
+  function paymentSummaryText(data) {
+    if (!data || !data.payment) return '未作成';
+    var p = data.payment;
+    return (PAYMENT_LABEL[p.status] || p.status) + '（' + yen(p.amount_jpy) + '・' + (p.provider === 'square' ? 'Square' : '模擬決済') + '）';
+  }
+
+  function emitOrderState() {
+    var data = STATE.currentOrderData;
+    var order = data && data.order;
+    var label = order ? (STATUS_LABEL[order.status] || order.status) : '';
+    var hasCheckout = !!(data && data.payment && data.payment.checkout_url && data.payment.status !== 'completed' && order && order.status === 'awaiting_payment');
+    emit('order', label, hasCheckout ? '1' : '0');
+  }
+
+  function renderOrderResult() {
+    var host = field('orderResultHost');
+    if (!host) return;
+    var data = STATE.currentOrderData;
+    if (!data || !data.order) { host.innerHTML = ''; return; }
+    var order = data.order;
+    var payment = data.payment;
+    var token = STATE.currentOrder && STATE.currentOrder.id === order.id ? STATE.currentOrder.token : '';
+    var rows = [
+      ['注文ID', '<code>' + esc(order.id) + '</code> <button type="button" class="ad-mini-btn" data-copy="' + esc(order.id) + '" data-copy-label="注文IDをコピーしました">コピー</button>'],
+      ['ステータス', '<span class="ad-badge ' + (PLAN_BADGE[order.status] || 'is-neutral') + '">' + esc(STATUS_LABEL[order.status] || order.status) + '</span>'],
+      ['プラン', esc(order.plan_id) + ' — ' + yen(order.price_jpy)],
+      ['広告主', esc(order.advertiser_name) + '（' + esc(order.advertiser_email) + '）'],
+      ['決済', esc(paymentSummaryText(data)) + (order.payment_due_at && order.status === 'awaiting_payment' ? '・期限 ' + esc(fmtDateTime(order.payment_due_at)) : '')]
+    ];
+    if (token) {
+      rows.splice(1, 0, ['注文トークン', '<code class="ad-token">' + esc(token) + '</code> <button type="button" class="ad-mini-btn" data-copy="' + esc(token) + '" data-copy-label="注文トークンをコピーしました">コピー</button>']);
+    }
+    var checkout = payment && payment.checkout_url && payment.status !== 'completed' && order.status === 'awaiting_payment' ? payment.checkout_url : '';
+    host.innerHTML = '' +
+      '<dl class="ad-kv">' + rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' +
+      (checkout ? '<p class="ad-checkout-link"><a href="' + esc(checkout) + '" target="_blank" rel="noopener">支払いページを新しいタブで開く（' + (payment.provider === 'square' ? 'Square Sandbox' : '模擬決済') + '）</a></p>' : '') +
+      (order.creative ? '<div class="ad-result-preview">' + creativePreviewHtml(order.creative) + '</div>' : '');
+    wireBrokenImages(host);
+  }
+
+  function createOrderCommand() {
+    var plan = selectedPlan();
+    if (!plan) { toast('先にプランを選択してください'); return; }
+    var creative = collectCreative();
+    var body = {
+      plan_id: plan.id,
+      advertiser_name: val('advertiserName').trim(),
+      advertiser_email: val('advertiserEmail').trim(),
+      creative: creative
+    };
+    api('/v1/orders', { method: 'POST', body: body }).then(function (res) {
+      if (!res.ok) { toast(errorMessage(res, '注文を作成できませんでした')); return; }
+      var created = res.json;
+      STATE.currentOrder = { id: created.order.id, token: created.order_token };
+      STATE.currentOrderData = { order: created.order, payment: null, payments: [], daily: [] };
+      try { window.localStorage.setItem('adservice.lastOrder', JSON.stringify(STATE.currentOrder)); } catch (e) { /* ignore */ }
+      fillLookupInputs(STATE.currentOrder.id, STATE.currentOrder.token);
+      renderOrderResult();
+      emitOrderState();
+      toast('注文を作成しました。決済ページを発行しています…');
+      var token = STATE.currentOrder.token;
+      var id = STATE.currentOrder.id;
+      return api('/v1/orders/' + encodeURIComponent(id) + '/checkout', {
+        method: 'POST', headers: { 'X-Order-Token': token }, body: {}
+      }).then(function (checkoutRes) {
+        if (!checkoutRes.ok) {
+          toast(errorMessage(checkoutRes, '決済ページを発行できませんでした'));
+        } else {
+          STATE.currentOrderData.payment = checkoutRes.json.payment;
+          STATE.currentOrderData.payments = [checkoutRes.json.payment];
+          renderOrderResult();
+          emitOrderState();
+          toast('決済ページを発行しました。「決済ページを開く」から支払いへ進んでください');
+        }
+        return loadPlans({ keepSelection: true, silent: true });
+      });
+    });
+  }
+
+  function refreshOrder(opts) {
+    opts = opts || {};
+    if (!STATE.currentOrder || !STATE.currentOrder.id) { if (!opts.silent) toast('確認する注文がありません'); return Promise.resolve(); }
+    var id = STATE.currentOrder.id;
+    var token = STATE.currentOrder.token;
+    return api('/v1/orders/' + encodeURIComponent(id), { headers: { 'X-Order-Token': token } }).then(function (res) {
+      if (!res.ok) {
+        if (res.status === 401 || res.status === 404) {
+          if (!opts.silent) toast('注文が見つからないか、注文トークンが一致しません');
+          return;
+        }
+        if (!opts.silent) toast(errorMessage(res, '注文状況を取得できませんでした'));
+        return;
+      }
+      var before = STATE.currentOrderData && STATE.currentOrderData.order ? STATE.currentOrderData.order.status : '';
+      STATE.currentOrderData = res.json;
+      renderOrderResult();
+      emitOrderState();
+      if (!opts.silent) {
+        var now = res.json.order.status;
+        if (before !== now && now === 'pending_review') toast('支払いを確認しました。審査待ちに進みました');
+        else if (before !== now && now === 'awaiting_creative') toast('支払いを確認しました。クリエイティブを入稿してください');
+        else toast('ステータス: ' + (STATUS_LABEL[now] || now));
+      }
+    });
+  }
+
+  function openCheckoutCommand() {
+    var data = STATE.currentOrderData;
+    var url = data && data.payment && data.payment.checkout_url;
+    if (!url || !data.order || data.order.status !== 'awaiting_payment') { toast('開ける決済ページがありません'); return; }
+    window.open(url, '_blank', 'noopener');
+  }
+
+  function submitCreativeCommand() {
+    if (!STATE.currentOrder) { toast('先に注文を作成してください'); return; }
+    var plan = selectedPlan();
+    var creative = collectCreative();
+    if (!creative) { toast('プランを選択してください'); return; }
+    api('/v1/orders/' + encodeURIComponent(STATE.currentOrder.id) + '/creative', {
+      method: 'POST', headers: { 'X-Order-Token': STATE.currentOrder.token }, body: { creative: creative }
+    }).then(function (res) {
+      if (!res.ok) { toast(errorMessage(res, '入稿内容を更新できませんでした')); return; }
+      if (STATE.currentOrderData) STATE.currentOrderData.order = res.json.order;
+      renderOrderResult();
+      emitOrderState();
+      toast('入稿内容を更新しました（' + (STATUS_LABEL[res.json.order.status] || res.json.order.status) + '）');
+    });
+  }
+
+  /* ---------- lookup (注文確認) -------------------------------------------- */
+
+  function fillLookupInputs(id, token) {
+    var idField = field('lookupOrderId');
+    var tokenField = field('lookupToken');
+    if (idField) idField.value = id || '';
+    if (tokenField) tokenField.value = token || '';
+  }
+
+  function achievementHtml(achievement) {
+    if (!achievement) return '';
+    var countLabel = achievement.goal_type === 'click' ? 'クリック達成率' : '表示達成率';
+    return '' +
+      '<div class="ad-ach">' +
+        '<div class="ad-ach-row"><span class="ad-ach-label">' + countLabel + '</span>' +
+          '<div class="ad-meter"><span style="width:' + achievement.count_rate + '%"></span></div>' +
+          '<span class="ad-ach-num">' + achievement.count_current.toLocaleString('ja-JP') + ' / ' + achievement.goal_count.toLocaleString('ja-JP') + '（' + achievement.count_rate + '%）</span></div>' +
+        '<div class="ad-ach-row"><span class="ad-ach-label">日数達成率</span>' +
+          '<div class="ad-meter"><span style="width:' + achievement.days_rate + '%"></span></div>' +
+          '<span class="ad-ach-num">' + achievement.days_current + ' / ' + achievement.goal_days + '日（' + achievement.days_rate + '%）</span></div>' +
+        '<div class="ad-ach-total">総合達成率 <b>' + achievement.overall_rate + '%</b>' +
+          (achievement.achieved ? ' <span class="ad-badge is-ok">保証達成</span>' : ' <span class="ad-badge is-neutral">残り ' + achievement.remaining_count.toLocaleString('ja-JP') + '回・' + achievement.remaining_days + '日</span>') + '</div>' +
+      '</div>';
+  }
+
+  function dailyTableHtml(daily) {
+    if (!daily || !daily.length) return '<p class="ad-empty">まだ計測データはありません。</p>';
+    var rows = daily.slice().reverse().map(function (d) {
+      return '<tr><td>' + esc(d.day) + '</td><td>' + Number(d.impressions).toLocaleString('ja-JP') + '</td><td>' + Number(d.clicks).toLocaleString('ja-JP') + '</td><td>' + Number(d.raw_clicks || 0).toLocaleString('ja-JP') + '</td></tr>';
+    }).join('');
+    return '<div class="ad-table-wrap"><table class="ad-table"><thead><tr><th>日付（JST）</th><th>表示（2秒以上）</th><th>クリック</th><th>クリック試行</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+
+  function stepsHtml(status) {
+    var flow = [
+      ['awaiting_payment', '決済待ち'], ['awaiting_creative', '入稿待ち'], ['pending_review', '審査待ち'], ['active', '配信中'], ['completed', '完了']
+    ];
+    var idx = flow.map(function (f) { return f[0]; }).indexOf(status);
+    if (status === 'paused') idx = 3;
+    if (status === 'refunded' || status === 'rejected' || status === 'cancelled') idx = -1;
+    return '<ol class="ad-steps">' + flow.map(function (f, i) {
+      var cls = idx === -1 ? '' : (i < idx ? 'is-done' : (i === idx ? 'is-now' : ''));
+      return '<li class="' + cls + '"><span>' + f[1] + '</span></li>';
+    }).join('') + '</ol>' +
+      (idx === -1 ? '<p class="ad-alert is-danger">この注文は「' + esc(STATUS_LABEL[status] || status) + '」になりました。</p>' : '') +
+      (status === 'paused' ? '<p class="ad-alert is-warn">現在は管理者により停止中です。</p>' : '');
+  }
+
+  function renderLookupResult(payload, stats) {
+    var host = field('lookupResultHost');
+    if (!host) return;
+    if (!payload || !payload.order) { host.innerHTML = '<p class="ad-empty">注文が見つかりませんでした。</p>'; return; }
+    var order = payload.order;
+    var payment = payload.payment;
+    var achievement = (stats && stats.achievement) || order.achievement;
+    var daily = (stats && stats.daily) || payload.daily || [];
+    host.innerHTML = '' +
+      '<article class="ad-card ad-lookup-card">' +
+        '<div class="ad-lookup-head">' +
+          '<div><h3 class="ad-card-title">' + esc(order.id) + '</h3>' +
+          '<p class="ad-card-sub">' + esc(order.advertiser_name) + ' ・ ' + esc(order.plan_id) + ' ・ ' + yen(order.price_jpy) + '</p></div>' +
+          '<span class="ad-badge ' + (PLAN_BADGE[order.status] || 'is-neutral') + '">' + esc(STATUS_LABEL[order.status] || order.status) + '</span>' +
+        '</div>' +
+        stepsHtml(order.status) +
+        '<div class="ad-lookup-grid">' +
+          '<div class="ad-lookup-block">' +
+            '<h4>クリエイティブ</h4>' + creativePreviewHtml(order.creative) +
+            '<dl class="ad-kv ad-kv-compact">' +
+              '<dt>決済</dt><dd>' + esc(paymentSummaryText(payload)) + (payment && payment.paid_at ? '・' + esc(fmtDateTime(payment.paid_at)) : '') + '</dd>' +
+              '<dt>入稿日時</dt><dd>' + esc(fmtDateTime(order.submitted_at)) + '</dd>' +
+              '<dt>配信開始</dt><dd>' + esc(fmtDateTime(order.started_at)) + '</dd>' +
+              '<dt>終了</dt><dd>' + esc(order.ends_at ? fmtDateTime(order.ends_at) + '（' + esc(order.end_reason || '') + '）' : '—') + '</dd>' +
+            '</dl>' +
+          '</div>' +
+          '<div class="ad-lookup-block">' +
+            '<h4>配信実績と達成率</h4>' +
+            '<div class="ad-total-row"><span>表示回数（2秒以上完全表示）<b>' + Number(order.impressions_total).toLocaleString('ja-JP') + '</b></span><span>クリック <b>' + Number(order.clicks_total).toLocaleString('ja-JP') + '</b></span></div>' +
+            achievementHtml(achievement) +
+          '</div>' +
+        '</div>' +
+        '<h4 class="ad-daily-title">日別実績</h4>' + dailyTableHtml(daily) +
+      '</article>';
+    wireBrokenImages(host);
+  }
+
+  function lookupOrderCommand() {
+    var id = val('lookupOrderId').trim();
+    var token = val('lookupToken').trim();
+    if (!id || !token) { toast('注文IDと注文トークンを入力してください'); return; }
+    api('/v1/orders/' + encodeURIComponent(id), { headers: { 'X-Order-Token': token } }).then(function (res) {
+      if (!res.ok) {
+        renderLookupResult(null);
+        toast(errorMessage(res, '照会できませんでした（注文ID・トークンを確認してください）'));
+        return;
+      }
+      STATE.currentOrder = { id: id, token: token };
+      STATE.currentOrderData = res.json;
+      try { window.localStorage.setItem('adservice.lastOrder', JSON.stringify(STATE.currentOrder)); } catch (e) { /* ignore */ }
+      renderLookupResult(res.json, null);
+      renderOrderResult();
+      emitOrderState();
+      return api('/v1/orders/' + encodeURIComponent(id) + '/stats', { headers: { 'X-Order-Token': token } }).then(function (statsRes) {
+        if (statsRes.ok) renderLookupResult(res.json, statsRes.json);
+      });
+    });
+  }
+
+  /* ---------- admin dashboard ---------------------------------------------- */
+
+  function adminHeaders() { return { 'Authorization': 'Bearer ' + STATE.adminToken }; }
+
+  function renderAdminSummary(summary) {
+    var host = field('adminSummaryHost');
+    if (!host) return;
+    if (!summary) { host.innerHTML = ''; return; }
+    var c = summary.campaigns || {};
+    var r = summary.revenue || {};
+    var t = summary.today_stats || {};
+    var plans = (summary.availability && summary.availability.plans) || [];
+    var slots = (summary.availability && summary.availability.slots) || [];
+    var slotHtml = slots.map(function (s) {
+      return '<span class="ad-slot-chip">' + esc(s.name) + ' <b>' + s.used + ' / ' + s.capacity + '</b></span>';
+    }).join('');
+    host.innerHTML = '' +
+      '<div class="ad-stat-grid">' +
+        '<div class="ad-stat"><span class="ad-stat-label">配信中</span><b class="ad-stat-num">' + (c.active || 0) + '</b><span class="ad-stat-sub">審査待ち ' + (c.pending_review || 0) + '・決済待ち ' + (c.awaiting_payment || 0) + '</span></div>' +
+        '<div class="ad-stat"><span class="ad-stat-label">キャンペーン</span><b class="ad-stat-num">' + (c.total || 0) + '</b><span class="ad-stat-sub">停止中 ' + (c.paused || 0) + '・完了 ' + (c.completed || 0) + '</span></div>' +
+        '<div class="ad-stat"><span class="ad-stat-label">売上（支払済）</span><b class="ad-stat-num">' + yen(r.gross_paid_jpy) + '</b><span class="ad-stat-sub">' + (r.paid_count || 0) + '件・返金 ' + yen(r.refunded_jpy) + '・純額 ' + yen(r.net_jpy) + '</span></div>' +
+        '<div class="ad-stat"><span class="ad-stat-label">今日の計測</span><b class="ad-stat-num">' + Number(t.impressions || 0).toLocaleString('ja-JP') + '<small> 表示</small></b><span class="ad-stat-sub">クリック ' + Number(t.clicks || 0).toLocaleString('ja-JP') + '・' + esc(summary.today || '') + '</span></div>' +
+      '</div>' +
+      '<div class="ad-slot-row">' + (slotHtml || plans.map(function (p) { return '<span class="ad-slot-chip">' + esc(p.name) + ' <b>' + p.used + ' / ' + p.slot_cap + '</b></span>'; }).join('')) + '</div>';
+  }
+
+  function adminActionsHtml(c) {
+    var out = [];
+    var p = c.payment;
+    var canRefund = p && p.status === 'completed';
+    if (c.status === 'pending_review') {
+      out.push('<button type="button" class="ad-action-btn is-primary" data-admin-action="approve" data-id="' + esc(c.id) + '">承認して配信開始</button>');
+      out.push('<button type="button" class="ad-action-btn is-danger" data-admin-action="reject" data-id="' + esc(c.id) + '">却下</button>');
+    }
+    if (c.status === 'active') {
+      out.push('<button type="button" class="ad-action-btn" data-admin-action="pause" data-id="' + esc(c.id) + '">停止</button>');
+      out.push('<button type="button" class="ad-action-btn is-danger" data-admin-action="end" data-id="' + esc(c.id) + '">手動終了</button>');
+    }
+    if (c.status === 'paused') {
+      out.push('<button type="button" class="ad-action-btn is-primary" data-admin-action="resume" data-id="' + esc(c.id) + '">再開</button>');
+      out.push('<button type="button" class="ad-action-btn is-danger" data-admin-action="end" data-id="' + esc(c.id) + '">手動終了</button>');
+    }
+    if (canRefund) {
+      out.push('<button type="button" class="ad-action-btn is-danger" data-admin-action="refund" data-id="' + esc(c.id) + '" data-payment-id="' + esc(p.id) + '">返金記録（' + yen(p.amount_jpy) + '）</button>');
+    }
+    return out.join('');
+  }
+
+  function renderAdminCampaigns() {
+    var host = field('adminListHost');
+    if (!host) return;
+    if (!STATE.adminCampaigns.length) {
+      host.innerHTML = '<p class="ad-empty">該当するキャンペーンはありません。</p>';
+      return;
+    }
+    host.innerHTML = STATE.adminCampaigns.map(function (c) {
+      var a = c.achievement || {};
+      var p = c.payment;
+      var actions = adminActionsHtml(c);
+      return '' +
+        '<article class="ad-adm-card">' +
+          '<div class="ad-adm-head">' +
+            '<div class="ad-adm-main">' +
+              '<h3 class="ad-adm-name">' + esc(c.advertiser_name) + ' <span class="ad-adm-plan">' + esc(c.plan_name || c.plan_id) + '</span></h3>' +
+              '<p class="ad-adm-sub"><code>' + esc(c.id) + '</code> ・ ' + esc(fmtDateTime(c.created_at)) + ' ・ ' + esc(c.advertiser_email) + ' ・ ' + yen(c.price_jpy) + '</p>' +
+            '</div>' +
+            '<span class="ad-badge ' + (PLAN_BADGE[c.status] || 'is-neutral') + '">' + esc(STATUS_LABEL[c.status] || c.status) + '</span>' +
+          '</div>' +
+          '<div class="ad-adm-body">' +
+            '<div class="ad-adm-creative">' + creativePreviewHtml(c.creative) + '</div>' +
+            '<div class="ad-adm-stats">' +
+              '<div class="ad-total-row"><span>表示 <b>' + Number(c.impressions_total).toLocaleString('ja-JP') + '</b></span><span>クリック <b>' + Number(c.clicks_total).toLocaleString('ja-JP') + '</b></span>' +
+                '<span class="ad-adm-pay">決済: ' + esc(p ? (PAYMENT_LABEL[p.status] || p.status) : 'なし') + '</span></div>' +
+              achievementHtml(a) +
+            '</div>' +
+          '</div>' +
+          (actions ? '<div class="ad-adm-actions">' + actions + '</div>' : '') +
+        '</article>';
+    }).join('');
+    wireBrokenImages(host);
+  }
+
+  function loadAdminCampaigns(filterOverride) {
+    var filter = filterOverride !== undefined && filterOverride !== null ? filterOverride : (rstate('adminStatusFilter') || '');
+    var query = filter ? ('?status=' + encodeURIComponent(filter)) : '';
+    return api('/v1/admin/campaigns' + query, { headers: adminHeaders() }).then(function (res) {
+      if (!res.ok) { toast(errorMessage(res, 'キャンペーン一覧を取得できませんでした')); return; }
+      STATE.adminCampaigns = res.json.campaigns || [];
+      renderAdminCampaigns();
+    });
+  }
+
+  function loadAdminSummary() {
+    return api('/v1/admin/summary', { headers: adminHeaders() }).then(function (res) {
+      if (!res.ok) return false;
+      STATE.adminSummary = res.json;
+      renderAdminSummary(res.json);
+      return true;
+    });
+  }
+
+  function refreshAdminAll() {
+    return loadAdminSummary().then(function (ok) {
+      if (!ok) { emit('adminoff'); toast('管理者トークンが正しくありません'); return; }
+      return loadAdminCampaigns().then(function () {
+        emit('adminok', STATE.adminCampaigns.length);
+      });
+    });
+  }
+
+  function connectAdminCommand() {
+    var typed = val('adminToken').trim();
+    if (typed) STATE.adminToken = typed;
+    if (!STATE.adminToken) { toast('管理者トークンを入力してください'); return; }
+    refreshAdminAll().then(function () {
+      if (STATE.adminSummary) {
+        try { window.sessionStorage.setItem('adservice.adminToken', STATE.adminToken); } catch (e) { /* ignore */ }
+      }
+    });
+  }
+
+  function adminAction(action, id, paymentId) {
+    var cfg = {
+      approve: { url: '/v1/admin/campaigns/' + encodeURIComponent(id) + '/approve', body: {}, done: '承認して配信を開始しました' },
+      reject: { url: '/v1/admin/campaigns/' + encodeURIComponent(id) + '/reject', body: { reason: '審査却下（管理画面）' }, done: 'キャンペーンを却下しました' },
+      pause: { url: '/v1/admin/campaigns/' + encodeURIComponent(id) + '/pause', body: { reason: '管理画面から停止' }, done: '配信を停止しました' },
+      resume: { url: '/v1/admin/campaigns/' + encodeURIComponent(id) + '/resume', body: {}, done: '配信を再開しました' },
+      end: { url: '/v1/admin/campaigns/' + encodeURIComponent(id) + '/end', body: { reason: '管理画面から手動終了' }, done: 'キャンペーンを手動終了しました' },
+      refund: { url: '/v1/admin/payments/' + encodeURIComponent(paymentId) + '/refund', body: { reason: '管理画面から返金' }, done: '返金を記録しました' }
+    }[action];
+    if (!cfg) return;
+    api(cfg.url, { method: 'POST', headers: adminHeaders(), body: cfg.body }).then(function (res) {
+      if (!res.ok) { toast(errorMessage(res, '操作に失敗しました')); return; }
+      toast(cfg.done);
+      refreshAdminAll();
+    });
+  }
+
+  /* ---------- plans loading / API connection ------------------------------- */
+
+  function loadPlans(opts) {
+    opts = opts || {};
+    return api('/v1/plans').then(function (res) {
+      if (!res.ok) {
+        STATE.plans = [];
+        renderPlans();
+        if (!opts.silent) toast(errorMessage(res, 'プランを取得できませんでした'));
+        return false;
+      }
+      STATE.plans = res.json.plans || [];
+      STATE.slots = res.json.slots || [];
+      renderPlans();
+      var keep = opts.keepSelection && STATE.selectedPlanId
+        ? STATE.plans.filter(function (p) { return p.id === STATE.selectedPlanId; })[0] : null;
+      if (keep) {
+        renderPreview();
+      } else {
+        var first = STATE.plans.filter(function (p) { return p.available; })[0];
+        if (first) selectPlan(first.id);
+        else { STATE.selectedPlanId = ''; emit('noselect'); renderPreview(); }
+      }
+      return true;
+    });
+  }
+
+  function loadConfig() {
+    return api('/v1/config').then(function (res) {
+      if (res.ok && res.json) STATE.config = res.json;
+    });
+  }
+
+  function connectApiCommand() {
+    var base = val('apiBase').trim().replace(/\/+$/, '');
+    if (!base) { toast('API エンドポイントを入力してください'); return; }
+    STATE.apiBase = base;
+    try { window.localStorage.setItem('adservice.apiBase', base); } catch (e) { /* ignore */ }
+    emit('status', '接続中…');
+    loadConfig().then(function () {
+      return loadPlans().then(function (ok) {
+        if (!ok) { emit('status', '接続できませんでした — API エンドポイントを確認してください'); return; }
+        var mode = STATE.config ? STATE.config.payment_mode : 'unknown';
+        var modeText = mode === 'square' ? 'Square' + (STATE.config.square_environment === 'production' ? ' 本番' : ' Sandbox') : (mode === 'mock' ? '模擬決済（ローカル）' : mode);
+        emit('status', '接続済み — ' + STATE.plans.length + 'プラン・決済: ' + modeText);
+      });
+    });
+  }
+
+  /* ---------- bridge commands from Wren ------------------------------------- */
+
+  function onCommand(ticket) {
+    if (!ticket) return;
+    var parts = ticket.split('|');
+    var command = parts[0];
+    var arg = parts.length > 2 ? parts[1] : '';
+    if (command === 'connectApi') connectApiCommand();
+    else if (command === 'createOrder') createOrderCommand();
+    else if (command === 'openCheckout') openCheckoutCommand();
+    else if (command === 'refreshOrder') refreshOrder({});
+    else if (command === 'submitCreative') submitCreativeCommand();
+    else if (command === 'lookupOrder') lookupOrderCommand();
+    else if (command === 'connectAdmin') connectAdminCommand();
+    else if (command === 'refreshAdmin') {
+      if (!STATE.adminToken) { toast('先に管理者トークンで接続してください'); return; }
+      refreshAdminAll().then(function () { toast('最新の情報に更新しました'); });
+    } else if (command === 'adminFilter') {
+      if (STATE.adminToken) loadAdminCampaigns(arg).then(function () { emit('adminok', STATE.adminCampaigns.length); });
+    } else if (command === 'tab') {
+      if (arg === 'admin' && STATE.adminToken && !STATE.adminSummary) refreshAdminAll();
+    }
+  }
+
+  /* ---------- delegated clicks --------------------------------------------- */
+
+  function onClickCapture(event) {
+    var target = event.target;
+    if (!target || !target.closest) return;
+
+    var copyBtn = target.closest('[data-copy]');
+    if (copyBtn) {
+      copyText(copyBtn.getAttribute('data-copy') || '', copyBtn.getAttribute('data-copy-label') || 'コピーしました');
+      return;
+    }
+
+    var planBtn = target.closest('[data-plan-id]');
+    if (planBtn) {
+      var planId = planBtn.getAttribute('data-plan-id');
+      if (planBtn.disabled) return;
+      if (planId) selectPlan(planId);
+      return;
+    }
+
+    var actionBtn = target.closest('[data-admin-action]');
+    if (actionBtn) {
+      adminAction(actionBtn.getAttribute('data-admin-action'), actionBtn.getAttribute('data-id'), actionBtn.getAttribute('data-payment-id'));
+      return;
+    }
+  }
+
+  /* ---------- attach --------------------------------------------------------- */
+
+  function attach() {
+    if (els) return true;
+    var plansHost = field('plansHost');
+    var ticket = field('jobTicket');
+    var pageEvent = field('pageEvent');
+    var previewHost = field('creativePreviewHost');
+    var resultHost = field('orderResultHost');
+    var adminHost = field('adminListHost');
+    if (!plansHost || !ticket || !pageEvent || !previewHost || !resultHost || !adminHost) return false;
+
+    els = { plansHost: plansHost, ticket: ticket, pageEvent: pageEvent, previewHost: previewHost, resultHost: resultHost, adminHost: adminHost };
+
+    document.addEventListener('input', onInputCapture, true);
+    document.addEventListener('click', onClickCapture, true);
+
+    // API base
+    STATE.apiBase = resolveApiBase();
+    setState('apiBase', STATE.apiBase);
+    var apiField = field('apiBase');
+    if (apiField) apiField.value = STATE.apiBase;
+
+    // Admin token (session only)
+    try {
+      var savedAdmin = window.sessionStorage.getItem('adservice.adminToken');
+      if (savedAdmin) {
+        STATE.adminToken = savedAdmin;
+        var adminField = field('adminToken');
+        if (adminField) adminField.value = savedAdmin;
+      }
+    } catch (e) { /* ignore */ }
+
+    // Restore last order for this browser
+    try {
+      var last = window.localStorage.getItem('adservice.lastOrder');
+      if (last) {
+        var parsed = JSON.parse(last);
+        if (parsed && parsed.id && parsed.token) {
+          STATE.currentOrder = parsed;
+          fillLookupInputs(parsed.id, parsed.token);
+        }
+      }
+    } catch (e) { /* ignore */ }
+
+    watch('jobTicket', onCommand);
+    renderPreview();
+
+    connectApiCommand();
+
+    if (STATE.currentOrder) {
+      refreshOrder({ silent: true }).then(function () {
+        if (STATE.currentOrderData && STATE.currentOrderData.order) {
+          renderLookupResult(STATE.currentOrderData, null);
+          var params = new URLSearchParams(window.location.search);
+          if (params.get('paid') === '1') toast('決済ページから戻りました。ステータスを確認しました');
+        }
+        if (STATE.adminToken) refreshAdminAll();
+      });
+    } else if (STATE.adminToken) {
+      refreshAdminAll();
+    }
+
+    console.info('[adservice] 管理コンソールを初期化しました api=' + STATE.apiBase);
+    return true;
+  }
+
+  function poll() {
+    if (started) return;
+    if (attach()) { started = true; return; }
+    window.setTimeout(poll, 80);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', poll, { once: true });
+  } else {
+    poll();
+  }
+
+  // read-only handle for local E2E checks
+  window.__adsConsole = STATE;
+})();
