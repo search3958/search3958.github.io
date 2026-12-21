@@ -1,10 +1,12 @@
 // Sentaro Ad Service — 管理コンソール Wren ロジック
 //
-// Wren owns the screen state: tabs, the plan-driven form switch (banner /
-// saetab_link), visibility of the order-result and admin sections, and status
-// labels. The page script (app.js) owns the API calls and draws the dynamic
-// hosts (plan cards, live preview, order status, admin dashboard) into the
-// mosaicboard hosts, driven through `jobTicket`:
+// Wren owns the screen state: the left navigation (mosaicboard <tabs> bound to
+// `tab`), the workspace title/subtitle per view, the plan-driven form switch
+// (banner / saetab_link), visibility of the order-result and campaign sections,
+// the API connection chip label and status texts. The page script (app.js) owns
+// the API calls and draws the dynamic hosts (KPI cards, slot availability,
+// plan cards, live preview, order status, campaign data table) through
+// `jobTicket`:
 //
 //   Wren → page (jobTicket "command|seq" or "command|arg|seq"):
 //     connectApi   createOrder   openCheckout   refreshOrder   submitCreative
@@ -45,10 +47,15 @@ class App {
 
     UI.set("apiBase", "")
     UI.set("connStatus", I18n.t("api.idle"))
-    UI.set("tab", "order")
+    UI.set("connShort", I18n.t("api.idleShort"))
+    UI.set("tab", "overview")
+    applyView("overview")
     UI.set("selectedPlanText", I18n.t("plans.none"))
     UI.set("creativeType", I18n.t("creative.typeNone"))
     UI.set("resultStatus", "")
+    UI.set("stepPlanState", I18n.t("step.planTodo"))
+    UI.set("stepCreativeState", I18n.t("step.inputTodo"))
+    UI.set("stepAdvertiserState", I18n.t("step.inputTodo"))
     UI.set("adminToken", "")
     UI.set("adminStatus", I18n.t("admin.disconnected"))
     UI.set("adminStatusFilter", "")
@@ -71,8 +78,37 @@ class App {
     UI.set("jobTicket", "%(command)|%(argument)|%(_seq)")
   }
 
+  // ---- view header + navigation ---------------------------------------------
+
+  applyView(view) {
+    if (view == "campaigns") {
+      UI.set("viewTitle", I18n.t("view.campaigns.title"))
+      UI.set("viewSubtitle", I18n.t("view.campaigns.sub"))
+    } else if (view == "order") {
+      UI.set("viewTitle", I18n.t("view.order.title"))
+      UI.set("viewSubtitle", I18n.t("view.order.sub"))
+    } else if (view == "status") {
+      UI.set("viewTitle", I18n.t("view.status.title"))
+      UI.set("viewSubtitle", I18n.t("view.status.sub"))
+    } else if (view == "settings") {
+      UI.set("viewTitle", I18n.t("view.settings.title"))
+      UI.set("viewSubtitle", I18n.t("view.settings.sub"))
+    } else {
+      UI.set("viewTitle", I18n.t("view.overview.title"))
+      UI.set("viewSubtitle", I18n.t("view.overview.sub"))
+    }
+  }
+
+  setTab(view) {
+    UI.set("tab", view)
+    applyView(view)
+    sendArg("tab", view)
+  }
+
   // ---- button handlers -------------------------------------------------------
 
+  newCampaign() { setTab("order") }
+  goSettings() { setTab("settings") }
   connectApi() { send("connectApi") }
   createOrder() { send("createOrder") }
   openCheckout() { send("openCheckout") }
@@ -82,7 +118,11 @@ class App {
   connectAdmin() { send("connectAdmin") }
   refreshAdmin() { send("refreshAdmin") }
   adminFilterChanged() { sendArg("adminFilter", UI.get("adminStatusFilter")) }
-  tabChanged() { sendArg("tab", UI.get("tab")) }
+  tabChanged() {
+    var view = UI.get("tab")
+    applyView(view)
+    sendArg("tab", view)
+  }
 
   // ---- messages from the page ------------------------------------------------
 
@@ -99,6 +139,15 @@ class App {
     }
     if (kind == "status") {
       UI.set("connStatus", rest)
+      if (rest.startsWith("接続済み")) {
+        UI.set("connShort", I18n.t("api.connectedShort"))
+      } else if (rest.startsWith("接続中")) {
+        UI.set("connShort", I18n.t("api.connectingShort"))
+      } else if (rest.startsWith("接続できません")) {
+        UI.set("connShort", I18n.t("api.errorShort"))
+      } else {
+        UI.set("connShort", I18n.t("api.idleShort"))
+      }
       return
     }
     if (kind == "selected") {
@@ -143,11 +192,13 @@ class App {
     }
     if (kind == "adminok") {
       UI.show("adminBody")
+      UI.hide("campaignsConnectHint")
       UI.set("adminStatus", "%(I18n.t("admin.connectedPrefix"))%(rest)")
       return
     }
     if (kind == "adminoff") {
       UI.hide("adminBody")
+      UI.show("campaignsConnectHint")
       return
     }
   }

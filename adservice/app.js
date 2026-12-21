@@ -1,14 +1,21 @@
 /* Sentaro Ad Service — 管理コンソール page engine.
  *
  * mosaicboard v5 renders the screen (app/main.ui) and Wren (app/logic.wren)
- * owns the tab / form / visibility state. This script talks to the Cloudflare
- * Workers + D1 API and draws the dynamic hosts:
- *   plansHost            plan cards + live slot availability
+ * owns the navigation (left rail tabs), view titles / connection chip label,
+ * the form switch and section visibility. This script talks to the Cloudflare
+ * Workers + D1 API and draws the dynamic hosts (Google Ads console style):
+ *   overviewKpiHost      overview KPI strip (配信中 / 表示回数 / クリック数 / 売上（純額）)
+ *   overviewSlotsHost    slot availability bars + per-plan usage
+ *   overviewRecentHost   latest 5 campaigns table excerpt
+ *   plansHost            plan selection cards (step 1)
  *   creativePreviewHost  live preview for banner / SaeTab link creatives
+ *   planSummaryHost      selected plan summary (sticky right panel)
  *   orderResultHost      order + checkout summary
  *   lookupResultHost     order status / achievement / daily stats
- *   adminSummaryHost     admin KPIs
- *   adminListHost        admin campaign cards with approve / pause / end / refund
+ *   adminListHost        campaign data table with approve / reject / pause / resume / end / refund
+ *
+ * Step completion labels (stepPlanState / stepCreativeState / stepAdvertiserState)
+ * live in mosaicboard state so the Wren-defined texts stay in sync.
  *
  * API base: ?api=… → localStorage "adservice.apiBase" → same origin on
  * localhost/127.0.0.1 → DEFAULT_API_BASE.
@@ -43,11 +50,45 @@
     awaiting_creative: 'is-warn',
     pending_review: 'is-info',
     active: 'is-ok',
-    paused: 'is-warn',
+    paused: 'is-neutral',
     completed: 'is-neutral',
     rejected: 'is-danger',
     cancelled: 'is-neutral',
     refunded: 'is-danger'
+  };
+
+  // Status dot tone (green / blue / amber / gray / slate / red)
+  var STATUS_TONE = {
+    active: 'ok',
+    pending_review: 'info',
+    awaiting_payment: 'warn',
+    awaiting_creative: 'warn',
+    paused: 'muted',
+    completed: 'slate',
+    rejected: 'danger',
+    refunded: 'danger',
+    cancelled: 'muted'
+  };
+
+  // Table sort order: actionable / live campaigns first, then the rest
+  var STATUS_ORDER = {
+    active: 0,
+    pending_review: 1,
+    paused: 2,
+    awaiting_payment: 3,
+    awaiting_creative: 4,
+    completed: 5,
+    rejected: 6,
+    refunded: 7,
+    cancelled: 8
+  };
+
+  var PAYMENT_SHORT = {
+    created: '未払い',
+    pending: '支払い待ち',
+    completed: '支払い済み',
+    failed: '決済失敗',
+    refunded: '返金済み'
   };
 
   var STATE = {
@@ -60,7 +101,9 @@
     currentOrderData: null,   // { order, payment, payments, daily }
     adminToken: '',
     adminSummary: null,
-    adminCampaigns: []
+    adminCampaigns: [],
+    adminRecent: [],
+    plansFailed: false
   };
 
   var els = null;
@@ -81,7 +124,7 @@
     var d = new Date(iso);
     if (isNaN(d.getTime())) return String(iso);
     try {
-      return d.toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+      return d.toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(' ', '\u00A0');
     } catch (e) { return d.toISOString(); }
   }
   function rstate(key) {
@@ -135,6 +178,19 @@
     }
     if (res && res.error) return 'API に接続できません（' + res.error + '）';
     return fallback || 'エラーが発生しました';
+  }
+
+  function statusDotHtml(status) {
+    var tone = STATUS_TONE[status] || 'muted';
+    return '<span class="ad-status ad-st-' + tone + '"><span class="ad-dot" aria-hidden="true"></span>' + esc(STATUS_LABEL[status] || status) + '</span>';
+  }
+
+  function setChip(kind) {
+    var chip = field('connChip');
+    if (!chip) return;
+    chip.classList.toggle('is-pending', kind === 'pending');
+    chip.classList.toggle('is-ok', kind === 'ok');
+    chip.classList.toggle('is-err', kind === 'err');
   }
 
   /* ---------- API ---------------------------------------------------------- */
@@ -256,21 +312,24 @@
         '<article class="ad-plan' + (selected ? ' is-selected' : '') + '" data-plan-id="' + esc(plan.id) + '">' +
           '<div class="ad-plan-top">' +
             '<div class="ad-plan-main">' +
-              '<h3 class="ad-plan-name">' + esc(plan.name) + '</h3>' +
+              '<div class="ad-plan-name-row">' +
+                '<span class="ad-plan-radio" aria-hidden="true"></span>' +
+                '<h3 class="ad-plan-name">' + esc(plan.name) + '</h3>' +
+                '<span class="ad-badge ' + badgeClass + '">' + badgeText + '</span>' +
+              '</div>' +
               '<p class="ad-plan-goal">' + esc(goalLabel(plan)) + '</p>' +
             '</div>' +
             '<div class="ad-plan-price"><span class="ad-price-num">' + yen(plan.price_jpy) + '</span><span class="ad-price-unit">税込・都度</span></div>' +
           '</div>' +
-          '<div class="ad-plan-meta">' +
-            '<span class="ad-badge ' + badgeClass + '">' + badgeText + '</span>' +
+          '<div class="ad-plan-usage">' +
+            '<div class="ad-meter" aria-hidden="true"><span style="width:' + pct + '%"></span></div>' +
             '<span class="ad-plan-cap">枠 ' + used + ' / ' + plan.slot_cap + '（残り ' + plan.remaining + '）</span>' +
           '</div>' +
-          '<div class="ad-meter" aria-hidden="true"><span style="width:' + pct + '%"></span></div>' +
           '<div class="ad-plan-foot">' +
+            '<span class="ad-plan-type">' + (plan.slot_id === 'saetab_link' ? 'SaeTab リンク' : '共通バナー') + '</span>' +
             '<button type="button" class="ad-plan-btn" data-plan-id="' + esc(plan.id) + '"' + (!plan.available ? ' disabled' : '') + '>' +
               (selected ? '選択中' : (soldout ? '満員' : 'このプランを選ぶ')) +
             '</button>' +
-            '<span class="ad-plan-type">' + (plan.slot_id === 'saetab_link' ? 'SaeTab リンク' : '共通バナー') + '</span>' +
           '</div>' +
         '</article>';
     }).join('');
@@ -282,6 +341,8 @@
     if (!plan) {
       STATE.selectedPlanId = '';
       renderPlans();
+      renderPreview();
+      updateSteps();
       emit('noselect');
       return;
     }
@@ -293,6 +354,7 @@
     renderPlans();
     emit('selected', plan.id, plan.slot_id, plan.name);
     renderPreview();
+    updateSteps();
   }
 
   /* ---------- creative form + live preview --------------------------------- */
@@ -384,11 +446,67 @@
 
   function renderPreview() {
     var host = field('creativePreviewHost');
+    if (host) {
+      var plan = selectedPlan();
+      if (!plan) { host.innerHTML = creativePreviewHtml(null); }
+      else {
+        host.innerHTML = creativePreviewHtml(collectCreative());
+        wireBrokenImages(host);
+      }
+    }
+    renderPlanSummary();
+  }
+
+  /* ---------- selected plan summary + guided step states ------------------ */
+
+  function planSummaryHtml(plan) {
+    if (!plan) return '<p class="ad-empty">プランを選ぶと、ここに選択中のプラン概要が表示されます。</p>';
+    var used = plan.used || 0;
+    var cap = plan.slot_cap || 1;
+    var pct = Math.min(100, Math.round((used / cap) * 100));
+    var typeName = plan.slot_id === 'saetab_link' ? 'SaeTab リンク' : '共通バナー';
+    return '' +
+      '<dl class="ad-sum-list">' +
+        '<div class="ad-sum-row"><dt>プラン</dt><dd>' + esc(plan.name) + '</dd></div>' +
+        '<div class="ad-sum-row"><dt>料金</dt><dd><b>' + yen(plan.price_jpy) + '</b>（税込・都度）</dd></div>' +
+        '<div class="ad-sum-row"><dt>配信タイプ</dt><dd>' + typeName + '</dd></div>' +
+        '<div class="ad-sum-row"><dt>保証目標</dt><dd>' + esc(goalLabel(plan)) + '</dd></div>' +
+        '<div class="ad-sum-row"><dt>枠</dt><dd>' + used + ' / ' + cap + '（残り ' + plan.remaining + '）</dd></div>' +
+      '</dl>' +
+      '<div class="ad-meter ad-sum-meter" aria-hidden="true"><span style="width:' + pct + '%"></span></div>';
+  }
+
+  function renderPlanSummary() {
+    var host = field('planSummaryHost');
     if (!host) return;
+    host.innerHTML = planSummaryHtml(selectedPlan());
+  }
+
+  function setStep(stepId, stateId, done, doneText, todoText) {
+    var step = field(stepId);
+    var label = field(stateId);
+    if (step) step.classList.toggle('is-done', done);
+    if (label) label.classList.toggle('is-done', done);
+    setState(stateId, done ? doneText : todoText);
+  }
+
+  function updateSteps() {
     var plan = selectedPlan();
-    if (!plan) { host.innerHTML = creativePreviewHtml(null); return; }
-    host.innerHTML = creativePreviewHtml(collectCreative());
-    wireBrokenImages(host);
+    var planDone = !!plan;
+    var creativeDone = false;
+    if (plan) {
+      if (plan.slot_id === 'saetab_link') {
+        creativeDone = !!(val('saetabTitle').trim() && val('saetabUrl').trim());
+      } else {
+        creativeDone = !!(val('titleInput').trim() && val('textInput').trim());
+      }
+    }
+    var advName = val('advertiserName').trim();
+    var advEmail = val('advertiserEmail').trim();
+    var advDone = !!advName && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(advEmail);
+    setStep('stepPlan', 'stepPlanState', planDone, '選択済み', '未選択');
+    setStep('stepCreative', 'stepCreativeState', creativeDone, '入力済み', '未入力');
+    setStep('stepAdvertiser', 'stepAdvertiserState', advDone, '入力済み', '未入力');
   }
 
   function onInputCapture(event) {
@@ -398,6 +516,7 @@
     if (!holder) return;
     var id = holder.getAttribute('data-mb-id');
     if (PREVIEW_FIELDS[id]) renderPreview();
+    if (id === 'advertiserName' || id === 'advertiserEmail' || PREVIEW_FIELDS[id]) updateSteps();
   }
 
   /* ---------- order result (creation + checkout) --------------------------- */
@@ -638,52 +757,223 @@
     });
   }
 
-  /* ---------- admin dashboard ---------------------------------------------- */
+  /* ---------- overview (Google Ads style KPI strip / slots / recent) ------ */
+
+  function renderOverviewKpi(summary) {
+    var host = field('overviewKpiHost');
+    if (!host) return;
+    var has = !!summary;
+    var c = (summary && summary.campaigns) || {};
+    var r = (summary && summary.revenue) || {};
+    var t = (summary && summary.today_stats) || {};
+    var tot = (summary && summary.total_stats) || {};
+    var ctr = Number(tot.impressions) > 0 ? ' ・ CTR ' + ((Number(tot.clicks || 0) / Number(tot.impressions)) * 100).toFixed(1) + '%' : '';
+    var cards = [
+      {
+        label: '配信中',
+        value: has ? String(c.active || 0) : '—',
+        sub: has ? ('審査待ち ' + (c.pending_review || 0) + ' ・ 決済待ち ' + (c.awaiting_payment || 0) + ' ・ 停止中 ' + (c.paused || 0)) : '管理者接続で表示'
+      },
+      {
+        label: '表示回数',
+        value: has ? Number(tot.impressions || 0).toLocaleString('ja-JP') : '—',
+        sub: has ? ('本日 +' + Number(t.impressions || 0).toLocaleString('ja-JP') + ' ・ 2秒以上完全表示') : '管理者接続で表示'
+      },
+      {
+        label: 'クリック数',
+        value: has ? Number(tot.clicks || 0).toLocaleString('ja-JP') : '—',
+        sub: has ? ('本日 +' + Number(t.clicks || 0).toLocaleString('ja-JP') + ctr) : '管理者接続で表示'
+      },
+      {
+        label: '売上（純額）',
+        value: has ? yen(r.net_jpy) : '—',
+        sub: has ? ('支払済 ' + yen(r.gross_paid_jpy) + ' ・ 返金 ' + yen(r.refunded_jpy)) : '管理者接続で表示'
+      }
+    ];
+    host.innerHTML = '<div class="ad-kpi-grid">' + cards.map(function (card) {
+      return '<div class="ad-kpi">' +
+        '<span class="ad-kpi-label">' + esc(card.label) + '</span>' +
+        '<b class="ad-kpi-num">' + esc(card.value) + '</b>' +
+        '<span class="ad-kpi-sub">' + esc(card.sub) + '</span>' +
+      '</div>';
+    }).join('') + '</div>' +
+      (has ? '' : '<p class="ad-kpi-note">管理者トークンを接続すると、配信・売上の実数が表示されます（設定タブ）。</p>');
+  }
+
+  function renderOverviewSlots() {
+    var host = field('overviewSlotsHost');
+    if (!host) return;
+    var slots = (STATE.slots || []).slice();
+    if (!slots.length && STATE.plans.length) {
+      var map = {};
+      var order = [];
+      STATE.plans.forEach(function (p) {
+        var key = p.slot_id || 'other';
+        if (!map[key]) {
+          map[key] = { id: key, name: key === 'saetab_link' ? 'SaeTab リンク' : 'Sentaro系列 共通バナー', used: 0, capacity: 0, remaining: 0, plans: [] };
+          order.push(key);
+        }
+        map[key].plans.push(p);
+        map[key].used += Number(p.used || 0);
+        map[key].capacity += Number(p.slot_cap || 0);
+      });
+      slots = order.map(function (k) {
+        map[k].remaining = Math.max(0, map[k].capacity - map[k].used);
+        return map[k];
+      });
+    }
+    if (!slots.length) {
+      host.innerHTML = STATE.plansFailed
+        ? '<p class="ad-empty">枠の空き状況を読み込めませんでした。API エンドポイントを確認してください。</p>'
+        : '<p class="ad-empty">読み込み中…</p>';
+      return;
+    }
+    host.innerHTML = '<div class="ad-slot-grid">' + slots.map(function (s) {
+      var plans = (s.plans && s.plans.length) ? s.plans : STATE.plans.filter(function (p) { return p.slot_id === s.id; });
+      var cap = Number(s.capacity || 0);
+      var used = Number(s.used || 0);
+      var remaining = s.remaining !== undefined ? Number(s.remaining) : Math.max(0, cap - used);
+      var pct = cap > 0 ? Math.min(100, Math.round((used / cap) * 100)) : 0;
+      var plansHtml = plans.map(function (p) {
+        var pcap = Number(p.slot_cap || 0);
+        var pused = Number(p.used || 0);
+        var ppct = pcap > 0 ? Math.min(100, Math.round((pused / pcap) * 100)) : 0;
+        return '<div class="ad-slot-plan">' +
+          '<div class="ad-slot-plan-row">' +
+            '<span class="ad-slot-plan-name">' + esc(p.name) + '</span>' +
+            '<span class="ad-slot-plan-usage">' + pused + ' / ' + pcap + '枠</span>' +
+            '<span class="ad-slot-plan-price">' + yen(p.price_jpy) + '</span>' +
+          '</div>' +
+          '<div class="ad-meter" aria-hidden="true"><span style="width:' + ppct + '%"></span></div>' +
+        '</div>';
+      }).join('');
+      return '<div class="ad-slot">' +
+        '<div class="ad-slot-head">' +
+          '<span class="ad-slot-name">' + esc(s.name) + '</span>' +
+          (remaining <= 0 ? '<span class="ad-badge is-danger">満員</span>' : '') +
+          '<span class="ad-slot-count"><b>' + used + '</b> / ' + cap + ' 枠 ・ 残り ' + remaining + '</span>' +
+        '</div>' +
+        '<div class="ad-meter ad-slot-meter" aria-hidden="true"><span style="width:' + pct + '%"></span></div>' +
+        '<div class="ad-slot-plans">' + plansHtml + '</div>' +
+      '</div>';
+    }).join('') + '</div>';
+  }
+
+  function compareCampaigns(a, b) {
+    var oa = STATUS_ORDER[a.status] !== undefined ? STATUS_ORDER[a.status] : 9;
+    var ob = STATUS_ORDER[b.status] !== undefined ? STATUS_ORDER[b.status] : 9;
+    if (oa !== ob) return oa - ob;
+    return String(b.created_at || '').localeCompare(String(a.created_at || ''));
+  }
+
+  function recentRowHtml(c) {
+    var a = c.achievement || {};
+    var rate = Math.max(0, Math.min(100, Number(a.overall_rate || 0)));
+    return '' +
+      '<tr>' +
+        '<td class="ad-td-status" data-label="ステータス">' + statusDotHtml(c.status) + '</td>' +
+        '<td class="ad-td-camp"><div class="ad-camp-name">' + esc(c.advertiser_name) + '</div>' +
+          '<div class="ad-camp-sub"><code>' + esc(c.id) + '</code> ・ ' + esc(fmtDateTime(c.created_at)) + '</div></td>' +
+        '<td class="ad-td-plan" data-label="プラン"><div class="ad-plan-cell-name">' + esc(c.plan_name || c.plan_id) + '</div><div class="ad-cell-sub">' + yen(c.price_jpy) + '</div></td>' +
+        '<td class="ad-td-prog" data-label="進捗"><div class="ad-prog"><div class="ad-prog-top"><b>' + rate + '%</b><span>達成</span></div><div class="ad-meter" aria-hidden="true"><span style="width:' + rate + '%"></span></div></div></td>' +
+        '<td class="ad-td-num num" data-label="クリック"><span class="ad-num-main">' + Number(c.clicks_total || 0).toLocaleString('ja-JP') + '</span></td>' +
+      '</tr>';
+  }
+
+  function renderOverviewRecent() {
+    var host = field('overviewRecentHost');
+    if (!host) return;
+    var list = (STATE.adminRecent || []).slice(0, 5);
+    if (!list.length) {
+      host.innerHTML = '<p class="ad-empty">' + (STATE.adminToken ? 'キャンペーンはまだありません。' : '管理者トークンで接続すると、最近のキャンペーンが表示されます。') + '</p>';
+      return;
+    }
+    host.innerHTML = '' +
+      '<div class="ad-gtable-wrap"><div class="ad-gtable-scroll">' +
+        '<table class="ad-gtable ad-gtable-compact">' +
+          '<thead><tr><th>ステータス</th><th>キャンペーン</th><th>プラン</th><th class="num">進捗</th><th class="num">クリック</th></tr></thead>' +
+          '<tbody>' + list.map(recentRowHtml).join('') + '</tbody>' +
+        '</table>' +
+      '</div></div>';
+  }
+
+  function renderOverview() {
+    renderOverviewKpi(STATE.adminSummary);
+    renderOverviewSlots();
+    renderOverviewRecent();
+  }
+
+  /* ---------- campaigns data table ------------------------------------------ */
 
   function adminHeaders() { return { 'Authorization': 'Bearer ' + STATE.adminToken }; }
-
-  function renderAdminSummary(summary) {
-    var host = field('adminSummaryHost');
-    if (!host) return;
-    if (!summary) { host.innerHTML = ''; return; }
-    var c = summary.campaigns || {};
-    var r = summary.revenue || {};
-    var t = summary.today_stats || {};
-    var plans = (summary.availability && summary.availability.plans) || [];
-    var slots = (summary.availability && summary.availability.slots) || [];
-    var slotHtml = slots.map(function (s) {
-      return '<span class="ad-slot-chip">' + esc(s.name) + ' <b>' + s.used + ' / ' + s.capacity + '</b></span>';
-    }).join('');
-    host.innerHTML = '' +
-      '<div class="ad-stat-grid">' +
-        '<div class="ad-stat"><span class="ad-stat-label">配信中</span><b class="ad-stat-num">' + (c.active || 0) + '</b><span class="ad-stat-sub">審査待ち ' + (c.pending_review || 0) + '・決済待ち ' + (c.awaiting_payment || 0) + '</span></div>' +
-        '<div class="ad-stat"><span class="ad-stat-label">キャンペーン</span><b class="ad-stat-num">' + (c.total || 0) + '</b><span class="ad-stat-sub">停止中 ' + (c.paused || 0) + '・完了 ' + (c.completed || 0) + '</span></div>' +
-        '<div class="ad-stat"><span class="ad-stat-label">売上（支払済）</span><b class="ad-stat-num">' + yen(r.gross_paid_jpy) + '</b><span class="ad-stat-sub">' + (r.paid_count || 0) + '件・返金 ' + yen(r.refunded_jpy) + '・純額 ' + yen(r.net_jpy) + '</span></div>' +
-        '<div class="ad-stat"><span class="ad-stat-label">今日の計測</span><b class="ad-stat-num">' + Number(t.impressions || 0).toLocaleString('ja-JP') + '<small> 表示</small></b><span class="ad-stat-sub">クリック ' + Number(t.clicks || 0).toLocaleString('ja-JP') + '・' + esc(summary.today || '') + '</span></div>' +
-      '</div>' +
-      '<div class="ad-slot-row">' + (slotHtml || plans.map(function (p) { return '<span class="ad-slot-chip">' + esc(p.name) + ' <b>' + p.used + ' / ' + p.slot_cap + '</b></span>'; }).join('')) + '</div>';
-  }
 
   function adminActionsHtml(c) {
     var out = [];
     var p = c.payment;
     var canRefund = p && p.status === 'completed';
     if (c.status === 'pending_review') {
-      out.push('<button type="button" class="ad-action-btn is-primary" data-admin-action="approve" data-id="' + esc(c.id) + '">承認して配信開始</button>');
-      out.push('<button type="button" class="ad-action-btn is-danger" data-admin-action="reject" data-id="' + esc(c.id) + '">却下</button>');
+      out.push('<button type="button" class="ad-btn is-primary" data-admin-action="approve" data-id="' + esc(c.id) + '" title="承認して配信開始">承認</button>');
+      out.push('<button type="button" class="ad-btn is-danger" data-admin-action="reject" data-id="' + esc(c.id) + '" title="審査却下">却下</button>');
     }
     if (c.status === 'active') {
-      out.push('<button type="button" class="ad-action-btn" data-admin-action="pause" data-id="' + esc(c.id) + '">停止</button>');
-      out.push('<button type="button" class="ad-action-btn is-danger" data-admin-action="end" data-id="' + esc(c.id) + '">手動終了</button>');
+      out.push('<button type="button" class="ad-btn" data-admin-action="pause" data-id="' + esc(c.id) + '" title="配信を一時停止">停止</button>');
+      out.push('<button type="button" class="ad-btn is-danger" data-admin-action="end" data-id="' + esc(c.id) + '" title="手動終了">終了</button>');
     }
     if (c.status === 'paused') {
-      out.push('<button type="button" class="ad-action-btn is-primary" data-admin-action="resume" data-id="' + esc(c.id) + '">再開</button>');
-      out.push('<button type="button" class="ad-action-btn is-danger" data-admin-action="end" data-id="' + esc(c.id) + '">手動終了</button>');
+      out.push('<button type="button" class="ad-btn is-primary" data-admin-action="resume" data-id="' + esc(c.id) + '" title="配信を再開">再開</button>');
+      out.push('<button type="button" class="ad-btn is-danger" data-admin-action="end" data-id="' + esc(c.id) + '" title="手動終了">終了</button>');
     }
     if (canRefund) {
-      out.push('<button type="button" class="ad-action-btn is-danger" data-admin-action="refund" data-id="' + esc(c.id) + '" data-payment-id="' + esc(p.id) + '">返金記録（' + yen(p.amount_jpy) + '）</button>');
+      out.push('<button type="button" class="ad-btn is-danger" data-admin-action="refund" data-id="' + esc(c.id) + '" data-payment-id="' + esc(p.id) + '" title="返金記録（' + esc(yen(p.amount_jpy)) + '）">返金 ' + esc(yen(p.amount_jpy)) + '</button>');
     }
     return out.join('');
+  }
+
+  function campaignRowHtml(c) {
+    var a = c.achievement || {};
+    var p = c.payment;
+    var imp = Number(c.impressions_total || 0);
+    var clicks = Number(c.clicks_total || 0);
+    var goalType = c.goal_type || a.goal_type || 'impression';
+    var goalCount = Number(c.goal_count || a.goal_count || 0);
+    var pct = Math.max(0, Math.min(100, Number(a.count_rate || 0)));
+    var progTop;
+    var progSub;
+    if (goalType === 'click') {
+      progTop = '<b>' + imp.toLocaleString('ja-JP') + '</b><span>表示</span>';
+      progSub = '目標 クリック ' + goalCount.toLocaleString('ja-JP') + '回';
+    } else {
+      progTop = '<b>' + imp.toLocaleString('ja-JP') + '</b><span>/ ' + goalCount.toLocaleString('ja-JP') + '</span>';
+      progSub = '2秒以上表示';
+    }
+    var daysCurrent = a.days_current !== undefined && a.days_current !== null ? a.days_current : 0;
+    var goalDays = a.goal_days || c.goal_days || 0;
+    var payText = p ? (PAYMENT_SHORT[p.status] || p.status) : 'なし';
+    var payCls = !p ? 'is-muted' : (p.status === 'completed' ? 'is-ok' : ((p.status === 'failed' || p.status === 'refunded') ? 'is-danger' : 'is-muted'));
+    var actions = adminActionsHtml(c);
+    return '' +
+      '<tr>' +
+        '<td class="ad-td-status" data-label="ステータス">' + statusDotHtml(c.status) + '</td>' +
+        '<td class="ad-td-camp">' +
+          '<div class="ad-camp-name">' + esc(c.advertiser_name) + '</div>' +
+          '<div class="ad-camp-sub"><code>' + esc(c.id) + '</code> ・ ' + esc(fmtDateTime(c.created_at)) + '</div>' +
+        '</td>' +
+        '<td class="ad-td-plan" data-label="プラン">' +
+          '<div class="ad-plan-cell-name">' + esc(c.plan_name || c.plan_id) + '</div>' +
+          '<div class="ad-cell-sub">' + yen(c.price_jpy) + '</div>' +
+        '</td>' +
+        '<td class="ad-td-prog" data-label="表示 / 目標">' +
+          '<div class="ad-prog">' +
+            '<div class="ad-prog-top">' + progTop + '</div>' +
+            '<div class="ad-meter" aria-hidden="true"><span style="width:' + pct + '%"></span></div>' +
+            '<div class="ad-prog-sub">' + esc(progSub) + '</div>' +
+          '</div>' +
+        '</td>' +
+        '<td class="ad-td-num num" data-label="クリック"><span class="ad-num-main">' + clicks.toLocaleString('ja-JP') + '</span></td>' +
+        '<td class="ad-td-num num" data-label="日数"><span class="ad-num-main">' + daysCurrent + ' / ' + goalDays + '日</span></td>' +
+        '<td class="ad-td-pay" data-label="決済"><span class="ad-pay-tag ' + payCls + '">' + esc(payText) + '</span></td>' +
+        '<td class="ad-td-actions">' + (actions ? '<div class="ad-row-actions">' + actions + '</div>' : '') + '</td>' +
+      '</tr>';
   }
 
   function renderAdminCampaigns() {
@@ -693,30 +983,18 @@
       host.innerHTML = '<p class="ad-empty">該当するキャンペーンはありません。</p>';
       return;
     }
-    host.innerHTML = STATE.adminCampaigns.map(function (c) {
-      var a = c.achievement || {};
-      var p = c.payment;
-      var actions = adminActionsHtml(c);
-      return '' +
-        '<article class="ad-adm-card">' +
-          '<div class="ad-adm-head">' +
-            '<div class="ad-adm-main">' +
-              '<h3 class="ad-adm-name">' + esc(c.advertiser_name) + ' <span class="ad-adm-plan">' + esc(c.plan_name || c.plan_id) + '</span></h3>' +
-              '<p class="ad-adm-sub"><code>' + esc(c.id) + '</code> ・ ' + esc(fmtDateTime(c.created_at)) + ' ・ ' + esc(c.advertiser_email) + ' ・ ' + yen(c.price_jpy) + '</p>' +
-            '</div>' +
-            '<span class="ad-badge ' + (PLAN_BADGE[c.status] || 'is-neutral') + '">' + esc(STATUS_LABEL[c.status] || c.status) + '</span>' +
-          '</div>' +
-          '<div class="ad-adm-body">' +
-            '<div class="ad-adm-creative">' + creativePreviewHtml(c.creative) + '</div>' +
-            '<div class="ad-adm-stats">' +
-              '<div class="ad-total-row"><span>表示 <b>' + Number(c.impressions_total).toLocaleString('ja-JP') + '</b></span><span>クリック <b>' + Number(c.clicks_total).toLocaleString('ja-JP') + '</b></span>' +
-                '<span class="ad-adm-pay">決済: ' + esc(p ? (PAYMENT_LABEL[p.status] || p.status) : 'なし') + '</span></div>' +
-              achievementHtml(a) +
-            '</div>' +
-          '</div>' +
-          (actions ? '<div class="ad-adm-actions">' + actions + '</div>' : '') +
-        '</article>';
-    }).join('');
+    var sorted = STATE.adminCampaigns.slice().sort(compareCampaigns);
+    host.innerHTML = '' +
+      '<div class="ad-gtable-wrap"><div class="ad-gtable-scroll">' +
+        '<table class="ad-gtable ad-camp-table">' +
+          '<thead><tr>' +
+            '<th>ステータス</th><th>キャンペーン</th><th>プラン</th>' +
+            '<th class="num">表示 / 目標</th><th class="num">クリック</th><th class="num">日数</th>' +
+            '<th>決済</th><th class="ad-th-actions">操作</th>' +
+          '</tr></thead>' +
+          '<tbody>' + sorted.map(campaignRowHtml).join('') + '</tbody>' +
+        '</table>' +
+      '</div></div>';
     wireBrokenImages(host);
   }
 
@@ -730,19 +1008,37 @@
     });
   }
 
+  function loadAdminRecent() {
+    return api('/v1/admin/campaigns?limit=5', { headers: adminHeaders() }).then(function (res) {
+      if (!res.ok) return;
+      STATE.adminRecent = res.json.campaigns || [];
+      renderOverviewRecent();
+    });
+  }
+
   function loadAdminSummary() {
     return api('/v1/admin/summary', { headers: adminHeaders() }).then(function (res) {
       if (!res.ok) return false;
       STATE.adminSummary = res.json;
-      renderAdminSummary(res.json);
+      renderOverviewKpi(res.json);
       return true;
     });
   }
 
   function refreshAdminAll() {
     return loadAdminSummary().then(function (ok) {
-      if (!ok) { emit('adminoff'); toast('管理者トークンが正しくありません'); return; }
+      if (!ok) {
+        STATE.adminSummary = null;
+        STATE.adminRecent = [];
+        emit('adminoff');
+        renderOverviewKpi(null);
+        renderOverviewRecent();
+        toast('管理者トークンが正しくありません');
+        return;
+      }
       return loadAdminCampaigns().then(function () {
+        return loadAdminRecent();
+      }).then(function () {
         emit('adminok', STATE.adminCampaigns.length);
       });
     });
@@ -783,13 +1079,17 @@
     return api('/v1/plans').then(function (res) {
       if (!res.ok) {
         STATE.plans = [];
+        STATE.plansFailed = true;
         renderPlans();
+        renderOverviewSlots();
         if (!opts.silent) toast(errorMessage(res, 'プランを取得できませんでした'));
         return false;
       }
+      STATE.plansFailed = false;
       STATE.plans = res.json.plans || [];
       STATE.slots = res.json.slots || [];
       renderPlans();
+      renderOverviewSlots();
       var keep = opts.keepSelection && STATE.selectedPlanId
         ? STATE.plans.filter(function (p) { return p.id === STATE.selectedPlanId; })[0] : null;
       if (keep) {
@@ -814,12 +1114,18 @@
     if (!base) { toast('API エンドポイントを入力してください'); return; }
     STATE.apiBase = base;
     try { window.localStorage.setItem('adservice.apiBase', base); } catch (e) { /* ignore */ }
+    setChip('pending');
     emit('status', '接続中…');
     loadConfig().then(function () {
       return loadPlans().then(function (ok) {
-        if (!ok) { emit('status', '接続できませんでした — API エンドポイントを確認してください'); return; }
+        if (!ok) {
+          setChip('err');
+          emit('status', '接続できませんでした — API エンドポイントを確認してください');
+          return;
+        }
         var mode = STATE.config ? STATE.config.payment_mode : 'unknown';
         var modeText = mode === 'square' ? 'Square' + (STATE.config.square_environment === 'production' ? ' 本番' : ' Sandbox') : (mode === 'mock' ? '模擬決済（ローカル）' : mode);
+        setChip('ok');
         emit('status', '接続済み — ' + STATE.plans.length + 'プラン・決済: ' + modeText);
       });
     });
@@ -845,7 +1151,7 @@
     } else if (command === 'adminFilter') {
       if (STATE.adminToken) loadAdminCampaigns(arg).then(function () { emit('adminok', STATE.adminCampaigns.length); });
     } else if (command === 'tab') {
-      if (arg === 'admin' && STATE.adminToken && !STATE.adminSummary) refreshAdminAll();
+      if ((arg === 'campaigns' || arg === 'overview' || arg === 'admin') && STATE.adminToken && !STATE.adminSummary) refreshAdminAll();
     }
   }
 
@@ -886,7 +1192,8 @@
     var previewHost = field('creativePreviewHost');
     var resultHost = field('orderResultHost');
     var adminHost = field('adminListHost');
-    if (!plansHost || !ticket || !pageEvent || !previewHost || !resultHost || !adminHost) return false;
+    var kpiHost = field('overviewKpiHost');
+    if (!plansHost || !ticket || !pageEvent || !previewHost || !resultHost || !adminHost || !kpiHost) return false;
 
     els = { plansHost: plansHost, ticket: ticket, pageEvent: pageEvent, previewHost: previewHost, resultHost: resultHost, adminHost: adminHost };
 
@@ -923,6 +1230,7 @@
 
     watch('jobTicket', onCommand);
     renderPreview();
+    renderOverview();
 
     connectApiCommand();
 
