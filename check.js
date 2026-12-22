@@ -188,6 +188,8 @@ noticeShown = localStorage.getItem(this.CONFIG.TERMS_NOTICE_SHOWN_KEY) === "true
 debugError("Could not read consent notice state", error);
 }
 const termsPending = termsState === null || (typeof termsState === "string" && termsState.trim() === "");
+// GA4: load automatically as soon as the page opens.
+this.loadAnalytics();
 if (termsPending && !noticeShown) {
 try {
 localStorage.setItem(this.CONFIG.TERMS_NOTICE_SHOWN_KEY, "true");
@@ -279,15 +281,16 @@ console.error("[RedCheck] Could not save termsAccepted.", error);
 loadAnalytics() {
 if (!this.CONFIG.ANALYTICS_ENABLED) return;
 if (this.STATE.analyticsLoaded) return;
-if (this.STATE.termsState !== "true") return;
+if (this.STATE.termsState === "false") return;
 if (!document.head && !document.documentElement) return;
 if (document.querySelector('script[data-RedCheck-analytics="true"]') || document.querySelector(`script[src="${this.CONFIG.ANALYTICS_SRC}"]`)) {
 this.STATE.analyticsLoaded = true;
 return;
 }
 window.dataLayer = window.dataLayer || [];
-function gtag() { window.dataLayer.push(arguments); }
-window.gtag = window.gtag || gtag;
+if (typeof window.gtag !== "function") {
+window.gtag = function gtag() { window.dataLayer.push(arguments); };
+}
 window.gtag("js", new Date());
 window.gtag("config", this.CONFIG.GA_MEASUREMENT_ID);
 const script = document.createElement("script");
