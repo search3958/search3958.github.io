@@ -293,7 +293,7 @@
               <text id="apiCardTitle" size="16">@string/settings.apiTitle</text>
               <text id="apiLabel" size="12">@string/api.label</text>
               <row id="apiRow" spacing="8">
-                <input id="apiBase" bind="apiBase" placeholder="https://adservice.example.workers.dev"/>
+                <input id="apiBase" bind="apiBase" placeholder="https://adservice.takesen2278.workers.dev"/>
                 <button id="apiConnectBtn" variant="filled" size="s" icon="refresh" on-click="connectApi">@string/api.connect</button>
               </row>
               <text id="connStatus" bind="connStatus" size="12">@string/api.idle</text>

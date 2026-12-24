@@ -53,7 +53,7 @@
 
 <div id="app-root" class="app-root"></div>
 
-<!-- Shared mosaicboard engine (v5) + this app's manifest. top=52 leaves room for the site header. -->
+<!-- Shared mosaicboard engine (v5) + this app's manifest. No site header on this console. -->
 <link rel="preload" as="fetch" href="/frameworks/mosaicboard/v5/wren/dist/mosaicboard-wren.wasm" crossorigin="anonymous">
 <link rel="preload" as="style" href="/frameworks/mosaicboard/v5/web/style.css">
 <link rel="preload" as="style" href="/frameworks/mosaicboard/v5/web/icons.css">
@@ -79,39 +79,11 @@
 <link rel="modulepreload" href="/frameworks/mosaicboard/v5/renderer/web/squircle.js">
 <link rel="modulepreload" href="/frameworks/mosaicboard/v5/renderer/web/web-platform.js">
 <script type="module"
-        src="/frameworks/mosaicboard/v5/web/app.js?app=./manifest.json&top=52"></script>
+        src="/frameworks/mosaicboard/v5/web/app.js?app=./manifest.json"></script>
 
 <!-- Page engine: API calls + dynamic hosts (painted into mosaicboard hosts). -->
 <script src="./app.js"></script>
 
-<!-- Site header and footer (header script); the script below moves the footer
-     into the app's scroll area so it closes the window. -->
-<script src="/frameworks/headerv2.js"></script>
-<script>
-  (function () {
-    'use strict';
-    var footer = null;
-    var queued = false;
-    function place() {
-      queued = false;
-      var content = document.querySelector('#app-root .mb-window-content');
-      if (!content) return;
-      if (!footer || !footer.isConnected) {
-        footer = document.querySelector('#app-root .mb-window-content > footer') ||
-                 document.querySelector('body > footer') || footer;
-      }
-      if (!footer) return;
-      if (footer.parentElement !== content) content.appendChild(footer);
-    }
-    function queue() {
-      if (queued) return;
-      queued = true;
-      window.requestAnimationFrame(place);
-    }
-    new MutationObserver(queue).observe(document.body, { childList: true, subtree: true });
-    queue();
-  })();
-</script>
 
 <script src="https://search3958.github.io/check.js"></script>
 </body>

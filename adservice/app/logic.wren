@@ -46,7 +46,7 @@ class App {
   construct new() {
     _seq = 0
 
-    UI.set("apiBase", "")
+    UI.set("apiBase", "https://adservice.takesen2278.workers.dev")
     UI.set("connStatus", I18n.t("api.idle"))
     UI.set("connShort", I18n.t("api.idleShort"))
     UI.set("tab", "overview")

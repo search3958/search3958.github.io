@@ -208,7 +208,7 @@
         '<span class="ad-notice-icon mb-symbol mb-icon-info" aria-hidden="true"></span>' +
         '<div class="ad-notice-body">' +
           '<p class="ad-notice-title">API に接続できません</p>' +
-          '<p class="ad-notice-text">Worker のデプロイ後に接続してください。エンドポイント: <code>' + esc(endpoint) + '</code></p>' +
+          '<p class="ad-notice-text">ネットワークを確認して、設定から再接続してください。エンドポイント: <code>' + esc(endpoint) + '</code></p>' +
         '</div>' +
         '<button type="button" class="ad-btn is-text" data-goto-tab="settings">設定を開く</button>' +
       '</div>';
@@ -227,11 +227,14 @@
     var base = (STATE.apiBase || '').replace(/\/+$/, '');
     var headers = Object.assign({ 'Accept': 'application/json' }, opts.headers || {});
     if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
+    var controller = window.AbortController ? new AbortController() : null;
+    var timer = controller ? window.setTimeout(function () { controller.abort(); }, 12000) : null;
     return fetch(base + path, {
       method: opts.method || 'GET',
       headers: headers,
       body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
-      cache: 'no-store'
+      cache: 'no-store',
+      signal: controller ? controller.signal : undefined
     }).then(function (res) {
       return res.text().then(function (text) {
         var json = null;
@@ -239,7 +242,12 @@
         return { ok: res.ok, status: res.status, json: json, text: text };
       });
     }).catch(function (err) {
-      return { ok: false, status: 0, json: null, error: String((err && err.message) || err) };
+      var msg = String((err && err.message) || err);
+      if (err && err.name === 'AbortError') msg = 'タイムアウト（12秒）';
+      return { ok: false, status: 0, json: null, error: msg };
+    }).then(function (res) {
+      if (timer) window.clearTimeout(timer);
+      return res;
     });
   }
 
@@ -251,7 +259,8 @@
     } catch (e) { /* ignore */ }
     try {
       var saved = window.localStorage.getItem('adservice.apiBase');
-      if (saved) return saved.replace(/\/+$/, '');
+      if (saved && !/example\.workers\.dev/.test(saved)) return saved.replace(/\/+$/, '');
+      if (saved) window.localStorage.removeItem('adservice.apiBase');
     } catch (e) { /* ignore */ }
     if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
       return window.location.origin;
@@ -603,10 +612,30 @@
     wireBrokenImages(host);
   }
 
+  function validateCreative(creative) {
+    if (!creative) return 'プランを選択してください';
+    if (!/^https?:\/\/\S+$/.test(creative.icon_url || '')) return 'アイコン画像のURLを http(s) で入力してください';
+    if (!(creative.title || '').trim()) return 'タイトルを入力してください';
+    if (creative.type === 'saetab_link') {
+      if (!/^https?:\/\/\S+$/.test(creative.url || '')) return 'リンク先URLを http(s) で入力してください';
+    } else {
+      if (!(creative.text || '').trim()) return '広告本文を入力してください';
+      if (!creative.links.length) return 'リンクを1つ以上入力してください';
+      for (var i = 0; i < creative.links.length; i++) {
+        if (!creative.links[i].label || !/^https?:\/\/\S+$/.test(creative.links[i].url || '')) return 'リンクのラベルとURL（http(s)）を入力してください';
+      }
+    }
+    return '';
+  }
+
   function createOrderCommand() {
     var plan = selectedPlan();
     if (!plan) { toast('先にプランを選択してください'); return; }
     var creative = collectCreative();
+    var invalid = validateCreative(creative);
+    if (invalid) { toast(invalid); return; }
+    if (!val('advertiserName').trim()) { toast('広告主名を入力してください'); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val('advertiserEmail').trim())) { toast('メールアドレスを正しく入力してください'); return; }
     var body = {
       plan_id: plan.id,
       advertiser_name: val('advertiserName').trim(),
@@ -680,7 +709,8 @@
     if (!STATE.currentOrder) { toast('先に注文を作成してください'); return; }
     var plan = selectedPlan();
     var creative = collectCreative();
-    if (!creative) { toast('プランを選択してください'); return; }
+    var invalidCreative = validateCreative(creative);
+    if (invalidCreative) { toast(invalidCreative); return; }
     api('/v1/orders/' + encodeURIComponent(STATE.currentOrder.id) + '/creative', {
       method: 'POST', headers: { 'X-Order-Token': STATE.currentOrder.token }, body: { creative: creative }
     }).then(function (res) {
@@ -1266,19 +1296,27 @@
 
   function connectApiCommand(opts) {
     opts = opts || {};
-    var base = val('apiBase').trim().replace(/\/+$/, '');
-    if (!base) { toast('API エンドポイントを入力してください'); return Promise.resolve(); }
+    var base = val('apiBase').trim().replace(/\/+$/, '') || STATE.apiBase || resolveApiBase();
+    if (!/^https?:\/\//.test(base)) base = resolveApiBase();
     STATE.apiBase = base;
     try { window.localStorage.setItem('adservice.apiBase', base); } catch (e) { /* ignore */ }
     setChip('pending');
     emit('status', '接続中…');
     return loadConfig().then(function () {
       return loadPlans({ silent: true }).then(function (ok) {
+        if (!ok && base !== DEFAULT_API_BASE) {
+          // Stale saved endpoint: fall back to the production Worker once.
+          try { window.localStorage.removeItem('adservice.apiBase'); } catch (e) { /* ignore */ }
+          STATE.apiBase = DEFAULT_API_BASE;
+          setState('apiBase', DEFAULT_API_BASE);
+          var f = field('apiBase'); if (f) f.value = DEFAULT_API_BASE;
+          return connectApiCommand(opts);
+        }
         if (!ok) {
           setChip('idle');
           showApiNotice(base);
-          emit('status', '接続できません — Worker のデプロイ後に接続してください');
-          if (opts.explicit) toast('API に接続できません。Worker のデプロイ後に接続してください');
+          emit('status', '接続できません — ネットワークを確認して再接続してください');
+          if (opts.explicit) toast('API に接続できません。ネットワークを確認して再接続してください');
           return;
         }
         hideApiNotice();
