@@ -46,7 +46,7 @@
   }
   a { color: var(--accent); }
   .wrap { max-width: 920px; margin: 0 auto; padding: 28px 20px 64px; }
-  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 26px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 26px; }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
   .brand-badge { width: 34px; height: 34px; border-radius: 10px; background: var(--accent); color: #fff;
     display: grid; place-items: center; font-size: 13px; font-weight: 700; letter-spacing: .02em; }
@@ -81,9 +81,9 @@
     border: 0; background: var(--accent); color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
   .btn:hover { filter: brightness(1.05); }
   .btn.is-outlined { background: transparent; color: var(--accent); border: 1px solid var(--line); }
-  html[data-ad-theme="dark"] .btn { color: #10141A; }
+  html[data-ad-theme="dark"] .btn:not(.is-outlined) { color: #10141A; }
   .snippet { position: relative; background: var(--surface-2); border-radius: var(--radius-s); padding: 14px 16px; margin-top: 12px; }
-  .snippet pre { margin: 0; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  .snippet pre { margin: 0; overflow-x: auto; padding-right: 72px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 12.5px; line-height: 1.65; color: var(--ink); }
   .snippet .copy { position: absolute; top: 10px; right: 10px; height: 30px; padding: 0 12px; border-radius: 999px;
     border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font: inherit; font-size: 11.5px;
@@ -102,7 +102,8 @@
     .wrap { padding: 20px 16px 48px; }
     h1 { font-size: 23px; }
     .card { padding: 16px; }
-    .topbar { align-items: flex-start; }
+    .brand { flex: 1 1 100%; }
+    .topbar-links { width: 100%; }
   }
 </style>
 <script>
