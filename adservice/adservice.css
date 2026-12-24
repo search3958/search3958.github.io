@@ -1793,3 +1793,15 @@ th.ad-th-actions { width: 1%; }
 @media (prefers-reduced-motion: reduce) {
   #app-root * { transition-duration: 1ms !important; }
 }
+
+/* Customer view (default): operator-only surfaces stay hidden.
+   They appear only with ?admin=1 (see app.js ADMIN_MODE). */
+html.ads-customer #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="campaigns"],
+html.ads-customer #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="settings"],
+html.ads-customer #app-root [data-mb-id="campaignsPanel"],
+html.ads-customer #app-root [data-mb-id="settingsPanel"],
+html.ads-customer #app-root [data-mb-id="overviewKpiHost"],
+html.ads-customer #app-root [data-mb-id="overviewRecentCard"],
+html.ads-customer #app-root [data-mb-id="connChip"],
+html.ads-customer #app-root [data-mb-id="accountBox"],
+html.ads-customer #app-root [data-mb-id="dateChip"] { display: none !important; }

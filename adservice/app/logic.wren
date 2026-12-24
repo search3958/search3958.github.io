@@ -143,11 +143,11 @@ class App {
     }
     if (kind == "status") {
       UI.set("connStatus", rest)
-      if (rest.startsWith("接続済み")) {
+      if (rest.startsWith("読み込みました")) {
         UI.set("connShort", I18n.t("api.connectedShort"))
-      } else if (rest.startsWith("接続中")) {
+      } else if (rest.startsWith("読み込み中")) {
         UI.set("connShort", I18n.t("api.connectingShort"))
-      } else if (rest.startsWith("接続できません")) {
+      } else if (rest.startsWith("読み込めません")) {
         UI.set("connShort", I18n.t("api.errorShort"))
       } else {
         UI.set("connShort", I18n.t("api.idleShort"))

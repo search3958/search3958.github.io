@@ -24,6 +24,11 @@
   'use strict';
 
   var DEFAULT_API_BASE = 'https://adservice.takesen2278.workers.dev';
+  // 管理機能（全キャンペーン・承認/停止/返金・接続設定）は通常表示では出さない。
+  // 運営側だけが ?admin=1 を付けたときのみ表示する。
+  var ADMIN_MODE = false;
+  try { ADMIN_MODE = new URLSearchParams(window.location.search).get('admin') === '1'; } catch (e) { /* ignore */ }
+  if (!ADMIN_MODE && document.documentElement) document.documentElement.classList.add('ads-customer');
 
   var STATUS_LABEL = {
     awaiting_payment: '決済待ち',
@@ -124,6 +129,10 @@
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
   function yen(n) { return '¥' + Number(n || 0).toLocaleString('ja-JP'); }
+  function planName(planId) {
+    var plan = (STATE.plans || []).filter(function (x) { return x.id === planId; })[0];
+    return plan ? plan.name : '選択したプラン';
+  }
   function fmtDateTime(iso) {
     if (!iso) return '—';
     var d = new Date(iso);
@@ -174,15 +183,8 @@
   }
 
   function errorMessage(res, fallback) {
-    if (res && res.json && res.json.error && res.json.error.message) {
-      var parts = [res.json.error.message];
-      if (Array.isArray(res.json.errors) && res.json.errors.length) {
-        parts.push(res.json.errors.slice(0, 3).map(function (e) { return e.message; }).join(' / '));
-      }
-      return parts.join(' — ');
-    }
-    if (res && res.error) return 'API に接続できません（' + res.error + '）';
-    return fallback || 'エラーが発生しました';
+    if (res && res.error) return '通信できませんでした。少し待ってから、もう一度お試しください';
+    return fallback || 'うまくいきませんでした。少し待ってから、もう一度お試しください';
   }
 
   function statusDotHtml(status) {
@@ -207,10 +209,10 @@
       '<div class="ad-notice" role="status">' +
         '<span class="ad-notice-icon mb-symbol mb-icon-info" aria-hidden="true"></span>' +
         '<div class="ad-notice-body">' +
-          '<p class="ad-notice-title">API に接続できません</p>' +
-          '<p class="ad-notice-text">ネットワークを確認して、設定から再接続してください。エンドポイント: <code>' + esc(endpoint) + '</code></p>' +
+          '<p class="ad-notice-title">読み込めませんでした</p>' +
+          '<p class="ad-notice-text">通信状況を確認して、もう一度お試しください。</p>' +
         '</div>' +
-        '<button type="button" class="ad-btn is-text" data-goto-tab="settings">設定を開く</button>' +
+        '<button type="button" class="ad-btn is-text" data-retry-load="1">もう一度読み込む</button>' +
       '</div>';
   }
 
@@ -334,7 +336,7 @@
     if (!host) return;
     if (!STATE.plans.length) {
       host.innerHTML = STATE.plansFailed
-        ? '<div class="ad-empty"><b>プラン情報はまだありません</b><span>API に接続すると、プランと空き状況が表示されます。</span></div>'
+        ? '<div class="ad-empty"><b>プランを読み込めませんでした</b><span>少し待ってから、もう一度お試しください。</span></div>'
         : '<div class="ad-empty">読み込み中…</div>';
       return;
     }
@@ -575,7 +577,7 @@
   function paymentSummaryText(data) {
     if (!data || !data.payment) return '未作成';
     var p = data.payment;
-    return (PAYMENT_LABEL[p.status] || p.status) + '（' + yen(p.amount_jpy) + '・' + (p.provider === 'square' ? 'Square' : '模擬決済') + '）';
+    return (PAYMENT_LABEL[p.status] || '確認中') + '（' + yen(p.amount_jpy) + '）';
   }
 
   function emitOrderState() {
@@ -596,18 +598,18 @@
     var token = STATE.currentOrder && STATE.currentOrder.id === order.id ? STATE.currentOrder.token : '';
     var rows = [
       ['注文ID', '<code>' + esc(order.id) + '</code> <button type="button" class="ad-mini-btn" data-copy="' + esc(order.id) + '" data-copy-label="注文IDをコピーしました">コピー</button>'],
-      ['ステータス', '<span class="ad-badge ' + (PLAN_BADGE[order.status] || 'is-neutral') + '">' + esc(STATUS_LABEL[order.status] || order.status) + '</span>'],
-      ['プラン', esc(order.plan_id) + ' — ' + yen(order.price_jpy)],
+      ['状況', '<span class="ad-badge ' + (PLAN_BADGE[order.status] || 'is-neutral') + '">' + esc(STATUS_LABEL[order.status] || order.status) + '</span>'],
+      ['プラン', esc(planName(order.plan_id)) + ' — ' + yen(order.price_jpy)],
       ['広告主', esc(order.advertiser_name) + '（' + esc(order.advertiser_email) + '）'],
       ['決済', esc(paymentSummaryText(data)) + (order.payment_due_at && order.status === 'awaiting_payment' ? '・期限 ' + esc(fmtDateTime(order.payment_due_at)) : '')]
     ];
     if (token) {
-      rows.splice(1, 0, ['注文トークン', '<code class="ad-token">' + esc(token) + '</code> <button type="button" class="ad-mini-btn" data-copy="' + esc(token) + '" data-copy-label="注文トークンをコピーしました">コピー</button>']);
+      rows.splice(1, 0, ['確認用コード', '<code class="ad-token">' + esc(token) + '</code> <button type="button" class="ad-mini-btn" data-copy="' + esc(token) + '" data-copy-label="確認用コードをコピーしました">コピー</button>']);
     }
     var checkout = payment && payment.checkout_url && payment.status !== 'completed' && order.status === 'awaiting_payment' ? payment.checkout_url : '';
     host.innerHTML = '' +
       '<dl class="ad-kv">' + rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' +
-      (checkout ? '<p class="ad-checkout-link"><a href="' + esc(checkout) + '" target="_blank" rel="noopener">支払いページを新しいタブで開く（' + (payment.provider === 'square' ? 'Square Sandbox' : '模擬決済') + '）</a></p>' : '') +
+      (checkout ? '<p class="ad-checkout-link"><a href="' + esc(checkout) + '" target="_blank" rel="noopener">支払いページを新しいタブで開く</a></p>' : '') +
       (order.creative ? '<div class="ad-result-preview">' + creativePreviewHtml(order.creative) + '</div>' : '');
     wireBrokenImages(host);
   }
@@ -679,7 +681,7 @@
     return api('/v1/orders/' + encodeURIComponent(id), { headers: { 'X-Order-Token': token } }).then(function (res) {
       if (!res.ok) {
         if (res.status === 401 || res.status === 404) {
-          if (!opts.silent) toast('注文が見つからないか、注文トークンが一致しません');
+          if (!opts.silent) toast('注文が見つかりませんでした。注文IDと確認用コードをご確認ください');
           return;
         }
         if (!opts.silent) toast(errorMessage(res, '注文状況を取得できませんでした'));
@@ -692,8 +694,8 @@
       if (!opts.silent) {
         var now = res.json.order.status;
         if (before !== now && now === 'pending_review') toast('支払いを確認しました。審査待ちに進みました');
-        else if (before !== now && now === 'awaiting_creative') toast('支払いを確認しました。クリエイティブを入稿してください');
-        else toast('ステータス: ' + (STATUS_LABEL[now] || now));
+        else if (before !== now && now === 'awaiting_creative') toast('お支払いを確認しました。広告の内容をご入力ください');
+        else toast('現在の状況: ' + (STATUS_LABEL[now] || '確認中'));
       }
     });
   }
@@ -718,7 +720,7 @@
       if (STATE.currentOrderData) STATE.currentOrderData.order = res.json.order;
       renderOrderResult();
       emitOrderState();
-      toast('入稿内容を更新しました（' + (STATUS_LABEL[res.json.order.status] || res.json.order.status) + '）');
+      toast('入稿内容を更新しました');
     });
   }
 
@@ -750,9 +752,9 @@
   function dailyTableHtml(daily) {
     if (!daily || !daily.length) return '<p class="ad-empty">まだ計測データはありません。</p>';
     var rows = daily.slice().reverse().map(function (d) {
-      return '<tr><td>' + esc(d.day) + '</td><td>' + Number(d.impressions).toLocaleString('ja-JP') + '</td><td>' + Number(d.clicks).toLocaleString('ja-JP') + '</td><td>' + Number(d.raw_clicks || 0).toLocaleString('ja-JP') + '</td></tr>';
+      return '<tr><td>' + esc(d.day) + '</td><td>' + Number(d.impressions).toLocaleString('ja-JP') + '</td><td>' + Number(d.clicks).toLocaleString('ja-JP') + '</td></tr>';
     }).join('');
-    return '<div class="ad-table-wrap"><table class="ad-table"><thead><tr><th>日付（JST）</th><th>表示（2秒以上）</th><th>クリック</th><th>クリック試行</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    return '<div class="ad-table-wrap"><table class="ad-table"><thead><tr><th>日付</th><th>表示された回数</th><th>クリック</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
 
   function stepsHtml(status) {
@@ -767,7 +769,7 @@
       return '<li class="' + cls + '"><span>' + f[1] + '</span></li>';
     }).join('') + '</ol>' +
       (idx === -1 ? '<p class="ad-alert is-danger">この注文は「' + esc(STATUS_LABEL[status] || status) + '」になりました。</p>' : '') +
-      (status === 'paused' ? '<p class="ad-alert is-warn">現在は管理者により停止中です。</p>' : '');
+      (status === 'paused' ? '<p class="ad-alert is-warn">現在、配信を停止しています。</p>' : '');
   }
 
   function renderLookupResult(payload, stats) {
@@ -782,18 +784,18 @@
       '<article class="ad-card ad-lookup-card">' +
         '<div class="ad-lookup-head">' +
           '<div><h3 class="ad-card-title">' + esc(order.id) + '</h3>' +
-          '<p class="ad-card-sub">' + esc(order.advertiser_name) + ' ・ ' + esc(order.plan_id) + ' ・ ' + yen(order.price_jpy) + '</p></div>' +
+          '<p class="ad-card-sub">' + esc(order.advertiser_name) + ' ・ ' + esc(planName(order.plan_id)) + ' ・ ' + yen(order.price_jpy) + '</p></div>' +
           '<span class="ad-badge ' + (PLAN_BADGE[order.status] || 'is-neutral') + '">' + esc(STATUS_LABEL[order.status] || order.status) + '</span>' +
         '</div>' +
         stepsHtml(order.status) +
         '<div class="ad-lookup-grid">' +
           '<div class="ad-lookup-block">' +
-            '<h4>クリエイティブ</h4>' + creativePreviewHtml(order.creative) +
+            '<h4>広告の内容</h4>' + creativePreviewHtml(order.creative) +
             '<dl class="ad-kv ad-kv-compact">' +
               '<dt>決済</dt><dd>' + esc(paymentSummaryText(payload)) + (payment && payment.paid_at ? '・' + esc(fmtDateTime(payment.paid_at)) : '') + '</dd>' +
               '<dt>入稿日時</dt><dd>' + esc(fmtDateTime(order.submitted_at)) + '</dd>' +
               '<dt>配信開始</dt><dd>' + esc(fmtDateTime(order.started_at)) + '</dd>' +
-              '<dt>終了</dt><dd>' + esc(order.ends_at ? fmtDateTime(order.ends_at) + '（' + esc(order.end_reason || '') + '）' : '—') + '</dd>' +
+              '<dt>終了</dt><dd>' + esc(order.ends_at ? fmtDateTime(order.ends_at) : '—') + '</dd>' +
             '</dl>' +
           '</div>' +
           '<div class="ad-lookup-block">' +
@@ -810,11 +812,11 @@
   function lookupOrderCommand() {
     var id = val('lookupOrderId').trim();
     var token = val('lookupToken').trim();
-    if (!id || !token) { toast('注文IDと注文トークンを入力してください'); return; }
+    if (!id || !token) { toast('注文IDと確認用コードを入力してください'); return; }
     api('/v1/orders/' + encodeURIComponent(id), { headers: { 'X-Order-Token': token } }).then(function (res) {
       if (!res.ok) {
         renderLookupResult(null);
-        toast(errorMessage(res, '照会できませんでした（注文ID・トークンを確認してください）'));
+        toast(errorMessage(res, '照会できませんでした。注文IDと確認用コードをご確認ください'));
         return;
       }
       STATE.currentOrder = { id: id, token: token };
@@ -899,7 +901,7 @@
     }
     if (!slots.length) {
       host.innerHTML = STATE.plansFailed
-        ? '<div class="ad-empty"><b>枠の空き状況はまだありません</b><span>API に接続すると、枠の利用状況が表示されます。</span></div>'
+        ? '<div class="ad-empty"><b>空き状況を読み込めませんでした</b><span>少し待ってから、もう一度お試しください。</span></div>'
         : '<div class="ad-empty">読み込み中…</div>';
       return;
     }
@@ -973,9 +975,14 @@
   }
 
   function renderOverview() {
-    renderOverviewKpi(STATE.adminSummary);
+    if (ADMIN_MODE) {
+      renderOverviewKpi(STATE.adminSummary);
+      renderOverviewRecent();
+    } else {
+      var kpi = field('overviewKpiHost'); if (kpi) kpi.innerHTML = '';
+      var recent = field('overviewRecentHost'); if (recent) recent.innerHTML = '';
+    }
     renderOverviewSlots();
-    renderOverviewRecent();
   }
 
   /* ---------- campaigns data table ------------------------------------------ */
@@ -1301,7 +1308,7 @@
     STATE.apiBase = base;
     try { window.localStorage.setItem('adservice.apiBase', base); } catch (e) { /* ignore */ }
     setChip('pending');
-    emit('status', '接続中…');
+    emit('status', '読み込み中…');
     return loadConfig().then(function () {
       return loadPlans({ silent: true }).then(function (ok) {
         if (!ok && base !== DEFAULT_API_BASE) {
@@ -1315,15 +1322,13 @@
         if (!ok) {
           setChip('idle');
           showApiNotice(base);
-          emit('status', '接続できません — ネットワークを確認して再接続してください');
-          if (opts.explicit) toast('API に接続できません。ネットワークを確認して再接続してください');
+          emit('status', '読み込めませんでした');
+          if (opts.explicit) toast('読み込めませんでした。少し待ってから、もう一度お試しください');
           return;
         }
         hideApiNotice();
-        var mode = STATE.config ? STATE.config.payment_mode : 'unknown';
-        var modeText = mode === 'square' ? 'Square' + (STATE.config.square_environment === 'production' ? ' 本番' : ' Sandbox') : (mode === 'mock' ? '模擬決済（ローカル）' : mode);
         setChip('ok');
-        emit('status', '接続済み — ' + STATE.plans.length + 'プラン・決済: ' + modeText);
+        emit('status', '読み込みました');
       });
     });
   }
@@ -1341,7 +1346,7 @@
     else if (command === 'refreshOrder') refreshOrder({});
     else if (command === 'submitCreative') submitCreativeCommand();
     else if (command === 'lookupOrder') lookupOrderCommand();
-    else if (command === 'connectAdmin') connectAdminCommand();
+    else if (command === 'connectAdmin') { if (ADMIN_MODE) connectAdminCommand(); }
     else if (command === 'refreshAdmin') {
       if (!STATE.adminToken) { toast('先に管理者トークンで接続してください'); return; }
       refreshAdminAll().then(function () { toast('最新の情報に更新しました'); });
@@ -1359,7 +1364,7 @@
     } else if (command === 'adminFilter') {
       if (STATE.adminToken) loadAdminCampaigns(arg).then(function () { emit('adminok', STATE.adminCampaigns.length); });
     } else if (command === 'tab') {
-      if ((arg === 'campaigns' || arg === 'overview' || arg === 'admin') && STATE.adminToken && !STATE.adminSummary) refreshAdminAll();
+      if (ADMIN_MODE && (arg === 'campaigns' || arg === 'overview' || arg === 'admin') && STATE.adminToken && !STATE.adminSummary) refreshAdminAll();
     }
   }
 
@@ -1389,6 +1394,7 @@
       return;
     }
 
+    if (target.closest('[data-retry-load]')) { connectApiCommand({ explicit: true }); return; }
     var gotoTab = target.closest('[data-goto-tab]');
     if (gotoTab) {
       var tabBtn = document.querySelector('#app-root .mb-tab[data-mb-value="' + gotoTab.getAttribute('data-goto-tab') + '"]');
@@ -1468,7 +1474,7 @@
 
     // Admin token (session only)
     try {
-      var savedAdmin = window.sessionStorage.getItem('adservice.adminToken');
+      var savedAdmin = ADMIN_MODE ? window.sessionStorage.getItem('adservice.adminToken') : null;
       if (savedAdmin) {
         STATE.adminToken = savedAdmin;
         var adminField = field('adminToken');
@@ -1501,15 +1507,15 @@
         if (STATE.currentOrderData && STATE.currentOrderData.order) {
           renderLookupResult(STATE.currentOrderData, null);
           var params = new URLSearchParams(window.location.search);
-          if (params.get('paid') === '1') toast('決済ページから戻りました。ステータスを確認しました');
+          if (params.get('paid') === '1') toast('お支払いありがとうございました。状況を確認しました');
         }
-        if (STATE.adminToken) refreshAdminAll();
+        if (ADMIN_MODE && STATE.adminToken) refreshAdminAll();
       });
-    } else if (STATE.adminToken) {
+    } else if (ADMIN_MODE && STATE.adminToken) {
       refreshAdminAll();
     }
 
-    console.info('[adservice] 管理コンソールを初期化しました api=' + STATE.apiBase);
+    
     return true;
   }
 
