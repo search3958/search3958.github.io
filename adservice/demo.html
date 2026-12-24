@@ -82,10 +82,11 @@
   .btn:hover { filter: brightness(1.05); }
   .btn.is-outlined { background: transparent; color: var(--accent); border: 1px solid var(--line); }
   html[data-ad-theme="dark"] .btn:not(.is-outlined) { color: #10141A; }
-  .snippet { position: relative; background: var(--surface-2); border-radius: var(--radius-s); padding: 14px 16px; margin-top: 12px; }
-  .snippet pre { margin: 0; overflow-x: auto; padding-right: 72px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  .snippet { background: var(--surface-2); border-radius: var(--radius-s); padding: 10px 14px 14px; margin-top: 12px; }
+  .snippet-head { display: flex; justify-content: flex-end; margin-bottom: 4px; }
+  .snippet pre { margin: 0; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 12.5px; line-height: 1.65; color: var(--ink); }
-  .snippet .copy { position: absolute; top: 10px; right: 10px; height: 30px; padding: 0 12px; border-radius: 999px;
+  .snippet .copy { height: 30px; padding: 0 12px; border-radius: 999px;
     border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font: inherit; font-size: 11.5px;
     font-weight: 600; cursor: pointer; }
   .log { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px;
@@ -186,7 +187,7 @@
     <h2 class="card-title" id="snippetTitle">埋め込みコード（2行コピペ）</h2>
     <p class="card-sub">広告を出したい場所にボックスを置き、ページ内の1か所に script を読み込みます。</p>
     <div class="snippet">
-      <button type="button" class="copy" id="copySnippet">コピー</button>
+      <div class="snippet-head"><button type="button" class="copy" id="copySnippet">コピー</button></div>
       <pre id="snippetText">&lt;div class="adservice-box" data-ad-slot="banner"&gt;&lt;/div&gt;
 &lt;script src="https://search3958.github.io/adservice/embed.js" defer&gt;&lt;/script&gt;</pre>
     </div>
