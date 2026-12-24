@@ -308,6 +308,12 @@
               </row>
               <text id="adminStatus" bind="adminStatus" size="12">@string/admin.disconnected</text>
             </column>
+
+            <column id="embedCard" spacing="10">
+              <text id="embedTitle" size="16">@string/embed.title</text>
+              <text id="embedHelp" size="12">@string/embed.help</text>
+              <column id="embedHost" spacing="0"></column>
+            </column>
           </column>
 
         </column>

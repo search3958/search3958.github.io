@@ -1191,6 +1191,32 @@
     renderAdminCampaigns();
   }
 
+  function embedSnippet(slot) {
+    return '<div class="adservice-box" data-ad-slot="' + slot + '"></div>\n'
+      + '<script src="https://search3958.github.io/adservice/embed.js" defer></script>';
+  }
+
+  function embedBlockHtml(label, slot) {
+    var snippet = embedSnippet(slot);
+    return '<div class="ad-codeblock">'
+      + '<div class="ad-code-head"><span class="ad-code-label">' + esc(label) + '</span>'
+      + '<button type="button" class="ad-mini-btn" data-copy="' + esc(snippet) + '" data-copy-label="埋め込みコードをコピーしました">コピー</button></div>'
+      + '<pre class="ad-code-pre"><code>' + esc(snippet) + '</code></pre>'
+      + '</div>';
+  }
+
+  function renderEmbedCard() {
+    var host = field('embedHost');
+    if (!host || host.getAttribute('data-rendered') === '1') return;
+    host.setAttribute('data-rendered', '1');
+    host.innerHTML = '<div class="ad-embed-blocks">'
+      + embedBlockHtml('共通バナー（banner）', 'banner')
+      + embedBlockHtml('SaeTab リンク（saetab_link）', 'saetab_link')
+      + '</div>'
+      + '<p class="ad-embed-note">2秒以上の完全表示で impression、クリック時に click を自動計測します。配信中キャンペーンが無い・通信失敗時は枠を綺麗に非表示にします（<code>data-ad-fallback="placeholder"</code> で代替表示）。<br>任意属性: <code>data-ad-theme="light|dark|auto"</code>・<code>data-ad-target="_blank|_self"</code>・<code>data-ad-surface="site-home"</code></p>'
+      + '<p class="ad-embed-demo"><a href="https://search3958.github.io/adservice/demo.html" target="_blank" rel="noopener">埋め込みデモを開く ↗</a></p>';
+  }
+
   function loadAdminCampaigns(filterOverride) {
     var filter = filterOverride !== undefined && filterOverride !== null ? filterOverride : (rstate('adminStatusFilter') || '');
     var query = filter ? ('?status=' + encodeURIComponent(filter)) : '';
@@ -1496,6 +1522,7 @@
 
     watch('jobTicket', onCommand);
     renderAdminColMenu();
+    renderEmbedCard();
     updateAdminToolbarState([]);
     renderPreview();
     renderOverview();

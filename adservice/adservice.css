@@ -384,6 +384,7 @@ body {
 #app-root [data-mb-id="settingsPanel"] { gap: 12px !important; }
 
 /* Hosts filled by app.js */
+#app-root [data-mb-id="embedHost"] { display: block; width: 100%; }
 #app-root [data-mb-id="overviewKpiHost"],
 #app-root [data-mb-id="overviewSlotsHost"],
 #app-root [data-mb-id="overviewRecentHost"],
@@ -407,6 +408,7 @@ body {
 #app-root [data-mb-id="lookupCard"],
 #app-root [data-mb-id="apiCard"],
 #app-root [data-mb-id="adminLoginCard"],
+#app-root [data-mb-id="embedCard"],
 #app-root [data-mb-id="orderResultCard"],
 #app-root [data-mb-id="campaignsConnectHint"],
 .ad-card {
@@ -423,6 +425,7 @@ body {
 #app-root [data-mb-id="lookupCard"],
 #app-root [data-mb-id="apiCard"],
 #app-root [data-mb-id="adminLoginCard"],
+#app-root [data-mb-id="embedCard"],
 #app-root [data-mb-id="orderResultCard"] { gap: 12px !important; }
 
 /* Neutral empty state (tonal, no border) */
@@ -1367,6 +1370,18 @@ th.ad-th-actions { width: 1%; }
 .ad-kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; color: var(--g-ink); }
 .ad-kv code { font-family: var(--g-mono); font-size: 11.5px; background: var(--g-soft-2); padding: 1px 5px; border-radius: 4px; }
 .ad-kv code.ad-token { word-break: break-all; }
+
+/* Embed snippet card (settings) */
+.ad-embed-blocks { display: flex; flex-direction: column; gap: 10px; }
+.ad-codeblock { background: var(--g-soft-2); border-radius: 12px; padding: 10px 12px 12px; min-width: 0; }
+.ad-code-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.ad-code-label { font-size: 11.5px; font-weight: 500; color: var(--g-muted); }
+.ad-code-pre { margin: 0; overflow-x: auto; }
+.ad-code-pre code { font-family: var(--g-mono); font-size: 11.5px; line-height: 1.65; color: var(--g-ink); white-space: pre; }
+.ad-embed-note { margin: 2px 0 0; font-size: 12px; line-height: 1.6; color: var(--g-muted); overflow-wrap: anywhere; }
+.ad-embed-note code { font-family: var(--g-mono); font-size: 11px; background: var(--g-soft-2); padding: 1px 5px; border-radius: 4px; color: var(--g-ink-2); }
+.ad-embed-demo { margin: 0; font-size: 12.5px; line-height: 1.5; }
+.ad-embed-demo a { color: var(--g-blue-ink); font-weight: 500; text-underline-offset: 3px; }
 .ad-mini-btn {
   appearance: none;
   border: 0;
@@ -1613,6 +1628,7 @@ th.ad-th-actions { width: 1%; }
   #app-root [data-mb-id="lookupCard"],
   #app-root [data-mb-id="apiCard"],
   #app-root [data-mb-id="adminLoginCard"],
+  #app-root [data-mb-id="embedCard"],
   #app-root [data-mb-id="orderResultCard"],
   #app-root [data-mb-id="campaignsConnectHint"],
   .ad-card { padding: 16px; }

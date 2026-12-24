@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ja" data-ad-theme="auto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>埋め込みデモ | Sentaro Ad Service</title>
+<meta name="description" content="Sentaro Ad Service の埋め込み SDK（embed.js）を使い、特定のクラスのボックスに実際の広告を描画するデモページ。banner と saetab_link の2枠、テーマ切替、動的追加、2秒完全表示でのインプレッション計測を確認できます。">
+<link rel="icon" href="https://search3958.github.io/project/logos/3958logo_main.svg">
+<link rel="canonical" href="https://search3958.github.io/adservice/demo.html">
+<meta name="theme-color" content="#F1F3F4">
+<meta property="og:type" content="website">
+<meta property="og:title" content="埋め込みデモ | Sentaro Ad Service">
+<meta property="og:description" content="adservice-box クラスのボックスに実広告を描画する埋め込み SDK のデモ。">
+<meta property="og:url" content="https://search3958.github.io/adservice/demo.html">
+<meta property="og:site_name" content="Sentaro">
+<meta property="og:image" content="https://search3958.github.io/project/logos/3958logo_main.svg">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<style>
+  :root {
+    --canvas: #F1F3F4; --surface: #FFFFFF; --surface-2: #F7F8FA; --ink: #1B1F23; --ink-2: #48505A;
+    --muted: #6E767E; --line: #E1E6EB; --accent: #1A73E8; --accent-tint: rgba(26, 115, 232, .09);
+    --ok: #1E8E3E; --warn: #B06000; --danger: #C5221F; --radius: 20px; --radius-s: 14px;
+    color-scheme: light;
+  }
+  html[data-ad-theme="dark"] {
+    --canvas: #141618; --surface: #1F2124; --surface-2: #26292D; --ink: #E8EAED; --ink-2: #B9BEC5;
+    --muted: #9AA0A6; --line: #3A3D42; --accent: #8AB4F8; --accent-tint: rgba(138, 180, 248, .14);
+    --ok: #81C995; --warn: #FDD663; --danger: #F28B82;
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    html[data-ad-theme="auto"] {
+      --canvas: #141618; --surface: #1F2124; --surface-2: #26292D; --ink: #E8EAED; --ink-2: #B9BEC5;
+      --muted: #9AA0A6; --line: #3A3D42; --accent: #8AB4F8; --accent-tint: rgba(138, 180, 248, .14);
+      --ok: #81C995; --warn: #FDD663; --danger: #F28B82;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--canvas); color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased; line-height: 1.5;
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 28px 20px 64px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 26px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+  .brand-badge { width: 34px; height: 34px; border-radius: 10px; background: var(--accent); color: #fff;
+    display: grid; place-items: center; font-size: 13px; font-weight: 700; letter-spacing: .02em; }
+  .brand small { display: block; font-weight: 500; font-size: 11px; color: var(--muted); }
+  .topbar-links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill-link { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 999px;
+    background: var(--surface); color: var(--ink-2); text-decoration: none; font-size: 12.5px; font-weight: 600;
+    border: 1px solid var(--line); }
+  .pill-link:hover { background: var(--surface-2); color: var(--ink); }
+  h1 { margin: 0 0 8px; font-size: 28px; line-height: 1.25; font-weight: 700; letter-spacing: -.01em; }
+  .lede { margin: 0 0 22px; font-size: 14px; color: var(--ink-2); max-width: 680px; }
+  .card { background: var(--surface); border-radius: var(--radius); padding: 20px; box-shadow: 0 1px 2px rgba(0,0,0,.04);
+    border: 1px solid var(--line); }
+  .card + .card { margin-top: 14px; }
+  .card-title { margin: 0; font-size: 15px; font-weight: 700; }
+  .card-sub { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+  .section { margin-top: 14px; }
+  .section-label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; font-size: 12.5px; color: var(--muted); }
+  .section-label code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px;
+    background: var(--surface-2); padding: 2px 6px; border-radius: 6px; color: var(--ink-2); }
+  .slot-frame { background: var(--surface-2); border-radius: var(--radius-s); padding: 12px; min-height: 76px; }
+  .slot-frame.is-dark-preview { background: #181A1C; }
+  .slot-status { margin-top: 6px; font-size: 11.5px; color: var(--muted); min-height: 17px; }
+  .slot-status b { color: var(--ok); font-weight: 600; }
+  .slot-status.is-empty b { color: var(--warn); }
+  .toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .seg { display: inline-flex; background: var(--surface-2); border-radius: 999px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: transparent; color: var(--ink-2); height: 32px; padding: 0 14px; border-radius: 999px;
+    font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.1); }
+  .btn { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 16px; border-radius: 999px;
+    border: 0; background: var(--accent); color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn:hover { filter: brightness(1.05); }
+  .btn.is-outlined { background: transparent; color: var(--accent); border: 1px solid var(--line); }
+  html[data-ad-theme="dark"] .btn { color: #10141A; }
+  .snippet { position: relative; background: var(--surface-2); border-radius: var(--radius-s); padding: 14px 16px; margin-top: 12px; }
+  .snippet pre { margin: 0; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px; line-height: 1.65; color: var(--ink); }
+  .snippet .copy { position: absolute; top: 10px; right: 10px; height: 30px; padding: 0 12px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font: inherit; font-size: 11.5px;
+    font-weight: 600; cursor: pointer; }
+  .log { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px;
+    max-height: 260px; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; }
+  .log li { display: flex; gap: 8px; padding: 7px 10px; border-radius: 10px; background: var(--surface-2); color: var(--ink-2); overflow-wrap: anywhere; }
+  .log .t { color: var(--muted); flex: 0 0 auto; }
+  .log .k { font-weight: 700; color: var(--ink); flex: 0 0 auto; }
+  .log li.is-imp .k { color: var(--ok); }
+  .log li.is-err .k { color: var(--danger); }
+  .note { margin: 12px 0 0; font-size: 12px; color: var(--muted); }
+  .api-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+    background: var(--surface-2); font-size: 11.5px; color: var(--ink-2); max-width: 100%; overflow-wrap: anywhere; }
+  @media (max-width: 560px) {
+    .wrap { padding: 20px 16px 48px; }
+    h1 { font-size: 23px; }
+    .card { padding: 16px; }
+    .topbar { align-items: flex-start; }
+  }
+</style>
+<script>
+  // ?api=https://... で API の向き先を上書き（ローカル検証用）
+  (function () {
+    var api = new URLSearchParams(location.search).get('api');
+    if (api) window.ADSERVICE_API_BASE = api;
+  })();
+</script>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-badge">Ad</span>
+      <span>Sentaro Ad Service<small>埋め込み SDK デモ</small></span>
+    </div>
+    <div class="topbar-links">
+      <a class="pill-link" href="./">管理コンソール</a>
+      <a class="pill-link" href="https://search3958.github.io/">Sentaro</a>
+    </div>
+  </div>
+
+  <h1>特定のクラスのボックスに、実広告を表示する</h1>
+  <p class="lede">
+    <code>.adservice-box</code> クラスのボックスと <code>embed.js</code> の2行を置くだけで、Cloudflare Workers の配信 API から
+    有効なキャンペーンを取得して描画します。下の2枠はライブ Worker の実際の配信結果です。
+  </p>
+
+  <!-- ======================= Live embed demo ======================= -->
+  <section class="card" aria-labelledby="demoTitle">
+    <h2 class="card-title" id="demoTitle">ライブ表示</h2>
+    <p class="card-sub">2秒以上完全に表示されると impression を送信します（このページのスクロール位置で計測）。</p>
+
+    <div class="section">
+      <div class="section-label">
+        <span>共通バナー</span>
+        <code>class="adservice-box" data-ad-slot="banner"</code>
+      </div>
+      <div class="slot-frame">
+        <div class="adservice-box" id="boxBanner" data-ad-slot="banner" data-ad-theme="auto"></div>
+      </div>
+      <div class="slot-status" id="statusBanner">取得中…</div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">
+        <span>SaeTab リンク</span>
+        <code>class="adservice-box" data-ad-slot="saetab_link"</code>
+      </div>
+      <div class="slot-frame" id="saetabFrame">
+        <div class="adservice-box" id="boxSaetab" data-ad-slot="saetab_link" data-ad-theme="auto"></div>
+      </div>
+      <div class="slot-status" id="statusSaetab">取得中…</div>
+    </div>
+
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="テーマ">
+        <button type="button" data-theme-btn="auto" aria-pressed="true">自動</button>
+        <button type="button" data-theme-btn="light" aria-pressed="false">ライト</button>
+        <button type="button" data-theme-btn="dark" aria-pressed="false">ダーク</button>
+      </div>
+      <button type="button" class="btn is-outlined" id="addDynamicBtn">動的にボックスを追加</button>
+      <span class="api-pill" id="apiPill">API: …</span>
+    </div>
+
+    <div class="section" id="dynamicSection" hidden>
+      <div class="section-label">
+        <span>動的追加（MutationObserver で自動描画）</span>
+        <code>後から append した .adservice-box</code>
+      </div>
+      <div class="slot-frame" id="dynamicHost"></div>
+      <div class="slot-status" id="statusDynamic"></div>
+    </div>
+  </section>
+
+  <!-- ======================= Snippet ======================= -->
+  <section class="card" aria-labelledby="snippetTitle">
+    <h2 class="card-title" id="snippetTitle">埋め込みコード（2行コピペ）</h2>
+    <p class="card-sub">広告を出したい場所にボックスを置き、ページ内の1か所に script を読み込みます。</p>
+    <div class="snippet">
+      <button type="button" class="copy" id="copySnippet">コピー</button>
+      <pre id="snippetText">&lt;div class="adservice-box" data-ad-slot="banner"&gt;&lt;/div&gt;
+&lt;script src="https://search3958.github.io/adservice/embed.js" defer&gt;&lt;/script&gt;</pre>
+    </div>
+    <p class="note">
+      SaeTab リンクは <code>data-ad-slot="saetab_link"</code> に変更するだけです。
+      任意属性: <code>data-ad-theme="light|dark|auto"</code>・<code>data-ad-fallback="hide|placeholder"</code>・
+      <code>data-ad-target="_blank|_self"</code>・<code>data-ad-surface="site-home"</code>。
+      配信中キャンペーンが無い・通信失敗時はボックスを綺麗に非表示にします（既定 <code>hide</code>）。
+    </p>
+  </section>
+
+  <!-- ======================= Event log ======================= -->
+  <section class="card" aria-labelledby="logTitle">
+    <h2 class="card-title" id="logTitle">イベントログ</h2>
+    <p class="card-sub">embed.js が各ボックスで発火する CustomEvent（load / impression / click / empty / error）を表示します。</p>
+    <ol class="log" id="logList" aria-live="polite"></ol>
+  </section>
+
+</div>
+
+<!-- The embed SDK: this is the only script a host site needs. -->
+<script src="./embed.js" defer></script>
+
+<script>
+(function () {
+  'use strict';
+  var apiShown = window.ADSERVICE_API_BASE || ((/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) ? location.origin : 'https://adservice.takesen2278.workers.dev');
+  document.getElementById('apiPill').textContent = 'API: ' + apiShown;
+
+  // ---- theme switch (sets document-level data-ad-theme; boxes follow) --------
+  var themeButtons = Array.prototype.slice.call(document.querySelectorAll('[data-theme-btn]'));
+  themeButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var value = btn.getAttribute('data-theme-btn');
+      document.documentElement.setAttribute('data-ad-theme', value);
+      themeButtons.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+    });
+  });
+
+  // ---- event log ------------------------------------------------------------
+  var logList = document.getElementById('logList');
+  var count = 0;
+  function addLog(kind, detail, cls) {
+    if (count >= 40) return;
+    count += 1;
+    var li = document.createElement('li');
+    if (cls) li.className = cls;
+    var t = document.createElement('span');
+    t.className = 't';
+    var d = new Date();
+    t.textContent = d.toTimeString().slice(0, 8);
+    var k = document.createElement('span');
+    k.className = 'k';
+    k.textContent = kind;
+    var v = document.createElement('span');
+    v.textContent = detail || '';
+    li.appendChild(t); li.appendChild(k); li.appendChild(v);
+    logList.insertBefore(li, logList.firstChild);
+  }
+
+  function describe(detail) {
+    if (!detail) return '';
+    var parts = [];
+    if (detail.campaign_id) parts.push('campaign=' + detail.campaign_id);
+    if (detail.slot) parts.push('slot=' + detail.slot);
+    if (detail.type) parts.push('type=' + detail.type);
+    if (detail.visible_ms !== undefined) parts.push('visible_ms=' + detail.visible_ms);
+    if (detail.counted !== undefined) parts.push('counted=' + detail.counted);
+    if (detail.status) parts.push('status=' + detail.status);
+    if (detail.message) parts.push('message=' + detail.message);
+    if (detail.href) parts.push('href=' + detail.href);
+    return parts.join(' ');
+  }
+
+  function setStatus(id, text, colorKind) {
+    var node = document.getElementById(id);
+    if (!node) return;
+    node.innerHTML = '';
+    node.className = 'slot-status' + (colorKind ? ' is-' + colorKind : '');
+    var b = document.createElement('b');
+    b.textContent = text;
+    node.appendChild(b);
+  }
+
+  var boxMeta = {};
+  function statusForBox(el, kind, text) {
+    var id = el.id === 'boxBanner' ? 'statusBanner' : (el.id === 'boxSaetab' ? 'statusSaetab' : 'statusDynamic');
+    setStatus(id, text, kind);
+  }
+
+  function onEvent(type) {
+    return function (event) {
+      var el = event.target;
+      var detail = event.detail || {};
+      var label = type.replace('adservice:', '');
+      var cls = label === 'impression' ? 'is-imp' : (label === 'error' ? 'is-err' : '');
+      addLog(label, describe(detail), cls);
+      if (label === 'load') statusForBox(el, 'ok', '表示中 — campaign ' + (detail.campaign_id || '') + (detail.type ? ' (' + detail.type + ')' : ''));
+      else if (label === 'empty') statusForBox(el, 'empty', '配信なし — ' + (detail.status || 'empty') + '（非表示）');
+      else if (label === 'error') statusForBox(el, 'empty', '取得失敗 — ' + (detail.message || 'error'));
+    };
+  }
+
+  ['load', 'impression', 'click', 'empty', 'error'].forEach(function (name) {
+    document.addEventListener('adservice:' + name, onEvent(name));
+  });
+
+  // ---- dynamic box test (MutationObserver) -----------------------------------
+  var dynamicCount = 0;
+  document.getElementById('addDynamicBtn').addEventListener('click', function () {
+    dynamicCount += 1;
+    document.getElementById('dynamicSection').hidden = false;
+    var host = document.getElementById('dynamicHost');
+    var box = document.createElement('div');
+    box.className = 'adservice-box';
+    box.id = 'boxDynamic' + dynamicCount;
+    box.setAttribute('data-ad-slot', dynamicCount % 2 === 1 ? 'banner' : 'saetab_link');
+    box.setAttribute('data-ad-theme', document.documentElement.getAttribute('data-ad-theme') || 'auto');
+    box.setAttribute('data-ad-surface', 'demo-dynamic');
+    host.appendChild(box);
+    setStatus('statusDynamic', '取得中…', '');
+    addLog('append', '#' + box.id + ' slot=' + box.getAttribute('data-ad-slot'), '');
+  });
+
+  // ---- copy snippet -----------------------------------------------------------
+  document.getElementById('copySnippet').addEventListener('click', function () {
+    var text = document.getElementById('snippetText').textContent;
+    var btn = this;
+    function done(ok) {
+      btn.textContent = ok ? 'コピーしました' : 'コピーできませんでした';
+      setTimeout(function () { btn.textContent = 'コピー'; }, 1600);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+    } else {
+      var area = document.createElement('textarea');
+      area.value = text;
+      document.body.appendChild(area);
+      area.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(area);
+      done(ok);
+    }
+  });
+})();
+</script>
+</body>
+</html>

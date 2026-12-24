@@ -103,5 +103,12 @@
   "nav.section": "メニュー",
   "admin.search": "キャンペーンを検索",
   "admin.columns": "列",
-  "admin.clearSelection": "選択を解除"
+  "admin.clearSelection": "選択を解除",
+  "embed.title": "サイトへの埋め込み",
+  "embed.help": "広告を表示したい場所に下の2行を貼るだけで、.adservice-box の中に有効な広告を描画します。",
+  "embed.bannerLabel": "共通バナー（banner）",
+  "embed.saetabLabel": "SaeTab リンク（saetab_link）",
+  "embed.copy": "コピー",
+  "embed.note": "2秒以上の完全表示で impression、クリック時に click を自動計測します。配信中キャンペーンが無い・通信失敗時は枠を綺麗に非表示にします。",
+  "embed.demo": "埋め込みデモを開く"
 }
