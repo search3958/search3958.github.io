@@ -1,9 +1,12 @@
 {
   "name": "Ad Service 管理コンソール",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Sentaro 独自の広告枠（共通バナー / SaeTab リンク）の出稿・入稿・決済・審査・配信管理コンソール。mosaicboard v5 + Wren で構築。",
   "entry": { "ui": "app/main.ui", "wren": "app/logic.wren" },
-  "theme": { "primary": "#449966" },
+  "screens": {
+    "new": "app/new.ui"
+  },
+  "theme": { "primary": "#3355AA" },
   "transition": "smooth",
   "defaultLocale": "ja",
   "locales": {

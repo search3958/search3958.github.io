@@ -1,15 +1,22 @@
-// Sentaro AdService — 管理コンソール Wren ロジック (2026-12-26 全面刷新)
+// Sentaro AdService — 管理コンソール Wren ロジック (2026-12-26 v3)
 //
-// Wren owns the left navigation (<tabs> bound to `tab`) and the workspace title.
-// The page script (app.js) owns API calls, charts and the full-screen 新規広告 modal,
+// Wren owns the left navigation (<tabs> bound to `tab`), the workspace title
+// and the 新規広告 screen. The 新規広告 screen is its own mosaicboard <window>
+// (app/new.ui: manifest.screens.new), opened with UI.navigate("new") and closed
+// with UI.back(). The engine's own smooth container-transform transition runs
+// natively: the new window expands from the pressed ＋新規 button, the console
+// behind it shrinks to 0.94 and dims, and going back replays it in reverse
+// (cubic-bezier(0.65, 0.29, 0.01, 1), 420ms — renderer/web/motion.js).
+//
+// The page script (app.js) owns API calls, charts and the form contents,
 // driven through `jobTicket`:
 //
 //   Wren → page (jobTicket "command|seq"):
-//     openNew   closeNew   createOrder   refreshAll   tab|<value>|seq
+//     createOrder   refreshAll   tab|<value>|seq
 //
 //   page → Wren (pageEvent "kind|arg1|..."):
 //     toast|<message>
-//     status|<connection text>
+//     goto|<overview|availability|orders|admin>   (page asks to switch the tab)
 
 class Parts {
   static of(text, separator, count) {
@@ -73,8 +80,17 @@ class App {
 
   // ---- button handlers -------------------------------------------------------
 
-  openNew() { send("openNew") }
-  closeNew() { send("closeNew") }
+  // mosaicboard's own screen transition (smooth, from the pressed button).
+  openNew() {
+    UI.navigate("new")
+  }
+
+  closeNew() {
+    if (UI.canBack()) {
+      UI.back()
+    }
+  }
+
   createOrder() { send("createOrder") }
   refreshAll() { send("refreshAll") }
 
@@ -89,6 +105,13 @@ class App {
 
     if (kind == "toast") {
       UI.toast(rest)
+      return
+    }
+    if (kind == "goto") {
+      if (rest == "") return
+      UI.set("tab", rest)
+      applyView(rest)
+      sendArg("tab", rest)
       return
     }
   }

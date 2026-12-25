@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-label="AdService">
-  <g fill="none" stroke="#2E6B4B" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M12 2.6 20.6 7.4 12 12.2 3.4 7.4Z" fill="#D7EFDE"/>
-    <path d="M3.4 7.4 12 12.2v9.2L3.4 16.6Z" fill="#BCE3C8"/>
-    <path d="M20.6 7.4 12 12.2v9.2l8.6-4.8Z" fill="#F3FAF5"/>
+  <g fill="none" stroke="#17181B" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M12 2.6 20.6 7.4 12 12.2 3.4 7.4Z" fill="#E6EBF7"/>
+    <path d="M3.4 7.4 12 12.2v9.2L3.4 16.6Z" fill="#CBD5EA"/>
+    <path d="M20.6 7.4 12 12.2v9.2l8.6-4.8Z" fill="#FFFFFF"/>
     <path d="M12 12.2v9.2"/>
   </g>
 </svg>

@@ -82,7 +82,7 @@
     overviewOrderLoading: {},
     overviewModel: null,
     availModels: {},
-    newAd: { open: false, slotId: '', busy: false },
+    newAd: { open: false, slotId: '', busy: false, draft: {} },
     orders: {
       loggedIn: false,
       accountId: '',
@@ -618,7 +618,7 @@
     var out = ['<svg class="ad-svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(model.ariaLabel || '表示回数') + '">'];
     if (hasData) {
       out.push('<defs><linearGradient id="' + gradientId + '" x1="0" y1="0" x2="0" y2="1">' +
-        '<stop offset="0" stop-color="#2E7B55" stop-opacity="0.18"/><stop offset="1" stop-color="#2E7B55" stop-opacity="0"/>' +
+        '<stop offset="0" stop-color="#3355AA" stop-opacity="0.12"/><stop offset="1" stop-color="#3355AA" stop-opacity="0"/>' +
         '</linearGradient></defs>');
     }
     // grid + y labels (max at top, 0 at bottom)
@@ -631,7 +631,7 @@
     var axisLabels = xAxisLabels(buckets, model.kind || 'hour', model.period || '24h', xs).replace(/AXIS_Y/g, String(H - 8));
     out.push(axisLabels);
     if (!hasData) {
-      out.push('<line x1="' + padL + '" y1="' + baseY + '" x2="' + (W - padR) + '" y2="' + baseY + '" stroke="#C7D3C8" stroke-width="1.6" stroke-dasharray="4 5"/>');
+      out.push('<line x1="' + padL + '" y1="' + baseY + '" x2="' + (W - padR) + '" y2="' + baseY + '" stroke="#C3C7CE" stroke-width="1.6" stroke-dasharray="4 5"/>');
       out.push('<text x="' + f1(W / 2) + '" y="' + f1(padT + plotH / 2) + '" text-anchor="middle" class="ad-svg-empty">まだ表示回数はありません</text>');
       out.push('</svg>');
       return out.join('');
@@ -665,24 +665,24 @@
       }
     }
     if (n === 1) {
-      out.push('<path d="' + d + '" fill="none" stroke="#2E7B55" stroke-width="2.4" stroke-linecap="round"/>');
+      out.push('<path d="' + d + '" fill="none" stroke="#3355AA" stroke-width="2.4" stroke-linecap="round"/>');
     } else {
       var area = d + ' L' + f1(xs[n - 1]) + ',' + f1(baseY) + ' L' + f1(xs[0]) + ',' + f1(baseY) + ' Z';
       out.push('<path d="' + area + '" fill="url(#' + gradientId + ')"/>');
-      out.push('<path d="' + d + '" fill="none" stroke="#2E7B55" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>');
+      out.push('<path d="' + d + '" fill="none" stroke="#3355AA" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>');
     }
     // dots
     var showDots = n <= 48;
     if (showDots) {
       for (var k = 0; k < n; k++) {
-        out.push('<circle cx="' + f1(xs[k]) + '" cy="' + f1(ys[k]) + '" r="3.1" fill="#FFFFFF" stroke="#2E7B55" stroke-width="1.9"><title>' +
+        out.push('<circle cx="' + f1(xs[k]) + '" cy="' + f1(ys[k]) + '" r="3.1" fill="#FFFFFF" stroke="#3355AA" stroke-width="1.9"><title>' +
           esc(bucketLabel(buckets[k].t, model.kind || 'hour', model.period || '24h')) + ': ' + esc(num(values[k])) + '</title></circle>');
       }
     }
     // latest point highlight
     var li = n - 1;
-    out.push('<circle cx="' + f1(xs[li]) + '" cy="' + f1(ys[li]) + '" r="7" fill="#2E7B55" opacity="0.14"/>');
-    out.push('<circle cx="' + f1(xs[li]) + '" cy="' + f1(ys[li]) + '" r="3.4" fill="#2E7B55"/>');
+    out.push('<circle cx="' + f1(xs[li]) + '" cy="' + f1(ys[li]) + '" r="7" fill="#3355AA" opacity="0.14"/>');
+    out.push('<circle cx="' + f1(xs[li]) + '" cy="' + f1(ys[li]) + '" r="3.4" fill="#3355AA"/>');
     out.push('</svg>');
     return out.join('');
   }
@@ -742,20 +742,20 @@
         if (k3 > 0) gap += ' H' + f1(xAt(pts[k3 - 1].i));
       }
       gap += ' Z';
-      out.push('<path d="' + gap + '" fill="#C56A12" fill-opacity="0.18"/>');
+      out.push('<path d="' + gap + '" fill="#B26A00" fill-opacity="0.16"/>');
     }
     // 計算 line (dashed blue-gray), 実際 line (primary)
     if (pts.length === 1) {
       var px = xAt(pts[0].i);
-      out.push('<line x1="' + f1(px - 16) + '" y1="' + f1(yAt(pts[0].computed)) + '" x2="' + f1(px + 16) + '" y2="' + f1(yAt(pts[0].computed)) + '" stroke="#6C7A86" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 4"/>');
-      out.push('<line x1="' + f1(px - 16) + '" y1="' + f1(yAt(pts[0].actual)) + '" x2="' + f1(px + 16) + '" y2="' + f1(yAt(pts[0].actual)) + '" stroke="#2E7B55" stroke-width="2.4" stroke-linecap="round"/>');
+      out.push('<line x1="' + f1(px - 16) + '" y1="' + f1(yAt(pts[0].computed)) + '" x2="' + f1(px + 16) + '" y2="' + f1(yAt(pts[0].computed)) + '" stroke="#8A9099" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 4"/>');
+      out.push('<line x1="' + f1(px - 16) + '" y1="' + f1(yAt(pts[0].actual)) + '" x2="' + f1(px + 16) + '" y2="' + f1(yAt(pts[0].actual)) + '" stroke="#3355AA" stroke-width="2.4" stroke-linecap="round"/>');
     } else {
-      out.push('<path d="' + stepLine('computed') + '" fill="none" stroke="#6C7A86" stroke-width="1.9" stroke-dasharray="5 4" stroke-linejoin="round"/>');
-      out.push('<path d="' + stepLine('actual') + '" fill="none" stroke="#2E7B55" stroke-width="2.4" stroke-linejoin="round"/>');
+      out.push('<path d="' + stepLine('computed') + '" fill="none" stroke="#8A9099" stroke-width="1.9" stroke-dasharray="5 4" stroke-linejoin="round"/>');
+      out.push('<path d="' + stepLine('actual') + '" fill="none" stroke="#3355AA" stroke-width="2.4" stroke-linejoin="round"/>');
     }
     for (var k4 = 0; k4 < pts.length; k4++) {
       var b = buckets[pts[k4].i];
-      out.push('<circle cx="' + f1(xAt(pts[k4].i)) + '" cy="' + f1(yAt(pts[k4].actual)) + '" r="3" fill="#FFFFFF" stroke="#2E7B55" stroke-width="1.9"><title>' +
+      out.push('<circle cx="' + f1(xAt(pts[k4].i)) + '" cy="' + f1(yAt(pts[k4].actual)) + '" r="3" fill="#FFFFFF" stroke="#3355AA" stroke-width="1.9"><title>' +
         esc(bucketLabel(b.t, model.kind || 'hour', model.period || '24h')) + ' 実際 ' + esc(pct(pts[k4].actual, 1)) + ' / 計算 ' + esc(pct(pts[k4].computed, 1)) + ' / ズレ ' + esc(signedPt(pts[k4].actual - pts[k4].computed)) + '</title></circle>');
     }
     out.push('</svg>');
@@ -791,15 +791,15 @@
     var houseArea = 'M' + f1(xs[0]) + ',' + f1(yAt(1)) + ' L' + f1(xs[0]) + ',' + f1(yAt(buckets[0].ads));
     for (var k2 = 1; k2 < n; k2++) houseArea += ' H' + f1(xs[k2]) + ' V' + f1(yAt(buckets[k2].ads));
     houseArea += ' L' + f1(xs[n - 1]) + ',' + f1(yAt(1)) + ' Z';
-    out.push('<path d="' + houseArea + '" fill="#7A857C" fill-opacity="0.16"/>');
-    out.push('<path d="' + adsArea + '" fill="#2E7B55" fill-opacity="0.22"/>');
-    out.push('<path d="' + line + '" fill="none" stroke="#2E7B55" stroke-width="2.3" stroke-linejoin="round"/>');
+    out.push('<path d="' + houseArea + '" fill="#8A9099" fill-opacity="0.16"/>');
+    out.push('<path d="' + adsArea + '" fill="#3355AA" fill-opacity="0.20"/>');
+    out.push('<path d="' + line + '" fill="none" stroke="#3355AA" stroke-width="2.3" stroke-linejoin="round"/>');
     // top boundary line (100%)
-    out.push('<line x1="' + padL + '" y1="' + f1(yAt(1)) + '" x2="' + (W - padR) + '" y2="' + f1(yAt(1)) + '" stroke="#A9B6AA" stroke-width="1.4" stroke-dasharray="5 4"/>');
+    out.push('<line x1="' + padL + '" y1="' + f1(yAt(1)) + '" x2="' + (W - padR) + '" y2="' + f1(yAt(1)) + '" stroke="#B9BEC6" stroke-width="1.4" stroke-dasharray="5 4"/>');
     // dots at each hour boundary
     for (var k3 = 0; k3 < n; k3 += 1) {
       var b = buckets[k3];
-      out.push('<circle cx="' + f1(xs[k3]) + '" cy="' + f1(yAt(b.ads)) + '" r="2.6" fill="#FFFFFF" stroke="#2E7B55" stroke-width="1.6"><title>' +
+      out.push('<circle cx="' + f1(xs[k3]) + '" cy="' + f1(yAt(b.ads)) + '" r="2.6" fill="#FFFFFF" stroke="#3355AA" stroke-width="1.6"><title>' +
         esc(jstHourLabel(b.t)) + ' 掲載中広告 ' + esc(pct(b.ads, 1)) + ' / 自社・AdSense ' + esc(pct(b.house, 1)) + (b.hasData ? '' : '（計算値）') + '</title></circle>');
     }
     out.push('</svg>');
@@ -837,7 +837,7 @@
     var choices = ownOrderChoices();
     var cur = STATE.overview.adFilter || 'all';
     if (cur !== 'all' && !choices.some(function (c) { return 'order:' + c.id === cur; })) cur = STATE.overview.adFilter = 'all';
-    var html = '<label class="ad-select-pill ad-filter-pill"><select data-overview-filter aria-label="広告を切り替え">';
+    var html = '<label class="ad-select-plain ad-filter-pill"><select data-overview-filter aria-label="広告を切り替え">';
     html += '<option value="all"' + (cur === 'all' ? ' selected' : '') + '>すべての広告</option>';
     if (choices.length) {
       html += '<optgroup label="自分の広告">' + choices.map(function (c) {
@@ -1019,37 +1019,36 @@
     var host = field('overviewHost');
     if (!host) return;
     if (!STATE.slots.length) {
-      host.innerHTML = STATE.apiReachable === false ? apiErrorCardHtml() : '<div class="ad-card ad-loading">読み込み中…</div>';
+      host.innerHTML = STATE.apiReachable === false ? apiErrorCardHtml() : '<div class="ad-loading">読み込み中…</div>';
       return;
     }
     var model = overviewModel();
     STATE.overviewModel = model;
-    var s = model.summary;
     var legend = '<div class="ad-legend">' +
-      '<span class="ad-legend-item"><i class="ad-dot is-actual"></i>実際' + (s ? ' <b>' + esc(pct(s.actual, 1)) + '</b>' : '') + '</span>' +
-      '<span class="ad-legend-item"><i class="ad-dot is-computed"></i>計算' + (s ? ' <b>' + esc(pct(s.computed, 1)) + '</b>' : '') + '</span>' +
-      '<span class="ad-legend-item"><i class="ad-dot is-gap"></i>ズレ' + (s ? ' <b>' + esc(signedPt(s.gap)) + '</b>' : '') + '</span>' +
+      '<span class="ad-legend-item"><i class="ad-dot is-actual"></i>実際</span>' +
+      '<span class="ad-legend-item"><i class="ad-dot is-computed"></i>計算</span>' +
+      '<span class="ad-legend-item"><i class="ad-dot is-gap"></i>ズレ</span>' +
       '</div>';
     var periodOptions = ['24h', '7d', 'all'].map(function (p) {
       return '<option value="' + p + '"' + (model.period === p ? ' selected' : '') + '>' + PERIOD_LABEL[p] + '</option>';
     }).join('');
     host.innerHTML =
-      '<article class="ad-card ad-chart-card">' +
-        '<div class="ad-card-head">' +
-          '<div class="ad-card-head-left">' +
-            '<h2 class="ad-card-title">表示回数</h2>' +
-            '<span class="ad-count-pill">合計 ' + esc(num(model.totalImpressions)) + '</span>' +
+      '<section class="ad-block">' +
+        '<div class="ad-block-head">' +
+          '<div class="ad-block-title-row">' +
+            '<h2 class="ad-block-title">表示回数</h2>' +
+            '<span class="ad-total">' + esc(num(model.totalImpressions)) + '<small>回</small></span>' +
           '</div>' +
-          '<label class="ad-select-pill"><select data-overview-period aria-label="期間">' + periodOptions + '</select></label>' +
+          '<label class="ad-select-plain"><select data-overview-period aria-label="期間">' + periodOptions + '</select></label>' +
         '</div>' +
         '<div class="ad-chart" data-chart="overview-impressions"></div>' +
-      '</article>' +
-      '<article class="ad-card ad-chart-card">' +
-        '<div class="ad-card-head">' +
-          '<h2 class="ad-card-title">シェア</h2>' + legend +
+      '</section>' +
+      '<section class="ad-block">' +
+        '<div class="ad-block-head">' +
+          '<div class="ad-block-title-row"><h2 class="ad-block-title">シェア</h2></div>' + legend +
         '</div>' +
         '<div class="ad-chart" data-chart="overview-share"></div>' +
-      '</article>';
+      '</section>';
     paintOverviewCharts();
   }
 
@@ -1121,32 +1120,19 @@
     var host = field('availabilityHost');
     if (!host) return;
     if (!STATE.slots.length) {
-      host.innerHTML = STATE.apiReachable === false ? apiErrorCardHtml() : '<div class="ad-card ad-loading">読み込み中…</div>';
+      host.innerHTML = STATE.apiReachable === false ? apiErrorCardHtml() : '<div class="ad-loading">読み込み中…</div>';
       return;
     }
     STATE.availModels = {};
     host.innerHTML = ['banner', 'saetab_link'].map(function (slotId) {
       var model = buildAvailabilityModel(slotId);
       STATE.availModels[slotId] = model;
-      var full = model.activeCount >= model.capacity;
-      return '<article class="ad-card ad-avail-card">' +
-        '<div class="ad-card-head">' +
-          '<div class="ad-card-head-left">' +
-            '<h2 class="ad-card-title">' + esc(slotShort(slotId)) + '</h2>' +
-            '<span class="ad-pill-status ' + (full ? 'is-neutral' : 'is-ok') + '">' + (full ? '満員' : '受付中') + '</span>' +
-          '</div>' +
-          '<div class="ad-legend">' +
-            '<span class="ad-legend-item"><i class="ad-dot is-actual"></i>掲載中広告 <b>' + esc(pct(model.curAds, 1)) + '</b></span>' +
-            '<span class="ad-legend-item"><i class="ad-dot is-house"></i>自社・AdSense <b>' + esc(pct(model.curHouse, 1)) + '</b></span>' +
-          '</div>' +
+      return '<section class="ad-block">' +
+        '<div class="ad-block-head">' +
+          '<div class="ad-block-title-row"><h2 class="ad-block-title">' + esc(slotShort(slotId)) + '</h2></div>' +
         '</div>' +
         '<div class="ad-chart" data-chart="avail-' + slotId + '"></div>' +
-        '<div class="ad-metrics">' +
-          metricHtml('件数', esc(num(model.activeCount)), ' / ' + num(model.capacity)) +
-          metricHtml('日額合計', esc(yen(model.sumDaily)), ' / ' + esc(yen(model.floorMin))) +
-          metricHtml('不足額', esc(yen(model.shortfall)), '') +
-        '</div>' +
-      '</article>';
+      '</section>';
     }).join('');
     paintAvailabilityCharts();
   }
@@ -1167,7 +1153,7 @@
 
   function statusPill(status) {
     var tone = STATUS_TONE[status] || 'neutral';
-    return '<span class="ad-pill-status is-' + tone + '">' + esc(STATUS_LABEL[status] || status) + '</span>';
+    return '<span class="ad-status is-' + tone + '">' + esc(STATUS_LABEL[status] || status) + '</span>';
   }
   function iconBoxHtml(url, title) {
     var letter = esc((title || '?').trim().slice(0, 1) || '?');
@@ -1185,7 +1171,7 @@
     });
   }
   function apiErrorCardHtml() {
-    return '<div class="ad-card ad-error-card"><p>読み込めませんでした</p><button type="button" class="ad-btn is-tonal" data-retry-load="1">もう一度読み込む</button></div>';
+    return '<div class="ad-error-card"><p>読み込めませんでした</p><button type="button" class="ad-btn is-tonal" data-retry-load="1">もう一度読み込む</button></div>';
   }
 
   function paymentSummaryText(data) {
@@ -1247,7 +1233,7 @@
     if (STATE.orders.selectedId) { renderOrderDetail(host); return; }
     var html = '';
     if (!STATE.orders.loggedIn) {
-      html += '<div class="ad-sync-card">' +
+      html += '<div class="ad-sync-row">' +
         '<div class="ad-sync-text">ログインして同期しませんか？</div>' +
         '<button type="button" class="ad-btn is-filled" data-login-btn' + (STATE.orders.authBusy ? ' disabled' : '') + '>' +
           (STATE.orders.authBusy ? 'ログイン中…' : 'ログイン') + '</button>' +
@@ -1265,15 +1251,15 @@
 
     var items = ordersListItems();
     html += '<section class="ad-orders-section">' +
-      '<div class="ad-section-head"><h2 class="ad-section-title">自分の注文</h2><span class="ad-section-count">' + items.length + '件</span></div>';
+      '<div class="ad-section-head"><h2 class="ad-section-title">自分の注文</h2></div>';
     if (!items.length) {
-      html += '<div class="ad-empty">まだ注文はありません</div>';
+      html += '<p class="ad-empty-plain">まだ注文はありません</p>';
     } else {
       html += '<div class="ad-order-list">' + items.map(orderCardHtml).join('') + '</div>';
     }
     html += '</section>';
 
-    html += '<section class="ad-card ad-add-card">' +
+    html += '<section class="ad-add-block">' +
       '<h2 class="ad-section-title">注文IDで追加</h2>' +
       '<div class="ad-add-row">' +
         '<input class="ad-underline-input" data-add-order-id placeholder="注文ID" autocomplete="off" spellcheck="false"/>' +
@@ -1400,7 +1386,7 @@
       (detail && detail.order ? statusPill(detail.order.status) : '') +
       '</div>';
     if (STATE.orders.detailLoading && !detail) {
-      host.innerHTML = html + '<div class="ad-card ad-loading">読み込み中…</div>';
+      host.innerHTML = html + '<div class="ad-loading">読み込み中…</div>';
       return;
     }
     if (STATE.orders.detailError) {
@@ -1442,22 +1428,21 @@
           '<span class="ad-legend-item"><i class="ad-dot is-computed"></i>計算 <b>' + esc(pct(computedAvg, 1)) + '</b></span>' +
           '<span class="ad-legend-item"><i class="ad-dot is-gap"></i>ズレ <b>' + esc(signedPt(Number(t.actual_share || 0) - Number(computedAvg || 0))) + '</b></span>' +
         '</div>' : '';
-
     html += '<article class="ad-card ad-chart-card">' +
-      '<div class="ad-card-head"><div class="ad-card-head-left"><h2 class="ad-card-title">表示回数</h2>' +
-      '<span class="ad-count-pill">累計 ' + esc(num(order.impressions_total)) + '</span></div></div>' +
+      '<div class="ad-block-head"><div class="ad-block-title-row"><h2 class="ad-block-title">表示回数</h2>' +
+      '<span class="ad-block-total">累計 ' + esc(num(order.impressions_total)) + ' 回</span></div></div>' +
       '<div class="ad-chart" data-chart="detail-impressions"></div>' +
       '</article>' +
       '<article class="ad-card ad-chart-card">' +
-      '<div class="ad-card-head"><h2 class="ad-card-title">シェア</h2>' + shareTone + '</div>' +
+      '<div class="ad-block-head"><div class="ad-block-title-row"><h2 class="ad-block-title">シェア</h2></div>' + shareTone + '</div>' +
       '<div class="ad-chart" data-chart="detail-share"></div>' +
       '</article>' +
       '<article class="ad-card ad-table-card">' +
-      '<h2 class="ad-card-title">1時間ごとの実績</h2>' + hourlyTableHtml(stats.hourly || []) +
+      '<h2 class="ad-block-title">1時間ごとの実績</h2>' + hourlyTableHtml(stats.hourly || []) +
       '</article>';
 
     if (detail.budget_changes && detail.budget_changes.length) {
-      html += '<article class="ad-card ad-table-card"><h2 class="ad-card-title">日額変更の履歴</h2>' + budgetChangesHtml(detail.budget_changes) + '</article>';
+      html += '<article class="ad-card ad-table-card"><h2 class="ad-block-title">日額変更の履歴</h2>' + budgetChangesHtml(detail.budget_changes) + '</article>';
     }
     host.innerHTML = html;
     wireBrokenImages(host);
@@ -1754,7 +1739,6 @@
         '<span class="ad-slotpick-check" aria-hidden="true">' + (selected ? '<span class="ad-slotpick-check-ic">' + checkSvg() + '</span>' : '') + '</span>' +
         '<span class="ad-slotpick-name">' + esc(slotShort(s.id)) + '</span>' +
         '<span class="ad-slotpick-price">' + esc(yen(min)) + '〜' + esc(yen(max)) + '<small>/日</small></span>' +
-        '<span class="ad-slotpick-meta">' + (soldout ? '満員' : '空き ' + esc(num(s.remaining)) + ' / ' + esc(num(s.capacity)) + ' 件') + '</span>' +
       '</button>';
     }).join('') + '</div>';
   }
@@ -1849,67 +1833,104 @@
     var advMail = val('advertiserEmail').trim();
     var step3 = !!advName && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(advMail);
     var marks = [step1, step2, step3];
-    var done = marks.filter(Boolean).length;
-    var pctW = Math.round((done / 3) * 100);
-    var prog = field('newProgressHost');
-    if (prog) {
-      prog.innerHTML = '<span class="ad-new-progress-fill" style="width:' + pctW + '%"></span>';
-    }
-    var stepsHost = field('newStepsHost');
-    if (stepsHost) stepsHost.innerHTML = '<span class="ad-new-steps-label">' + done + ' / 3</span>';
     [1, 2, 3].forEach(function (n) {
       var el = field('newStep' + n);
       if (el) el.classList.toggle('is-done', !!marks[n - 1]);
     });
   }
 
-  function openNewModal() {
-    if (STATE.newAd.open) return;
+  /* ---- 新規広告 screen (app/new.ui — manifest.screens.new) -----------------
+   *
+   * 新規広告 is NOT a CSS overlay. It is its own mosaicboard <window> screen:
+   * Wren calls UI.navigate("new") from the pressed ＋新規 button, so the engine
+   * runs its own smooth container-transform transition (the new window expands
+   * from that button's rect, the console behind scales to 0.94 and dims) and
+   * UI.back() replays it in reverse. This script only paints the hosts and
+   * keeps the form draft while the screen is swapped in and out. */
+
+  var NEW_FORM_FIELDS = ['dailyBudgetInput', 'durationInput', 'iconUrl', 'titleInput', 'textInput',
+    'link1Label', 'link1Url', 'link2Label', 'link2Url', 'saetabIconUrl', 'saetabTitle', 'saetabUrl',
+    'advertiserName', 'advertiserEmail'];
+
+  function mbRuntime() {
+    try { return window.mosaicboard && window.mosaicboard.runtime ? window.mosaicboard.runtime : null; } catch (e) { return null; }
+  }
+
+  function restoreNewDraft() {
+    var draft = STATE.newAd.draft || {};
+    NEW_FORM_FIELDS.forEach(function (id) {
+      var node = field(id);
+      if (node) node.value = draft[id] !== undefined ? String(draft[id]) : '';
+    });
+  }
+
+  function prepareNewAd() {
     if (!selectedSlot()) {
       var first = (STATE.slots || []).filter(function (s) { return s.available; })[0];
       if (first) STATE.newAd.slotId = first.id;
     }
     STATE.newAd.open = true;
+    STATE.newAd.busy = false;
+    restoreNewDraft();
     syncSlotFieldVisibility();
     updateDailyBudgetHint();
     renderSlotCards();
     renderPreview();
     renderOrderQuote();
     updateSteps();
-    var modal = field('newModal');
-    if (modal) {
-      modal.classList.add('is-open');
-      modal.setAttribute('aria-hidden', 'false');
-    }
-    document.documentElement.classList.add('modal-open');
   }
 
   function resetNewForm() {
-    ['iconUrl', 'titleInput', 'textInput', 'link1Label', 'link1Url', 'link2Label', 'link2Url', 'saetabIconUrl', 'saetabTitle', 'saetabUrl', 'advertiserName', 'advertiserEmail'].forEach(function (id) {
+    STATE.newAd.draft = {};
+    STATE.newAd.busy = false;
+    NEW_FORM_FIELDS.forEach(function (id) {
       var node = field(id);
       if (node) node.value = '';
     });
-    STATE.newAd.busy = false;
   }
 
-  function closeNewModal(reset) {
-    if (!STATE.newAd.open) return;
+  // The 新規広告 screen was mounted (fresh DOM from mosaicboard).
+  function onNewScreenMounted() {
+    prepareNewAd();
+  }
+
+  // The console screen was mounted again (first load, or back from 新規広告):
+  // its dynamic hosts are fresh DOM, so paint everything again.
+  function onMainScreenMounted() {
     STATE.newAd.open = false;
-    var modal = field('newModal');
-    if (modal) {
-      modal.classList.remove('is-open');
-      modal.setAttribute('aria-hidden', 'true');
+    STATE.tab = rstate('tab') || STATE.tab || 'overview';
+    renderAll();
+  }
+
+  // Closes 新規広告 with the engine's own reverse transition (the same
+  // leaveScreen replay UI.back() uses) and resolves once the console is back.
+  function leaveNewScreen() {
+    STATE.newAd.open = false;
+    var rt = mbRuntime();
+    if (rt && rt.currentScreen === 'new' && rt.history && rt.history.length > 0) {
+      try {
+        var pending = rt.back();
+        if (pending && typeof pending.then === 'function') {
+          return pending.then(function () { return true; }, function () { return false; });
+        }
+      } catch (e) { /* fall through */ }
     }
-    document.documentElement.classList.remove('modal-open');
-    if (reset) {
-      window.setTimeout(function () {
-        if (STATE.newAd.open) return;
-        resetNewForm();
-        renderPreview();
-        renderOrderQuote();
-        updateSteps();
-      }, 320);
+    return Promise.resolve(false);
+  }
+
+  function gotoOrderAfterCreate(orderId, source) {
+    STATE.tab = 'orders';
+    renderViewHeadExtra();
+    emit('goto', 'orders');
+    renderOrders();
+    refreshLocalOrders();
+    var auth = currentAuth();
+    if (STATE.orders.loggedIn && auth) {
+      syncAccountOrders({ skipLink: true }).then(function () { openOrderDetail(orderId, source); });
+    } else {
+      openOrderDetail(orderId, source);
     }
+    loadAllSlotStats().then(function () { if (STATE.tab === 'availability') renderAvailability(); });
   }
 
   function createOrderCommand() {
@@ -1965,21 +1986,11 @@
       }).then(function () {
         STATE.newAd.busy = false;
         toast('注文を作成しました。お支払いへ進んでください');
-        closeNewModal(true);
-        // jump to 注文確認 and open the new order
-        var tabBtn = qs('#app-root .mb-tab[data-mb-value="orders"]');
-        if (tabBtn) tabBtn.click();
-        STATE.tab = 'orders';
-        renderViewHeadExtra();
-        if (STATE.orders.loggedIn && auth) {
-          syncAccountOrders({ skipLink: true }).then(function () {
-            openOrderDetail(order.id, linked ? 'account' : 'local');
-          });
-        } else {
-          openOrderDetail(order.id, 'local');
-        }
-        refreshLocalOrders();
-        loadAllSlotStats().then(function () { if (STATE.tab === 'availability') renderAvailability(); });
+        // back to the console with mosaicboard's own reverse transition, then 注文確認
+        leaveNewScreen().then(function () {
+          resetNewForm();
+          gotoOrderAfterCreate(order.id, (STATE.orders.loggedIn && linked) ? 'account' : 'local');
+        });
       });
     });
   }
@@ -2018,7 +2029,7 @@
       '<button type="button" class="ad-btn is-text" data-admin-disconnect="1">切断</button></div>';
     if (STATE.admin.error) html += '<div class="ad-inline-note is-error">' + esc(STATE.admin.error) + '</div>';
     var list = STATE.admin.campaigns || [];
-    html += '<div class="ad-card ad-table-card"><h2 class="ad-card-title">注文・キャンペーン</h2>' +
+    html += '<div class="ad-card ad-table-card"><h2 class="ad-block-title">注文・キャンペーン</h2>' +
       '<div class="ad-table-wrap"><table class="ad-table"><thead><tr><th>状態</th><th>広告主 / ID</th><th class="num">日額</th><th class="num">表示</th><th>操作</th></tr></thead><tbody>' +
       (list.length ? list.map(function (cmp) {
         var actions = [];
@@ -2198,6 +2209,10 @@
     var holder = target.closest('[data-mb-id]');
     if (!holder) return;
     var id = holder.getAttribute('data-mb-id');
+    if (NEW_FORM_FIELDS.indexOf(id) !== -1) {
+      if (!STATE.newAd.draft) STATE.newAd.draft = {};
+      STATE.newAd.draft[id] = String(target.value || '');
+    }
     if (id === 'dailyBudgetInput' || id === 'durationInput') {
       renderPreview();
       renderOrderQuote();
@@ -2339,11 +2354,32 @@
     var parts = ticket.split('|');
     var command = parts[0];
     var arg = parts.length > 2 ? parts[1] : '';
-    if (command === 'openNew') openNewModal();
-    else if (command === 'closeNew') closeNewModal(false);
-    else if (command === 'createOrder') createOrderCommand();
+    if (command === 'createOrder') createOrderCommand();
     else if (command === 'refreshAll') refreshAllData({ explicit: true });
     else if (command === 'tab') handleTab(arg);
+  }
+
+  /* ---------- mosaicboard screen watcher ------------------------------------
+   *
+   * Screens are swapped by the engine (main.ui <-> new.ui). Each swap mounts
+   * fresh host elements, so when the main console hosts appear again (first
+   * load, or back from 新規広告) everything is painted once more; when the
+   * 新規広告 hosts appear the form is filled from the draft in STATE. */
+
+  var lastMainHost = null;
+  var lastNewHost = null;
+
+  function screenTick() {
+    var mh = field('overviewHost');
+    if (mh && mh !== lastMainHost) {
+      lastMainHost = mh;
+      onMainScreenMounted();
+    }
+    var nh = field('slotCardsHost');
+    if (nh && nh !== lastNewHost) {
+      lastNewHost = nh;
+      onNewScreenMounted();
+    }
   }
 
   /* ---------- resize -------------------------------------------------------- */
@@ -2361,14 +2397,14 @@
 
   function attach() {
     if (attached) return true;
-    if (!field('overviewHost') || !field('ordersHost') || !field('availabilityHost') || !field('jobTicket') || !field('pageEvent') || !field('newModal')) return false;
+    if (!field('overviewHost') || !field('ordersHost') || !field('availabilityHost') || !field('jobTicket') || !field('pageEvent')) return false;
     attached = true;
 
     document.addEventListener('input', onInputCapture, true);
     document.addEventListener('change', onChangeCapture, true);
     document.addEventListener('click', onClickCapture, true);
     document.addEventListener('keydown', function (e) {
-      if ((e.key === 'Escape' || e.key === 'Esc') && STATE.newAd.open) closeNewModal(false);
+      if ((e.key === 'Escape' || e.key === 'Esc') && STATE.newAd.open) leaveNewScreen();
     });
     window.addEventListener('resize', onResize);
 
@@ -2384,11 +2420,11 @@
       }
     } catch (e) { /* ignore */ }
 
-    var modal = field('newModal');
-    if (modal) modal.setAttribute('aria-hidden', 'true');
-
     watch('jobTicket', onCommand);
+    lastMainHost = field('overviewHost');
+    lastNewHost = field('slotCardsHost');
     renderAll();
+    window.setInterval(screenTick, 60);
 
     refreshAllData().then(function () {
       if (ADMIN_MODE && STATE.admin.token) loadAdmin();

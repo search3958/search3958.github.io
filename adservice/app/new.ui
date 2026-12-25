@@ -1,0 +1,133 @@
+<window transition="smooth" back="false">
+  <column id="newScreen" spacing="0">
+
+    <!-- Top bar: × 新規広告 …… 決済へ進む (no divider, no progress bar, no counter) -->
+    <row id="newTop" spacing="12">
+      <button id="newCloseBtn" variant="text" size="m" icon="close" on-click="closeNew" width="44" height="44"/>
+      <text id="newHeading" size="18">@string/new.title</text>
+      <button id="newSubmitBtn" variant="filled" size="m" on-click="createOrder">@string/new.submit</button>
+    </row>
+
+    <row id="newBody" spacing="28">
+      <column id="newLeft" spacing="28">
+
+        <!-- 1 広告の種類・基本情報 -->
+        <column id="newStep1" spacing="12">
+          <row id="newStep1Head" spacing="8">
+            <text id="newStep1Num" size="13">1</text>
+            <text id="newStep1Title" size="16">@string/new.step1</text>
+          </row>
+          <column id="slotCardsHost" spacing="0"></column>
+          <row id="newPriceRow" spacing="20">
+            <column id="dailyBudgetField" spacing="2">
+              <text id="dailyBudgetLabel" size="12">@string/new.dailyBudget</text>
+              <input id="dailyBudgetInput" placeholder="50"/>
+              <text id="dailyBudgetHint" size="11">@string/new.dailyBudgetHint</text>
+            </column>
+            <column id="durationField" spacing="2">
+              <text id="durationLabel" size="12">@string/new.duration</text>
+              <input id="durationInput" placeholder="10"/>
+              <text id="durationHint" size="11">@string/new.durationHint</text>
+            </column>
+          </row>
+        </column>
+
+        <!-- 2 広告の内容 -->
+        <column id="newStep2" spacing="12">
+          <row id="newStep2Head" spacing="8">
+            <text id="newStep2Num" size="13">2</text>
+            <text id="newStep2Title" size="16">@string/new.step2</text>
+          </row>
+
+          <column id="bannerFields" spacing="14">
+            <row id="bannerTopRow" spacing="20">
+              <column id="iconField" spacing="2">
+                <text id="iconLabel" size="12">@string/creative.icon</text>
+                <input id="iconUrl" placeholder="https://example.com/icon.png"/>
+              </column>
+              <column id="titleField" spacing="2">
+                <text id="titleLabel" size="12">@string/creative.titleLabel</text>
+                <input id="titleInput" placeholder="タイトル"/>
+              </column>
+            </row>
+            <column id="textField" spacing="2">
+              <text id="textLabel" size="12">@string/creative.text</text>
+              <textarea id="textInput" rows="2" placeholder="広告本文（160文字以内）"></textarea>
+            </column>
+            <row id="link1Row" spacing="20">
+              <column id="link1LabelField" spacing="2">
+                <text id="link1LabelText" size="12">@string/creative.link1Label</text>
+                <input id="link1Label" placeholder="詳しく見る"/>
+              </column>
+              <column id="link1UrlField" spacing="2">
+                <text id="link1UrlText" size="12">@string/creative.link1Url</text>
+                <input id="link1Url" placeholder="https://example.com/"/>
+              </column>
+            </row>
+            <row id="link2Row" spacing="20">
+              <column id="link2LabelField" spacing="2">
+                <text id="link2LabelText" size="12">@string/creative.link2Label</text>
+                <input id="link2Label" placeholder="（任意）"/>
+              </column>
+              <column id="link2UrlField" spacing="2">
+                <text id="link2UrlText" size="12">@string/creative.link2Url</text>
+                <input id="link2Url" placeholder="（任意）https://..."/>
+              </column>
+            </row>
+          </column>
+
+          <column id="saetabFields" spacing="14">
+            <column id="saetabIconField" spacing="2">
+              <text id="saetabIconLabel" size="12">@string/creative.icon</text>
+              <input id="saetabIconUrl" placeholder="https://example.com/icon.png"/>
+            </column>
+            <row id="saetabRow" spacing="20">
+              <column id="saetabTitleField" spacing="2">
+                <text id="saetabTitleLabel" size="12">@string/creative.titleLabel</text>
+                <input id="saetabTitle" placeholder="タイトル"/>
+              </column>
+              <column id="saetabUrlField" spacing="2">
+                <text id="saetabUrlLabel" size="12">@string/creative.saetabUrl</text>
+                <input id="saetabUrl" placeholder="https://example.com/"/>
+              </column>
+            </row>
+          </column>
+        </column>
+
+        <!-- 3 広告主情報 -->
+        <column id="newStep3" spacing="12">
+          <row id="newStep3Head" spacing="8">
+            <text id="newStep3Num" size="13">3</text>
+            <text id="newStep3Title" size="16">@string/new.step3</text>
+          </row>
+          <row id="advertiserRow" spacing="20">
+            <column id="nameField" spacing="2">
+              <text id="nameLabel" size="12">@string/order.name</text>
+              <input id="advertiserName" placeholder="例: サンプル商事"/>
+            </column>
+            <column id="emailField" spacing="2">
+              <text id="emailLabel" size="12">@string/order.email</text>
+              <input id="advertiserEmail" placeholder="ad@example.com"/>
+            </column>
+          </row>
+        </column>
+
+      </column>
+
+      <!-- Right: live preview + quote (all on one quiet fill, no divider) -->
+      <column id="newRight" spacing="0">
+        <column id="previewCard" spacing="12">
+          <text id="previewTitle" size="14">@string/creative.preview</text>
+          <column id="creativePreviewHost" spacing="0"></column>
+          <column id="planSummaryHost" spacing="0"></column>
+          <column id="orderQuoteHost" spacing="0"></column>
+        </column>
+      </column>
+    </row>
+
+    <!-- Bridge fields (hidden by CSS) -->
+    <input id="jobTicket" bind="jobTicket"/>
+    <input id="pageEvent" bind="pageEvent" on-change="pageEventChanged"/>
+    <space height="24"/>
+  </column>
+</window>
