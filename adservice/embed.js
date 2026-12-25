@@ -17,6 +17,11 @@
  *   data-ad-api="https://..."         API の向き先（既定は本番 Worker）
  *   data-ad-surface="site-home"       impression の surface 名（既定 host+path）
  *   data-ad-label="PR"                広告ラベルの文言（既定 PR）
+ *   data-adsense-client="ca-pub-..."  自社/AdSense枠が AdSense のときの client 上書き
+ *
+ * 抽選で自社/AdSense枠（ハウス枠）が選ばれた場合:
+ *   - house_kind = "self"    → Sentaro 自社広告カードを .adservice-box 内に描画
+ *   - house_kind = "adsense" → AdSense コンテナ（<ins class="adsbygoogle">）を描画
  *
  * 計測:
  *   - 2秒以上の完全表示（IntersectionObserver）で POST /v1/events/impression
@@ -227,11 +232,64 @@
     return shadow;
   }
 
+  function loadAdsenseScript(client) {
+    var src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(client);
+    if (document.querySelector('script[data-adservice-adsense]')) return;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = src;
+    s.crossOrigin = 'anonymous';
+    s.setAttribute('data-adservice-adsense', client);
+    (document.head || document.documentElement).appendChild(s);
+  }
+
+  function renderAdsense(el, ad, apiBase, slot, opts, viewId) {
+    var ads = ad.adsense || {};
+    var client = (el.getAttribute('data-adsense-client') || '').trim() || ads.client || '';
+    var unitSlot = ads.slot || '';
+    if (!client || !unitSlot) {
+      hideBox(el, 'invalid_creative', opts.fallback, apiBase, slot);
+      return false;
+    }
+    var shadow = ensureShadow(el);
+    shadow.innerHTML = '';
+    var style = document.createElement('style');
+    style.textContent = STYLE + '\n.adsvc-adsense { display: block; width: 100%; min-height: 60px; }';
+    shadow.appendChild(style);
+    var root = h('div', 'adsvc-root' + (resolveTheme(el) === 'dark' ? ' is-dark' : ''));
+    var ins = document.createElement('ins');
+    ins.className = 'adsbygoogle adsvc-adsense';
+    ins.style.display = 'block';
+    ins.style.width = '100%';
+    ins.setAttribute('data-ad-client', client);
+    ins.setAttribute('data-ad-slot', unitSlot);
+    ins.setAttribute('data-ad-format', 'auto');
+    ins.setAttribute('data-full-width-responsive', 'true');
+    root.appendChild(ins);
+    shadow.appendChild(root);
+    el.__adsvcRoot = root;
+    el.setAttribute('data-ad-status', 'served');
+    el.removeAttribute('data-ad-embed-error');
+    try {
+      loadAdsenseScript(client);
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    } catch (e) { /* AdSense script blocked: container stays empty */ }
+    emitBox(el, 'adservice:load', {
+      slot: slot, campaign_id: ad.campaign_id, type: 'house_adsense', house: true, api: apiBase, view_id: viewId, adsense: { client: client, slot: unitSlot },
+    });
+    return true;
+  }
+
   function renderAd(el, ad, apiBase, slot, opts) {
     var creative = ad && ad.creative;
     if (!creative || typeof creative !== 'object') {
       hideBox(el, 'invalid_creative', opts.fallback, apiBase, slot);
       return false;
+    }
+
+    var viewIdForHouse = makeId();
+    if (ad.house && ad.house_kind === 'adsense') {
+      return renderAdsense(el, ad, apiBase, slot, opts, viewIdForHouse);
     }
 
     var shadow = ensureShadow(el);
@@ -314,6 +372,7 @@
       campaign_id: ad.campaign_id,
       plan_id: ad.plan_id,
       type: type,
+      house: !!ad.house,
       api: apiBase,
       view_id: viewId,
     });
@@ -524,6 +583,7 @@
       if (ok) {
         box.setAttribute('data-ad-campaign', ad.campaign_id || '');
         box.setAttribute('data-ad-plan', ad.plan_id || '');
+        box.setAttribute('data-ad-house', ad.house ? '1' : '0');
       }
     }).catch(function (error) {
       if (timeout) { clearTimeout(timeout); timeout = null; }

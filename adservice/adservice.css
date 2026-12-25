@@ -61,7 +61,7 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-#app-root { position: fixed; top: 52px; right: 0; bottom: 0; left: 0; }
+#app-root { position: fixed; top: 0; right: 0; bottom: 0; left: 0; }
 
 #app-root [data-mb-id="jobTicket"],
 #app-root [data-mb-id="pageEvent"] { display: none !important; }
@@ -97,13 +97,13 @@ body {
   position: sticky;
   top: 0;
   align-self: flex-start;
-  height: calc(100vh - 52px);
+  height: 100vh;
   overflow-y: auto;
   overflow-x: hidden;
   display: flex;
   flex-direction: column;
   gap: 0 !important;
-  padding: 18px 24px 18px;
+  padding: 14px 24px 18px;
   background: var(--g-surface);
   box-sizing: border-box;
   z-index: 20;
@@ -307,7 +307,7 @@ body {
   gap: 16px;
   width: min(1080px, calc(100% - 48px));
   margin: 0 auto;
-  padding: 28px 2px 16px;
+  padding: 14px 2px 10px;
   border-bottom: 1px solid var(--g-head-line);
   background: transparent;
   box-sizing: border-box;
@@ -372,7 +372,7 @@ body {
   gap: 16px !important;
   width: min(1080px, calc(100% - 48px));
   margin: 0 auto;
-  padding: 20px 0 56px;
+  padding: 14px 0 48px;
   min-width: 0;
   box-sizing: border-box;
 }
@@ -1526,7 +1526,7 @@ th.ad-th-actions { width: 1%; }
     width: 100%;
     height: auto;
     flex: 0 0 auto;
-    padding: max(10px, env(safe-area-inset-top)) 12px 10px;
+    padding: max(8px, env(safe-area-inset-top)) 12px 8px;
     background: rgba(241, 243, 244, 0.96);
     -webkit-backdrop-filter: blur(18px);
     backdrop-filter: blur(18px);
@@ -1540,7 +1540,7 @@ th.ad-th-actions { width: 1%; }
 
   #app-root [data-mb-id="sideFoot"] {
     position: absolute;
-    top: max(10px, env(safe-area-inset-top));
+    top: max(8px, env(safe-area-inset-top));
     right: 12px;
     margin: 0;
     padding: 0;
@@ -1601,7 +1601,7 @@ th.ad-th-actions { width: 1%; }
   #app-root [data-mb-id="workspaceBar"] {
     width: 100%;
     margin: 0;
-    padding: 16px 16px 14px;
+    padding: 10px 16px 8px;
     gap: 0 10px;
     flex-wrap: wrap !important;
   }
@@ -1616,7 +1616,7 @@ th.ad-th-actions { width: 1%; }
   #app-root [data-mb-id="workspaceBody"] {
     width: 100%;
     margin: 0;
-    padding: 14px 16px calc(28px + env(safe-area-inset-bottom));
+    padding: 10px 16px calc(28px + env(safe-area-inset-bottom));
     gap: 14px !important;
   }
   #app-root [data-mb-id="overviewPanel"] { gap: 14px !important; }
@@ -1821,3 +1821,176 @@ html.ads-customer #app-root [data-mb-id="overviewRecentCard"],
 html.ads-customer #app-root [data-mb-id="connChip"],
 html.ads-customer #app-root [data-mb-id="accountBox"],
 html.ads-customer #app-root [data-mb-id="dateChip"] { display: none !important; }
+
+/* ========================================================================== */
+/* 2026-12-25 新仕様（自由日額・1時間集計）: 枠サマリー / 全体実績 /          */
+/* 日額入力・見積り / 日額引き上げフォーム                                     */
+/* ========================================================================== */
+
+#app-root [data-mb-id="overviewOverallCard"] {
+  background: var(--g-surface);
+  border: 0;
+  border-radius: var(--ad-radius);
+  padding: 20px;
+  box-shadow: var(--ad-shadow);
+  box-sizing: border-box;
+  gap: 14px !important;
+}
+#app-root [data-mb-id="overallHeadRow"] { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+#app-root [data-mb-id="overallCardTitle"] { font-size: 16px !important; font-weight: 600; color: var(--g-ink); line-height: 1.35; }
+#app-root [data-mb-id="overallCardHint"] { font-size: 12px !important; color: var(--g-muted); line-height: 1.4; }
+#app-root [data-mb-id="overviewOverallHost"],
+#app-root [data-mb-id="slotCardsHost"],
+#app-root [data-mb-id="orderQuoteHost"] { display: block; width: 100%; }
+
+/* Slot summary cards (overview) */
+.ad-slot-card {
+  min-width: 0;
+  border-radius: var(--ad-radius-sm);
+  background: var(--g-soft);
+  padding: 14px 16px 12px;
+  box-sizing: border-box;
+}
+.ad-slot-card-head { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 10px; }
+.ad-slot-card-name { font-size: 14px; font-weight: 600; color: var(--g-ink); }
+.ad-slot-card-count { margin-left: auto; font-size: 12px; color: var(--g-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ad-slot-card-count b { font-size: 15px; font-weight: 600; color: var(--g-ink); }
+.ad-slot-used { color: var(--g-faint); }
+.ad-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 12px;
+  margin: 0 0 10px;
+}
+.ad-metric-grid > div { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.ad-metric-grid dt { font-size: 11px; line-height: 1.35; color: var(--g-muted); }
+.ad-metric-grid dd { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.35; color: var(--g-ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ad-metric-grid dd.is-warn { color: var(--g-amber-ink); }
+.ad-unit { font-size: 11px; font-weight: 400; color: var(--g-muted); }
+.ad-slot-note { margin: 8px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--g-muted); overflow-wrap: anywhere; }
+
+.ad-allocbar { display: flex; width: 100%; height: 8px; border-radius: 999px; overflow: hidden; background: var(--g-track); margin-top: 4px; }
+.ad-allocbar-own { display: block; height: 100%; background: var(--g-blue); }
+.ad-allocbar-house { display: block; height: 100%; background: #BDC1C6; }
+.ad-allocbar-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: 11px; color: var(--g-muted); }
+.ad-legend { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.ad-swatch { display: inline-block; width: 9px; height: 9px; border-radius: 2px; }
+.ad-swatch.is-own { background: var(--g-blue); }
+.ad-swatch.is-house { background: #BDC1C6; }
+
+/* Overall stats blocks */
+.ad-overall-block { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ad-overall-block + .ad-overall-block { margin-top: 6px; padding-top: 16px; border-top: 1px solid var(--g-hair); }
+.ad-overall-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.ad-overall-title { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--g-ink); line-height: 1.4; }
+.ad-overall-sub { font-size: 11.5px; color: var(--g-muted); line-height: 1.4; }
+
+.ad-stat-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 12px; }
+.ad-stat-row.ad-stat-row-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ad-stat {
+  display: flex; flex-direction: column; gap: 2px; min-width: 0;
+  background: var(--g-soft); border-radius: var(--ad-radius-sm); padding: 10px 12px;
+}
+.ad-stat-label { font-size: 11px; color: var(--g-muted); line-height: 1.35; }
+.ad-stat-num { font-size: 20px; font-weight: 600; color: var(--g-ink); line-height: 1.25; font-variant-numeric: tabular-nums; letter-spacing: -0.2px; overflow-wrap: anywhere; }
+.ad-stat-num .ad-unit { font-size: 12px; font-weight: 400; }
+.ad-stat-sub { font-size: 11px; color: var(--g-muted); line-height: 1.4; overflow-wrap: anywhere; }
+
+/* Lightweight CSS bar chart (1時間ごと) */
+.ad-chart {
+  display: flex; align-items: flex-end; gap: 3px;
+  height: 96px; padding: 6px 2px 0;
+  border-bottom: 1px solid var(--g-head-line);
+  box-sizing: border-box;
+}
+.ad-chart-col { flex: 1 1 0; min-width: 2px; height: 100%; display: flex; align-items: flex-end; }
+.ad-chart-stack { width: 100%; height: 100%; display: flex; flex-direction: column-reverse; justify-content: flex-start; border-radius: 3px 3px 0 0; overflow: hidden; }
+.ad-chart-seg { display: block; width: 100%; min-height: 2px; }
+.ad-chart-seg.is-ads { background: var(--g-blue); }
+.ad-chart-seg.is-house { background: #BDC1C6; }
+.ad-chart-axis { display: flex; justify-content: space-between; margin-top: 3px; font-size: 10.5px; color: var(--g-faint); font-variant-numeric: tabular-nums; }
+
+.ad-table-compact { margin-top: 2px; }
+.ad-table-compact .ad-table td, .ad-table-compact .ad-table th { padding: 7px 10px; font-size: 12px; }
+.ad-empty-cell { text-align: center !important; color: var(--g-muted); }
+.ad-table-note { margin: 6px 0 0; font-size: 11px; line-height: 1.5; color: var(--g-muted); overflow-wrap: anywhere; }
+
+/* 新規出稿: 枠選択カード */
+.ad-slotpick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ad-slotpick {
+  display: flex; flex-direction: column; gap: 4px; min-width: 0;
+  border-radius: var(--ad-radius-sm); background: var(--g-soft); padding: 14px 16px;
+  box-shadow: inset 0 0 0 1px transparent; cursor: pointer; transition: background .15s ease, box-shadow .15s ease;
+}
+.ad-slotpick:hover { background: #EEF3FB; }
+.ad-slotpick.is-selected { background: var(--g-blue-tint); box-shadow: inset 0 0 0 1.5px var(--g-blue); }
+.ad-slotpick-head { display: flex; align-items: center; gap: 8px; }
+.ad-slotpick-name { margin: 0; font-size: 14px; font-weight: 600; color: var(--g-ink); line-height: 1.4; }
+.ad-slotpick-line { margin: 0; font-size: 12px; line-height: 1.5; color: var(--g-muted); }
+.ad-slotpick .ad-plan-btn { margin-top: 8px; align-self: flex-start; }
+.ad-slotpick .ad-plan-radio { flex: 0 0 auto; }
+
+#app-root [data-mb-id="orderInputsRow"] { display: flex; gap: 12px; flex-wrap: wrap; }
+#app-root [data-mb-id="dailyBudgetField"],
+#app-root [data-mb-id="durationField"] { flex: 1 1 160px; min-width: 0; }
+#app-root [data-mb-id="dailyBudgetHint"],
+#app-root [data-mb-id="durationHint"] { font-size: 11px !important; color: var(--g-muted); line-height: 1.4; }
+
+/* 見積り（日額×日数） */
+.ad-quote {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px;
+  padding: 10px 14px; border-radius: var(--ad-radius-sm); background: var(--g-blue-tint);
+}
+.ad-quote-main { font-size: 13px; color: var(--g-ink-2); }
+.ad-quote-main b { font-size: 17px; font-weight: 600; color: var(--g-blue-ink); margin-left: 4px; }
+.ad-quote-sub { font-size: 12px; color: var(--g-muted); }
+.ad-quote-line { margin: 0; font-size: 12px; line-height: 1.5; color: var(--g-muted); }
+.ad-quote-line.is-muted { color: var(--g-muted); }
+
+/* 日額引き上げ */
+.ad-status-section { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--g-hair); display: flex; flex-direction: column; gap: 8px; }
+.ad-subhead { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--g-ink-2); letter-spacing: 0; }
+.ad-budget-box { border-radius: var(--ad-radius-sm); background: var(--g-soft); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.ad-budget-box .ad-subhead { margin-bottom: 0; }
+.ad-budget-modes { display: inline-flex; gap: 4px; background: var(--g-soft-2); border-radius: 999px; padding: 3px; align-self: flex-start; }
+.ad-mode-btn {
+  appearance: none; border: 0; background: transparent; color: var(--g-ink-2);
+  font: inherit; font-size: 12px; font-weight: 500; padding: 5px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+}
+.ad-mode-btn.is-on { background: var(--g-surface); color: var(--g-blue-ink); box-shadow: var(--ad-shadow); }
+.ad-budget-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.ad-budget-label { font-size: 12px; color: var(--g-ink-2); white-space: nowrap; }
+.ad-budget-input {
+  width: 120px; height: 38px; padding: 0 10px; box-sizing: border-box;
+  border: 1px solid var(--g-line); border-radius: 10px; background: var(--g-surface);
+  font: inherit; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--g-ink);
+}
+.ad-budget-input:focus { outline: 2px solid var(--g-blue); outline-offset: -1px; border-color: transparent; }
+.ad-budget-rule { margin: 0; font-size: 11px; line-height: 1.5; color: var(--g-muted); overflow-wrap: anywhere; }
+.ad-budget-note { margin: 0; font-size: 11px; line-height: 1.5; color: var(--g-muted); }
+.ad-budget-quote:empty { display: none; }
+.ad-budget-quote { display: flex; flex-direction: column; gap: 8px; }
+.ad-quote-card { background: var(--g-surface); flex-direction: column; align-items: stretch; gap: 4px; }
+.ad-quote-row { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; line-height: 1.5; color: var(--g-muted); }
+.ad-quote-row b { color: var(--g-ink); font-weight: 600; text-align: right; }
+.ad-quote-row .ad-quote-amount { font-size: 16px; color: var(--g-blue-ink); }
+.ad-quote-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ad-quote-actions a.ad-btn { text-decoration: none; }
+
+/* Mobile adjustments for the new blocks */
+@media (max-width: 899px) {
+  #app-root [data-mb-id="overviewOverallCard"] { padding: 16px; }
+  .ad-slotpick-grid { grid-template-columns: minmax(0, 1fr); }
+  .ad-metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ad-stat-row,
+  .ad-stat-row.ad-stat-row-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ad-stat-num { font-size: 18px; }
+  .ad-chart { height: 82px; gap: 2px; }
+  .ad-budget-row .ad-budget-input { flex: 1 1 100px; width: auto; min-width: 0; }
+  .ad-quote { padding: 10px 12px; }
+  .ad-slot-card { padding: 12px 14px 10px; }
+  .ad-table-compact .ad-table td, .ad-table-compact .ad-table th { padding: 6px 8px; font-size: 11.5px; }
+  .ad-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  #app-root [data-mb-id="lookupCard"],
+  #app-root [data-mb-id="campaignsConnectHint"] { padding: 16px; }
+}

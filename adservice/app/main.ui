@@ -62,7 +62,7 @@
           <!-- Inline API notice host (neutral, filled by app.js when unreachable) -->
           <column id="apiNoticeHost" spacing="0"></column>
 
-          <!-- ---------- 概要 ---------- -->
+          <!-- ---------- 空き状況 ---------- -->
           <column id="overviewPanel" spacing="16">
             <column id="overviewKpiHost" spacing="0"></column>
 
@@ -74,6 +74,14 @@
               <column id="overviewSlotsHost" spacing="0"></column>
             </column>
 
+            <column id="overviewOverallCard" spacing="12">
+              <row id="overallHeadRow" spacing="8">
+                <text id="overallCardTitle" size="16">@string/overview.overallTitle</text>
+                <text id="overallCardHint" size="12">@string/overview.overallHint</text>
+              </row>
+              <column id="overviewOverallHost" spacing="0"></column>
+            </column>
+
             <column id="overviewRecentCard" spacing="12">
               <row id="recentHeadRow" spacing="8">
                 <text id="recentCardTitle" size="16">@string/overview.recentTitle</text>
@@ -83,7 +91,7 @@
             </column>
           </column>
 
-          <!-- ---------- キャンペーン ---------- -->
+          <!-- ---------- キャンペーン（管理） ---------- -->
           <column id="campaignsPanel" spacing="12">
             <column id="campaignsConnectHint" spacing="10">
               <text id="campaignsConnectText" size="13">@string/campaigns.connectHint</text>
@@ -145,7 +153,7 @@
                 </column>
               </row>
 
-              <!-- Step 1: プラン選択 -->
+              <!-- Step 1: 広告枠・日額・掲載日数 -->
               <column id="stepPlan" spacing="10">
                 <row id="stepPlanHead" spacing="8">
                   <text id="stepPlanNum" size="12">1</text>
@@ -153,7 +161,21 @@
                   <text id="stepPlanHint" size="12">@string/plans.hint</text>
                   <text id="stepPlanState" bind="stepPlanState" size="12">@string/step.planTodo</text>
                 </row>
-                <column id="plansHost" spacing="0"></column>
+                <column id="slotCardsHost" spacing="0"></column>
+
+                <row id="orderInputsRow" spacing="12">
+                  <column id="dailyBudgetField" spacing="4">
+                    <text id="dailyBudgetLabel" size="12">@string/order.dailyBudget</text>
+                    <input id="dailyBudgetInput" placeholder="50"/>
+                    <text id="dailyBudgetHint" size="11">@string/order.dailyBudgetHint</text>
+                  </column>
+                  <column id="durationField" spacing="4">
+                    <text id="durationLabel" size="12">@string/order.duration</text>
+                    <input id="durationInput" placeholder="14"/>
+                    <text id="durationHint" size="11">@string/order.durationHint</text>
+                  </column>
+                </row>
+                <column id="orderQuoteHost" spacing="0"></column>
                 <text id="selectedPlanText" bind="selectedPlanText" size="12">@string/plans.none</text>
               </column>
 
@@ -258,7 +280,7 @@
               </column>
             </column>
 
-            <!-- Sticky live preview + selected plan summary -->
+            <!-- Sticky live preview + order summary -->
             <column id="orderRight" spacing="0">
               <column id="previewCard" spacing="10">
                 <row id="previewHead" spacing="8">
@@ -273,7 +295,7 @@
             </column>
           </row>
 
-          <!-- ---------- 注文確認 ---------- -->
+          <!-- ---------- 注文確認（個別実績 + 日額引き上げ + 全体実績） ---------- -->
           <column id="statusPanel" spacing="12">
             <column id="lookupCard" spacing="10">
               <text id="lookupTitle" size="16">@string/lookup.title</text>
