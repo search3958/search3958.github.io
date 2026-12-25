@@ -1,25 +1,35 @@
-/* Sentaro Ad Service — 管理コンソール page engine (2026-12-25 自由日額・前払い制).
+/* Sentaro AdService — 管理コンソール page engine (2026-12-26 全面刷新)
  *
- * mosaicboard v5 renders the screen (app/main.ui) and Wren (app/logic.wren)
- * owns navigation, view titles, the creative form switch and section visibility.
- * This script talks to the Cloudflare Workers + D1 API and draws the hosts:
- *   overviewSlotsHost   枠サマリー（基準額・件数・合計日額・不足額・自社/AdSenseシェア）
- *   overviewOverallHost 出稿広告全体の実績（1時間ごとの推移チャート＋テーブル＋累計）
- *   overviewKpiHost     管理KPI（管理者接続時のみ）
- *   slotCardsHost       新規出稿: 広告枠カード（banner / saetab_link）
- *   orderQuoteHost      日額 × 日数 = 前払い合計の即時プレビュー
- *   creativePreviewHost / planSummaryHost  クリエイティブと申し込み内容
- *   orderResultHost     注文＋Square決済の状況
- *   lookupResultHost    個別実績（1時間ごと＋累計）・日額引き上げ・全体実績
- *   adminListHost       キャンペーン一覧（管理）
+ * mosaicboard v5 renders the shell (sidebar, tabs, panels) and the full-screen
+ * 新規広告 modal (app/main.ui) with bottom-line mosaicboard inputs; Wren
+ * (app/logic.wren) owns the tab state + view title. This script talks to the
+ * Cloudflare Worker + D1 API and draws the dynamic hosts:
+ *   overviewHost      概要 — 表示回数（折れ線）＋ シェア（ステップ）＋ 広告切替・期間切替
+ *   viewHeadExtra     概要ヘッダーの広告切替ドロップダウン
+ *   availabilityHost  空き状況 — 共通バナー / SaeTab リンクの積み上げステップチャート
+ *   ordersHost        注文確認 — ログイン同期 / ローカル注文一覧 / 注文詳細（個別実績・日額引き上げ・Square決済）
+ *   slotCardsHost / creativePreviewHost / planSummaryHost / orderQuoteHost  新規広告モーダル
+ *   adminHost         管理（?admin=1 のときだけ）
+ *
+ * Account sync: Artichoke Account (accounts/artichoke-client.js, series "sentaro").
+ * Device credentials (id/token_id/decrypt_key) are sent to our Worker, which verifies
+ * them server-side against the central Artichoke Worker before listing/linking orders.
  */
 (function () {
   'use strict';
 
   var DEFAULT_API_BASE = 'https://adservice.takesen2278.workers.dev';
+  var ARTICHOKE_BASE = 'https://artichoke-account.artichoke-dg.workers.dev';
+  var ARTICHOKE_SDK_URL = '../accounts/artichoke-client.js';
+  var LOCAL_ORDERS_KEY = 'adservice.myOrders.v2';
+  var LAST_ORDER_KEY = 'adservice.lastOrder';
+  var HOUR = 3600000;
+  var DAY = 86400000;
+  var JST = 9 * HOUR;
+
   var ADMIN_MODE = false;
   try { ADMIN_MODE = new URLSearchParams(window.location.search).get('admin') === '1'; } catch (e) { /* ignore */ }
-  if (!ADMIN_MODE && document.documentElement) document.documentElement.classList.add('ads-customer');
+  if (ADMIN_MODE && document.documentElement) document.documentElement.classList.add('ads-admin');
 
   var STATUS_LABEL = {
     awaiting_payment: '決済待ち',
@@ -31,6 +41,17 @@
     rejected: '却下',
     cancelled: 'キャンセル',
     refunded: '返金済み'
+  };
+  var STATUS_TONE = {
+    active: 'ok',
+    pending_review: 'info',
+    awaiting_payment: 'warn',
+    awaiting_creative: 'warn',
+    paused: 'muted',
+    completed: 'neutral',
+    rejected: 'danger',
+    refunded: 'danger',
+    cancelled: 'muted'
   };
   var PAYMENT_LABEL = {
     created: '未払い（発行済み）',
@@ -46,77 +67,48 @@
     cancelled: 'キャンセル',
     failed: '失敗'
   };
-  var PLAN_BADGE = {
-    awaiting_payment: 'is-warn',
-    awaiting_creative: 'is-warn',
-    pending_review: 'is-info',
-    active: 'is-ok',
-    paused: 'is-neutral',
-    completed: 'is-neutral',
-    rejected: 'is-danger',
-    cancelled: 'is-neutral',
-    refunded: 'is-danger'
-  };
-  var STATUS_TONE = {
-    active: 'ok',
-    pending_review: 'info',
-    awaiting_payment: 'warn',
-    awaiting_creative: 'warn',
-    paused: 'muted',
-    completed: 'slate',
-    rejected: 'danger',
-    refunded: 'danger',
-    cancelled: 'muted'
-  };
-  var STATUS_ORDER = {
-    active: 0,
-    pending_review: 1,
-    paused: 2,
-    awaiting_payment: 3,
-    awaiting_creative: 4,
-    completed: 5,
-    rejected: 6,
-    refunded: 7,
-    cancelled: 8
-  };
-  var PAYMENT_SHORT = {
-    created: '未払い',
-    pending: '支払い待ち',
-    completed: '支払い済み',
-    failed: '決済失敗',
-    refunded: '返金済み'
-  };
+  var PERIOD_LABEL = { '24h': '24時間', '7d': '7日', 'all': '累計' };
 
   var STATE = {
     apiBase: '',
     config: null,
     rules: null,
     slots: [],
-    slotStats: {},            // slotId -> stats payload
-    selectedSlotId: '',
-    currentOrder: null,       // { id, token }
-    currentOrderData: null,   // { order, payment, payments, budget_changes, daily }
-    lookupStats: null,        // GET /v1/orders/:id/stats payload
-    lookupSlotStats: {},      // slotId -> stats payload (lookup view)
-    budget: { mode: 'new', input: '', quote: null, checkoutUrl: '', change: null, busy: false },
-    adminToken: '',
-    adminSummary: null,
-    adminCampaigns: [],
-    adminRecent: [],
-    availableFailed: false,
+    slotStats: {},
     apiReachable: true,
-    adminSort: { key: '', dir: 'asc' },
-    adminSearch: '',
-    adminSelected: {},
-    columnsHidden: {}
+    tab: 'overview',
+    overview: { adFilter: 'all', period: '24h' },
+    overviewOrderStats: {},   // orderId -> { hourly, totals } (campaignStats payload)
+    overviewOrderLoading: {},
+    overviewModel: null,
+    availModels: {},
+    newAd: { open: false, slotId: '', busy: false },
+    orders: {
+      loggedIn: false,
+      accountId: '',
+      accountName: '',
+      accountOrders: [],
+      localOrders: [],
+      localDetails: {},
+      localErrors: {},
+      listError: '',
+      selectedId: '',
+      detailSource: '',
+      detail: null,
+      detailLoading: false,
+      detailError: '',
+      budget: { mode: 'new', input: '', quote: null, checkoutUrl: '', busy: false },
+      authBusy: false,
+      addBusy: false
+    },
+    admin: { token: '', summary: null, campaigns: [], error: '', busy: false },
+    artichoke: null
   };
-
-  var els = null;
-  var started = false;
 
   /* ---------- tiny helpers ------------------------------------------------- */
 
   function field(id) { return document.querySelector('#app-root [data-mb-id="' + id + '"]'); }
+  function qs(sel) { return document.querySelector(sel); }
   function val(id) { var node = field(id); return node ? String(node.value || '') : ''; }
   function esc(text) {
     return String(text === undefined || text === null ? '' : text)
@@ -130,65 +122,57 @@
     var d = digits === undefined ? 1 : digits;
     return v.toFixed(d) + '%';
   }
+  function signedPt(x) {
+    var v = Number(x || 0) * 100;
+    var d = (v >= 0 ? '+' : '') + v.toFixed(1);
+    return (d === '-0.0' ? '0.0' : d) + 'pt';
+  }
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  function jstDate(ms) { return new Date(ms + JST); }
+  function jstHourLabel(ms) { var d = jstDate(ms); return pad2(d.getUTCHours()) + ':00'; }
+  function jstMinuteLabel(ms) { var d = jstDate(ms); return pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()); }
+  function jstDateLabel(ms) { var d = jstDate(ms); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate(); }
+  function jstDayKey(ms) { var d = jstDate(ms); return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()); }
+  function hourKeyOf(value) {
+    var ms = typeof value === 'number' ? value : Date.parse(value);
+    if (!isFinite(ms)) return 0;
+    return Math.floor(ms / HOUR) * HOUR;
+  }
   function fmtDateTime(iso) {
     if (!iso) return '—';
-    var d = new Date(iso);
-    if (isNaN(d.getTime())) return String(iso);
-    try {
-      return d.toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(' ', '\u00A0');
-    } catch (e) { return d.toISOString(); }
+    var ms = Date.parse(iso);
+    if (!isFinite(ms)) return String(iso);
+    var d = jstDate(ms);
+    return d.getUTCFullYear() + '/' + pad2(d.getUTCMonth() + 1) + '/' + pad2(d.getUTCDate()) + ' ' + pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes());
   }
   function fmtShort(iso) {
     if (!iso) return '—';
-    var d = new Date(iso);
-    if (isNaN(d.getTime())) return String(iso);
-    try {
-      return d.toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(' ', '\u00A0');
-    } catch (e) { return d.toISOString(); }
+    var ms = Date.parse(iso);
+    if (!isFinite(ms)) return String(iso);
+    var d = jstDate(ms);
+    return (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + ' ' + pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes());
   }
-  /** UTC hour bucket -> JST label "MM/DD HH:00" */
-  function hourLabel(hourIso) {
-    if (!hourIso) return '—';
-    var d = new Date(hourIso);
-    if (isNaN(d.getTime())) return String(hourIso);
-    try {
-      return d.toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(' ', '\u00A0');
-    } catch (e) { return d.toISOString(); }
-  }
-  /** Effective hour -> "HH:00 JST" plus date if not today (JST). */
   function nextHourLabel(iso) {
     if (!iso) return '—';
-    var d = new Date(iso);
-    if (isNaN(d.getTime())) return String(iso);
-    try {
-      var time = d.toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit' });
-      var date = d.toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', month: '2-digit', day: '2-digit' });
-      return date + ' ' + time;
-    } catch (e) { return String(iso); }
-  }
-  function slotName(slotId) {
-    var s = STATE.slots.filter(function (x) { return x.id === slotId; })[0];
-    if (s) return s.name;
-    return slotId === 'saetab_link' ? 'SaeTab リンク' : 'Sentaro系列 共通バナー';
-  }
-  function slotShort(slotId) { return slotId === 'saetab_link' ? 'SaeTab リンク' : '共通バナー'; }
-  function slotInfo(slotId) { return STATE.slots.filter(function (x) { return x.id === slotId; })[0] || null; }
-  function ruleFor(slotId) {
-    var r = STATE.rules && STATE.rules.slots ? STATE.rules.slots[slotId] : null;
-    return r || null;
+    var ms = Date.parse(iso);
+    if (!isFinite(ms)) return String(iso);
+    return jstDateLabel(ms) + ' ' + jstHourLabel(ms);
   }
   function remainingDays(remainingMs) {
     if (remainingMs === null || remainingMs === undefined) return '—';
-    var days = remainingMs / 86400000;
+    var days = remainingMs / DAY;
     if (days <= 0) return '0日';
     if (days >= 1) return days.toFixed(days < 10 ? 1 : 0) + '日';
     return (days * 24).toFixed(1) + '時間';
   }
+  function slotInfo(slotId) { return STATE.slots.filter(function (x) { return x.id === slotId; })[0] || null; }
+  function slotShort(slotId) { return slotId === 'saetab_link' ? 'SaeTab リンク' : '共通バナー'; }
+  function ruleFor(slotId) {
+    var r = STATE.rules && STATE.rules.slots ? STATE.rules.slots[slotId] : null;
+    return r || null;
+  }
   function rstate(key) {
     try { return window.mosaicboard.runtime.state.get(key); } catch (e) { return undefined; }
-  }
-  function setState(key, value) {
-    try { window.mosaicboard.runtime.state.set(key, value); } catch (e) { /* ignore */ }
   }
   function emit() {
     var node = field('pageEvent');
@@ -201,6 +185,15 @@
     node.dispatchEvent(new Event('change', { bubbles: true }));
   }
   function toast(message) { emit('toast', message); }
+
+  function debounce(fn, ms) {
+    var timer = null;
+    return function () {
+      var args = arguments, self = this;
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(function () { timer = null; fn.apply(self, args); }, ms);
+    };
+  }
 
   function legacyCopy(text) {
     var area = document.createElement('textarea');
@@ -224,45 +217,21 @@
       toast(legacyCopy(text) ? message : 'コピーできませんでした');
     }
   }
-
+  function copyBtnHtml(text, label) {
+    return '<button type="button" class="ad-mini-btn" data-copy="' + esc(text) + '" data-copy-label="' + esc(label) + '">コピー</button>';
+  }
   function errorMessage(res, fallback) {
     var msg = res && res.json && res.json.error && res.json.error.message;
     if (msg) return msg;
     if (res && res.error) return '通信できませんでした。少し待ってから、もう一度お試しください';
     return fallback || 'うまくいきませんでした。少し待ってから、もう一度お試しください';
   }
-
-  function statusDotHtml(status) {
-    var tone = STATUS_TONE[status] || 'muted';
-    return '<span class="ad-status ad-st-' + tone + '"><span class="ad-dot" aria-hidden="true"></span>' + esc(STATUS_LABEL[status] || status) + '</span>';
+  function scrollToTop() {
+    var sc = document.querySelector('#app-root .mb-window-content');
+    if (sc) sc.scrollTop = 0;
   }
-
-  function setChip(kind) {
-    var chip = field('connChip');
-    if (!chip) return;
-    chip.classList.toggle('is-pending', kind === 'pending');
-    chip.classList.toggle('is-ok', kind === 'ok');
-  }
-
-  function showApiNotice() {
-    var host = field('apiNoticeHost');
-    STATE.apiReachable = false;
-    if (!host) return;
-    host.innerHTML = '' +
-      '<div class="ad-notice" role="status">' +
-        '<span class="ad-notice-icon mb-symbol mb-icon-info" aria-hidden="true"></span>' +
-        '<div class="ad-notice-body">' +
-          '<p class="ad-notice-title">読み込めませんでした</p>' +
-          '<p class="ad-notice-text">通信状況を確認して、もう一度お試しください。</p>' +
-        '</div>' +
-        '<button type="button" class="ad-btn is-text" data-retry-load="1">もう一度読み込む</button>' +
-      '</div>';
-  }
-
-  function hideApiNotice() {
-    var host = field('apiNoticeHost');
-    STATE.apiReachable = true;
-    if (host) host.innerHTML = '';
+  function checkSvg() {
+    return '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   }
 
   /* ---------- API ---------------------------------------------------------- */
@@ -335,9 +304,7 @@
       if (!node || node === watcher.node) return;
       watcher.node = node;
       watcher.last = String(node.value || '');
-      var proto = node.tagName === 'TEXTAREA'
-        ? window.HTMLTextAreaElement.prototype
-        : window.HTMLInputElement.prototype;
+      var proto = node.tagName === 'TEXTAREA' ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
       var descriptor = Object.getOwnPropertyDescriptor(proto, 'value');
       try {
         Object.defineProperty(node, 'value', {
@@ -365,364 +332,1326 @@
     }, 150);
   }
 
-  /* ---------- 枠サマリー / 全体実績 (overview) ------------------------------ */
+  /* ======================================================================== */
+  /* Local orders (localStorage) + Artichoke Account                          */
+  /* ======================================================================== */
 
-  function loadAvailability() {
-    return api('/v1/slots').then(function (res) {
-      if (!res.ok || !res.json) {
-        STATE.availableFailed = true;
-        renderSlotCards();
-        renderOverviewSlots();
-        renderOrderQuote();
+  function readLocalOrders() {
+    var list = [];
+    try {
+      var raw = window.localStorage.getItem(LOCAL_ORDERS_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) list = parsed;
+      }
+      if (!list.length) {
+        var lastRaw = window.localStorage.getItem(LAST_ORDER_KEY);
+        if (lastRaw) {
+          var last = JSON.parse(lastRaw);
+          if (last && last.id && last.token) {
+            list = [{ id: last.id, token: last.token, added_at: new Date().toISOString() }];
+            try { window.localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(list)); } catch (e2) { /* ignore */ }
+          }
+        }
+      }
+    } catch (e) { list = []; }
+    return list.filter(function (o) { return o && typeof o.id === 'string' && o.id && typeof o.token === 'string' && o.token; });
+  }
+  function writeLocalOrders(list) {
+    try { window.localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(list)); } catch (e) { /* ignore */ }
+    STATE.orders.localOrders = list;
+  }
+  function saveLocalOrder(id, token) {
+    var list = readLocalOrders().filter(function (o) { return o.id !== id; });
+    list.unshift({ id: id, token: token, added_at: new Date().toISOString() });
+    writeLocalOrders(list);
+  }
+  function removeLocalOrder(id) {
+    writeLocalOrders(readLocalOrders().filter(function (o) { return o.id !== id; }));
+  }
+  function localToken(id) {
+    var lo = STATE.orders.localOrders.filter(function (x) { return x.id === id; })[0];
+    return lo ? lo.token : '';
+  }
+
+  function ensureArtichokeClient() {
+    if (STATE.artichoke) return Promise.resolve(STATE.artichoke);
+    return import(ARTICHOKE_SDK_URL).then(function (mod) {
+      var client = new mod.ArtichokeClient({
+        baseUrl: ARTICHOKE_BASE,
+        seriesId: 'sentaro',
+        requesterOrigin: window.location.origin
+      });
+      STATE.artichoke = client;
+      return client;
+    });
+  }
+  function currentAuth() {
+    var client = STATE.artichoke;
+    if (!client || typeof client.loadCredentials !== 'function') return null;
+    var c = client.loadCredentials();
+    if (!c || !c.id || !c.token_id || !c.decrypt_key) return null;
+    return { id: c.id, token_id: c.token_id, decrypt_key: c.decrypt_key };
+  }
+  function setLoggedIn(creds) {
+    STATE.orders.loggedIn = true;
+    STATE.orders.accountId = creds.id;
+    STATE.orders.accountName = creds.id;
+  }
+  function setLoggedOut() {
+    STATE.orders.loggedIn = false;
+    STATE.orders.accountId = '';
+    STATE.orders.accountName = '';
+    STATE.orders.accountOrders = [];
+  }
+
+  function ssoSessionCheck() {
+    // Read-only check (always 200): avoids a noisy 401 when nobody is signed in to Artichoke.
+    if (window.location.protocol !== 'https:') return Promise.resolve({ authenticated: false });
+    return fetch(ARTICHOKE_BASE + '/v1/sso/session', { method: 'GET', credentials: 'include', cache: 'no-store' })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (json) { return json && json.authenticated === true ? json : { authenticated: false }; })
+      .catch(function () { return { authenticated: false }; });
+  }
+
+  function initAccount() {
+    ensureArtichokeClient().then(function (client) {
+      var hash = '';
+      try { hash = window.location.hash || ''; } catch (e) { hash = ''; }
+      var handled = Promise.resolve();
+      if (hash.indexOf('artichoke_sso_') >= 0) {
+        handled = Promise.resolve().then(function () { return client.completeSSORedirect(); }).catch(function () { /* ignore */ });
+      }
+      return handled.then(function () {
+        if (client.isLoggedIn()) return client.loadCredentials();
+        // Silent SSO: only when a central Artichoke session exists and terms/privacy are agreed.
+        return ssoSessionCheck().then(function (sso) {
+          if (!sso || sso.authenticated !== true) return null;
+          if (!sso.consent || sso.consent.agreed !== true) return null;
+          return client.trySilentSSO().catch(function () { return { ok: false }; }).then(function (res) {
+            return res && res.ok ? client.loadCredentials() : null;
+          });
+        });
+      });
+    }).then(function (creds) {
+      if (creds && creds.id && creds.token_id && creds.decrypt_key) {
+        setLoggedIn(creds);
+        return syncAccountOrders({});
+      }
+      setLoggedOut();
+      if (STATE.tab === 'orders') renderOrders();
+      renderOverview();
+      return null;
+    }).catch(function () {
+      /* SDK unavailable (offline / local file) — keep local-only mode */
+    });
+  }
+
+  function linkLocalOrdersToAccount() {
+    var auth = currentAuth();
+    if (!auth) return Promise.resolve(false);
+    var known = {};
+    STATE.orders.accountOrders.forEach(function (o) { known[o.id] = true; });
+    var todo = STATE.orders.localOrders.filter(function (lo) { return !known[lo.id]; });
+    if (!todo.length) return Promise.resolve(false);
+    var linkedAny = false;
+    return todo.reduce(function (chain, lo) {
+      return chain.then(function () {
+        return api('/v1/account/orders/' + encodeURIComponent(lo.id) + '/link', {
+          method: 'POST', headers: { 'X-Order-Token': lo.token }, body: { account: auth }
+        }).then(function (res) { if (res.ok) linkedAny = true; });
+      });
+    }, Promise.resolve()).then(function () { return linkedAny; });
+  }
+
+  function syncAccountOrders(opts) {
+    opts = opts || {};
+    var auth = currentAuth();
+    if (!auth) return Promise.resolve(false);
+    return api('/v1/account/orders', { method: 'POST', body: { account: auth } }).then(function (res) {
+      if (!res.ok) {
+        if (res.status === 401) {
+          if (STATE.artichoke && STATE.artichoke.clearCredentials) {
+            try { STATE.artichoke.clearCredentials(); } catch (e) { /* ignore */ }
+          }
+          setLoggedOut();
+          STATE.orders.listError = 'ログインの有効期限が切れました。もう一度ログインしてください';
+        } else {
+          STATE.orders.listError = errorMessage(res, '注文を読み込めませんでした');
+        }
+        renderOrders(); renderOverview();
         return false;
       }
-      STATE.availableFailed = false;
-      STATE.slots = res.json.slots || [];
-      STATE.rules = res.json.rules || null;
-      if (STATE.selectedSlotId) {
-        var still = slotInfo(STATE.selectedSlotId);
-        if (!still || !still.available) STATE.selectedSlotId = '';
+      STATE.orders.listError = '';
+      setLoggedIn({ id: (res.json.account && res.json.account.id) || auth.id });
+      if (res.json.account && res.json.account.name) STATE.orders.accountName = res.json.account.name;
+      STATE.orders.accountOrders = res.json.orders || [];
+      if (STATE.orders.selectedId && STATE.orders.detailSource === 'account') {
+        var still = STATE.orders.accountOrders.some(function (o) { return o.id === STATE.orders.selectedId; });
+        if (still && STATE.orders.detail) STATE.orders.detail.order = mergeOrderSummary(STATE.orders.detail.order, STATE.orders.accountOrders.filter(function (o) { return o.id === STATE.orders.selectedId; })[0]);
       }
-      if (!STATE.selectedSlotId) {
-        var first = STATE.slots.filter(function (s) { return s.available; })[0];
-        if (first) selectSlot(first.id, { silent: true });
-        else emit('noselect');
-      }
-      renderSlotCards();
-      renderOverviewSlots();
-      renderOrderQuote();
-      renderPlanSummary();
-      renderPreview();
-      updateSteps();
-      return true;
+      renderOrders(); renderOverview();
+      if (opts.skipLink) return true;
+      return linkLocalOrdersToAccount().then(function (linked) {
+        if (linked) return syncAccountOrders({ skipLink: true });
+        return true;
+      });
     });
   }
 
-  function loadSlotStats(slotId) {
-    return api('/v1/slots/' + encodeURIComponent(slotId) + '/stats').then(function (res) {
-      if (res.ok && res.json && res.json.stats) {
-        STATE.slotStats[slotId] = res.json.stats;
-        renderOverviewOverall();
-        renderLookupResult();
-      }
+  function mergeOrderSummary(current, fresh) {
+    if (!current || !fresh) return current;
+    return Object.assign({}, current, fresh, { creative: current.creative || fresh.creative });
+  }
+
+  function doLogin() {
+    if (STATE.orders.authBusy) return;
+    STATE.orders.authBusy = true;
+    renderOrders();
+    ensureArtichokeClient().then(function (client) {
+      return client.loginWithUI({ mode: 'popup', loginMode: 'password' }).then(function (res) {
+        STATE.orders.authBusy = false;
+        if (!res || res.cancelled) { renderOrders(); return null; }
+        var creds = client.loadCredentials();
+        if (creds) setLoggedIn(creds);
+        toast('ログインしました');
+        STATE.orders.listError = '';
+        return syncAccountOrders({});
+      });
+    }).catch(function (err) {
+      STATE.orders.authBusy = false;
+      renderOrders();
+      toast('ログインできませんでした。もう一度お試しください');
     });
   }
 
-  function loadAllSlotStats() {
-    var slots = STATE.slots.length ? STATE.slots : [{ id: 'banner' }, { id: 'saetab_link' }];
-    return Promise.all(slots.map(function (s) { return loadSlotStats(s.id); }));
+  function doLogout() {
+    var client = STATE.artichoke;
+    if (!client) { setLoggedOut(); renderOrders(); renderOverview(); return; }
+    Promise.resolve().then(function () { return client.logout({ mode: 'iframe' }); }).catch(function () {
+      try { client.clearCredentials(); } catch (e) { /* ignore */ }
+    }).then(function () {
+      setLoggedOut();
+      STATE.orders.selectedId = ''; STATE.orders.detail = null;
+      renderOrders(); renderOverview();
+      toast('ログアウトしました');
+    });
   }
 
-  function allocationBarHtml(shareOwn, shareHouse) {
-    var own = Math.max(0, Math.min(1, Number(shareOwn) || 0));
-    var house = Math.max(0, Math.min(1, Number(shareHouse) || 0));
-    var total = own + house;
-    if (total <= 0) return '';
-    var ownPct = Math.round((own / total) * 100);
-    var housePct = 100 - ownPct;
-    return '<div class="ad-allocbar" aria-hidden="true">' +
-      (ownPct > 0 ? '<span class="ad-allocbar-own" style="width:' + ownPct + '%"></span>' : '') +
-      (housePct > 0 ? '<span class="ad-allocbar-house" style="width:' + housePct + '%"></span>' : '') +
-    '</div>' +
-    '<div class="ad-allocbar-legend">' +
-      '<span class="ad-legend"><i class="ad-swatch is-own"></i>出稿広告 ' + pct(own, 2) + '</span>' +
-      '<span class="ad-legend"><i class="ad-swatch is-house"></i>自社/AdSense ' + pct(house, 2) + '</span>' +
-    '</div>';
+  function refreshLocalOrders() {
+    STATE.orders.localOrders = readLocalOrders();
+    if (!STATE.orders.localErrors) STATE.orders.localErrors = {};
+    var tasks = STATE.orders.localOrders.map(function (lo) {
+      return api('/v1/orders/' + encodeURIComponent(lo.id), { headers: { 'X-Order-Token': lo.token } }).then(function (res) {
+        if (res.ok && res.json && res.json.order) {
+          STATE.orders.localDetails[lo.id] = res.json;
+          delete STATE.orders.localErrors[lo.id];
+        } else {
+          STATE.orders.localErrors[lo.id] = (res.status === 401 || res.status === 404)
+            ? '見つかりません（削除された可能性があります）'
+            : errorMessage(res, '読み込めませんでした');
+        }
+      });
+    });
+    return Promise.all(tasks).then(function () {
+      if (STATE.tab === 'orders' && !STATE.orders.selectedId) renderOrders();
+      renderOverview();
+    });
   }
 
-  function renderOverviewSlots() {
-    var host = field('overviewSlotsHost');
-    if (!host) return;
-    var slots = STATE.slots || [];
-    if (!slots.length) {
-      host.innerHTML = STATE.availableFailed
-        ? '<div class="ad-empty"><b>空き状況を読み込めませんでした</b><span>少し待ってから、もう一度お試しください。</span></div>'
-        : '<div class="ad-empty">読み込み中…</div>';
-      return;
+  /* ======================================================================== */
+  /* SVG charts                                                               */
+  /* ======================================================================== */
+
+  function chartWidth(box) {
+    var w = box && box.clientWidth ? box.clientWidth : 0;
+    if (!w) w = box && box.parentElement && box.parentElement.clientWidth ? box.parentElement.clientWidth : 0;
+    return Math.max(240, Math.round(w || 600));
+  }
+  function chartHeight(box, w) {
+    return w < 520 ? 184 : 208;
+  }
+  function niceMax(v) {
+    if (!isFinite(v) || v <= 0) return 1;
+    var exp = Math.floor(Math.log10(v));
+    var f = v / Math.pow(10, exp);
+    var nf = f <= 1 ? 1 : (f <= 2 ? 2 : (f <= 5 ? 5 : 10));
+    return nf * Math.pow(10, exp);
+  }
+  function clampY(y, top, bottom) { return Math.max(top, Math.min(bottom, y)); }
+  function f1(n) { return Math.round(n * 10) / 10; }
+  function clamp01(v) { v = Number(v); if (!isFinite(v)) return 0; return Math.max(0, Math.min(1, v)); }
+
+  function bucketLabel(ms, kind, period) {
+    if (kind === 'day' || period === '7d') return jstDateLabel(ms);
+    return jstHourLabel(ms);
+  }
+  function xAxisLabels(buckets, kind, period, xticks) {
+    var n = buckets.length;
+    if (!n) return '';
+    var idxs = n <= 2 ? [0, n - 1] : [0, Math.floor((n - 1) / 2), n - 1];
+    var out = [];
+    idxs.forEach(function (i, k) {
+      if (k > 0 && idxs[k - 1] === i) return;
+      var anchor = idxs.length > 1 && k === 0 ? 'start' : (k === idxs.length - 1 ? 'end' : 'middle');
+      out.push('<text x="' + f1(xticks[i]) + '" y="AXIS_Y" text-anchor="' + anchor + '" class="ad-svg-label">' + esc(bucketLabel(buckets[i].t, kind, period)) + '</text>');
+    });
+    return out.join('');
+  }
+
+  /* Smooth line chart (表示回数) */
+  function buildLineChartSvg(model, W, H, gradientId) {
+    var buckets = model.buckets;
+    var n = buckets.length;
+    var values = buckets.map(function (b) { return Number(b.impressions) || 0; });
+    var hasData = values.some(function (v) { return v > 0; });
+    var padL = 10, padR = 14, padT = 20, padB = 28;
+    var plotW = W - padL - padR;
+    var plotH = H - padT - padB;
+    var baseY = padT + plotH;
+    var maxV = niceMax(Math.max.apply(null, values.concat([1])));
+    var xs = [], ys = [];
+    for (var i = 0; i < n; i++) {
+      xs.push(n === 1 ? padL + plotW / 2 : padL + (plotW * i) / (n - 1));
+      ys.push(padT + plotH * (1 - values[i] / maxV));
     }
-    host.innerHTML = '<div class="ad-slot-grid">' + slots.map(function (s) {
-      var alloc = s.allocation || {};
-      var ownShare = 1 - (Number(alloc.house_share) || 0);
-      var minTotalShare = Number(alloc.base_share_total) || 0;
-      var badge = s.remaining <= 0
-        ? '<span class="ad-badge is-danger">満員</span>'
-        : (s.available ? '<span class="ad-badge is-ok">受付中</span>' : '<span class="ad-badge is-neutral">停止中</span>');
-      return '' +
-        '<article class="ad-slot-card" data-slot-id="' + esc(s.id) + '">' +
-          '<div class="ad-slot-card-head">' +
-            '<span class="ad-slot-card-name">' + esc(s.name) + '</span>' + badge +
-            '<span class="ad-slot-card-count"><b>' + num(s.active_count) + '</b> / ' + num(s.capacity) + ' 件 <span class="ad-slot-used">（受付中 ' + num(s.used) + '）</span></span>' +
-          '</div>' +
-          '<dl class="ad-metric-grid">' +
-            '<div><dt>日額の範囲</dt><dd>' + yen(s.min_daily_yen) + '〜' + yen(s.max_daily_yen) + '<span class="ad-unit">/日</span></dd></div>' +
-            '<div><dt>基準日額合計</dt><dd>' + yen(s.floor_min_daily_yen) + '<span class="ad-unit">/日</span></dd></div>' +
-            '<div><dt>掲載中 合計日額</dt><dd>' + yen(s.sum_daily_budget_yen) + '<span class="ad-unit">/日</span></dd></div>' +
-            '<div><dt>不足額</dt><dd class="' + (s.shortfall_yen > 0 ? 'is-warn' : '') + '">' + yen(s.shortfall_yen) + '<span class="ad-unit">/日</span></dd></div>' +
-            '<div><dt>自社/AdSense枠シェア</dt><dd class="' + (s.house_share > 0 ? 'is-warn' : '') + '">' + pct(s.house_share, 2) + '</dd></div>' +
-            '<div><dt>計算上の最低シェア</dt><dd>' + pct(minTotalShare, 2) + ' <span class="ad-unit">（3.5% × ' + num(s.active_count) + '件）</span></dd></div>' +
-          '</dl>' +
-          allocationBarHtml(ownShare, alloc.house_share) +
-          '<p class="ad-slot-note">各広告に 3.5% の最低表示シェアを割り当て、残りを日額比率で配分します。基準日額合計に足りない分は自社広告/AdSense枠に割り当てます。実際の表示シェアは抽選結果により計算値と一致しないことがあります。</p>' +
-        '</article>';
-    }).join('') + '</div>';
+    var out = ['<svg class="ad-svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(model.ariaLabel || '表示回数') + '">'];
+    if (hasData) {
+      out.push('<defs><linearGradient id="' + gradientId + '" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="#2E7B55" stop-opacity="0.18"/><stop offset="1" stop-color="#2E7B55" stop-opacity="0"/>' +
+        '</linearGradient></defs>');
+    }
+    // grid + y labels (max at top, 0 at bottom)
+    out.push('<line x1="' + padL + '" y1="' + padT + '" x2="' + (W - padR) + '" y2="' + padT + '" class="ad-svg-grid"/>');
+    out.push('<line x1="' + padL + '" y1="' + (padT + plotH / 2) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH / 2) + '" class="ad-svg-grid"/>');
+    out.push('<line x1="' + padL + '" y1="' + baseY + '" x2="' + (W - padR) + '" y2="' + baseY + '" class="ad-svg-grid is-base"/>');
+    out.push('<text x="' + padL + '" y="' + (padT - 7) + '" class="ad-svg-label">' + esc(num(maxV)) + '</text>');
+    out.push('<text x="' + padL + '" y="' + (baseY - 5) + '" class="ad-svg-label is-muted">0</text>');
+    // x labels
+    var axisLabels = xAxisLabels(buckets, model.kind || 'hour', model.period || '24h', xs).replace(/AXIS_Y/g, String(H - 8));
+    out.push(axisLabels);
+    if (!hasData) {
+      out.push('<line x1="' + padL + '" y1="' + baseY + '" x2="' + (W - padR) + '" y2="' + baseY + '" stroke="#C7D3C8" stroke-width="1.6" stroke-dasharray="4 5"/>');
+      out.push('<text x="' + f1(W / 2) + '" y="' + f1(padT + plotH / 2) + '" text-anchor="middle" class="ad-svg-empty">まだ表示回数はありません</text>');
+      out.push('</svg>');
+      return out.join('');
+    }
+    // smooth path — monotone cubic (Fritsch-Carlson) so zero-heavy series never overshoot
+    var d = 'M' + f1(xs[0]) + ',' + f1(ys[0]);
+    if (n === 1) {
+      d += ' L' + f1(xs[0] + 18) + ',' + f1(ys[0]);
+    } else {
+      var delta = [];
+      for (var s0 = 0; s0 < n - 1; s0++) {
+        var dx = xs[s0 + 1] - xs[s0];
+        delta.push(dx !== 0 ? (ys[s0 + 1] - ys[s0]) / dx : 0);
+      }
+      var slopes = [];
+      for (var s1 = 0; s1 < n; s1++) {
+        if (s1 === 0) slopes.push(delta[0]);
+        else if (s1 === n - 1) slopes.push(delta[n - 2]);
+        else if (delta[s1 - 1] * delta[s1] <= 0) slopes.push(0);
+        else {
+          var avg = (delta[s1 - 1] + delta[s1]) / 2;
+          var lim = 3 * Math.min(Math.abs(delta[s1 - 1]), Math.abs(delta[s1]));
+          slopes.push(Math.sign(avg) * Math.min(Math.abs(avg), lim));
+        }
+      }
+      for (var j = 0; j < n - 1; j++) {
+        var h = xs[j + 1] - xs[j];
+        var c1x = xs[j] + h / 3, c1y = clampY(ys[j] + slopes[j] * h / 3, padT, baseY);
+        var c2x = xs[j + 1] - h / 3, c2y = clampY(ys[j + 1] - slopes[j + 1] * h / 3, padT, baseY);
+        d += ' C' + f1(c1x) + ',' + f1(c1y) + ' ' + f1(c2x) + ',' + f1(c2y) + ' ' + f1(xs[j + 1]) + ',' + f1(ys[j + 1]);
+      }
+    }
+    if (n === 1) {
+      out.push('<path d="' + d + '" fill="none" stroke="#2E7B55" stroke-width="2.4" stroke-linecap="round"/>');
+    } else {
+      var area = d + ' L' + f1(xs[n - 1]) + ',' + f1(baseY) + ' L' + f1(xs[0]) + ',' + f1(baseY) + ' Z';
+      out.push('<path d="' + area + '" fill="url(#' + gradientId + ')"/>');
+      out.push('<path d="' + d + '" fill="none" stroke="#2E7B55" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>');
+    }
+    // dots
+    var showDots = n <= 48;
+    if (showDots) {
+      for (var k = 0; k < n; k++) {
+        out.push('<circle cx="' + f1(xs[k]) + '" cy="' + f1(ys[k]) + '" r="3.1" fill="#FFFFFF" stroke="#2E7B55" stroke-width="1.9"><title>' +
+          esc(bucketLabel(buckets[k].t, model.kind || 'hour', model.period || '24h')) + ': ' + esc(num(values[k])) + '</title></circle>');
+      }
+    }
+    // latest point highlight
+    var li = n - 1;
+    out.push('<circle cx="' + f1(xs[li]) + '" cy="' + f1(ys[li]) + '" r="7" fill="#2E7B55" opacity="0.14"/>');
+    out.push('<circle cx="' + f1(xs[li]) + '" cy="' + f1(ys[li]) + '" r="3.4" fill="#2E7B55"/>');
+    out.push('</svg>');
+    return out.join('');
   }
 
-  function hourlyChartHtml(hourly, opts) {
+  /* Step (stairs) chart for シェア: 実際 vs 計算 + ズレ area */
+  function buildShareStepSvg(model, W, H, opts) {
     opts = opts || {};
-    var rows = (hourly || []).slice(-24);
-    if (!rows.length) return '<p class="ad-empty ad-empty-plain">まだ1時間ごとの実績はありません。</p>';
-    var max = 0;
-    rows.forEach(function (r) {
-      var v = opts.adValue ? (Number(opts.adValue(r)) + Number(opts.houseValue ? opts.houseValue(r) : 0)) : Number(opts.value(r));
-      if (v > max) max = v;
+    var buckets = model.buckets || [];
+    var n = buckets.length;
+    var pts = [];
+    buckets.forEach(function (b, i) {
+      if (!b.hasData) return;
+      if (b.computed === null || b.computed === undefined) return;
+      var actual = (b.actual === null || b.actual === undefined) ? Number(b.computed) : Number(b.actual);
+      pts.push({ i: i, computed: clamp01(b.computed), actual: clamp01(actual) });
     });
-    if (max <= 0) {
-      return '<p class="ad-empty ad-empty-plain">まだ表示回数はありません（計測が入ると1時間ごとの棒グラフが表示されます）。</p>';
+    var padL = 38, padR = 14, padT = 18, padB = 28;
+    var plotW = W - padL - padR;
+    var plotH = H - padT - padB;
+    var baseY = padT + plotH;
+    function xAt(i) { return n <= 1 ? padL + plotW / 2 : padL + (plotW * i) / (n - 1); }
+    function yAt(v) { return padT + plotH * (1 - v); }
+    var out = ['<svg class="ad-svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(opts.ariaLabel || 'シェア') + '">'];
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (g) {
+      var gy = yAt(g);
+      out.push('<line x1="' + padL + '" y1="' + f1(gy) + '" x2="' + (W - padR) + '" y2="' + f1(gy) + '" class="ad-svg-grid' + (g === 0 ? ' is-base' : '') + '"/>');
+      out.push('<text x="' + (padL - 7) + '" y="' + f1(gy + 3.5) + '" text-anchor="end" class="ad-svg-label is-muted">' + Math.round(g * 100) + '%</text>');
+    });
+    var xs = [];
+    for (var i = 0; i < n; i++) xs.push(xAt(i));
+    out.push(xAxisLabels(buckets, model.kind || 'hour', model.period || '24h', xs).replace(/AXIS_Y/g, String(H - 8)));
+    if (!pts.length) {
+      out.push('<text x="' + f1(padL + plotW / 2) + '" y="' + f1(padT + plotH / 2) + '" text-anchor="middle" class="ad-svg-empty">まだシェアのデータはありません</text>');
+      out.push('</svg>');
+      return out.join('');
     }
-    var cols = rows.map(function (r) {
-      var adV = Number(opts.adValue ? opts.adValue(r) : opts.value(r)) || 0;
-      var houseV = Number(opts.houseValue ? opts.houseValue(r) : 0) || 0;
-      var adH = Math.round((adV / max) * 100);
-      var houseH = Math.round((houseV / max) * 100);
-      var title = hourLabel(r.hour) + ' ' + (opts.title ? opts.title(r) : ('表示 ' + num(adV + houseV)));
-      return '<div class="ad-chart-col" title="' + esc(title) + '">' +
-        '<div class="ad-chart-stack">' +
-          (houseV > 0 ? '<span class="ad-chart-seg is-house" style="height:' + houseH + '%"></span>' : '') +
-          (adV > 0 ? '<span class="ad-chart-seg is-ads" style="height:' + adH + '%"></span>' : '') +
-        '</div>' +
-      '</div>';
-    }).join('');
-    var first = rows[0] ? hourLabel(rows[0].hour) : '';
-    var last = rows[rows.length - 1] ? hourLabel(rows[rows.length - 1].hour) : '';
-    return '' +
-      '<div class="ad-chart" role="img" aria-label="1時間ごとの推移（直近24時間）">' + cols + '</div>' +
-      '<div class="ad-chart-axis"><span>' + esc(first) + '</span><span>' + esc(last) + '</span></div>';
-  }
-
-  function overallBlockHtml(slotId, stats, title) {
-    if (!stats) {
-      return '<section class="ad-overall-block"><h4 class="ad-overall-title">' + esc(title) + '</h4><p class="ad-empty ad-empty-plain">読み込み中…</p></section>';
+    // stepped path helpers
+    function stepLine(prop) {
+      var d = 'M' + f1(xAt(pts[0].i)) + ',' + f1(yAt(pts[0][prop]));
+      for (var k = 1; k < pts.length; k++) {
+        d += ' H' + f1(xAt(pts[k].i)) + ' V' + f1(yAt(pts[k][prop]));
+      }
+      return d;
     }
-    var t = stats.totals || {};
-    var alloc = stats.allocation || {};
-    var hourly = stats.hourly || [];
-    var rows = hourly.slice(-24).slice().reverse().map(function (h) {
-      return '<tr>' +
-        '<td>' + esc(hourLabel(h.hour)) + '</td>' +
-        '<td class="num">' + num(h.slot_impressions) + '</td>' +
-        '<td class="num">' + num(h.ads_impressions) + '</td>' +
-        '<td class="num">' + num(h.house_impressions) + '</td>' +
-        '<td class="num">' + pct(h.ads_computed_share, 2) + '</td>' +
-        '<td class="num">' + pct(h.ads_actual_share, 2) + '</td>' +
-        '<td class="num">' + num(h.ads_clicks) + '</td>' +
-      '</tr>';
-    }).join('');
-    return '' +
-      '<section class="ad-overall-block">' +
-        '<div class="ad-overall-head">' +
-          '<h4 class="ad-overall-title">' + esc(title) + '</h4>' +
-          '<span class="ad-overall-sub">掲載中 ' + num(alloc.active_count || 0) + '件 ・ 合計日額 ' + yen(alloc.sum_daily_budget_yen) + '/日 ・ 不足額 ' + yen(alloc.shortfall_yen) + '/日 ・ 自社/AdSense枠 ' + pct(alloc.house_share, 2) + '</span>' +
-        '</div>' +
-        '<div class="ad-stat-row">' +
-          '<div class="ad-stat"><span class="ad-stat-label">全広告 合計表示回数</span><b class="ad-stat-num">' + num(t.ads_impressions) + '</b><span class="ad-stat-sub">枠内総表示 ' + num(t.slot_impressions) + '（自社/AdSense ' + num(t.house_impressions) + '）</span></div>' +
-          '<div class="ad-stat"><span class="ad-stat-label">全広告 計算上のシェア</span><b class="ad-stat-num">' + pct(t.ads_computed_share_avg, 2) + '</b><span class="ad-stat-sub">1時間ごとの計算値の平均</span></div>' +
-          '<div class="ad-stat"><span class="ad-stat-label">全広告 実際のシェア</span><b class="ad-stat-num">' + pct(t.ads_actual_share, 2) + '</b><span class="ad-stat-sub">全広告合計 ÷ 枠内総表示</span></div>' +
-        '</div>' +
-        hourlyChartHtml(hourly, {
-          adValue: function (r) { return r.ads_impressions; },
-          houseValue: function (r) { return r.house_impressions; },
-          title: function (r) { return '広告 ' + num(r.ads_impressions) + ' / 自社 ' + num(r.house_impressions) + '（計算 ' + pct(r.ads_computed_share, 1) + '・実際 ' + pct(r.ads_actual_share, 1) + '）'; }
-        }) +
-        '<div class="ad-table-wrap ad-table-compact">' +
-          '<table class="ad-table"><thead><tr>' +
-            '<th>時間（JST）</th><th class="num">枠内総表示</th><th class="num">広告表示</th><th class="num">自社/AdSense</th><th class="num">計算上シェア</th><th class="num">実際のシェア</th><th class="num">クリック</th>' +
-          '</tr></thead><tbody>' +
-            (rows || '<tr><td colspan="7" class="ad-empty-cell">まだデータはありません</td></tr>') +
-          '</tbody></table>' +
-        '</div>' +
-      '</section>';
+    // gap polygon between 計算 and 実際
+    if (pts.length > 1) {
+      var top = [], bottom = [];
+      for (var k = 0; k < pts.length; k++) {
+        var isUp = pts[k].actual >= pts[k].computed;
+        top.push(yAt(isUp ? pts[k].actual : pts[k].computed));
+        bottom.push(yAt(isUp ? pts[k].computed : pts[k].actual));
+      }
+      var gap = 'M' + f1(xAt(pts[0].i)) + ',' + f1(top[0]);
+      for (var k2 = 1; k2 < pts.length; k2++) gap += ' H' + f1(xAt(pts[k2].i)) + ' V' + f1(top[k2]);
+      for (var k3 = pts.length - 1; k3 >= 0; k3--) {
+        gap += ' V' + f1(bottom[k3]);
+        if (k3 > 0) gap += ' H' + f1(xAt(pts[k3 - 1].i));
+      }
+      gap += ' Z';
+      out.push('<path d="' + gap + '" fill="#C56A12" fill-opacity="0.18"/>');
+    }
+    // 計算 line (dashed blue-gray), 実際 line (primary)
+    if (pts.length === 1) {
+      var px = xAt(pts[0].i);
+      out.push('<line x1="' + f1(px - 16) + '" y1="' + f1(yAt(pts[0].computed)) + '" x2="' + f1(px + 16) + '" y2="' + f1(yAt(pts[0].computed)) + '" stroke="#6C7A86" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 4"/>');
+      out.push('<line x1="' + f1(px - 16) + '" y1="' + f1(yAt(pts[0].actual)) + '" x2="' + f1(px + 16) + '" y2="' + f1(yAt(pts[0].actual)) + '" stroke="#2E7B55" stroke-width="2.4" stroke-linecap="round"/>');
+    } else {
+      out.push('<path d="' + stepLine('computed') + '" fill="none" stroke="#6C7A86" stroke-width="1.9" stroke-dasharray="5 4" stroke-linejoin="round"/>');
+      out.push('<path d="' + stepLine('actual') + '" fill="none" stroke="#2E7B55" stroke-width="2.4" stroke-linejoin="round"/>');
+    }
+    for (var k4 = 0; k4 < pts.length; k4++) {
+      var b = buckets[pts[k4].i];
+      out.push('<circle cx="' + f1(xAt(pts[k4].i)) + '" cy="' + f1(yAt(pts[k4].actual)) + '" r="3" fill="#FFFFFF" stroke="#2E7B55" stroke-width="1.9"><title>' +
+        esc(bucketLabel(b.t, model.kind || 'hour', model.period || '24h')) + ' 実際 ' + esc(pct(pts[k4].actual, 1)) + ' / 計算 ' + esc(pct(pts[k4].computed, 1)) + ' / ズレ ' + esc(signedPt(pts[k4].actual - pts[k4].computed)) + '</title></circle>');
+    }
+    out.push('</svg>');
+    return out.join('');
   }
 
-  function renderOverviewOverall() {
-    var host = field('overviewOverallHost');
+  /* Stacked step area chart (空き状況: 掲載中広告 vs 自社・AdSense) */
+  function buildStackedStepSvg(model, W, H) {
+    var buckets = model.buckets || [];
+    var n = buckets.length;
+    var padL = 38, padR = 14, padT = 18, padB = 28;
+    var plotW = W - padL - padR;
+    var plotH = H - padT - padB;
+    var baseY = padT + plotH;
+    function xAt(i) { return n <= 1 ? padL + plotW / 2 : padL + (plotW * i) / (n - 1); }
+    function yAt(v) { return padT + plotH * (1 - clamp01(v)); }
+    var out = ['<svg class="ad-svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(model.ariaLabel || '空き状況') + '">'];
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (g) {
+      var gy = yAt(g);
+      out.push('<line x1="' + padL + '" y1="' + f1(gy) + '" x2="' + (W - padR) + '" y2="' + f1(gy) + '" class="ad-svg-grid' + (g === 0 ? ' is-base' : '') + '"/>');
+      out.push('<text x="' + (padL - 7) + '" y="' + f1(gy + 3.5) + '" text-anchor="end" class="ad-svg-label is-muted">' + Math.round(g * 100) + '%</text>');
+    });
+    var xs = [];
+    for (var i = 0; i < n; i++) xs.push(xAt(i));
+    out.push(xAxisLabels(buckets, 'hour', '24h', xs).replace(/AXIS_Y/g, String(H - 8)));
+    if (!n) { out.push('</svg>'); return out.join(''); }
+    // boundary (ads share) stepped line
+    var line = 'M' + f1(xs[0]) + ',' + f1(yAt(buckets[0].ads));
+    for (var k = 1; k < n; k++) line += ' H' + f1(xs[k]) + ' V' + f1(yAt(buckets[k].ads));
+    // ads area (bottom)
+    var adsArea = line + ' L' + f1(xs[n - 1]) + ',' + f1(baseY) + ' L' + f1(xs[0]) + ',' + f1(baseY) + ' Z';
+    // house area (top)
+    var houseArea = 'M' + f1(xs[0]) + ',' + f1(yAt(1)) + ' L' + f1(xs[0]) + ',' + f1(yAt(buckets[0].ads));
+    for (var k2 = 1; k2 < n; k2++) houseArea += ' H' + f1(xs[k2]) + ' V' + f1(yAt(buckets[k2].ads));
+    houseArea += ' L' + f1(xs[n - 1]) + ',' + f1(yAt(1)) + ' Z';
+    out.push('<path d="' + houseArea + '" fill="#7A857C" fill-opacity="0.16"/>');
+    out.push('<path d="' + adsArea + '" fill="#2E7B55" fill-opacity="0.22"/>');
+    out.push('<path d="' + line + '" fill="none" stroke="#2E7B55" stroke-width="2.3" stroke-linejoin="round"/>');
+    // top boundary line (100%)
+    out.push('<line x1="' + padL + '" y1="' + f1(yAt(1)) + '" x2="' + (W - padR) + '" y2="' + f1(yAt(1)) + '" stroke="#A9B6AA" stroke-width="1.4" stroke-dasharray="5 4"/>');
+    // dots at each hour boundary
+    for (var k3 = 0; k3 < n; k3 += 1) {
+      var b = buckets[k3];
+      out.push('<circle cx="' + f1(xs[k3]) + '" cy="' + f1(yAt(b.ads)) + '" r="2.6" fill="#FFFFFF" stroke="#2E7B55" stroke-width="1.6"><title>' +
+        esc(jstHourLabel(b.t)) + ' 掲載中広告 ' + esc(pct(b.ads, 1)) + ' / 自社・AdSense ' + esc(pct(b.house, 1)) + (b.hasData ? '' : '（計算値）') + '</title></circle>');
+    }
+    out.push('</svg>');
+    return out.join('');
+  }
+
+  /* ======================================================================== */
+  /* 概要 (overview)                                                          */
+  /* ======================================================================== */
+
+  function orderTitle(order) {
+    if (!order) return '';
+    if (order.creative && order.creative.title) return order.creative.title;
+    if (order.advertiser_name) return order.advertiser_name;
+    return order.id || '';
+  }
+
+  function ownOrderChoices() {
+    var seen = {}, list = [];
+    if (STATE.orders.loggedIn) {
+      STATE.orders.accountOrders.forEach(function (o) {
+        if (!seen[o.id]) { seen[o.id] = true; list.push({ id: o.id, label: orderTitle(o) }); }
+      });
+    }
+    STATE.orders.localOrders.forEach(function (lo) {
+      if (seen[lo.id]) return;
+      seen[lo.id] = true;
+      var d = STATE.orders.localDetails[lo.id];
+      list.push({ id: lo.id, label: d && d.order ? orderTitle(d.order) : ('注文 ' + lo.id) });
+    });
+    return list;
+  }
+
+  function overviewFilterHtml() {
+    var choices = ownOrderChoices();
+    var cur = STATE.overview.adFilter || 'all';
+    if (cur !== 'all' && !choices.some(function (c) { return 'order:' + c.id === cur; })) cur = STATE.overview.adFilter = 'all';
+    var html = '<label class="ad-select-pill ad-filter-pill"><select data-overview-filter aria-label="広告を切り替え">';
+    html += '<option value="all"' + (cur === 'all' ? ' selected' : '') + '>すべての広告</option>';
+    if (choices.length) {
+      html += '<optgroup label="自分の広告">' + choices.map(function (c) {
+        return '<option value="order:' + esc(c.id) + '"' + (cur === 'order:' + c.id ? ' selected' : '') + '>' + esc(c.label) + '</option>';
+      }).join('') + '</optgroup>';
+    }
+    html += '</select></label>';
+    return html;
+  }
+
+  function renderViewHeadExtra() {
+    var host = field('viewHeadExtra');
     if (!host) return;
-    var slots = STATE.slots.length ? STATE.slots : [{ id: 'banner' }, { id: 'saetab_link' }];
-    host.innerHTML = slots.map(function (s) {
-      return overallBlockHtml(s.id, STATE.slotStats[s.id], s.name || slotName(s.id));
-    }).join('');
+    host.innerHTML = STATE.tab === 'overview' ? overviewFilterHtml() : '';
   }
 
-  function compareCampaigns(a, b) {
-    var oa = STATUS_ORDER[a.status] !== undefined ? STATUS_ORDER[a.status] : 9;
-    var ob = STATUS_ORDER[b.status] !== undefined ? STATUS_ORDER[b.status] : 9;
-    if (oa !== ob) return oa - ob;
-    return String(b.created_at || '').localeCompare(String(a.created_at || ''));
+  function getSlotHourlyAll() {
+    var map = {};
+    ['banner', 'saetab_link'].forEach(function (slotId) {
+      var stats = STATE.slotStats[slotId];
+      if (!stats || !stats.hourly) return;
+      stats.hourly.forEach(function (h) {
+        var k = hourKeyOf(h.hour);
+        var m = map[k] || (map[k] = { hourKey: k, slot_impressions: 0, ads_impressions: 0, ads_computed_share: 0, hasSnapshot: 0 });
+        var slotImp = Number(h.slot_impressions) || 0;
+        m.slot_impressions += slotImp;
+        m.ads_impressions += Number(h.ads_impressions) || 0;
+        if (slotImp > 0) {
+          m.ads_computed_share += Number(h.ads_computed_share) || 0;
+          m.hasSnapshot += 1;
+        }
+      });
+    });
+    return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return a.hourKey - b.hourKey; });
   }
 
-  function recentRowHtml(c) {
-    return '' +
-      '<tr>' +
-        '<td class="ad-td-status" data-label="ステータス">' + statusDotHtml(c.status) + '</td>' +
-        '<td class="ad-td-camp"><div class="ad-camp-name">' + esc(c.advertiser_name) + '</div>' +
-          '<div class="ad-camp-sub"><code>' + esc(c.id) + '</code> ・ ' + esc(fmtDateTime(c.created_at)) + '</div></td>' +
-        '<td class="ad-td-plan" data-label="枠 / 日額"><div class="ad-plan-cell-name">' + esc(slotShort(c.slot_id)) + '</div><div class="ad-cell-sub">' + yen(c.daily_budget_yen) + '/日 ・ ' + num(c.duration_days) + '日</div></td>' +
-        '<td class="ad-td-num ad-td-clicks num" data-label="表示"><span class="ad-num-main">' + num(c.impressions_total) + '</span><div class="ad-cell-sub">クリック ' + num(c.clicks_total) + '</div></td>' +
-      '</tr>';
+  function overviewFilterSource(id) {
+    if (STATE.orders.loggedIn && STATE.orders.accountOrders.some(function (o) { return o.id === id; })) return 'account';
+    return 'local';
   }
 
-  function renderOverviewRecent() {
-    var host = field('overviewRecentHost');
-    if (!host) return;
-    var list = (STATE.adminRecent || []).slice(0, 5);
-    if (!list.length) {
-      host.innerHTML = '<p class="ad-empty">' + (STATE.adminToken ? 'キャンペーンはまだありません。' : '管理者トークンで接続すると、最近のキャンペーンが表示されます。') + '</p>';
+  function ensureOverviewOrderStats(id) {
+    if (!id) return;
+    if (STATE.overviewOrderStats[id]) return;
+    if (STATE.orders.detail && STATE.orders.selectedId === id && STATE.orders.detail.stats) {
+      STATE.overviewOrderStats[id] = STATE.orders.detail.stats;
       return;
     }
-    host.innerHTML = '' +
-      '<div class="ad-gtable-wrap"><div class="ad-gtable-scroll">' +
-        '<table class="ad-gtable ad-gtable-compact">' +
-          '<thead><tr><th>ステータス</th><th>キャンペーン</th><th>枠 / 日額</th><th class="num">表示</th></tr></thead>' +
-          '<tbody>' + list.map(recentRowHtml).join('') + '</tbody>' +
-        '</table>' +
-      '</div></div>';
+    if (STATE.overviewOrderLoading[id]) return;
+    var source = overviewFilterSource(id);
+    STATE.overviewOrderLoading[id] = true;
+    var req;
+    if (source === 'account') {
+      var auth = currentAuth();
+      if (!auth) { STATE.overviewOrderLoading[id] = false; return; }
+      req = api('/v1/account/orders/' + encodeURIComponent(id), { method: 'POST', body: { account: auth } }).then(function (res) {
+        if (res.ok && res.json && res.json.stats) STATE.overviewOrderStats[id] = res.json.stats;
+      });
+    } else {
+      var token = localToken(id);
+      if (!token) { STATE.overviewOrderLoading[id] = false; return; }
+      req = api('/v1/orders/' + encodeURIComponent(id) + '/stats', { headers: { 'X-Order-Token': token } }).then(function (res) {
+        if (res.ok && res.json) STATE.overviewOrderStats[id] = res.json;
+      });
+    }
+    req.then(function () {
+      STATE.overviewOrderLoading[id] = false;
+      if (STATE.tab === 'overview' && STATE.overview.adFilter === 'order:' + id) renderOverview();
+    });
   }
 
-  function renderOverviewKpi(summary) {
-    var host = field('overviewKpiHost');
-    if (!host) return;
-    var has = !!summary;
-    var c = (summary && summary.campaigns) || {};
-    var r = (summary && summary.revenue) || {};
-    var t = (summary && summary.today_stats) || {};
-    var tot = (summary && summary.total_stats) || {};
-    function kpiSub(parts) {
-      return parts.map(function (part) { return '<span class="ad-kpi-seg">' + esc(part) + '</span>'; }).join('');
+  function overviewModel() {
+    var period = STATE.overview.period || '24h';
+    var filter = STATE.overview.adFilter || 'all';
+    var rowsByHour = {};
+    if (filter === 'all') {
+      getSlotHourlyAll().forEach(function (m) {
+        rowsByHour[m.hourKey] = {
+          impressions: m.ads_impressions,
+          slotImpressions: m.slot_impressions,
+          computed: m.hasSnapshot > 0 ? m.ads_computed_share : null,
+          data: m.slot_impressions > 0
+        };
+      });
+    } else {
+      var id = filter.slice(6);
+      var stats = STATE.overviewOrderStats[id];
+      var hourly = (stats && stats.hourly) || [];
+      hourly.forEach(function (h) {
+        var k = hourKeyOf(h.hour);
+        var slotImp = Number(h.slot_impressions) || 0;
+        var imp = Number(h.impressions) || 0;
+        rowsByHour[k] = {
+          impressions: imp,
+          slotImpressions: slotImp,
+          computed: Number(h.computed_share) || 0,
+          data: slotImp > 0 || imp > 0 || (Number(h.computed_share) || 0) > 0
+        };
+      });
     }
-    var cards = [
-      { label: '配信中', value: has ? String(c.active || 0) : '—', sub: has ? kpiSub(['審査待ち ' + (c.pending_review || 0), '決済待ち ' + (c.awaiting_payment || 0), '停止中 ' + (c.paused || 0)]) : kpiSub(['管理者接続で表示']) },
-      { label: '表示回数', value: has ? num(tot.impressions) : '—', sub: has ? kpiSub(['本日 +' + num(t.impressions), '2秒以上完全表示']) : kpiSub(['管理者接続で表示']) },
-      { label: 'クリック数', value: has ? num(tot.clicks) : '—', sub: has ? kpiSub(['本日 +' + num(t.clicks)]) : kpiSub(['管理者接続で表示']) },
-      { label: '売上（純額）', value: has ? yen(r.net_jpy) : '—', sub: has ? kpiSub(['支払済 ' + yen(r.gross_paid_jpy), '返金 ' + yen(r.refunded_jpy)]) : kpiSub(['管理者接続で表示']) }
-    ];
-    host.innerHTML = '<div class="ad-kpi-grid">' + cards.map(function (card, index) {
-      return '<div class="ad-kpi' + (index === 0 ? ' is-featured' : '') + '">' +
-        '<span class="ad-kpi-label">' + esc(card.label) + '</span>' +
-        '<b class="ad-kpi-num">' + esc(card.value) + '</b>' +
-        '<span class="ad-kpi-sub">' + card.sub + '</span>' +
-      '</div>';
-    }).join('') + '</div>' +
-      (has ? '' : '<p class="ad-kpi-note">管理者トークンを接続すると、配信・売上の実数が表示されます（設定タブ）。</p>');
+
+    var now = Date.now();
+    var curHour = Math.floor(now / HOUR) * HOUR;
+    var todayStart = Math.floor((now + JST) / DAY) * DAY - JST;
+    var buckets = [];
+    var kind = 'hour';
+    if (period === '24h') {
+      for (var i = 23; i >= 0; i--) buckets.push({ t: curHour - i * HOUR, kind: 'hour' });
+    } else if (period === '7d') {
+      kind = 'day';
+      for (var d = 6; d >= 0; d--) buckets.push({ t: todayStart - d * DAY, kind: 'day' });
+    } else {
+      var keys = Object.keys(rowsByHour).map(Number).sort(function (a, b) { return a - b; });
+      if (!keys.length) {
+        for (var i2 = 23; i2 >= 0; i2--) buckets.push({ t: curHour - i2 * HOUR, kind: 'hour' });
+      } else {
+        var first = keys[0];
+        var last = Math.max(keys[keys.length - 1], curHour);
+        if (last - first <= 72 * HOUR) {
+          kind = 'hour';
+          for (var t = first; t <= last; t += HOUR) buckets.push({ t: t, kind: 'hour' });
+        } else {
+          kind = 'day';
+          var sDay = Math.floor((first + JST) / DAY) * DAY - JST;
+          for (var t2 = sDay; t2 <= todayStart; t2 += DAY) buckets.push({ t: t2, kind: 'day' });
+        }
+      }
+    }
+
+    var idx = {};
+    var bmap = buckets.map(function (b, i) {
+      idx[b.kind === 'hour' ? 'h:' + b.t : 'd:' + jstDayKey(b.t)] = i;
+      return { t: b.t, kind: b.kind, impressions: 0, slotImpressions: 0, computedSum: 0, computedCount: 0, hasData: false, computed: null, actual: null };
+    });
+    Object.keys(rowsByHour).forEach(function (kStr) {
+      var row = rowsByHour[kStr];
+      var hk = Number(kStr);
+      var bi = kind === 'hour' ? idx['h:' + hk] : idx['d:' + jstDayKey(hk)];
+      if (bi === undefined) return;
+      var b = bmap[bi];
+      b.impressions += row.impressions;
+      b.slotImpressions += row.slotImpressions;
+      if (row.data) {
+        b.hasData = true;
+        if (row.computed !== null && row.computed !== undefined && row.computed > 0) {
+          b.computedSum += Number(row.computed);
+          b.computedCount += 1;
+        }
+      }
+    });
+    bmap.forEach(function (b) {
+      b.computed = b.hasData && b.computedCount > 0 ? b.computedSum / b.computedCount : null;
+      b.actual = b.hasData && b.slotImpressions > 0 ? b.impressions / b.slotImpressions : null;
+      delete b.computedSum; delete b.computedCount;
+    });
+    var total = bmap.reduce(function (a, b) { return a + b.impressions; }, 0);
+    var sumImp = 0, sumSlot = 0, cNum = 0, cDen = 0;
+    bmap.forEach(function (b) {
+      sumImp += b.impressions; sumSlot += b.slotImpressions;
+      if (b.computed !== null) {
+        var wgt = b.slotImpressions > 0 ? b.slotImpressions : 1;
+        cNum += b.computed * wgt; cDen += wgt;
+      }
+    });
+    var summary = null;
+    if (cDen > 0) {
+      summary = { computed: cNum / cDen, actual: sumSlot > 0 ? sumImp / sumSlot : 0 };
+      summary.gap = summary.actual - summary.computed;
+    }
+    var hasData = bmap.some(function (b) { return b.hasData; });
+    return {
+      buckets: bmap, period: period, kind: kind, filter: filter,
+      totalImpressions: total, summary: summary, hasData: hasData,
+      ariaLabel: '表示回数の推移'
+    };
   }
 
   function renderOverview() {
-    if (ADMIN_MODE) {
-      renderOverviewKpi(STATE.adminSummary);
-      renderOverviewRecent();
-    } else {
-      var kpi = field('overviewKpiHost'); if (kpi) kpi.innerHTML = '';
-      var recent = field('overviewRecentHost'); if (recent) recent.innerHTML = '';
-    }
-    renderOverviewSlots();
-    renderOverviewOverall();
-  }
-
-  /* ---------- 新規出稿: 枠カード + 日額・日数 + 見積り ---------------------- */
-
-  function renderSlotCards() {
-    var host = field('slotCardsHost');
+    var host = field('overviewHost');
     if (!host) return;
-    var slots = STATE.slots || [];
-    if (!slots.length) {
-      host.innerHTML = STATE.availableFailed
-        ? '<div class="ad-empty"><b>広告枠を読み込めませんでした</b><span>少し待ってから、もう一度お試しください。</span></div>'
-        : '<div class="ad-empty">読み込み中…</div>';
+    if (!STATE.slots.length) {
+      host.innerHTML = STATE.apiReachable === false ? apiErrorCardHtml() : '<div class="ad-card ad-loading">読み込み中…</div>';
       return;
     }
-    host.innerHTML = '<div class="ad-slotpick-grid">' + slots.map(function (s) {
-      var selected = s.id === STATE.selectedSlotId;
-      var soldout = !s.available && s.remaining <= 0;
-      return '' +
-        '<article class="ad-slotpick' + (selected ? ' is-selected' : '') + '" data-slot-pick="' + esc(s.id) + '">' +
-          '<div class="ad-slotpick-head">' +
-            '<span class="ad-plan-radio" aria-hidden="true"></span>' +
-            '<h3 class="ad-slotpick-name">' + esc(s.name) + '</h3>' +
-            (soldout ? '<span class="ad-badge is-danger">満員</span>' : (s.available ? '<span class="ad-badge is-ok">受付中</span>' : '<span class="ad-badge is-neutral">停止中</span>')) +
-          '</div>' +
-          '<p class="ad-slotpick-line">日額 ' + yen(s.min_daily_yen) + '〜' + yen(s.max_daily_yen) + ' /日 ・ 1〜' + num((STATE.rules && STATE.rules.max_duration_days) || 90) + '日</p>' +
-          '<p class="ad-slotpick-line">空き ' + num(s.remaining) + ' / ' + num(s.capacity) + ' 件（掲載中 ' + num(s.active_count) + '件・合計日額 ' + yen(s.sum_daily_budget_yen) + '/日）</p>' +
-          '<button type="button" class="ad-plan-btn" data-slot-pick-btn="' + esc(s.id) + '"' + (!s.available ? ' disabled' : '') + '>' +
-            (selected ? '選択中' : (soldout ? '満員' : 'この枠を選ぶ')) +
-          '</button>' +
-        '</article>';
-    }).join('') + '</div>';
-  }
-
-  function selectedSlot() { return slotInfo(STATE.selectedSlotId); }
-
-  function selectSlot(slotId, opts) {
-    opts = opts || {};
-    var s = slotInfo(slotId);
-    if (!s) { STATE.selectedSlotId = ''; renderSlotCards(); emit('noselect'); renderOrderQuote(); renderPlanSummary(); renderPreview(); updateSteps(); return; }
-    if (!s.available && !opts.force) {
-      toast('この枠は現在満員です');
-      return;
-    }
-    STATE.selectedSlotId = s.id;
-    var rule = ruleFor(s.id);
-    var hint = field('dailyBudgetHint');
-    if (hint && rule) hint.textContent = '最低' + yen(rule.min_daily_yen) + '〜最大' + yen(rule.max_daily_yen) + '（1円単位）';
-    if (!opts.silent) emit('selected', s.id, s.creative_type, s.name);
-    else emit('selected', s.id, s.creative_type, s.name);
-    renderSlotCards();
-    renderOrderQuote();
-    renderPlanSummary();
-    renderPreview();
-    updateSteps();
-  }
-
-  function orderQuoteState() {
-    var s = selectedSlot();
-    if (!s) return { ok: false, message: '広告枠を選択してください' };
-    var rule = ruleFor(s.id) || { min_daily_yen: s.min_daily_yen, max_daily_yen: s.max_daily_yen, max_duration_days: 90, floor_min_daily_yen: s.floor_min_daily_yen };
-    var dailyRaw = val('dailyBudgetInput').trim();
-    var daysRaw = val('durationInput').trim();
-    var daily = Number(dailyRaw);
-    var days = Number(daysRaw);
-    var maxDays = Number((STATE.rules && STATE.rules.max_duration_days) || 90);
-    if (!dailyRaw) return { ok: false, message: '1日あたりの日額を入力してください', daily: null, days: null };
-    if (!isFinite(daily) || Math.floor(daily) !== daily) return { ok: false, message: '日額は整数（1円単位）で入力してください' };
-    if (daily < rule.min_daily_yen) return { ok: false, message: 'この枠の最低日額は ' + yen(rule.min_daily_yen) + '/日 です' };
-    if (daily > rule.max_daily_yen) return { ok: false, message: '日額は最大 ' + yen(rule.max_daily_yen) + '/日 までです' };
-    if (!daysRaw) return { ok: false, message: '掲載日数を入力してください', daily: daily, days: null };
-    if (!isFinite(days) || Math.floor(days) !== days) return { ok: false, message: '掲載日数は整数で入力してください', daily: daily };
-    if (days < 1 || days > maxDays) return { ok: false, message: '掲載日数は 1日〜' + maxDays + '日 で入力してください', daily: daily };
-    return { ok: true, daily: daily, days: days, total: daily * days, rule: rule, slot: s };
-  }
-
-  function renderOrderQuote() {
-    var host = field('orderQuoteHost');
-    if (!host) return;
-    var q = orderQuoteState();
-    if (!q.ok) {
-      host.innerHTML = '<p class="ad-quote-line is-muted">' + esc(q.message) + '</p>';
-      return;
-    }
-    host.innerHTML = '' +
-      '<div class="ad-quote">' +
-        '<span class="ad-quote-main">前払い合計 <b>' + yen(q.total) + '</b></span>' +
-        '<span class="ad-quote-sub">' + yen(q.daily) + '/日 × ' + num(q.days) + '日（税込）</span>' +
-        '<span class="ad-quote-sub">各広告の最低表示シェア 3.5% ・ 基準日額合計 ' + yen(q.rule.floor_min_daily_yen) + '/日</span>' +
+    var model = overviewModel();
+    STATE.overviewModel = model;
+    var s = model.summary;
+    var legend = '<div class="ad-legend">' +
+      '<span class="ad-legend-item"><i class="ad-dot is-actual"></i>実際' + (s ? ' <b>' + esc(pct(s.actual, 1)) + '</b>' : '') + '</span>' +
+      '<span class="ad-legend-item"><i class="ad-dot is-computed"></i>計算' + (s ? ' <b>' + esc(pct(s.computed, 1)) + '</b>' : '') + '</span>' +
+      '<span class="ad-legend-item"><i class="ad-dot is-gap"></i>ズレ' + (s ? ' <b>' + esc(signedPt(s.gap)) + '</b>' : '') + '</span>' +
       '</div>';
+    var periodOptions = ['24h', '7d', 'all'].map(function (p) {
+      return '<option value="' + p + '"' + (model.period === p ? ' selected' : '') + '>' + PERIOD_LABEL[p] + '</option>';
+    }).join('');
+    host.innerHTML =
+      '<article class="ad-card ad-chart-card">' +
+        '<div class="ad-card-head">' +
+          '<div class="ad-card-head-left">' +
+            '<h2 class="ad-card-title">表示回数</h2>' +
+            '<span class="ad-count-pill">合計 ' + esc(num(model.totalImpressions)) + '</span>' +
+          '</div>' +
+          '<label class="ad-select-pill"><select data-overview-period aria-label="期間">' + periodOptions + '</select></label>' +
+        '</div>' +
+        '<div class="ad-chart" data-chart="overview-impressions"></div>' +
+      '</article>' +
+      '<article class="ad-card ad-chart-card">' +
+        '<div class="ad-card-head">' +
+          '<h2 class="ad-card-title">シェア</h2>' + legend +
+        '</div>' +
+        '<div class="ad-chart" data-chart="overview-share"></div>' +
+      '</article>';
+    paintOverviewCharts();
   }
 
-  /* ---------- creative form + live preview --------------------------------- */
+  function paintOverviewCharts() {
+    var model = STATE.overviewModel;
+    if (!model) return;
+    var imp = qs('#app-root [data-chart="overview-impressions"]');
+    if (imp) {
+      var w1 = chartWidth(imp);
+      imp.innerHTML = buildLineChartSvg(model, w1, chartHeight(imp, w1), 'adLineFillOv');
+    }
+    var sh = qs('#app-root [data-chart="overview-share"]');
+    if (sh) {
+      var w2 = chartWidth(sh);
+      sh.innerHTML = buildShareStepSvg(model, w2, chartHeight(sh, w2), { ariaLabel: 'シェアの推移' });
+    }
+  }
 
-  var PREVIEW_FIELDS = {
-    iconUrl: true, titleInput: true, textInput: true,
-    link1Label: true, link1Url: true, link2Label: true, link2Url: true,
-    saetabIconUrl: true, saetabTitle: true, saetabUrl: true
-  };
-  var ORDER_FIELDS = { dailyBudgetInput: true, durationInput: true };
+  /* ======================================================================== */
+  /* 空き状況 (availability)                                                  */
+  /* ======================================================================== */
+
+  function buildAvailabilityModel(slotId) {
+    var stats = STATE.slotStats[slotId] || null;
+    var slot = slotInfo(slotId) || {};
+    var alloc = (stats && stats.allocation) || slot.allocation || {};
+    var houseShare = Number(alloc.house_share !== undefined ? alloc.house_share : (slot.house_share || 0));
+    var curAds = clamp01(1 - houseShare);
+    var byHour = {};
+    ((stats && stats.hourly) || []).forEach(function (h) {
+      var a = clamp01(h.ads_computed_share);
+      var ho = clamp01(h.house_computed_share);
+      if (a + ho <= 0) return;
+      byHour[hourKeyOf(h.hour)] = { ads: a, house: ho };
+    });
+    var curHour = Math.floor(Date.now() / HOUR) * HOUR;
+    var buckets = [];
+    for (var i = 23; i >= 0; i--) {
+      var t = curHour - i * HOUR;
+      var row = byHour[t];
+      buckets.push({
+        t: t,
+        ads: row ? row.ads : curAds,
+        house: row ? row.house : clamp01(1 - curAds),
+        hasData: !!row
+      });
+    }
+    return {
+      slotId: slotId,
+      buckets: buckets,
+      curAds: curAds,
+      curHouse: clamp01(1 - curAds),
+      activeCount: Number(alloc.active_count !== undefined ? alloc.active_count : (slot.active_count || 0)),
+      capacity: Number(slot.capacity || 20),
+      sumDaily: Number(alloc.sum_daily_budget_yen !== undefined ? alloc.sum_daily_budget_yen : (slot.sum_daily_budget_yen || 0)),
+      floorMin: Number(alloc.floor_min_daily_yen !== undefined ? alloc.floor_min_daily_yen : (slot.floor_min_daily_yen || 0)),
+      shortfall: Number(alloc.shortfall_yen !== undefined ? alloc.shortfall_yen : (slot.shortfall_yen || 0)),
+      available: slot.available !== false,
+      ariaLabel: slotShort(slotId) + 'の空き状況'
+    };
+  }
+
+  function metricHtml(label, value, sub) {
+    return '<div class="ad-metric"><span class="ad-metric-label">' + esc(label) + '</span>' +
+      '<b class="ad-metric-value">' + value + (sub ? '<span class="ad-metric-sub">' + esc(sub) + '</span>' : '') + '</b></div>';
+  }
+
+  function renderAvailability() {
+    var host = field('availabilityHost');
+    if (!host) return;
+    if (!STATE.slots.length) {
+      host.innerHTML = STATE.apiReachable === false ? apiErrorCardHtml() : '<div class="ad-card ad-loading">読み込み中…</div>';
+      return;
+    }
+    STATE.availModels = {};
+    host.innerHTML = ['banner', 'saetab_link'].map(function (slotId) {
+      var model = buildAvailabilityModel(slotId);
+      STATE.availModels[slotId] = model;
+      var full = model.activeCount >= model.capacity;
+      return '<article class="ad-card ad-avail-card">' +
+        '<div class="ad-card-head">' +
+          '<div class="ad-card-head-left">' +
+            '<h2 class="ad-card-title">' + esc(slotShort(slotId)) + '</h2>' +
+            '<span class="ad-pill-status ' + (full ? 'is-neutral' : 'is-ok') + '">' + (full ? '満員' : '受付中') + '</span>' +
+          '</div>' +
+          '<div class="ad-legend">' +
+            '<span class="ad-legend-item"><i class="ad-dot is-actual"></i>掲載中広告 <b>' + esc(pct(model.curAds, 1)) + '</b></span>' +
+            '<span class="ad-legend-item"><i class="ad-dot is-house"></i>自社・AdSense <b>' + esc(pct(model.curHouse, 1)) + '</b></span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="ad-chart" data-chart="avail-' + slotId + '"></div>' +
+        '<div class="ad-metrics">' +
+          metricHtml('件数', esc(num(model.activeCount)), ' / ' + num(model.capacity)) +
+          metricHtml('日額合計', esc(yen(model.sumDaily)), ' / ' + esc(yen(model.floorMin))) +
+          metricHtml('不足額', esc(yen(model.shortfall)), '') +
+        '</div>' +
+      '</article>';
+    }).join('');
+    paintAvailabilityCharts();
+  }
+
+  function paintAvailabilityCharts() {
+    Object.keys(STATE.availModels || {}).forEach(function (slotId) {
+      var box = qs('#app-root [data-chart="avail-' + slotId + '"]');
+      if (!box) return;
+      var model = STATE.availModels[slotId];
+      var w = chartWidth(box);
+      box.innerHTML = buildStackedStepSvg(model, w, chartHeight(box, w));
+    });
+  }
+
+  /* ======================================================================== */
+  /* 注文確認 (orders + account sync + detail)                               */
+  /* ======================================================================== */
+
+  function statusPill(status) {
+    var tone = STATUS_TONE[status] || 'neutral';
+    return '<span class="ad-pill-status is-' + tone + '">' + esc(STATUS_LABEL[status] || status) + '</span>';
+  }
+  function iconBoxHtml(url, title) {
+    var letter = esc((title || '?').trim().slice(0, 1) || '?');
+    var img = url ? '<img class="ad-icon-img" src="' + esc(url) + '" alt="" loading="lazy">' : '';
+    return '<span class="ad-icon-box"><span class="ad-icon-letter">' + letter + '</span>' + img + '</span>';
+  }
+  function hostOf(url) { try { return new URL(url).host; } catch (e) { return url || ''; } }
+  function wireBrokenImages(host) {
+    if (!host) return;
+    Array.prototype.forEach.call(host.querySelectorAll('img'), function (img) {
+      if (img.dataset.adWired) return;
+      img.dataset.adWired = '1';
+      img.addEventListener('error', function () { img.classList.add('is-broken'); });
+      img.addEventListener('load', function () { img.classList.remove('is-broken'); });
+    });
+  }
+  function apiErrorCardHtml() {
+    return '<div class="ad-card ad-error-card"><p>読み込めませんでした</p><button type="button" class="ad-btn is-tonal" data-retry-load="1">もう一度読み込む</button></div>';
+  }
+
+  function paymentSummaryText(data) {
+    if (!data || !data.payment) return '未作成';
+    var p = data.payment;
+    return (PAYMENT_LABEL[p.status] || '確認中') + '（' + yen(p.amount_jpy) + (p.purpose === 'budget_topup' ? '・日額引き上げ' : '・前払い') + '）';
+  }
+
+  function ordersListItems() {
+    var items = [];
+    var seen = {};
+    if (STATE.orders.loggedIn) {
+      STATE.orders.accountOrders.forEach(function (o) {
+        seen[o.id] = true;
+        items.push({ id: o.id, source: 'account', order: o, payment: o.payment });
+      });
+    }
+    STATE.orders.localOrders.forEach(function (lo) {
+      if (seen[lo.id]) return;
+      seen[lo.id] = true;
+      var d = STATE.orders.localDetails[lo.id];
+      items.push({
+        id: lo.id, source: 'local', token: lo.token,
+        order: d && d.order ? d.order : null,
+        payment: d && d.payment ? d.payment : null,
+        error: STATE.orders.localErrors ? STATE.orders.localErrors[lo.id] : ''
+      });
+    });
+    return items;
+  }
+
+  function orderCardHtml(item) {
+    var o = item.order;
+    if (!o) {
+      return '<div class="ad-order-card is-error">' + iconBoxHtml('', item.id) +
+        '<span class="ad-order-body"><span class="ad-order-title">' + esc(item.id) + '</span>' +
+        '<span class="ad-order-sub">' + esc(item.error || '読み込み中…') + '</span></span>' +
+        (item.error ? '<button type="button" class="ad-mini-btn" data-local-remove="' + esc(item.id) + '">削除</button>' : '') +
+        '</div>';
+    }
+    var title = orderTitle(o);
+    var sub = [slotShort(o.slot_id), yen(o.daily_budget_yen) + '/日 × ' + num(o.duration_days) + '日', fmtShort(o.created_at)].join(' ・ ');
+    return '<button type="button" class="ad-order-card" data-order-open="' + esc(o.id) + '" data-order-source="' + esc(item.source) + '">' +
+      iconBoxHtml(o.creative && o.creative.icon_url, title) +
+      '<span class="ad-order-body">' +
+        '<span class="ad-order-title">' + esc(title) + '</span>' +
+        '<span class="ad-order-sub">' + esc(sub) + '</span>' +
+      '</span>' +
+      '<span class="ad-order-side">' + statusPill(o.status) +
+        '<span class="ad-order-imp">' + esc(num(o.impressions_total)) + ' 表示</span>' +
+      '</span>' +
+      '<span class="ad-order-chev" aria-hidden="true">›</span>' +
+    '</button>';
+  }
+
+  function renderOrders() {
+    var host = field('ordersHost');
+    if (!host) return;
+    if (STATE.orders.selectedId) { renderOrderDetail(host); return; }
+    var html = '';
+    if (!STATE.orders.loggedIn) {
+      html += '<div class="ad-sync-card">' +
+        '<div class="ad-sync-text">ログインして同期しませんか？</div>' +
+        '<button type="button" class="ad-btn is-filled" data-login-btn' + (STATE.orders.authBusy ? ' disabled' : '') + '>' +
+          (STATE.orders.authBusy ? 'ログイン中…' : 'ログイン') + '</button>' +
+      '</div>';
+    } else {
+      var name = STATE.orders.accountName || STATE.orders.accountId || '?';
+      var initial = name.trim().slice(0, 1).toUpperCase();
+      html += '<div class="ad-account-row">' +
+        '<span class="ad-avatar">' + esc(initial) + '</span>' +
+        '<span class="ad-account-meta"><b>' + esc(name) + '</b><span>ログイン中 ・ アカウントに同期</span></span>' +
+        '<button type="button" class="ad-btn is-text" data-logout-btn>ログアウト</button>' +
+      '</div>';
+    }
+    if (STATE.orders.listError) html += '<div class="ad-inline-note is-error">' + esc(STATE.orders.listError) + '</div>';
+
+    var items = ordersListItems();
+    html += '<section class="ad-orders-section">' +
+      '<div class="ad-section-head"><h2 class="ad-section-title">自分の注文</h2><span class="ad-section-count">' + items.length + '件</span></div>';
+    if (!items.length) {
+      html += '<div class="ad-empty">まだ注文はありません</div>';
+    } else {
+      html += '<div class="ad-order-list">' + items.map(orderCardHtml).join('') + '</div>';
+    }
+    html += '</section>';
+
+    html += '<section class="ad-card ad-add-card">' +
+      '<h2 class="ad-section-title">注文IDで追加</h2>' +
+      '<div class="ad-add-row">' +
+        '<input class="ad-underline-input" data-add-order-id placeholder="注文ID" autocomplete="off" spellcheck="false"/>' +
+        '<input class="ad-underline-input" data-add-order-token placeholder="確認用コード" autocomplete="off" spellcheck="false"/>' +
+        '<button type="button" class="ad-btn is-tonal" data-add-order-btn' + (STATE.orders.addBusy ? ' disabled' : '') + '>追加</button>' +
+      '</div>' +
+    '</section>';
+    host.innerHTML = html;
+    wireBrokenImages(host);
+  }
+
+  function statTile(label, value, sub) {
+    return '<div class="ad-stat-tile"><span class="ad-stat-label">' + esc(label) + '</span>' +
+      '<b class="ad-stat-value">' + value + '</b>' +
+      '<span class="ad-stat-sub">' + (sub || '') + '</span></div>';
+  }
+  function kv(label, valueHtml) {
+    return '<div class="ad-kv-row"><dt>' + esc(label) + '</dt><dd>' + valueHtml + '</dd></div>';
+  }
+
+  function paymentActionsHtml(detail, order, token) {
+    var payment = detail && detail.payment;
+    var out = [];
+    if (order.status === 'awaiting_payment') {
+      if (payment && payment.checkout_url && payment.status !== 'completed') {
+        out.push('<a class="ad-btn is-filled" href="' + esc(payment.checkout_url) + '" target="_blank" rel="noopener">決済ページを開く（Square Sandbox）</a>');
+      } else if (token) {
+        out.push('<button type="button" class="ad-btn is-filled" data-order-checkout="' + esc(order.id) + '">決済ページを発行</button>');
+      }
+      if (payment && order.payment_due_at) {
+        out.push('<span class="ad-inline-note">支払い期限 ' + esc(fmtDateTime(order.payment_due_at)) + '</span>');
+      }
+    }
+    out.push('<button type="button" class="ad-btn is-tonal" data-order-refresh="' + esc(order.id) + '">状態を更新</button>');
+    return '<div class="ad-actions-row">' + out.join('') + '</div>';
+  }
+
+  function budgetQuoteHtml(quote) {
+    if (!quote) return '';
+    return '<div class="ad-quote-grid">' +
+      '<div><span>現在の日額</span><b>' + esc(yen(quote.old_daily_budget_yen)) + '/日</b></div>' +
+      '<div><span>新しい日額</span><b>' + esc(yen(quote.new_daily_budget_yen)) + '/日</b></div>' +
+      '<div><span>追加でお支払い</span><b class="is-amount">' + esc(yen(quote.amount_jpy)) + '</b></div>' +
+      '<div><span>反映予定</span><b>' + esc(nextHourLabel(quote.effective_hour)) + '〜</b></div>' +
+    '</div>';
+  }
+
+  function budgetSectionHtml(order, changes, token) {
+    var parts = [];
+    var pending = order.pending_daily_budget_yen !== null && order.pending_daily_budget_yen !== undefined;
+    if (pending) {
+      parts.push('<p class="ad-inline-note">次の正時（' + esc(nextHourLabel(order.pending_effective_hour)) + '）から <b>' + esc(yen(order.pending_daily_budget_yen)) + '/日</b> に反映予定です。</p>');
+    }
+    var canIncrease = order.status === 'active' && order.ends_at && Date.parse(order.ends_at) > Date.now() && !pending;
+    if (canIncrease) {
+      var b = STATE.orders.budget;
+      var maxNew = (STATE.rules && STATE.rules.max_daily_yen) || 8000;
+      var placeholder = b.mode === 'add' ? ('+' + Math.max(1, order.daily_budget_yen)) : String(Math.min(maxNew, order.daily_budget_yen + 10));
+      var html = '';
+      html += '<div class="ad-seg" role="group" aria-label="入力方法">' +
+        '<button type="button" class="ad-seg-btn' + (b.mode === 'new' ? ' is-on' : '') + '" data-budget-mode="new">新しい日額で指定</button>' +
+        '<button type="button" class="ad-seg-btn' + (b.mode === 'add' ? ' is-on' : '') + '" data-budget-mode="add">追加日額で指定</button>' +
+        '</div>';
+      html += '<div class="ad-budget-row">' +
+        '<input class="ad-underline-input ad-budget-input" data-budget-input type="number" inputmode="numeric" min="1" step="1" placeholder="' + esc(placeholder) + '" value="' + esc(b.input) + '" aria-label="' + (b.mode === 'add' ? '追加する日額' : '新しい日額') + '"/>' +
+        '<button type="button" class="ad-btn is-tonal" data-budget-preview="1"' + (b.busy ? ' disabled' : '') + '>差額を計算</button>' +
+        '</div>';
+      html += budgetQuoteHtml(b.quote);
+      if (b.checkoutUrl) {
+        html += '<div class="ad-actions-row">' +
+          '<a class="ad-btn is-filled" href="' + esc(b.checkoutUrl) + '" target="_blank" rel="noopener">決済ページを開く（Square Sandbox）</a>' +
+          '<button type="button" class="ad-btn is-tonal" data-order-refresh="' + esc(order.id) + '">支払い状況を確認</button>' +
+          '</div>';
+      } else if (b.quote) {
+        html += '<div class="ad-actions-row"><button type="button" class="ad-btn is-filled" data-budget-submit="1"' + (b.busy ? ' disabled' : '') + '>差額を支払って日額を引き上げる</button></div>';
+      }
+      parts.push('<section class="ad-budget-box"><h3 class="ad-subhead">日額を引き上げる</h3>' + html + '</section>');
+    }
+    var awaiting = (changes || []).filter(function (c) { return c.status === 'awaiting_payment'; })[0];
+    if (awaiting && STATE.orders.budget.checkoutUrl) {
+      parts.push('<div class="ad-actions-row"><a class="ad-btn is-filled" href="' + esc(STATE.orders.budget.checkoutUrl) + '" target="_blank" rel="noopener">日額引き上げの決済ページを開く（' + esc(yen(awaiting.amount_jpy)) + '）</a></div>');
+    }
+    return parts.length ? parts.join('') : '';
+  }
+
+  function hourlyTableHtml(hourly) {
+    if (!hourly || !hourly.length) return '<p class="ad-empty-plain">まだ1時間ごとの計測データはありません。</p>';
+    var rows = hourly.slice(-48).slice().reverse().map(function (h) {
+      return '<tr>' +
+        '<td>' + esc(fmtShort(h.hour)) + '</td>' +
+        '<td class="num">' + esc(num(h.impressions)) + '</td>' +
+        '<td class="num">' + esc(pct(h.computed_share, 2)) + '</td>' +
+        '<td class="num">' + esc(pct(h.actual_share, 2)) + '</td>' +
+        '<td class="num">' + esc(num(h.clicks)) + '</td>' +
+        '</tr>';
+    }).join('');
+    return '<div class="ad-table-wrap"><table class="ad-table"><thead><tr>' +
+      '<th>時間</th><th class="num">表示回数</th><th class="num">計算上</th><th class="num">実際</th><th class="num">クリック</th>' +
+      '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+
+  function budgetChangesHtml(changes) {
+    var rows = changes.map(function (c) {
+      return '<tr>' +
+        '<td>' + esc(fmtDateTime(c.created_at)) + '</td>' +
+        '<td class="num">' + esc(yen(c.old_daily_budget_yen)) + ' → ' + esc(yen(c.new_daily_budget_yen)) + '</td>' +
+        '<td class="num">' + esc(yen(c.amount_jpy)) + '</td>' +
+        '<td>' + esc(BUDGET_CHANGE_LABEL[c.status] || c.status) + (c.status === 'scheduled' ? '（' + esc(nextHourLabel(c.effective_hour)) + '〜）' : '') + '</td>' +
+      '</tr>';
+    }).join('');
+    return '<div class="ad-table-wrap"><table class="ad-table"><thead><tr><th>申請日時</th><th class="num">日額の変更</th><th class="num">追加金額</th><th>状況</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+
+  function renderOrderDetail(host) {
+    var id = STATE.orders.selectedId;
+    var detail = STATE.orders.detail;
+    var token = STATE.orders.detailSource === 'local' ? localToken(id) : '';
+    var html = '<div class="ad-detail-top">' +
+      '<button type="button" class="ad-icon-btn" data-order-back="1" aria-label="注文一覧へ戻る">←</button>' +
+      '<div class="ad-detail-heading">' +
+        '<h2 class="ad-detail-title">' + esc(detail && detail.order ? orderTitle(detail.order) : id) + '</h2>' +
+        '<div class="ad-detail-id"><code>' + esc(id) + '</code>' + copyBtnHtml(id, '注文IDをコピーしました') + '</div>' +
+      '</div>' +
+      (detail && detail.order ? statusPill(detail.order.status) : '') +
+      '</div>';
+    if (STATE.orders.detailLoading && !detail) {
+      host.innerHTML = html + '<div class="ad-card ad-loading">読み込み中…</div>';
+      return;
+    }
+    if (STATE.orders.detailError) {
+      host.innerHTML = html + '<div class="ad-card ad-empty">' + esc(STATE.orders.detailError) + '</div>';
+      return;
+    }
+    if (!detail || !detail.order) { host.innerHTML = html; return; }
+    var order = detail.order;
+    var stats = detail.stats || { totals: {}, hourly: [], allocation: {} };
+    var t = stats.totals || {};
+    var pending = order.pending_daily_budget_yen !== null && order.pending_daily_budget_yen !== undefined;
+    var computedCur = t.computed_share_current !== undefined && t.computed_share_current !== null ? t.computed_share_current : (stats.allocation && stats.allocation.computed_share_current);
+    var computedAvg = t.computed_share_avg;
+    var budget = budgetSectionHtml(order, detail.budget_changes || [], token);
+
+    html += '<article class="ad-card ad-detail-card">' +
+      '<div class="ad-stat-grid">' +
+        statTile('現在日額', esc(yen(order.daily_budget_yen)) + '<small>/日</small>', pending ? '次正時から ' + esc(yen(order.pending_daily_budget_yen)) + '/日' : '累計 ' + esc(yen(order.total_paid_jpy))) +
+        statTile('累計表示回数', esc(num(order.impressions_total)), 'クリック ' + esc(num(order.clicks_total))) +
+        statTile('計算上シェア', esc(pct(computedCur, 2)), '平均 ' + esc(pct(computedAvg, 2))) +
+        statTile('実際のシェア', esc(pct(t.actual_share, 2)), esc(num(t.hourly_impressions)) + ' ÷ 枠内総表示 ' + esc(num(t.slot_impressions_total))) +
+      '</div>' +
+      '<dl class="ad-kv">' +
+        kv('掲載期間', esc(fmtDateTime(order.started_at)) + ' 〜 ' + esc(order.ends_at ? fmtDateTime(order.ends_at) : '（承認後に確定）') +
+          (order.remaining_ms !== null && order.remaining_ms !== undefined ? '（残り ' + esc(remainingDays(order.remaining_ms)) + '）' : '')) +
+        kv('終了日時', esc(order.ends_at ? fmtDateTime(order.ends_at) : '未定')) +
+        kv('決済', esc(paymentSummaryText(detail)) +
+          (detail.payment && detail.payment.paid_at ? ' ・ ' + esc(fmtDateTime(detail.payment.paid_at)) : '')) +
+        (token ? kv('確認用コード', '<code class="ad-token">' + esc(token) + '</code>' + copyBtnHtml(token, '確認用コードをコピーしました')) : '') +
+      '</dl>' +
+      (order.creative ? '<div class="ad-detail-preview">' + creativePreviewHtml(order.creative) + '</div>' : '') +
+      paymentActionsHtml(detail, order, token) +
+      budget +
+      '</article>';
+
+    var shareTone = (t.actual_share !== undefined && t.actual_share !== null && computedAvg !== undefined && computedAvg !== null)
+      ? '<div class="ad-legend">' +
+          '<span class="ad-legend-item"><i class="ad-dot is-actual"></i>実際 <b>' + esc(pct(t.actual_share, 1)) + '</b></span>' +
+          '<span class="ad-legend-item"><i class="ad-dot is-computed"></i>計算 <b>' + esc(pct(computedAvg, 1)) + '</b></span>' +
+          '<span class="ad-legend-item"><i class="ad-dot is-gap"></i>ズレ <b>' + esc(signedPt(Number(t.actual_share || 0) - Number(computedAvg || 0))) + '</b></span>' +
+        '</div>' : '';
+
+    html += '<article class="ad-card ad-chart-card">' +
+      '<div class="ad-card-head"><div class="ad-card-head-left"><h2 class="ad-card-title">表示回数</h2>' +
+      '<span class="ad-count-pill">累計 ' + esc(num(order.impressions_total)) + '</span></div></div>' +
+      '<div class="ad-chart" data-chart="detail-impressions"></div>' +
+      '</article>' +
+      '<article class="ad-card ad-chart-card">' +
+      '<div class="ad-card-head"><h2 class="ad-card-title">シェア</h2>' + shareTone + '</div>' +
+      '<div class="ad-chart" data-chart="detail-share"></div>' +
+      '</article>' +
+      '<article class="ad-card ad-table-card">' +
+      '<h2 class="ad-card-title">1時間ごとの実績</h2>' + hourlyTableHtml(stats.hourly || []) +
+      '</article>';
+
+    if (detail.budget_changes && detail.budget_changes.length) {
+      html += '<article class="ad-card ad-table-card"><h2 class="ad-card-title">日額変更の履歴</h2>' + budgetChangesHtml(detail.budget_changes) + '</article>';
+    }
+    host.innerHTML = html;
+    wireBrokenImages(host);
+    paintDetailCharts();
+  }
+
+  function detailModel() {
+    var detail = STATE.orders.detail;
+    var hourly = (detail && detail.stats && detail.stats.hourly) || [];
+    var buckets = hourly.map(function (h) {
+      var slotImp = Number(h.slot_impressions) || 0;
+      var imp = Number(h.impressions) || 0;
+      var computed = Number(h.computed_share);
+      return {
+        t: hourKeyOf(h.hour), kind: 'hour',
+        impressions: imp, slotImpressions: slotImp,
+        computed: isFinite(computed) ? computed : null,
+        actual: slotImp > 0 ? imp / slotImp : Number(h.actual_share) || 0,
+        hasData: slotImp > 0 || imp > 0 || (isFinite(computed) && computed > 0)
+      };
+    });
+    if (!buckets.length) {
+      var curHour = Math.floor(Date.now() / HOUR) * HOUR;
+      var empty = [];
+      for (var i = 23; i >= 0; i--) empty.push({ t: curHour - i * HOUR, kind: 'hour', impressions: 0, slotImpressions: 0, computed: null, actual: null, hasData: false });
+      return { buckets: empty, period: '24h', kind: 'hour', totalImpressions: 0, hasData: false, ariaLabel: '個別の表示回数' };
+    }
+    return {
+      buckets: buckets, period: 'all', kind: 'hour',
+      totalImpressions: buckets.reduce(function (a, b) { return a + b.impressions; }, 0),
+      hasData: true, ariaLabel: '個別の表示回数'
+    };
+  }
+
+  function paintDetailCharts() {
+    var imp = qs('#app-root [data-chart="detail-impressions"]');
+    var sh = qs('#app-root [data-chart="detail-share"]');
+    if (!imp && !sh) return;
+    var model = detailModel();
+    if (imp) { var w1 = chartWidth(imp); imp.innerHTML = buildLineChartSvg(model, w1, chartHeight(imp, w1), 'adLineFillDetail'); }
+    if (sh) { var w2 = chartWidth(sh); sh.innerHTML = buildShareStepSvg(model, w2, chartHeight(sh, w2), { ariaLabel: '個別シェアの推移' }); }
+  }
+
+  function loadOrderDetail(id, source) {
+    STATE.orders.detailLoading = true;
+    STATE.orders.detailError = '';
+    if (STATE.tab === 'orders' && STATE.orders.selectedId === id) renderOrders();
+    var req;
+    if (source === 'account') {
+      var auth = currentAuth();
+      if (!auth) { STATE.orders.detailLoading = false; STATE.orders.detailError = 'ログインが必要です'; renderOrders(); return Promise.resolve(); }
+      req = api('/v1/account/orders/' + encodeURIComponent(id), { method: 'POST', body: { account: auth } }).then(function (res) {
+        if (!res.ok) return { ok: false, res: res };
+        var json = res.json;
+        return { ok: true, detail: { order: json.order, payment: json.payment, payments: json.payments || [], budget_changes: json.budget_changes || [], daily: json.daily || [], stats: json.stats || null, slot_stats: json.slot_stats || null } };
+      });
+    } else {
+      var token = localToken(id);
+      if (!token) { STATE.orders.detailLoading = false; STATE.orders.detailError = '確認用コードが見つかりません'; renderOrders(); return Promise.resolve(); }
+      req = api('/v1/orders/' + encodeURIComponent(id), { headers: { 'X-Order-Token': token } }).then(function (res) {
+        if (!res.ok) return { ok: false, res: res };
+        var base = res.json;
+        return api('/v1/orders/' + encodeURIComponent(id) + '/stats', { headers: { 'X-Order-Token': token } }).then(function (sres) {
+          return { ok: true, detail: { order: base.order, payment: base.payment, payments: base.payments || [], budget_changes: base.budget_changes || [], daily: base.daily || [], stats: sres.ok ? sres.json : null, slot_stats: null } };
+        });
+      });
+    }
+    return req.then(function (result) {
+      if (STATE.orders.selectedId !== id) return;
+      STATE.orders.detailLoading = false;
+      if (!result.ok) {
+        STATE.orders.detailError = errorMessage(result.res, '注文を読み込めませんでした');
+        renderOrders();
+        return;
+      }
+      STATE.orders.detail = result.detail;
+      if (result.detail.stats) STATE.overviewOrderStats[id] = result.detail.stats;
+      renderOrders();
+    });
+  }
+
+  function openOrderDetail(id, source) {
+    STATE.orders.selectedId = id;
+    STATE.orders.detailSource = source || 'local';
+    STATE.orders.detail = null;
+    STATE.orders.detailError = '';
+    STATE.orders.budget = { mode: 'new', input: '', quote: null, checkoutUrl: '', busy: false };
+    renderOrders();
+    scrollToTop();
+    loadOrderDetail(id, STATE.orders.detailSource);
+  }
+
+  function closeOrderDetail() {
+    STATE.orders.selectedId = '';
+    STATE.orders.detail = null;
+    STATE.orders.detailError = '';
+    renderOrders();
+    scrollToTop();
+  }
+
+  function budgetPreviewCommand() {
+    var id = STATE.orders.selectedId;
+    if (!id) return;
+    var inputEl = qs('#app-root [data-budget-input]');
+    var raw = inputEl ? String(inputEl.value || '').trim() : String(STATE.orders.budget.input || '').trim();
+    STATE.orders.budget.input = raw;
+    var value = Number(raw);
+    var mode = STATE.orders.budget.mode;
+    if (!raw || !isFinite(value) || Math.floor(value) !== value || value < 1) {
+      toast(mode === 'add' ? '追加する日額を1円以上の整数で入力してください' : '新しい日額を1円以上の整数で入力してください');
+      return;
+    }
+    var body = mode === 'add' ? { additional_daily_yen: value } : { new_daily_budget_yen: value };
+    var headers = {};
+    if (STATE.orders.detailSource === 'local') headers['X-Order-Token'] = localToken(id);
+    else { var auth = currentAuth(); if (!auth) { toast('ログインが必要です'); return; } body.account = auth; }
+    STATE.orders.budget.busy = true;
+    STATE.orders.budget.quote = null;
+    STATE.orders.budget.checkoutUrl = '';
+    renderOrders();
+    api('/v1/orders/' + encodeURIComponent(id) + '/budget/preview', { method: 'POST', headers: headers, body: body }).then(function (res) {
+      STATE.orders.budget.busy = false;
+      if (!res.ok) { toast(errorMessage(res, '差額を計算できませんでした')); renderOrders(); return; }
+      STATE.orders.budget.quote = res.json.quote;
+      renderOrders();
+    });
+  }
+
+  function budgetSubmitCommand() {
+    var id = STATE.orders.selectedId;
+    if (!id || !STATE.orders.budget.quote) { toast('先に「差額を計算」を押してください'); return; }
+    var body = { new_daily_budget_yen: STATE.orders.budget.quote.new_daily_budget_yen };
+    var headers = {};
+    if (STATE.orders.detailSource === 'local') headers['X-Order-Token'] = localToken(id);
+    else { var auth = currentAuth(); if (!auth) { toast('ログインが必要です'); return; } body.account = auth; }
+    STATE.orders.budget.busy = true;
+    renderOrders();
+    api('/v1/orders/' + encodeURIComponent(id) + '/budget', { method: 'POST', headers: headers, body: body }).then(function (res) {
+      STATE.orders.budget.busy = false;
+      if (!res.ok) { toast(errorMessage(res, '日額引き上げの決済を作成できませんでした')); renderOrders(); return; }
+      STATE.orders.budget.checkoutUrl = res.json.checkout_url || '';
+      STATE.orders.budget.quote = res.json.quote || STATE.orders.budget.quote;
+      if (STATE.orders.detail) {
+        STATE.orders.detail.budget_changes = [res.json.change].concat(STATE.orders.detail.budget_changes || []);
+      }
+      renderOrders();
+      toast('差額の決済ページを発行しました。お支払い後に「支払い状況を確認」を押してください');
+    });
+  }
+
+  function orderCheckoutCommand(id) {
+    var token = localToken(id);
+    if (!token) return;
+    api('/v1/orders/' + encodeURIComponent(id) + '/checkout', { method: 'POST', headers: { 'X-Order-Token': token }, body: {} }).then(function (res) {
+      if (!res.ok) { toast(errorMessage(res, '決済ページを発行できませんでした')); return; }
+      var url = res.json.payment && res.json.payment.checkout_url;
+      if (url) window.open(url, '_blank', 'noopener');
+      loadOrderDetail(id, STATE.orders.detailSource);
+    });
+  }
+
+  function addOrderById() {
+    var idEl = qs('#app-root [data-add-order-id]');
+    var tkEl = qs('#app-root [data-add-order-token]');
+    var id = idEl ? String(idEl.value || '').trim() : '';
+    var token = tkEl ? String(tkEl.value || '').trim() : '';
+    if (!id || !token) { toast('注文IDと確認用コードを入力してください'); return; }
+    if (STATE.orders.addBusy) return;
+    STATE.orders.addBusy = true;
+    var btn = qs('#app-root [data-add-order-btn]'); if (btn) btn.disabled = true;
+    api('/v1/orders/' + encodeURIComponent(id), { headers: { 'X-Order-Token': token } }).then(function (res) {
+      STATE.orders.addBusy = false;
+      var b = qs('#app-root [data-add-order-btn]'); if (b) b.disabled = false;
+      if (!res.ok) {
+        toast(errorMessage(res, '注文が見つかりませんでした。注文IDと確認用コードをご確認ください'));
+        return;
+      }
+      saveLocalOrder(id, token);
+      STATE.orders.localDetails[id] = res.json;
+      if (STATE.orders.loggedIn && currentAuth()) {
+        api('/v1/account/orders/' + encodeURIComponent(id) + '/link', { method: 'POST', headers: { 'X-Order-Token': token }, body: { account: currentAuth() } }).then(function (lres) {
+          if (lres.ok) syncAccountOrders({ skipLink: true });
+        });
+      }
+      toast('注文を追加しました');
+      openOrderDetail(id, STATE.orders.loggedIn ? 'local' : 'local');
+    });
+  }
+
+  /* ======================================================================== */
+  /* 新規広告（全画面モーダル）                                               */
+  /* ======================================================================== */
+
+  function selectedSlot() { return slotInfo(STATE.newAd.slotId); }
 
   function collectCreative() {
     var s = selectedSlot();
@@ -749,201 +1678,8 @@
     };
   }
 
-  function iconMarkup(url, title) {
-    var letter = esc((title || '?').trim().slice(0, 1) || '?');
-    var img = url ? '<img class="ad-icon-img" src="' + esc(url) + '" alt="" loading="lazy">' : '';
-    return '<span class="ad-icon-box"><span class="ad-icon-letter">' + letter + '</span>' + img + '</span>';
-  }
-  function hostOf(url) {
-    try { return new URL(url).host; } catch (e) { return url || ''; }
-  }
-  function wireBrokenImages(host) {
-    if (!host) return;
-    Array.prototype.forEach.call(host.querySelectorAll('img'), function (img) {
-      if (img.dataset.adWired) return;
-      img.dataset.adWired = '1';
-      img.addEventListener('error', function () { img.classList.add('is-broken'); });
-      img.addEventListener('load', function () { img.classList.remove('is-broken'); });
-    });
-  }
-
-  function creativePreviewHtml(creative) {
-    if (!creative) return '<p class="ad-empty">枠を選ぶと、ここに入稿内容のライブプレビューが表示されます。</p>';
-    if (creative.type === 'saetab_link') {
-      return '' +
-        '<div class="ad-pv-saetab">' +
-          iconMarkup(creative.icon_url, creative.title) +
-          '<span class="ad-pv-body">' +
-            '<span class="ad-pv-title">' + (esc(creative.title) || '<span class="ad-pv-ph">タイトル</span>') + '</span>' +
-            '<span class="ad-pv-url">' + esc(hostOf(creative.url) || 'リンク先 URL') + '</span>' +
-          '</span>' +
-          '<span class="ad-pv-arrow" aria-hidden="true">→</span>' +
-          '<span class="ad-pv-tag">広告</span>' +
-        '</div>';
-    }
-    var links = (creative.links || []).map(function (link) {
-      if (!link.label && !link.url) return '';
-      return '<span class="ad-pv-link">' + (esc(link.label) || 'リンク') + ' →</span>';
-    }).join('');
-    return '' +
-      '<div class="ad-pv-banner">' +
-        iconMarkup(creative.icon_url, creative.title) +
-        '<span class="ad-pv-body">' +
-          '<span class="ad-pv-title">' + (esc(creative.title) || '<span class="ad-pv-ph">タイトル</span>') + '</span>' +
-          '<span class="ad-pv-text">' + (esc(creative.text) || '<span class="ad-pv-ph">テキスト</span>') + '</span>' +
-          '<span class="ad-pv-links">' + (links || '<span class="ad-pv-ph">リンク</span>') + '</span>' +
-        '</span>' +
-        '<span class="ad-pv-tag">広告</span>' +
-      '</div>';
-  }
-
-  function renderPreview() {
-    var host = field('creativePreviewHost');
-    if (host) {
-      var s = selectedSlot();
-      if (!s) { host.innerHTML = creativePreviewHtml(null); }
-      else {
-        host.innerHTML = creativePreviewHtml(collectCreative());
-        wireBrokenImages(host);
-      }
-    }
-    renderPlanSummary();
-  }
-
-  /* ---------- selected slot summary + guided step states ------------------- */
-
-  function planSummaryHtml() {
-    var s = selectedSlot();
-    if (!s) return '<p class="ad-empty">枠を選ぶと、ここにお申し込み内容が表示されます。</p>';
-    var q = orderQuoteState();
-    var rule = ruleFor(s.id) || {};
-    var rows = [
-      ['広告枠', esc(s.name)],
-      ['日額', q.daily ? '<b>' + yen(q.daily) + '</b>/日' : '—'],
-      ['掲載日数', q.days ? num(q.days) + '日' : '—'],
-      ['前払い合計', q.ok ? '<b>' + yen(q.total) + '</b>（税込）' : '—'],
-      ['掲載期間', '承認から ' + (q.days || (rule.max_duration_days ? '—' : '—')) + (q.days ? '日間' : '')],
-      ['最低表示シェア', '3.5%／件 ・ 基準日額 ' + yen(rule.floor_min_daily_yen) + '/日']
-    ];
-    return '<dl class="ad-sum-list">' + rows.map(function (r) {
-      return '<div class="ad-sum-row"><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>';
-    }).join('') + '</dl>' +
-      '<p class="ad-slot-note">前払い制です。掲載中の日額引き上げ（追加入金）は「注文確認」から行えます。</p>';
-  }
-
-  function renderPlanSummary() {
-    var host = field('planSummaryHost');
-    if (!host) return;
-    host.innerHTML = planSummaryHtml();
-  }
-
-  function setStep(stepId, stateId, done, doneText, todoText) {
-    var step = field(stepId);
-    var label = field(stateId);
-    if (step) step.classList.toggle('is-done', done);
-    if (label) label.classList.toggle('is-done', done);
-    setState(stateId, done ? doneText : todoText);
-  }
-  function setProg(id, done, current) {
-    var el = field(id);
-    if (!el) return;
-    el.classList.toggle('is-done', !!done);
-    el.classList.toggle('is-current', !!current);
-  }
-
-  function updateSteps() {
-    var s = selectedSlot();
-    var q = orderQuoteState();
-    var planDone = !!(s && q.ok);
-    var creativeDone = false;
-    if (s) {
-      if (s.creative_type === 'saetab_link' || s.id === 'saetab_link') {
-        creativeDone = !!(val('saetabTitle').trim() && val('saetabUrl').trim());
-      } else {
-        creativeDone = !!(val('titleInput').trim() && val('textInput').trim());
-      }
-    }
-    var advName = val('advertiserName').trim();
-    var advEmail = val('advertiserEmail').trim();
-    var advDone = !!advName && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(advEmail);
-    setStep('stepPlan', 'stepPlanState', planDone, '設定済み', '未選択');
-    setStep('stepCreative', 'stepCreativeState', creativeDone, '入力済み', '未入力');
-    setStep('stepAdvertiser', 'stepAdvertiserState', advDone, '入力済み', '未入力');
-    setProg('stepProg1', planDone, !planDone);
-    setProg('stepProg2', creativeDone, planDone && !creativeDone);
-    setProg('stepProg3', advDone, planDone && creativeDone && !advDone);
-  }
-
-  function onInputCapture(event) {
-    var target = event.target;
-    if (!target || !target.closest) return;
-    if (target.hasAttribute && target.hasAttribute('data-budget-input')) {
-      STATE.budget.input = String(target.value || '');
-      STATE.budget.quote = null;
-      STATE.budget.checkoutUrl = '';
-      renderBudgetQuoteHost();
-      return;
-    }
-    var holder = target.closest('[data-mb-id]');
-    if (!holder) return;
-    var id = holder.getAttribute('data-mb-id');
-    if (PREVIEW_FIELDS[id]) renderPreview();
-    if (ORDER_FIELDS[id]) { renderOrderQuote(); renderPlanSummary(); updateSteps(); }
-    if (id === 'advertiserName' || id === 'advertiserEmail' || PREVIEW_FIELDS[id]) updateSteps();
-    if (id === 'adminSearch') {
-      STATE.adminSearch = String(target.value || '');
-      renderAdminCampaigns();
-    }
-  }
-
-  /* ---------- order result (creation + checkout) --------------------------- */
-
-  function paymentSummaryText(data) {
-    if (!data || !data.payment) return '未作成';
-    var p = data.payment;
-    return (PAYMENT_LABEL[p.status] || '確認中') + '（' + yen(p.amount_jpy) + (p.purpose === 'budget_topup' ? '・日額引き上げ' : '・前払い') + '）';
-  }
-
-  function emitOrderState() {
-    var data = STATE.currentOrderData;
-    var order = data && data.order;
-    var label = order ? (STATUS_LABEL[order.status] || order.status) : '';
-    var hasCheckout = !!(data && data.payment && data.payment.checkout_url && data.payment.status !== 'completed' && order && order.status === 'awaiting_payment');
-    emit('order', label, hasCheckout ? '1' : '0');
-  }
-
-  function renderOrderResult() {
-    var host = field('orderResultHost');
-    if (!host) return;
-    var data = STATE.currentOrderData;
-    if (!data || !data.order) { host.innerHTML = ''; return; }
-    var order = data.order;
-    var payment = data.payment;
-    var token = STATE.currentOrder && STATE.currentOrder.id === order.id ? STATE.currentOrder.token : '';
-    var rows = [
-      ['注文ID', '<code>' + esc(order.id) + '</code> <button type="button" class="ad-mini-btn" data-copy="' + esc(order.id) + '" data-copy-label="注文IDをコピーしました">コピー</button>'],
-      ['状況', '<span class="ad-badge ' + (PLAN_BADGE[order.status] || 'is-neutral') + '">' + esc(STATUS_LABEL[order.status] || order.status) + '</span>'],
-      ['広告枠', esc(slotName(order.slot_id))],
-      ['日額 × 日数', '<b>' + yen(order.daily_budget_yen) + '</b>/日 × ' + num(order.duration_days) + '日 ＝ <b>' + yen(order.initial_price_jpy) + '</b>（前払い）'],
-      ['広告主', esc(order.advertiser_name) + '（' + esc(order.advertiser_email) + '）'],
-      ['決済', esc(paymentSummaryText(data)) + (order.payment_due_at && order.status === 'awaiting_payment' ? '・期限 ' + esc(fmtDateTime(order.payment_due_at)) : '')]
-    ];
-    if (order.pending_daily_budget_yen !== null && order.pending_daily_budget_yen !== undefined) {
-      rows.push(['次正時から反映', '<b>' + yen(order.pending_daily_budget_yen) + '</b>/日（' + esc(nextHourLabel(order.pending_effective_hour)) + ' JST〜）']);
-    }
-    if (token) {
-      rows.splice(1, 0, ['確認用コード', '<code class="ad-token">' + esc(token) + '</code> <button type="button" class="ad-mini-btn" data-copy="' + esc(token) + '" data-copy-label="確認用コードをコピーしました">コピー</button>']);
-    }
-    var checkout = payment && payment.checkout_url && payment.status !== 'completed' && order.status === 'awaiting_payment' ? payment.checkout_url : '';
-    host.innerHTML = '' +
-      '<dl class="ad-kv">' + rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' +
-      (checkout ? '<p class="ad-checkout-link"><a href="' + esc(checkout) + '" target="_blank" rel="noopener">支払いページを新しいタブで開く</a></p>' : '') +
-      (order.creative ? '<div class="ad-result-preview">' + creativePreviewHtml(order.creative) + '</div>' : '');
-    wireBrokenImages(host);
-  }
-
   function validateCreative(creative) {
-    if (!creative) return '広告枠を選択してください';
+    if (!creative) return '広告の種類を選択してください';
     if (!/^https?:\/\/\S+$/.test(creative.icon_url || '')) return 'アイコン画像のURLを http(s) で入力してください';
     if (!(creative.title || '').trim()) return 'タイトルを入力してください';
     if (creative.type === 'saetab_link') {
@@ -958,9 +1694,229 @@
     return '';
   }
 
-  function createOrderCommand() {
+  function creativePreviewHtml(creative) {
+    if (!creative) return '<div class="ad-empty">広告の内容を入力するとここに表示されます</div>';
+    if (creative.type === 'saetab_link') {
+      return '<div class="ad-pv-saetab">' + iconBoxHtml(creative.icon_url, creative.title) +
+        '<span class="ad-pv-body"><span class="ad-pv-title">' + (esc(creative.title) || '<span class="ad-pv-ph">タイトル</span>') + '</span>' +
+        '<span class="ad-pv-url">' + esc(hostOf(creative.url) || 'リンク先 URL') + '</span></span>' +
+        '<span class="ad-pv-arrow" aria-hidden="true">→</span>' +
+        '<span class="ad-pv-tag">広告</span></div>';
+    }
+    var links = (creative.links || []).map(function (link) {
+      if (!link.label && !link.url) return '';
+      return '<span class="ad-pv-link">' + (esc(link.label) || 'リンク') + ' →</span>';
+    }).join('');
+    return '<div class="ad-pv-banner">' + iconBoxHtml(creative.icon_url, creative.title) +
+      '<span class="ad-pv-body"><span class="ad-pv-title">' + (esc(creative.title) || '<span class="ad-pv-ph">タイトル</span>') + '</span>' +
+      '<span class="ad-pv-text">' + (esc(creative.text) || '<span class="ad-pv-ph">テキスト</span>') + '</span>' +
+      '<span class="ad-pv-links">' + (links || '<span class="ad-pv-ph">リンク</span>') + '</span></span>' +
+      '<span class="ad-pv-tag">広告</span></div>';
+  }
+
+  function updateDailyBudgetHint() {
+    var hint = field('dailyBudgetHint');
     var s = selectedSlot();
-    if (!s) { toast('先に広告枠を選択してください'); return; }
+    var rule = s ? (ruleFor(s.id) || {}) : null;
+    if (hint) {
+      var min = rule && rule.min_daily_yen !== undefined ? rule.min_daily_yen : (s ? s.min_daily_yen : 22);
+      var max = rule && rule.max_daily_yen !== undefined ? rule.max_daily_yen : 8000;
+      hint.textContent = yen(min) + '〜' + yen(max);
+    }
+    var durHint = field('durationHint');
+    if (durHint) durHint.textContent = '1〜' + num((STATE.rules && STATE.rules.max_duration_days) || 90) + '日';
+  }
+
+  function syncSlotFieldVisibility() {
+    var s = selectedSlot();
+    var banner = field('bannerFields');
+    var saetab = field('saetabFields');
+    var isSaetab = !!(s && (s.creative_type === 'saetab_link' || s.id === 'saetab_link'));
+    if (banner) banner.hidden = !s || isSaetab;
+    if (saetab) saetab.hidden = !s || !isSaetab;
+  }
+
+  function renderSlotCards() {
+    var host = field('slotCardsHost');
+    if (!host) return;
+    var slots = STATE.slots || [];
+    if (!slots.length) {
+      host.innerHTML = STATE.apiReachable === false ? '<div class="ad-empty">広告枠を読み込めませんでした</div>' : '<div class="ad-empty">読み込み中…</div>';
+      return;
+    }
+    host.innerHTML = '<div class="ad-slotpick-grid">' + slots.map(function (s) {
+      var selected = s.id === STATE.newAd.slotId;
+      var soldout = !s.available && s.remaining <= 0;
+      var rule = ruleFor(s.id) || {};
+      var min = rule.min_daily_yen !== undefined ? rule.min_daily_yen : (s.min_daily_yen || (s.id === 'saetab_link' ? 33 : 22));
+      var max = rule.max_daily_yen !== undefined ? rule.max_daily_yen : (s.max_daily_yen || 8000);
+      return '<button type="button" class="ad-slotpick' + (selected ? ' is-selected' : '') + (soldout ? ' is-soldout' : '') + '" data-slot-pick="' + esc(s.id) + '"' + (soldout ? ' disabled' : '') + '>' +
+        '<span class="ad-slotpick-check" aria-hidden="true">' + (selected ? '<span class="ad-slotpick-check-ic">' + checkSvg() + '</span>' : '') + '</span>' +
+        '<span class="ad-slotpick-name">' + esc(slotShort(s.id)) + '</span>' +
+        '<span class="ad-slotpick-price">' + esc(yen(min)) + '〜' + esc(yen(max)) + '<small>/日</small></span>' +
+        '<span class="ad-slotpick-meta">' + (soldout ? '満員' : '空き ' + esc(num(s.remaining)) + ' / ' + esc(num(s.capacity)) + ' 件') + '</span>' +
+      '</button>';
+    }).join('') + '</div>';
+  }
+
+  function selectSlot(slotId) {
+    var s = slotInfo(slotId);
+    if (!s) return;
+    if (!s.available) { toast('この枠は現在満員です'); return; }
+    STATE.newAd.slotId = s.id;
+    syncSlotFieldVisibility();
+    updateDailyBudgetHint();
+    renderSlotCards();
+    renderPreview();
+    renderOrderQuote();
+    updateSteps();
+  }
+
+  function orderQuoteState() {
+    var s = selectedSlot();
+    if (!s) return { ok: false, message: '広告の種類を選択してください' };
+    var rule = ruleFor(s.id) || { min_daily_yen: s.min_daily_yen, max_daily_yen: s.max_daily_yen };
+    var maxDays = Number((STATE.rules && STATE.rules.max_duration_days) || 90);
+    var dailyRaw = val('dailyBudgetInput').trim();
+    var daysRaw = val('durationInput').trim();
+    var daily = Number(dailyRaw);
+    var days = Number(daysRaw);
+    if (!dailyRaw) return { ok: false, message: '1日あたりの日額を入力してください' };
+    if (!isFinite(daily) || Math.floor(daily) !== daily) return { ok: false, message: '日額は整数（1円単位）で入力してください' };
+    if (daily < rule.min_daily_yen) return { ok: false, message: 'この枠の最低日額は ' + yen(rule.min_daily_yen) + '/日 です' };
+    if (daily > rule.max_daily_yen) return { ok: false, message: '日額は最大 ' + yen(rule.max_daily_yen) + '/日 までです' };
+    if (!daysRaw) return { ok: false, message: '掲載日数を入力してください' };
+    if (!isFinite(days) || Math.floor(days) !== days) return { ok: false, message: '掲載日数は整数で入力してください' };
+    if (days < 1 || days > maxDays) return { ok: false, message: '掲載日数は 1日〜' + maxDays + '日 で入力してください' };
+    return { ok: true, daily: daily, days: days, total: daily * days, rule: rule, slot: s };
+  }
+
+  function renderPreview() {
+    var host = field('creativePreviewHost');
+    if (host) {
+      var s = selectedSlot();
+      if (!s) host.innerHTML = creativePreviewHtml(null);
+      else {
+        host.innerHTML = creativePreviewHtml(collectCreative());
+        wireBrokenImages(host);
+      }
+    }
+    renderPlanSummary();
+  }
+
+  function renderPlanSummary() {
+    var host = field('planSummaryHost');
+    if (!host) return;
+    var s = selectedSlot();
+    if (!s) { host.innerHTML = ''; return; }
+    var q = orderQuoteState();
+    var rows = [
+      ['広告の種類', esc(slotShort(s.id))],
+      ['日額', (val('dailyBudgetInput').trim() ? esc(yen(Number(val('dailyBudgetInput')) || 0)) : '—') + '<small>/日</small>'],
+      ['掲載日数', (val('durationInput').trim() ? esc(num(Number(val('durationInput')) || 0)) + '日' : '—')]
+    ];
+    host.innerHTML = '<dl class="ad-sum-list">' + rows.map(function (r) {
+      return '<div class="ad-sum-row"><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>';
+    }).join('') + '</dl>';
+  }
+
+  function renderOrderQuote() {
+    var host = field('orderQuoteHost');
+    if (!host) return;
+    var q = orderQuoteState();
+    if (!q.ok) {
+      var s = selectedSlot();
+      var show = s && (val('dailyBudgetInput').trim() || val('durationInput').trim());
+      host.innerHTML = show
+        ? '<p class="ad-quote-note is-error">' + esc(q.message) + '</p>'
+        : '<p class="ad-quote-note is-muted">日額と日数を入力すると前払い合計を表示します</p>';
+      return;
+    }
+    host.innerHTML = '<div class="ad-quote">' +
+      '<span class="ad-quote-label">前払い合計（税込）</span>' +
+      '<b class="ad-quote-amount">' + esc(yen(q.total)) + '</b>' +
+      '<span class="ad-quote-sub">' + esc(yen(q.daily)) + '/日 × ' + esc(num(q.days)) + '日</span>' +
+    '</div>';
+  }
+
+  function updateSteps() {
+    var s = selectedSlot();
+    var q = orderQuoteState();
+    var step1 = !!(s && q.ok);
+    var creative = s ? collectCreative() : null;
+    var step2 = !!(s && validateCreative(creative) === '');
+    var advName = val('advertiserName').trim();
+    var advMail = val('advertiserEmail').trim();
+    var step3 = !!advName && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(advMail);
+    var marks = [step1, step2, step3];
+    var done = marks.filter(Boolean).length;
+    var pctW = Math.round((done / 3) * 100);
+    var prog = field('newProgressHost');
+    if (prog) {
+      prog.innerHTML = '<span class="ad-new-progress-fill" style="width:' + pctW + '%"></span>';
+    }
+    var stepsHost = field('newStepsHost');
+    if (stepsHost) stepsHost.innerHTML = '<span class="ad-new-steps-label">' + done + ' / 3</span>';
+    [1, 2, 3].forEach(function (n) {
+      var el = field('newStep' + n);
+      if (el) el.classList.toggle('is-done', !!marks[n - 1]);
+    });
+  }
+
+  function openNewModal() {
+    if (STATE.newAd.open) return;
+    if (!selectedSlot()) {
+      var first = (STATE.slots || []).filter(function (s) { return s.available; })[0];
+      if (first) STATE.newAd.slotId = first.id;
+    }
+    STATE.newAd.open = true;
+    syncSlotFieldVisibility();
+    updateDailyBudgetHint();
+    renderSlotCards();
+    renderPreview();
+    renderOrderQuote();
+    updateSteps();
+    var modal = field('newModal');
+    if (modal) {
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+    }
+    document.documentElement.classList.add('modal-open');
+  }
+
+  function resetNewForm() {
+    ['iconUrl', 'titleInput', 'textInput', 'link1Label', 'link1Url', 'link2Label', 'link2Url', 'saetabIconUrl', 'saetabTitle', 'saetabUrl', 'advertiserName', 'advertiserEmail'].forEach(function (id) {
+      var node = field(id);
+      if (node) node.value = '';
+    });
+    STATE.newAd.busy = false;
+  }
+
+  function closeNewModal(reset) {
+    if (!STATE.newAd.open) return;
+    STATE.newAd.open = false;
+    var modal = field('newModal');
+    if (modal) {
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+    document.documentElement.classList.remove('modal-open');
+    if (reset) {
+      window.setTimeout(function () {
+        if (STATE.newAd.open) return;
+        resetNewForm();
+        renderPreview();
+        renderOrderQuote();
+        updateSteps();
+      }, 320);
+    }
+  }
+
+  function createOrderCommand() {
+    if (STATE.newAd.busy) return;
+    var s = selectedSlot();
+    if (!s) { toast('広告の種類を選択してください'); return; }
+    if (!s.available) { toast('この枠は現在満員です'); return; }
     var q = orderQuoteState();
     if (!q.ok) { toast(q.message); return; }
     var creative = collectCreative();
@@ -968,6 +1924,7 @@
     if (invalid) { toast(invalid); return; }
     if (!val('advertiserName').trim()) { toast('広告主名を入力してください'); return; }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val('advertiserEmail').trim())) { toast('メールアドレスを正しく入力してください'); return; }
+
     var body = {
       slot_id: s.id,
       daily_budget_yen: q.daily,
@@ -976,641 +1933,138 @@
       advertiser_email: val('advertiserEmail').trim(),
       creative: creative
     };
+    var auth = currentAuth();
+    if (auth) body.account = auth;
+
+    STATE.newAd.busy = true;
     api('/v1/orders', { method: 'POST', body: body }).then(function (res) {
-      if (!res.ok) { toast(errorMessage(res, '注文を作成できませんでした')); return; }
+      if (!res.ok) {
+        STATE.newAd.busy = false;
+        toast(errorMessage(res, '注文を作成できませんでした'));
+        return;
+      }
       var created = res.json;
-      STATE.currentOrder = { id: created.order.id, token: created.order_token };
-      STATE.currentOrderData = { order: created.order, payment: null, payments: [], budget_changes: [], daily: [] };
-      try { window.localStorage.setItem('adservice.lastOrder', JSON.stringify(STATE.currentOrder)); } catch (e) { /* ignore */ }
-      fillLookupInputs(STATE.currentOrder.id, STATE.currentOrder.token);
-      renderOrderResult();
-      emitOrderState();
-      toast('注文を作成しました。決済ページを発行しています…');
-      var token = STATE.currentOrder.token;
-      var id = STATE.currentOrder.id;
-      return api('/v1/orders/' + encodeURIComponent(id) + '/checkout', {
-        method: 'POST', headers: { 'X-Order-Token': token }, body: {}
-      }).then(function (checkoutRes) {
-        if (!checkoutRes.ok) {
-          toast(errorMessage(checkoutRes, '決済ページを発行できませんでした'));
+      var order = created.order;
+      var token = created.order_token;
+      saveLocalOrder(order.id, token);
+      STATE.orders.localDetails[order.id] = { order: order, payment: null, payments: [], budget_changes: [], daily: [] };
+      var linked = !!created.account_linked;
+      var after = Promise.resolve();
+      if (auth && !linked) {
+        after = api('/v1/account/orders/' + encodeURIComponent(order.id) + '/link', {
+          method: 'POST', headers: { 'X-Order-Token': token }, body: { account: auth }
+        }).then(function (lres) { linked = lres.ok; }).catch(function () { /* ignore */ });
+      }
+      return after.then(function () {
+        return api('/v1/orders/' + encodeURIComponent(order.id) + '/checkout', {
+          method: 'POST', headers: { 'X-Order-Token': token }, body: {}
+        }).then(function (cres) {
+          if (!cres.ok) toast(errorMessage(cres, '決済ページを発行できませんでした'));
+          return null;
+        });
+      }).then(function () {
+        STATE.newAd.busy = false;
+        toast('注文を作成しました。お支払いへ進んでください');
+        closeNewModal(true);
+        // jump to 注文確認 and open the new order
+        var tabBtn = qs('#app-root .mb-tab[data-mb-value="orders"]');
+        if (tabBtn) tabBtn.click();
+        STATE.tab = 'orders';
+        renderViewHeadExtra();
+        if (STATE.orders.loggedIn && auth) {
+          syncAccountOrders({ skipLink: true }).then(function () {
+            openOrderDetail(order.id, linked ? 'account' : 'local');
+          });
         } else {
-          STATE.currentOrderData.payment = checkoutRes.json.payment;
-          STATE.currentOrderData.payments = [checkoutRes.json.payment];
-          renderOrderResult();
-          emitOrderState();
-          toast('決済ページを発行しました。「決済ページを開く」から支払いへ進んでください');
+          openOrderDetail(order.id, 'local');
         }
-        return loadAvailability().then(function () { return loadAllSlotStats(); });
+        refreshLocalOrders();
+        loadAllSlotStats().then(function () { if (STATE.tab === 'availability') renderAvailability(); });
       });
     });
   }
 
-  function refreshOrder(opts) {
-    opts = opts || {};
-    if (!STATE.currentOrder || !STATE.currentOrder.id) { if (!opts.silent) toast('確認する注文がありません'); return Promise.resolve(); }
-    var id = STATE.currentOrder.id;
-    var token = STATE.currentOrder.token;
-    return api('/v1/orders/' + encodeURIComponent(id), { headers: { 'X-Order-Token': token } }).then(function (res) {
-      if (!res.ok) {
-        if (res.status === 401 || res.status === 404) {
-          if (!opts.silent) toast('注文が見つかりませんでした。注文IDと確認用コードをご確認ください');
-          return;
-        }
-        if (!opts.silent) toast(errorMessage(res, '注文状況を取得できませんでした'));
-        return;
-      }
-      var before = STATE.currentOrderData && STATE.currentOrderData.order ? STATE.currentOrderData.order.status : '';
-      STATE.currentOrderData = res.json;
-      renderOrderResult();
-      emitOrderState();
-      if (!opts.silent) {
-        var now = res.json.order.status;
-        if (before !== now && now === 'pending_review') toast('支払いを確認しました。審査待ちに進みました');
-        else if (before !== now && now === 'awaiting_creative') toast('お支払いを確認しました。広告の内容をご入力ください');
-        else toast('現在の状況: ' + (STATUS_LABEL[now] || '確認中'));
-      }
-    });
-  }
+  /* ======================================================================== */
+  /* 管理（?admin=1 のときだけ表示）                                          */
+  /* ======================================================================== */
 
-  function openCheckoutCommand() {
-    var data = STATE.currentOrderData;
-    var url = data && data.payment && data.payment.checkout_url;
-    if (!url || !data.order || data.order.status !== 'awaiting_payment') { toast('開ける決済ページがありません'); return; }
-    window.open(url, '_blank', 'noopener');
-  }
+  function adminHeaders() { return { 'Authorization': 'Bearer ' + STATE.admin.token }; }
 
-  function submitCreativeCommand() {
-    if (!STATE.currentOrder) { toast('先に注文を作成してください'); return; }
-    var creative = collectCreative();
-    if (!creative) { toast('先に広告枠を選択してください'); return; }
-    var invalidCreative = validateCreative(creative);
-    if (invalidCreative) { toast(invalidCreative); return; }
-    api('/v1/orders/' + encodeURIComponent(STATE.currentOrder.id) + '/creative', {
-      method: 'POST', headers: { 'X-Order-Token': STATE.currentOrder.token }, body: { creative: creative }
-    }).then(function (res) {
-      if (!res.ok) { toast(errorMessage(res, '入稿内容を更新できませんでした')); return; }
-      if (STATE.currentOrderData) STATE.currentOrderData.order = res.json.order;
-      renderOrderResult();
-      emitOrderState();
-      toast('入稿内容を更新しました');
-    });
-  }
-
-  /* ---------- lookup (注文確認): 個別実績 + 日額引き上げ + 全体実績 ------- */
-
-  function fillLookupInputs(id, token) {
-    var idField = field('lookupOrderId');
-    var tokenField = field('lookupToken');
-    if (idField) idField.value = id || '';
-    if (tokenField) tokenField.value = token || '';
-  }
-
-  function stepsHtml(status) {
-    var flow = [
-      ['awaiting_payment', '決済待ち'], ['awaiting_creative', '入稿待ち'], ['pending_review', '審査待ち'], ['active', '配信中'], ['completed', '完了']
-    ];
-    var idx = flow.map(function (f) { return f[0]; }).indexOf(status);
-    if (status === 'paused') idx = 3;
-    if (status === 'refunded' || status === 'rejected' || status === 'cancelled') idx = -1;
-    return '<ol class="ad-steps">' + flow.map(function (f, i) {
-      var cls = idx === -1 ? '' : (i < idx ? 'is-done' : (i === idx ? 'is-now' : ''));
-      return '<li class="' + cls + '"><span>' + f[1] + '</span></li>';
-    }).join('') + '</ol>' +
-      (idx === -1 ? '<p class="ad-alert is-danger">この注文は「' + esc(STATUS_LABEL[status] || status) + '」になりました。</p>' : '') +
-      (status === 'paused' ? '<p class="ad-alert is-warn">現在、配信を停止しています。</p>' : '');
-  }
-
-  function hourlyTableHtml(hourly) {
-    if (!hourly || !hourly.length) return '<p class="ad-empty">まだ1時間ごとの計測データはありません。</p>';
-    var rows = hourly.slice(-48).slice().reverse().map(function (h) {
-      return '<tr>' +
-        '<td>' + esc(hourLabel(h.hour)) + '</td>' +
-        '<td class="num">' + num(h.impressions) + '</td>' +
-        '<td class="num">' + pct(h.computed_share, 2) + '</td>' +
-        '<td class="num">' + pct(h.actual_share, 2) + '</td>' +
-        '<td class="num">' + num(h.clicks) + '</td>' +
-        '<td class="num">' + num(h.served) + '</td>' +
-      '</tr>';
-    }).join('');
-    return '<div class="ad-table-wrap"><table class="ad-table"><thead><tr>' +
-      '<th>時間（JST・1時間ごと）</th><th class="num">表示回数</th><th class="num">計算上のシェア</th><th class="num">実際のシェア</th><th class="num">クリック</th><th class="num">抽選回数</th>' +
-      '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
-      '<p class="ad-table-note">実際のシェア = その時間の広告表示回数 ÷ 枠内総表示回数（自社/AdSense枠を含む）。抽選結果により計算上のシェアとの一致は保証されません。</p>';
-  }
-
-  function budgetChangesHtml(changes) {
-    if (!changes || !changes.length) return '<p class="ad-empty ad-empty-plain">日額変更の履歴はありません。</p>';
-    var rows = changes.map(function (c) {
-      return '<tr>' +
-        '<td>' + esc(fmtDateTime(c.created_at)) + '</td>' +
-        '<td class="num">' + yen(c.old_daily_budget_yen) + ' → ' + yen(c.new_daily_budget_yen) + '</td>' +
-        '<td class="num">' + yen(c.amount_jpy) + '</td>' +
-        '<td>' + esc(BUDGET_CHANGE_LABEL[c.status] || c.status) + (c.status === 'scheduled' ? '<br><span class="ad-cell-sub">' + esc(nextHourLabel(c.effective_hour)) + ' JST〜</span>' : '') + '</td>' +
-      '</tr>';
-    }).join('');
-    return '<div class="ad-table-wrap"><table class="ad-table"><thead><tr><th>申請日時</th><th class="num">日額の変更</th><th class="num">追加金額</th><th>状況</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
-  }
-
-  function budgetSectionHtml(order, changes) {
-    var parts = [];
-    var pending = order.pending_daily_budget_yen !== null && order.pending_daily_budget_yen !== undefined;
-    if (pending) {
-      parts.push('<p class="ad-alert is-warn">次の正時（' + esc(nextHourLabel(order.pending_effective_hour)) + ' JST）から <b>' + yen(order.pending_daily_budget_yen) + '/日</b> に反映予定です。それまでは現在の日額 ' + yen(order.daily_budget_yen) + '/日 で配信します。</p>');
-    }
-    var canIncrease = order.status === 'active' && order.ends_at && new Date(order.ends_at).getTime() > Date.now() && !pending;
-    if (canIncrease) {
-      var b = STATE.budget;
-      var maxNew = (STATE.rules && STATE.rules.max_daily_yen) || 8000;
-      parts.push('' +
-        '<div class="ad-budget-box">' +
-          '<h4 class="ad-subhead">日額を引き上げる（追加入金・次正時から反映）</h4>' +
-          '<div class="ad-budget-modes" role="group" aria-label="入力方法">' +
-            '<button type="button" class="ad-mode-btn' + (b.mode === 'new' ? ' is-on' : '') + '" data-budget-mode="new">新しい日額で指定</button>' +
-            '<button type="button" class="ad-mode-btn' + (b.mode === 'add' ? ' is-on' : '') + '" data-budget-mode="add">追加日額で指定</button>' +
-          '</div>' +
-          '<div class="ad-budget-row">' +
-            '<label class="ad-budget-label" for="budgetInput">' + (b.mode === 'add' ? '追加する日額（円/日）' : '新しい日額（円/日）') + '</label>' +
-            '<input id="budgetInput" class="ad-budget-input" data-budget-input="1" type="number" inputmode="numeric" min="1" step="1" placeholder="' + (b.mode === 'add' ? ('+' + Math.max(1, order.daily_budget_yen)) : String(Math.min(maxNew, order.daily_budget_yen + 10))) + '" value="' + esc(b.input) + '">' +
-            '<button type="button" class="ad-btn is-primary" data-budget-preview="1">差額を計算</button>' +
-          '</div>' +
-          '<p class="ad-budget-rule">差額 ＝ 切り上げ（(新日額 − 現在日額) × 残り時間 ÷ 24時間）、最低1円。現在 ' + yen(order.daily_budget_yen) + '/日・残り ' + esc(remainingDays(order.remaining_ms)) + '・上限 ' + yen(maxNew) + '/日</p>' +
-          '<div id="budgetQuoteHost" class="ad-budget-quote"></div>' +
-          '<p class="ad-budget-note">日額の変更は次の1時間区切り（正時）から配信確率に反映されます。それまでは旧日額で配信します。</p>' +
-        '</div>');
-    } else if (order.status === 'active' && pending === false && order.ends_at && new Date(order.ends_at).getTime() <= Date.now()) {
-      parts.push('<p class="ad-alert is-warn">掲載期間が終了しているため、これ以上の日額引き上げはできません。</p>');
-    }
-    // an unpaid budget-change checkout may exist
-    var awaiting = (changes || []).filter(function (c) { return c.status === 'awaiting_payment'; })[0];
-    if (awaiting && STATE.budget.checkoutUrl) {
-      parts.push('<p class="ad-checkout-link"><a href="' + esc(STATE.budget.checkoutUrl) + '" target="_blank" rel="noopener">日額引き上げの決済ページを新しいタブで開く（' + yen(awaiting.amount_jpy) + '）</a></p>');
-    }
-    return parts.length ? '<section class="ad-status-section"><h4 class="ad-subhead">日額設定・引き上げ</h4>' + parts.join('') + '</section>' : '';
-  }
-
-  function renderBudgetQuoteHost() {
-    var host = document.getElementById('budgetQuoteHost');
+  function renderAdmin() {
+    var host = field('adminHost');
     if (!host) return;
-    var b = STATE.budget;
-    if (!b.quote) {
-      host.innerHTML = b.busy ? '<p class="ad-quote-line">計算中…</p>' : '';
+    if (!ADMIN_MODE) { host.innerHTML = ''; return; }
+    if (!STATE.admin.token) {
+      host.innerHTML = '<div class="ad-card ad-admin-login">' +
+        '<h2 class="ad-section-title">管理者接続</h2>' +
+        '<div class="ad-add-row"><input class="ad-underline-input" data-admin-token-input type="password" placeholder="管理者トークン" autocomplete="off"/>' +
+        '<button type="button" class="ad-btn is-filled" data-admin-connect="1">接続</button></div>' +
+        (STATE.admin.error ? '<p class="ad-quote-note is-error">' + esc(STATE.admin.error) + '</p>' : '') +
+        '</div>';
       return;
     }
-    var q = b.quote;
-    var html = '' +
-      '<div class="ad-quote ad-quote-card">' +
-        '<div class="ad-quote-row"><span>現在の日額</span><b>' + yen(q.old_daily_budget_yen) + '/日</b></div>' +
-        '<div class="ad-quote-row"><span>新しい日額</span><b>' + yen(q.new_daily_budget_yen) + '/日（+' + yen(q.additional_daily_yen) + '/日）</b></div>' +
-        '<div class="ad-quote-row"><span>残り期間</span><b>' + esc(remainingDays(q.remaining_ms)) + '</b></div>' +
-        '<div class="ad-quote-row"><span>追加でお支払い</span><b class="ad-quote-amount">' + yen(q.amount_jpy) + '</b></div>' +
-        '<div class="ad-quote-row"><span>反映予定</span><b>' + esc(nextHourLabel(q.effective_hour)) + ' JST（次の正時）から</b></div>' +
-      '</div>';
-    if (b.checkoutUrl) {
-      html += '<div class="ad-quote-actions">' +
-        '<a class="ad-btn is-primary" href="' + esc(b.checkoutUrl) + '" target="_blank" rel="noopener">決済ページを開く（Square Sandbox）</a>' +
-        '<button type="button" class="ad-btn" data-budget-refresh="1">支払い状況を確認</button>' +
-      '</div>' +
-      '<p class="ad-budget-note">お支払い後、Webhook（または支払い状況の確認）で予約日額が登録されます。</p>';
-    } else {
-      html += '<div class="ad-quote-actions">' +
-        '<button type="button" class="ad-btn is-primary" data-budget-submit="1"' + (b.busy ? ' disabled' : '') + '>差額を支払って日額を引き上げる</button>' +
+    var summary = STATE.admin.summary;
+    var html = '';
+    if (summary) {
+      var c = summary.campaigns || {}, r = summary.revenue || {};
+      html += '<div class="ad-metrics ad-admin-metrics">' +
+        metricHtml('配信中', esc(num(c.active)), '') +
+        metricHtml('審査待ち', esc(num(c.pending_review)), '') +
+        metricHtml('決済待ち', esc(num(c.awaiting_payment)), '') +
+        metricHtml('売上', esc(yen(r.net_jpy)), '') +
       '</div>';
     }
+    html += '<div class="ad-actions-row"><button type="button" class="ad-btn is-tonal" data-admin-refresh="1">更新</button>' +
+      '<button type="button" class="ad-btn is-text" data-admin-disconnect="1">切断</button></div>';
+    if (STATE.admin.error) html += '<div class="ad-inline-note is-error">' + esc(STATE.admin.error) + '</div>';
+    var list = STATE.admin.campaigns || [];
+    html += '<div class="ad-card ad-table-card"><h2 class="ad-card-title">注文・キャンペーン</h2>' +
+      '<div class="ad-table-wrap"><table class="ad-table"><thead><tr><th>状態</th><th>広告主 / ID</th><th class="num">日額</th><th class="num">表示</th><th>操作</th></tr></thead><tbody>' +
+      (list.length ? list.map(function (cmp) {
+        var actions = [];
+        if (cmp.status === 'pending_review') {
+          actions.push('<button type="button" class="ad-mini-btn is-primary" data-admin-action="approve" data-id="' + esc(cmp.id) + '">承認</button>');
+          actions.push('<button type="button" class="ad-mini-btn is-danger" data-admin-action="reject" data-id="' + esc(cmp.id) + '">却下</button>');
+        }
+        if (cmp.status === 'active') {
+          actions.push('<button type="button" class="ad-mini-btn" data-admin-action="pause" data-id="' + esc(cmp.id) + '">停止</button>');
+          actions.push('<button type="button" class="ad-mini-btn is-danger" data-admin-action="end" data-id="' + esc(cmp.id) + '">終了</button>');
+        }
+        if (cmp.status === 'paused') {
+          actions.push('<button type="button" class="ad-mini-btn is-primary" data-admin-action="resume" data-id="' + esc(cmp.id) + '">再開</button>');
+          actions.push('<button type="button" class="ad-mini-btn is-danger" data-admin-action="end" data-id="' + esc(cmp.id) + '">終了</button>');
+        }
+        if (cmp.payment && cmp.payment.status === 'completed') {
+          actions.push('<button type="button" class="ad-mini-btn is-danger" data-admin-action="refund" data-id="' + esc(cmp.id) + '" data-payment-id="' + esc(cmp.payment.id) + '">返金</button>');
+        }
+        return '<tr>' +
+          '<td>' + statusPill(cmp.status) + '</td>' +
+          '<td><div class="ad-admin-name">' + esc(cmp.advertiser_name) + '</div><div class="ad-admin-sub"><code>' + esc(cmp.id) + '</code> ・ ' + esc(slotShort(cmp.slot_id)) + '</div></td>' +
+          '<td class="num">' + esc(yen(cmp.daily_budget_yen)) + '/日<br><span class="ad-admin-sub">' + esc(num(cmp.duration_days)) + '日</span></td>' +
+          '<td class="num">' + esc(num(cmp.impressions_total)) + '</td>' +
+          '<td><div class="ad-row-actions">' + actions.join('') + '</div></td>' +
+        '</tr>';
+      }).join('') : '<tr><td colspan="5" class="ad-empty-cell">キャンペーンはありません</td></tr>') +
+      '</tbody></table></div></div>';
     host.innerHTML = html;
   }
 
-  function budgetPreviewCommand() {
-    if (!STATE.currentOrder) return;
-    var mode = STATE.budget.mode;
-    var inputEl = document.querySelector('#app-root [data-budget-input]');
-    var raw = inputEl ? String(inputEl.value || '').trim() : String(STATE.budget.input || '').trim();
-    STATE.budget.input = raw;
-    var value = Number(raw);
-    if (!raw || !isFinite(value) || Math.floor(value) !== value || value < 1) {
-      toast(STATE.budget.mode === 'add' ? '追加する日額を1円以上の整数で入力してください' : '新しい日額を1円以上の整数で入力してください');
-      return;
-    }
-    var body = mode === 'add' ? { additional_daily_yen: value } : { new_daily_budget_yen: value };
-    STATE.budget.busy = true;
-    STATE.budget.quote = null;
-    STATE.budget.checkoutUrl = '';
-    renderBudgetQuoteHost();
-    api('/v1/orders/' + encodeURIComponent(STATE.currentOrder.id) + '/budget/preview', {
-      method: 'POST', headers: { 'X-Order-Token': STATE.currentOrder.token }, body: body
-    }).then(function (res) {
-      STATE.budget.busy = false;
-      if (!res.ok) {
-        STATE.budget.quote = null;
-        renderBudgetQuoteHost();
-        toast(errorMessage(res, '差額を計算できませんでした'));
-        return;
+  function loadAdmin() {
+    if (!ADMIN_MODE || !STATE.admin.token) return Promise.resolve();
+    STATE.admin.error = '';
+    return Promise.all([
+      api('/v1/admin/summary', { headers: adminHeaders() }),
+      api('/v1/admin/campaigns?limit=100', { headers: adminHeaders() })
+    ]).then(function (results) {
+      var sres = results[0], cres = results[1];
+      if (!sres.ok || !cres.ok) {
+        STATE.admin.error = errorMessage(sres.ok ? cres : sres, '管理者トークンが正しくありません');
+        STATE.admin.summary = null; STATE.admin.campaigns = [];
+      } else {
+        STATE.admin.summary = sres.json;
+        STATE.admin.campaigns = cres.json.campaigns || [];
       }
-      STATE.budget.quote = res.json.quote;
-      renderBudgetQuoteHost();
-    });
-  }
-
-  function budgetSubmitCommand() {
-    if (!STATE.currentOrder) return;
-    if (!STATE.budget.quote) { toast('先に「差額を計算」を押してください'); return; }
-    var q = STATE.budget.quote;
-    var body = { new_daily_budget_yen: q.new_daily_budget_yen };
-    STATE.budget.busy = true;
-    renderBudgetQuoteHost();
-    api('/v1/orders/' + encodeURIComponent(STATE.currentOrder.id) + '/budget', {
-      method: 'POST', headers: { 'X-Order-Token': STATE.currentOrder.token }, body: body
-    }).then(function (res) {
-      STATE.budget.busy = false;
-      if (!res.ok) {
-        renderBudgetQuoteHost();
-        toast(errorMessage(res, '日額引き上げの決済を作成できませんでした'));
-        return;
-      }
-      STATE.budget.checkoutUrl = res.json.checkout_url || '';
-      STATE.budget.quote = res.json.quote || STATE.budget.quote;
-      if (STATE.currentOrderData) {
-        STATE.currentOrderData.budget_changes = [res.json.change].concat(STATE.currentOrderData.budget_changes || []);
-      }
-      renderBudgetQuoteHost();
-      toast('差額の決済ページを発行しました。お支払い後に「支払い状況を確認」を押してください');
-    });
-  }
-
-  function renderLookupResult() {
-    var host = field('lookupResultHost');
-    if (!host) return;
-    var data = STATE.currentOrderData;
-    if (!data || !data.order) {
-      if (STATE.lookupStats === null && !host.dataset.renderedOnce) { host.innerHTML = ''; return; }
-      host.innerHTML = '';
-      return;
-    }
-    var order = data.order;
-    var stats = STATE.lookupStats || { totals: {}, hourly: [], allocation: {} };
-    var t = stats.totals || {};
-    var alloc = stats.allocation || {};
-    var slotStat = STATE.lookupSlotStats[order.slot_id] || STATE.slotStats[order.slot_id] || null;
-    var pending = order.pending_daily_budget_yen !== null && order.pending_daily_budget_yen !== undefined;
-    var payment = data.payment;
-    var chartRows = stats.hourly || [];
-
-    host.innerHTML = '' +
-      '<article class="ad-card ad-lookup-card">' +
-        '<div class="ad-lookup-head">' +
-          '<div><h3 class="ad-card-title">' + esc(order.id) + '</h3>' +
-          '<p class="ad-card-sub">' + esc(order.advertiser_name) + ' ・ ' + esc(slotName(order.slot_id)) + ' ・ ' + yen(order.daily_budget_yen) + '/日 × ' + num(order.duration_days) + '日</p></div>' +
-          '<span class="ad-badge ' + (PLAN_BADGE[order.status] || 'is-neutral') + '">' + esc(STATUS_LABEL[order.status] || order.status) + '</span>' +
-        '</div>' +
-        stepsHtml(order.status) +
-
-        '<div class="ad-stat-row ad-stat-row-4">' +
-          '<div class="ad-stat"><span class="ad-stat-label">現在の日額</span><b class="ad-stat-num">' + yen(order.daily_budget_yen) + '<span class="ad-unit">/日</span></b>' +
-            '<span class="ad-stat-sub">' + (pending ? '次正時（' + esc(nextHourLabel(order.pending_effective_hour)) + '）から ' + yen(order.pending_daily_budget_yen) + '/日' : '累計お支払い ' + yen(order.total_paid_jpy)) + '</span></div>' +
-          '<div class="ad-stat"><span class="ad-stat-label">累計表示回数</span><b class="ad-stat-num">' + num(order.impressions_total) + '</b><span class="ad-stat-sub">クリック ' + num(order.clicks_total) + '</span></div>' +
-          '<div class="ad-stat"><span class="ad-stat-label">累計 計算上シェア</span><b class="ad-stat-num">' + pct(t.computed_share_avg > 0 ? t.computed_share_avg : t.computed_share_current, 2) + '</b><span class="ad-stat-sub">現在 ' + pct(t.computed_share_current, 2) + '</span></div>' +
-          '<div class="ad-stat"><span class="ad-stat-label">累計 実際のシェア</span><b class="ad-stat-num">' + pct(t.actual_share, 2) + '</b><span class="ad-stat-sub">' + num(t.hourly_impressions) + ' ÷ 枠内総表示 ' + num(t.slot_impressions_total) + '</span></div>' +
-        '</div>' +
-
-        '<dl class="ad-kv ad-kv-compact">' +
-          '<dt>掲載期間</dt><dd>' + esc(fmtDateTime(order.started_at)) + ' 〜 ' + esc(order.ends_at ? fmtDateTime(order.ends_at) : '（承認後に確定）') + (order.remaining_ms !== null && order.remaining_ms !== undefined ? '（残り ' + esc(remainingDays(order.remaining_ms)) + '）' : '') + '</dd>' +
-          '<dt>決済</dt><dd>' + esc(paymentSummaryText(data)) + (payment && payment.paid_at ? '・' + esc(fmtDateTime(payment.paid_at)) : '') + '</dd>' +
-          '<dt>広告枠の配分状況</dt><dd>掲載中 ' + num(alloc.active_count || 0) + '件 ・ 合計日額 ' + yen(alloc.sum_daily_budget_yen) + '/日 ・ 不足額 ' + yen(alloc.shortfall_yen) + '/日 ・ 自社/AdSense枠 ' + pct(alloc.house_share, 2) + '</dd>' +
-        '</dl>' +
-        '<div class="ad-result-preview">' + creativePreviewHtml(order.creative) + '</div>' +
-        budgetSectionHtml(order, data.budget_changes || []) +
-
-        '<section class="ad-status-section">' +
-          '<h4 class="ad-subhead">個別実績（1時間ごと・JST）</h4>' +
-          hourlyChartHtml(chartRows, {
-            value: function (r) { return r.impressions; },
-            title: function (r) { return '表示 ' + num(r.impressions) + '（計算 ' + pct(r.computed_share, 1) + '・実際 ' + pct(r.actual_share, 1) + '）'; }
-          }) +
-          hourlyTableHtml(chartRows) +
-        '</section>' +
-
-        '<section class="ad-status-section">' +
-          '<h4 class="ad-subhead">日額変更の履歴</h4>' +
-          budgetChangesHtml(data.budget_changes || []) +
-        '</section>' +
-
-        '<section class="ad-status-section">' +
-          '<h4 class="ad-subhead">出稿広告全体の実績（' + esc(slotName(order.slot_id)) + '）</h4>' +
-          overallBlockHtml(order.slot_id, slotStat, slotName(order.slot_id)) +
-        '</section>' +
-      '</article>';
-    wireBrokenImages(host);
-    renderBudgetQuoteHost();
-  }
-
-  function lookupOrderCommand() {
-    var id = val('lookupOrderId').trim();
-    var token = val('lookupToken').trim();
-    if (!id || !token) { toast('注文IDと確認用コードを入力してください'); return; }
-    STATE.budget = { mode: STATE.budget.mode || 'new', input: '', quote: null, checkoutUrl: '', change: null, busy: false };
-    api('/v1/orders/' + encodeURIComponent(id), { headers: { 'X-Order-Token': token } }).then(function (res) {
-      if (!res.ok) {
-        STATE.currentOrderData = null;
-        STATE.lookupStats = null;
-        renderLookupResult();
-        toast(errorMessage(res, '照会できませんでした。注文IDと確認用コードをご確認ください'));
-        return;
-      }
-      STATE.currentOrder = { id: id, token: token };
-      STATE.currentOrderData = res.json;
-      STATE.lookupStats = null;
-      try { window.localStorage.setItem('adservice.lastOrder', JSON.stringify(STATE.currentOrder)); } catch (e) { /* ignore */ }
-      renderOrderResult();
-      emitOrderState();
-      var slotId = res.json.order.slot_id;
-      Promise.all([
-        api('/v1/orders/' + encodeURIComponent(id) + '/stats', { headers: { 'X-Order-Token': token } }),
-        api('/v1/slots/' + encodeURIComponent(slotId) + '/stats')
-      ]).then(function (results) {
-        var statsRes = results[0];
-        var slotRes = results[1];
-        if (statsRes.ok) STATE.lookupStats = statsRes.json;
-        if (slotRes.ok && slotRes.json && slotRes.json.stats) {
-          STATE.lookupSlotStats[slotId] = slotRes.json.stats;
-          STATE.slotStats[slotId] = slotRes.json.stats;
-        }
-        renderLookupResult();
-      });
-    });
-  }
-
-  /* ---------- campaigns data table (管理) ----------------------------------- */
-
-  function adminHeaders() { return { 'Authorization': 'Bearer ' + STATE.adminToken }; }
-
-  function adminActionsHtml(c) {
-    var out = [];
-    var p = c.payment;
-    var canRefund = p && p.status === 'completed';
-    if (c.status === 'pending_review') {
-      out.push('<button type="button" class="ad-btn is-primary" data-admin-action="approve" data-id="' + esc(c.id) + '" title="承認して配信開始">承認</button>');
-      out.push('<button type="button" class="ad-btn is-danger" data-admin-action="reject" data-id="' + esc(c.id) + '" title="審査却下">却下</button>');
-    }
-    if (c.status === 'active') {
-      out.push('<button type="button" class="ad-btn" data-admin-action="pause" data-id="' + esc(c.id) + '" title="配信を一時停止">停止</button>');
-      out.push('<button type="button" class="ad-btn is-danger" data-admin-action="end" data-id="' + esc(c.id) + '" title="手動終了">終了</button>');
-    }
-    if (c.status === 'paused') {
-      out.push('<button type="button" class="ad-btn is-primary" data-admin-action="resume" data-id="' + esc(c.id) + '" title="配信を再開">再開</button>');
-      out.push('<button type="button" class="ad-btn is-danger" data-admin-action="end" data-id="' + esc(c.id) + '" title="手動終了">終了</button>');
-    }
-    if (canRefund) {
-      out.push('<button type="button" class="ad-btn is-danger" data-admin-action="refund" data-id="' + esc(c.id) + '" data-payment-id="' + esc(p.id) + '" title="返金記録（' + esc(yen(p.amount_jpy)) + '）">返金</button>');
-    }
-    return out.join('');
-  }
-
-  var COLUMN_DEFS = [
-    { key: 'plan', label: '枠 / 日額' },
-    { key: 'prog', label: '表示' },
-    { key: 'clicks', label: 'クリック' },
-    { key: 'days', label: '掲載期間' },
-    { key: 'pay', label: '決済' }
-  ];
-
-  function campaignProgress(c) {
-    var remaining = c.remaining_ms;
-    if (c.status === 'active' && remaining !== null && remaining !== undefined) {
-      var total = Number(c.duration_days || 1) * 86400000;
-      var elapsed = Math.max(0, total - remaining);
-      return { pct: Math.max(0, Math.min(100, Math.round((elapsed / total) * 100))), text: remaining > 0 ? '残り ' + remainingDays(remaining) : '期間終了' };
-    }
-    if (c.status === 'completed') return { pct: 100, text: '完了' };
-    return { pct: 0, text: '—' };
-  }
-
-  function campaignRowHtml(c) {
-    var p = c.payment;
-    var imp = Number(c.impressions_total || 0);
-    var clicks = Number(c.clicks_total || 0);
-    var prog = campaignProgress(c);
-    var payText = p ? (PAYMENT_SHORT[p.status] || p.status) : 'なし';
-    var payCls = !p ? 'is-muted' : (p.status === 'completed' ? 'is-ok' : ((p.status === 'failed' || p.status === 'refunded') ? 'is-danger' : 'is-muted'));
-    var actions = adminActionsHtml(c);
-    var selected = !!STATE.adminSelected[c.id];
-    var pending = c.pending_daily_budget_yen !== null && c.pending_daily_budget_yen !== undefined;
-    return '' +
-      '<tr' + (selected ? ' class="is-selected"' : '') + '>' +
-        '<td class="ad-td-check"><input type="checkbox" class="ad-check" data-select-row="' + esc(c.id) + '"' + (selected ? ' checked' : '') + ' aria-label="' + esc(c.advertiser_name) + ' を選択"></td>' +
-        '<td class="ad-td-status" data-label="ステータス">' + statusDotHtml(c.status) + '</td>' +
-        '<td class="ad-td-camp">' +
-          '<div class="ad-camp-name">' + esc(c.advertiser_name) + '</div>' +
-          '<div class="ad-camp-sub"><code>' + esc(c.id) + '</code> ・ ' + esc(fmtDateTime(c.created_at)) + '</div>' +
-        '</td>' +
-        '<td class="ad-td-plan" data-label="枠 / 日額">' +
-          '<div class="ad-plan-cell-name">' + esc(slotShort(c.slot_id)) + '</div>' +
-          '<div class="ad-cell-sub">' + yen(c.daily_budget_yen) + '/日' + (pending ? ' → ' + yen(c.pending_daily_budget_yen) + '/日（' + esc(nextHourLabel(c.pending_effective_hour)) + '〜）' : '') + '</div>' +
-        '</td>' +
-        '<td class="ad-td-prog num" data-label="表示">' +
-          '<div class="ad-prog">' +
-            '<div class="ad-prog-top"><b>' + num(imp) + '</b><span>表示</span></div>' +
-            '<div class="ad-meter" aria-hidden="true"><span style="width:' + prog.pct + '%"></span></div>' +
-            '<div class="ad-prog-sub">' + esc(prog.text) + '</div>' +
-          '</div>' +
-        '</td>' +
-        '<td class="ad-td-num ad-td-clicks num" data-label="クリック"><span class="ad-num-main">' + num(clicks) + '</span></td>' +
-        '<td class="ad-td-num ad-td-days num" data-label="掲載期間"><span class="ad-num-main">' + num(c.duration_days) + '日</span><div class="ad-cell-sub">' + esc(c.started_at ? fmtShort(c.started_at) : '—') + ' 〜 ' + esc(c.ends_at && c.status !== 'cancelled' ? fmtShort(c.ends_at) : '—') + '</div></td>' +
-        '<td class="ad-td-pay" data-label="決済"><span class="ad-pay-tag ' + payCls + '">' + esc(payText) + '</span></td>' +
-        '<td class="ad-td-actions">' + (actions ? '<div class="ad-row-actions">' + actions + '</div>' : '') + '</td>' +
-      '</tr>';
-  }
-
-  function sortValue(c, key) {
-    if (key === 'status') return STATUS_ORDER[c.status] !== undefined ? STATUS_ORDER[c.status] : 9;
-    if (key === 'name') return String(c.advertiser_name || '').toLowerCase();
-    if (key === 'plan') return Number(c.daily_budget_yen || 0);
-    if (key === 'impressions') return Number(c.impressions_total || 0);
-    if (key === 'clicks') return Number(c.clicks_total || 0);
-    if (key === 'days') return Number(c.duration_days || 0);
-    return 0;
-  }
-
-  function adminSortComparator() {
-    var sort = STATE.adminSort;
-    if (!sort.key) return compareCampaigns;
-    return function (a, b) {
-      var va = sortValue(a, sort.key);
-      var vb = sortValue(b, sort.key);
-      var cmp = 0;
-      if (typeof va === 'string' || typeof vb === 'string') cmp = String(va).localeCompare(String(vb));
-      else cmp = Number(va) - Number(vb);
-      if (cmp === 0) cmp = compareCampaigns(a, b);
-      return sort.dir === 'desc' ? -cmp : cmp;
-    };
-  }
-
-  function adminVisibleCampaigns() {
-    var q = (STATE.adminSearch || '').trim().toLowerCase();
-    var list = STATE.adminCampaigns.filter(function (c) {
-      if (!q) return true;
-      var hay = [c.advertiser_name, c.id, c.plan_name, c.plan_id, c.advertiser_email, c.slot_id].join(' ').toLowerCase();
-      return hay.indexOf(q) !== -1;
-    });
-    return list.sort(adminSortComparator());
-  }
-
-  function updateAdminToolbarState(visibleList) {
-    var list = visibleList || adminVisibleCampaigns();
-    var countEl = field('adminCount');
-    var selectedIds = Object.keys(STATE.adminSelected).filter(function (id) { return STATE.adminSelected[id]; });
-    if (countEl) {
-      countEl.textContent = list.length + ' 件' + (selectedIds.length ? ' ・ ' + selectedIds.length + ' 件選択' : '');
-    }
-    var clearBtn = field('adminClearSelBtn');
-    if (clearBtn) clearBtn.style.display = selectedIds.length ? '' : 'none';
-    Array.prototype.forEach.call(document.querySelectorAll('#app-root [data-mb-id="adminListHost"] [data-select-all]'), function (box) {
-      var all = list.length > 0 && list.every(function (c) { return !!STATE.adminSelected[c.id]; });
-      box.checked = all;
-      box.indeterminate = !all && list.some(function (c) { return STATE.adminSelected[c.id]; });
-    });
-  }
-
-  function sortTh(key, label, cls) {
-    var active = STATE.adminSort.key === key;
-    var extra = active ? (STATE.adminSort.dir === 'desc' ? ' is-sorted-desc' : ' is-sorted-asc') : '';
-    return '<th' + (cls ? ' class="' + cls + extra + '"' : (extra ? ' class="' + extra.trim() + '"' : '')) + '>' +
-      '<button type="button" class="ad-th-sort" data-sort="' + key + '" title="' + label + ' で並び替え">' + label + '<span class="ad-sort-ind" aria-hidden="true"></span></button></th>';
-  }
-
-  function renderAdminCampaigns() {
-    var host = field('adminListHost');
-    if (!host) return;
-    ['plan', 'prog', 'clicks', 'days', 'pay'].forEach(function (col) {
-      host.classList.toggle('hide-col-' + col, !!STATE.columnsHidden[col]);
-    });
-    if (!STATE.adminCampaigns.length) {
-      host.innerHTML = '<div class="ad-gtable-wrap"><p class="ad-empty ad-empty-plain">該当するキャンペーンはありません。</p></div>';
-      updateAdminToolbarState([]);
-      return;
-    }
-    var sorted = adminVisibleCampaigns();
-    if (!sorted.length) {
-      host.innerHTML = '<div class="ad-gtable-wrap"><p class="ad-empty ad-empty-plain">検索条件に一致するキャンペーンはありません。</p></div>';
-      updateAdminToolbarState([]);
-      return;
-    }
-    host.innerHTML = '' +
-      '<div class="ad-gtable-wrap"><div class="ad-gtable-scroll">' +
-        '<table class="ad-gtable ad-camp-table">' +
-          '<thead><tr>' +
-            '<th class="ad-th-check"><input type="checkbox" class="ad-check" data-select-all aria-label="すべて選択"></th>' +
-            sortTh('status', 'ステータス') +
-            sortTh('name', 'キャンペーン') +
-            sortTh('plan', '枠 / 日額', 'ad-th-plan') +
-            sortTh('impressions', '表示', 'num ad-th-prog') +
-            sortTh('clicks', 'クリック', 'num ad-th-clicks') +
-            sortTh('days', '掲載期間', 'num ad-th-days') +
-            '<th class="ad-th-pay">決済</th>' +
-            '<th class="ad-th-actions">操作</th>' +
-          '</tr></thead>' +
-          '<tbody>' + sorted.map(campaignRowHtml).join('') + '</tbody>' +
-        '</table>' +
-      '</div></div>';
-    updateAdminToolbarState(sorted);
-  }
-
-  function renderAdminColMenu() {
-    var body = field('adminBody');
-    if (!body || document.getElementById('adminColMenu')) return;
-    var menu = document.createElement('div');
-    menu.id = 'adminColMenu';
-    menu.className = 'ad-colmenu';
-    menu.hidden = true;
-    menu.innerHTML = '<p class="ad-colmenu-title">表示する列</p>' + COLUMN_DEFS.map(function (col) {
-      return '<label class="ad-colmenu-item"><input type="checkbox" class="ad-check" data-col-toggle="' + col.key + '"' + (STATE.columnsHidden[col.key] ? '' : ' checked') + '><span>' + col.label + '</span></label>';
-    }).join('');
-    body.appendChild(menu);
-  }
-
-  function clearAdminSelection() {
-    STATE.adminSelected = {};
-    renderAdminCampaigns();
-  }
-
-  function embedSnippet(slot) {
-    return '<div class="adservice-box" data-ad-slot="' + slot + '"></div>\n'
-      + '<script src="https://search3958.github.io/adservice/embed.js" defer></script>';
-  }
-
-  function embedBlockHtml(label, slot) {
-    var snippet = embedSnippet(slot);
-    return '<div class="ad-codeblock">'
-      + '<div class="ad-code-head"><span class="ad-code-label">' + esc(label) + '</span>'
-      + '<button type="button" class="ad-mini-btn" data-copy="' + esc(snippet) + '" data-copy-label="埋め込みコードをコピーしました">コピー</button></div>'
-      + '<pre class="ad-code-pre"><code>' + esc(snippet) + '</code></pre>'
-      + '</div>';
-  }
-
-  function renderEmbedCard() {
-    var host = field('embedHost');
-    if (!host || host.getAttribute('data-rendered') === '1') return;
-    host.setAttribute('data-rendered', '1');
-    host.innerHTML = '<div class="ad-embed-blocks">'
-      + embedBlockHtml('共通バナー（banner）', 'banner')
-      + embedBlockHtml('SaeTab リンク（saetab_link）', 'saetab_link')
-      + '</div>'
-      + '<p class="ad-embed-note">2秒以上の完全表示で impression、クリック時に click を自動計測します。抽選で自社/AdSense枠が選ばれた場合は .adservice-box 内に Sentaro 自社広告カード（<code>ADSENSE_CLIENT</code> 設定時は AdSense コンテナ）を描画します。通信失敗時は枠を綺麗に非表示にします（<code>data-ad-fallback="placeholder"</code> で代替表示）。<br>任意属性: <code>data-ad-theme="light|dark|auto"</code>・<code>data-ad-target="_blank|_self"</code>・<code>data-ad-surface="site-home"</code>・<code>data-adsense-client</code></p>'
-      + '<p class="ad-embed-demo"><a href="https://search3958.github.io/adservice/demo.html" target="_blank" rel="noopener">埋め込みデモを開く ↗</a></p>';
-  }
-
-  function loadAdminCampaigns(filterOverride) {
-    var filter = filterOverride !== undefined && filterOverride !== null ? filterOverride : (rstate('adminStatusFilter') || '');
-    var query = filter ? ('?status=' + encodeURIComponent(filter)) : '';
-    return api('/v1/admin/campaigns' + query, { headers: adminHeaders() }).then(function (res) {
-      if (!res.ok) { toast(errorMessage(res, 'キャンペーン一覧を取得できませんでした')); return; }
-      STATE.adminCampaigns = res.json.campaigns || [];
-      renderAdminCampaigns();
-    });
-  }
-
-  function loadAdminRecent() {
-    return api('/v1/admin/campaigns?limit=5', { headers: adminHeaders() }).then(function (res) {
-      if (!res.ok) return;
-      STATE.adminRecent = res.json.campaigns || [];
-      renderOverviewRecent();
-    });
-  }
-
-  function loadAdminSummary() {
-    return api('/v1/admin/summary', { headers: adminHeaders() }).then(function (res) {
-      if (!res.ok) return false;
-      STATE.adminSummary = res.json;
-      renderOverviewKpi(res.json);
-      return true;
-    });
-  }
-
-  function refreshAdminAll() {
-    return loadAdminSummary().then(function (ok) {
-      if (!ok) {
-        STATE.adminSummary = null;
-        STATE.adminRecent = [];
-        emit('adminoff');
-        renderOverviewKpi(null);
-        renderOverviewRecent();
-        toast('管理者トークンが正しくありません');
-        return;
-      }
-      return loadAdminCampaigns().then(function () {
-        return loadAdminRecent();
-      }).then(function () {
-        emit('adminok', STATE.adminCampaigns.length);
-      });
-    });
-  }
-
-  function connectAdminCommand() {
-    var typed = val('adminToken').trim();
-    if (typed) STATE.adminToken = typed;
-    if (!STATE.adminToken) { toast('管理者トークンを入力してください'); return; }
-    refreshAdminAll().then(function () {
-      if (STATE.adminSummary) {
-        try { window.sessionStorage.setItem('adservice.adminToken', STATE.adminToken); } catch (e) { /* ignore */ }
-      }
+      renderAdmin();
     });
   }
 
@@ -1627,11 +2081,13 @@
     api(cfg.url, { method: 'POST', headers: adminHeaders(), body: cfg.body }).then(function (res) {
       if (!res.ok) { toast(errorMessage(res, '操作に失敗しました')); return; }
       toast(cfg.done);
-      refreshAdminAll();
+      loadAdmin();
     });
   }
 
-  /* ---------- API connection ------------------------------------------------ */
+  /* ======================================================================== */
+  /* Data loading                                                             */
+  /* ======================================================================== */
 
   function loadConfig() {
     return api('/v1/config').then(function (res) {
@@ -1642,75 +2098,131 @@
     });
   }
 
-  function connectApiCommand(opts) {
+  function loadAvailability() {
+    return api('/v1/slots').then(function (res) {
+      if (!res.ok || !res.json) {
+        STATE.apiReachable = false;
+        return false;
+      }
+      STATE.apiReachable = true;
+      STATE.slots = res.json.slots || [];
+      STATE.rules = res.json.rules || STATE.rules;
+      var still = slotInfo(STATE.newAd.slotId);
+      if (!still || !still.available) {
+        var first = STATE.slots.filter(function (s) { return s.available; })[0];
+        STATE.newAd.slotId = first ? first.id : '';
+      }
+      syncSlotFieldVisibility();
+      updateDailyBudgetHint();
+      return true;
+    });
+  }
+
+  function loadSlotStats(slotId) {
+    return api('/v1/slots/' + encodeURIComponent(slotId) + '/stats').then(function (res) {
+      if (res.ok && res.json && res.json.stats) STATE.slotStats[slotId] = res.json.stats;
+    });
+  }
+
+  function loadAllSlotStats() {
+    var ids = (STATE.slots.length ? STATE.slots : [{ id: 'banner' }, { id: 'saetab_link' }]).map(function (s) { return s.id; });
+    return Promise.all(ids.map(loadSlotStats));
+  }
+
+  function renderModalHosts() {
+    renderSlotCards();
+    syncSlotFieldVisibility();
+    updateDailyBudgetHint();
+    renderPreview();
+    renderOrderQuote();
+    updateSteps();
+  }
+
+  function renderAll() {
+    renderViewHeadExtra();
+    renderOverview();
+    renderAvailability();
+    renderOrders();
+    renderModalHosts();
+    if (ADMIN_MODE) renderAdmin();
+  }
+
+  function refreshAllData(opts) {
     opts = opts || {};
-    var base = val('apiBase').trim().replace(/\/+$/, '') || STATE.apiBase || resolveApiBase();
-    if (!/^https?:\/\//.test(base)) base = resolveApiBase();
-    STATE.apiBase = base;
-    try { window.localStorage.setItem('adservice.apiBase', base); } catch (e) { /* ignore */ }
-    setChip('pending');
-    emit('status', '読み込み中…');
     return loadConfig().then(function () {
-      return loadAvailability().then(function (ok) {
-        if (!ok && base !== DEFAULT_API_BASE) {
-          try { window.localStorage.removeItem('adservice.apiBase'); } catch (e) { /* ignore */ }
-          STATE.apiBase = DEFAULT_API_BASE;
-          setState('apiBase', DEFAULT_API_BASE);
-          var f = field('apiBase'); if (f) f.value = DEFAULT_API_BASE;
-          return connectApiCommand(opts);
-        }
-        if (!ok) {
-          setChip('idle');
-          showApiNotice(base);
-          emit('status', '読み込めませんでした');
-          if (opts.explicit) toast('読み込めませんでした。少し待ってから、もう一度お試しください');
-          return;
-        }
-        hideApiNotice();
-        setChip('ok');
-        emit('status', '読み込みました');
-        return loadAllSlotStats();
+      return loadAvailability();
+    }).then(function (ok) {
+      if (!ok) {
+        renderAll();
+        emit('status', '読み込めませんでした');
+        if (opts.explicit) toast('読み込めませんでした。少し待ってから、もう一度お試しください');
+        return false;
+      }
+      emit('status', '読み込みました');
+      return loadAllSlotStats().then(function () {
+        return refreshLocalOrders();
+      }).then(function () {
+        if (STATE.orders.loggedIn && currentAuth()) return syncAccountOrders({});
+        return null;
+      }).then(function () {
+        if (ADMIN_MODE && STATE.admin.token) return loadAdmin();
+        return null;
+      }).then(function () {
+        renderAll();
+        if (STATE.orders.selectedId) loadOrderDetail(STATE.orders.selectedId, STATE.orders.detailSource);
+        if (opts.explicit) toast('最新の情報に更新しました');
+        return true;
       });
     });
   }
 
-  /* ---------- bridge commands from Wren ------------------------------------- */
+  /* ======================================================================== */
+  /* Events                                                                   */
+  /* ======================================================================== */
 
-  function onCommand(ticket) {
-    if (!ticket) return;
-    var parts = ticket.split('|');
-    var command = parts[0];
-    var arg = parts.length > 2 ? parts[1] : '';
-    if (command === 'connectApi') connectApiCommand({ explicit: true });
-    else if (command === 'createOrder') createOrderCommand();
-    else if (command === 'openCheckout') openCheckoutCommand();
-    else if (command === 'refreshOrder') { refreshOrder({}).then(function () { lookupOrderCommand(); }); }
-    else if (command === 'submitCreative') submitCreativeCommand();
-    else if (command === 'lookupOrder') lookupOrderCommand();
-    else if (command === 'connectAdmin') { if (ADMIN_MODE) connectAdminCommand(); }
-    else if (command === 'refreshAdmin') {
-      if (!STATE.adminToken) { toast('先に管理者トークンで接続してください'); return; }
-      refreshAdminAll().then(function () { toast('最新の情報に更新しました'); });
-    } else if (command === 'refreshAll') {
-      if (STATE.adminToken) {
-        refreshAdminAll().then(function () { toast('最新の情報に更新しました'); });
-      } else {
-        connectApiCommand({ explicit: true });
-      }
-    } else if (command === 'clearSelection') {
-      clearAdminSelection();
-    } else if (command === 'toggleColumns') {
-      var colMenu = document.getElementById('adminColMenu');
-      if (colMenu) colMenu.hidden = !colMenu.hidden;
-    } else if (command === 'adminFilter') {
-      if (STATE.adminToken) loadAdminCampaigns(arg).then(function () { emit('adminok', STATE.adminCampaigns.length); });
-    } else if (command === 'tab') {
-      if (ADMIN_MODE && (arg === 'campaigns' || arg === 'overview' || arg === 'admin') && STATE.adminToken && !STATE.adminSummary) refreshAdminAll();
-      if (arg === 'overview' || arg === 'status') loadAllSlotStats();
+  var PREVIEW_FIELDS = {
+    iconUrl: true, titleInput: true, textInput: true,
+    link1Label: true, link1Url: true, link2Label: true, link2Url: true,
+    saetabIconUrl: true, saetabTitle: true, saetabUrl: true
+  };
+
+  function onInputCapture(event) {
+    var target = event.target;
+    if (!target || !target.closest) return;
+    if (target.hasAttribute && target.hasAttribute('data-budget-input')) {
+      STATE.orders.budget.input = String(target.value || '');
+      STATE.orders.budget.quote = null;
+      STATE.orders.budget.checkoutUrl = '';
+      return;
     }
+    var holder = target.closest('[data-mb-id]');
+    if (!holder) return;
+    var id = holder.getAttribute('data-mb-id');
+    if (id === 'dailyBudgetInput' || id === 'durationInput') {
+      renderPreview();
+      renderOrderQuote();
+      updateSteps();
+      return;
+    }
+    if (PREVIEW_FIELDS[id]) { renderPreview(); updateSteps(); return; }
+    if (id === 'advertiserName' || id === 'advertiserEmail') { updateSteps(); return; }
   }
 
-  /* ---------- delegated clicks --------------------------------------------- */
+  function onChangeCapture(event) {
+    var target = event.target;
+    if (!target || !target.getAttribute) return;
+    if (target.hasAttribute('data-overview-filter')) {
+      STATE.overview.adFilter = String(target.value || 'all');
+      if (STATE.overview.adFilter.indexOf('order:') === 0) ensureOverviewOrderStats(STATE.overview.adFilter.slice(6));
+      renderOverview();
+      return;
+    }
+    if (target.hasAttribute('data-overview-period')) {
+      STATE.overview.period = String(target.value || '24h');
+      renderOverview();
+      return;
+    }
+  }
 
   function onClickCapture(event) {
     var target = event.target;
@@ -1721,167 +2233,173 @@
       copyText(copyBtn.getAttribute('data-copy') || '', copyBtn.getAttribute('data-copy-label') || 'コピーしました');
       return;
     }
+    var retry = target.closest('[data-retry-load]');
+    if (retry) { refreshAllData({ explicit: true }); return; }
 
-    var slotPick = target.closest('[data-slot-pick-btn]');
+    // ---- new ad modal -------------------------------------------------------
+    var slotPick = target.closest('[data-slot-pick]');
     if (slotPick) {
       if (slotPick.disabled) return;
-      selectSlot(slotPick.getAttribute('data-slot-pick-btn'));
+      selectSlot(slotPick.getAttribute('data-slot-pick'));
       return;
     }
-    var slotCard = target.closest('[data-slot-pick]');
-    if (slotCard) {
-      if (target.closest('[data-slot-pick-btn]')) return;
-      var sid = slotCard.getAttribute('data-slot-pick');
-      var si = slotInfo(sid);
-      if (si && !si.available) { toast('この枠は現在満員です'); return; }
-      selectSlot(sid);
+
+    // ---- orders -------------------------------------------------------------
+    if (target.closest('[data-login-btn]')) { doLogin(); return; }
+    if (target.closest('[data-logout-btn]')) { doLogout(); return; }
+    var openBtn = target.closest('[data-order-open]');
+    if (openBtn) {
+      openOrderDetail(openBtn.getAttribute('data-order-open'), openBtn.getAttribute('data-order-source') || 'local');
       return;
     }
+    if (target.closest('[data-order-back]')) { closeOrderDetail(); return; }
+    var removeBtn = target.closest('[data-local-remove]');
+    if (removeBtn) {
+      var rid = removeBtn.getAttribute('data-local-remove');
+      removeLocalOrder(rid);
+      delete STATE.orders.localDetails[rid];
+      if (STATE.orders.localErrors) delete STATE.orders.localErrors[rid];
+      renderOrders();
+      toast('ローカル注文を削除しました');
+      return;
+    }
+    if (target.closest('[data-add-order-btn]')) { addOrderById(); return; }
+
+    var refreshOrderBtn = target.closest('[data-order-refresh]');
+    if (refreshOrderBtn) {
+      var rId = refreshOrderBtn.getAttribute('data-order-refresh');
+      loadOrderDetail(rId, STATE.orders.detailSource).then(function () {
+        refreshLocalOrders();
+        toast('状態を更新しました');
+      });
+      return;
+    }
+    var checkoutBtn = target.closest('[data-order-checkout]');
+    if (checkoutBtn) { orderCheckoutCommand(checkoutBtn.getAttribute('data-order-checkout')); return; }
 
     var modeBtn = target.closest('[data-budget-mode]');
     if (modeBtn) {
-      STATE.budget.mode = modeBtn.getAttribute('data-budget-mode') === 'add' ? 'add' : 'new';
-      STATE.budget.quote = null;
-      STATE.budget.checkoutUrl = '';
-      renderLookupResult();
+      STATE.orders.budget.mode = modeBtn.getAttribute('data-budget-mode') === 'add' ? 'add' : 'new';
+      STATE.orders.budget.quote = null;
+      STATE.orders.budget.checkoutUrl = '';
+      renderOrders();
       return;
     }
     if (target.closest('[data-budget-preview]')) { budgetPreviewCommand(); return; }
     if (target.closest('[data-budget-submit]')) { budgetSubmitCommand(); return; }
-    if (target.closest('[data-budget-refresh]')) {
-      refreshOrder({ silent: true }).then(function () { lookupOrderCommand(); toast('支払い状況を確認しています…'); });
+
+    // ---- admin --------------------------------------------------------------
+    if (target.closest('[data-admin-connect]')) {
+      var tin = qs('#app-root [data-admin-token-input]');
+      var token = tin ? String(tin.value || '').trim() : '';
+      if (!token) { toast('管理者トークンを入力してください'); return; }
+      STATE.admin.token = token;
+      try { window.sessionStorage.setItem('adservice.adminToken', token); } catch (e) { /* ignore */ }
+      loadAdmin();
       return;
     }
-    var openUrl = target.closest('[data-open-url]');
-    if (openUrl) { window.open(openUrl.getAttribute('data-open-url'), '_blank', 'noopener'); return; }
-
-    var actionBtn = target.closest('[data-admin-action]');
-    if (actionBtn) {
-      adminAction(actionBtn.getAttribute('data-admin-action'), actionBtn.getAttribute('data-id'), actionBtn.getAttribute('data-payment-id'));
+    if (target.closest('[data-admin-refresh]')) { loadAdmin().then(function () { toast('更新しました'); }); return; }
+    if (target.closest('[data-admin-disconnect]')) {
+      STATE.admin.token = ''; STATE.admin.summary = null; STATE.admin.campaigns = [];
+      try { window.sessionStorage.removeItem('adservice.adminToken'); } catch (e) { /* ignore */ }
+      renderAdmin();
       return;
     }
-
-    if (target.closest('[data-retry-load]')) { connectApiCommand({ explicit: true }); return; }
-    var gotoTab = target.closest('[data-goto-tab]');
-    if (gotoTab) {
-      var tabBtn = document.querySelector('#app-root .mb-tab[data-mb-value="' + gotoTab.getAttribute('data-goto-tab') + '"]');
-      if (tabBtn) tabBtn.click();
-      return;
-    }
-
-    var colToggle = target.closest('[data-col-toggle]');
-    if (colToggle) {
-      var colKey = colToggle.getAttribute('data-col-toggle');
-      STATE.columnsHidden[colKey] = !STATE.columnsHidden[colKey];
-      renderAdminCampaigns();
-      return;
-    }
-
-    var openMenu = document.getElementById('adminColMenu');
-    if (openMenu && !openMenu.hidden && !target.closest('#adminColMenu')) openMenu.hidden = true;
-
-    var sortBtn = target.closest('[data-sort]');
-    if (sortBtn) {
-      var sortKey = sortBtn.getAttribute('data-sort');
-      if (STATE.adminSort.key === sortKey) {
-        STATE.adminSort.dir = STATE.adminSort.dir === 'asc' ? 'desc' : 'asc';
-      } else {
-        STATE.adminSort.key = sortKey;
-        STATE.adminSort.dir = (sortKey === 'impressions' || sortKey === 'clicks' || sortKey === 'days' || sortKey === 'plan') ? 'desc' : 'asc';
-      }
-      renderAdminCampaigns();
-      return;
-    }
-
-    var selectAll = target.closest('[data-select-all]');
-    if (selectAll) {
-      var visible = adminVisibleCampaigns();
-      if (selectAll.checked) {
-        visible.forEach(function (c) { STATE.adminSelected[c.id] = true; });
-      } else {
-        visible.forEach(function (c) { delete STATE.adminSelected[c.id]; });
-      }
-      renderAdminCampaigns();
-      return;
-    }
-
-    var selectRow = target.closest('[data-select-row]');
-    if (selectRow) {
-      var rowId = selectRow.getAttribute('data-select-row');
-      if (selectRow.checked) STATE.adminSelected[rowId] = true;
-      else delete STATE.adminSelected[rowId];
-      renderAdminCampaigns();
+    var adminBtn = target.closest('[data-admin-action]');
+    if (adminBtn) {
+      adminAction(adminBtn.getAttribute('data-admin-action'), adminBtn.getAttribute('data-id'), adminBtn.getAttribute('data-payment-id'));
       return;
     }
   }
 
+  /* ---------- bridge commands from Wren ------------------------------------- */
+
+  function handleTab(view) {
+    STATE.tab = view || 'overview';
+    renderViewHeadExtra();
+    scrollToTop();
+    if (STATE.tab === 'overview') {
+      var filter = STATE.overview.adFilter || 'all';
+      if (filter.indexOf('order:') === 0) ensureOverviewOrderStats(filter.slice(6));
+      renderOverview();
+    } else if (STATE.tab === 'availability') {
+      loadAllSlotStats().then(function () { renderAvailability(); });
+      renderAvailability();
+    } else if (STATE.tab === 'orders') {
+      renderOrders();
+      refreshLocalOrders();
+    } else if (STATE.tab === 'admin') {
+      renderAdmin();
+      if (STATE.admin.token) loadAdmin();
+    }
+  }
+
+  function onCommand(ticket) {
+    if (!ticket) return;
+    var parts = ticket.split('|');
+    var command = parts[0];
+    var arg = parts.length > 2 ? parts[1] : '';
+    if (command === 'openNew') openNewModal();
+    else if (command === 'closeNew') closeNewModal(false);
+    else if (command === 'createOrder') createOrderCommand();
+    else if (command === 'refreshAll') refreshAllData({ explicit: true });
+    else if (command === 'tab') handleTab(arg);
+  }
+
+  /* ---------- resize -------------------------------------------------------- */
+
+  var onResize = debounce(function () {
+    if (STATE.tab === 'overview') paintOverviewCharts();
+    else if (STATE.tab === 'availability') paintAvailabilityCharts();
+    else if (STATE.tab === 'orders' && STATE.orders.selectedId) paintDetailCharts();
+  }, 120);
+
   /* ---------- attach --------------------------------------------------------- */
 
-  function attach() {
-    if (els) return true;
-    var slotCardsHost = field('slotCardsHost');
-    var ticket = field('jobTicket');
-    var pageEvent = field('pageEvent');
-    var previewHost = field('creativePreviewHost');
-    var resultHost = field('orderResultHost');
-    var adminHost = field('adminListHost');
-    var kpiHost = field('overviewKpiHost');
-    if (!slotCardsHost || !ticket || !pageEvent || !previewHost || !resultHost || !adminHost || !kpiHost) return false;
+  var attached = false;
+  var started = false;
 
-    els = { slotCardsHost: slotCardsHost, ticket: ticket, pageEvent: pageEvent, previewHost: previewHost, resultHost: resultHost, adminHost: adminHost };
+  function attach() {
+    if (attached) return true;
+    if (!field('overviewHost') || !field('ordersHost') || !field('availabilityHost') || !field('jobTicket') || !field('pageEvent') || !field('newModal')) return false;
+    attached = true;
 
     document.addEventListener('input', onInputCapture, true);
+    document.addEventListener('change', onChangeCapture, true);
     document.addEventListener('click', onClickCapture, true);
+    document.addEventListener('keydown', function (e) {
+      if ((e.key === 'Escape' || e.key === 'Esc') && STATE.newAd.open) closeNewModal(false);
+    });
+    window.addEventListener('resize', onResize);
 
     STATE.apiBase = resolveApiBase();
-    setState('apiBase', STATE.apiBase);
-    var apiField = field('apiBase');
-    if (apiField) apiField.value = STATE.apiBase;
-
+    STATE.tab = rstate('tab') || 'overview';
+    STATE.orders.localOrders = readLocalOrders();
+    STATE.orders.localDetails = {};
+    STATE.orders.localErrors = {};
     try {
-      var savedAdmin = ADMIN_MODE ? window.sessionStorage.getItem('adservice.adminToken') : null;
-      if (savedAdmin) {
-        STATE.adminToken = savedAdmin;
-        var adminField = field('adminToken');
-        if (adminField) adminField.value = savedAdmin;
+      if (ADMIN_MODE) {
+        var savedAdmin = window.sessionStorage.getItem('adservice.adminToken');
+        if (savedAdmin) STATE.admin.token = savedAdmin;
       }
     } catch (e) { /* ignore */ }
 
-    try {
-      var last = window.localStorage.getItem('adservice.lastOrder');
-      if (last) {
-        var parsed = JSON.parse(last);
-        if (parsed && parsed.id && parsed.token) {
-          STATE.currentOrder = parsed;
-          fillLookupInputs(parsed.id, parsed.token);
-        }
-      }
-    } catch (e) { /* ignore */ }
+    var modal = field('newModal');
+    if (modal) modal.setAttribute('aria-hidden', 'true');
 
     watch('jobTicket', onCommand);
-    renderAdminColMenu();
-    renderEmbedCard();
-    updateAdminToolbarState([]);
-    renderSlotCards();
-    renderOrderQuote();
-    renderPreview();
-    renderOverview();
+    renderAll();
 
-    connectApiCommand();
-
-    if (STATE.currentOrder) {
-      refreshOrder({ silent: true }).then(function () {
-        if (STATE.currentOrderData && STATE.currentOrderData.order) {
-          lookupOrderCommand();
-          var params = new URLSearchParams(window.location.search);
-          if (params.get('paid') === '1') toast('お支払いありがとうございました。状況を確認しました');
-        }
-        if (ADMIN_MODE && STATE.adminToken) refreshAdminAll();
-      });
-    } else if (ADMIN_MODE && STATE.adminToken) {
-      refreshAdminAll();
-    }
-
+    refreshAllData().then(function () {
+      if (ADMIN_MODE && STATE.admin.token) loadAdmin();
+      var params = new URLSearchParams(window.location.search);
+      if (params.get('paid') === '1') {
+        toast('お支払いありがとうございました。状況を確認しました');
+        if (STATE.orders.loggedIn) syncAccountOrders({});
+        refreshLocalOrders();
+      }
+    });
+    initAccount();
     return true;
   }
 

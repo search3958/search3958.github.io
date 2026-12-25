@@ -3,344 +3,188 @@
 
     <row id="shell" spacing="0">
 
-      <!-- ================= Sidebar (Nidele / Material 3 white sidebar) ================= -->
+      <!-- ================= Sidebar (Material 3 tonal rail; becomes top bar on mobile) ================= -->
       <column id="sideNav" spacing="0">
-        <row id="brandRow" spacing="8">
-          <text id="brandBadge" size="13">Ad</text>
-          <column id="brandTextBox" spacing="0">
-            <text id="brandName" size="16">Ad Service</text>
-            <text id="brandSub" size="11">@string/brand.sub</text>
-          </column>
+        <row id="brandRow" spacing="10">
+          <image id="brandLogo" src="/adservice/logo.svg" width="28" height="28"/>
+          <text id="brandName" size="18">@string/brand.name</text>
         </row>
 
         <tabs id="mainTabs" bind="tab" on-change="tabChanged">
-          <tab value="overview" panel="overviewPanel">@string/tab.overview</tab>
-          <tab value="campaigns" panel="campaignsPanel">@string/tab.campaigns</tab>
-          <tab value="order" panel="orderPanel">@string/tab.order</tab>
-          <tab value="status" panel="statusPanel">@string/tab.status</tab>
-          <tab value="settings" panel="settingsPanel">@string/tab.settings</tab>
+          <tab value="overview" panel="overviewPanel" icon="home">@string/nav.overview</tab>
+          <tab value="availability" panel="availabilityPanel" icon="clock">@string/nav.availability</tab>
+          <tab value="orders" panel="ordersPanel" icon="done">@string/nav.orders</tab>
+          <tab value="admin" panel="adminPanel" icon="settings">@string/nav.admin</tab>
         </tabs>
 
-        <column id="sideFoot" spacing="12">
-          <column id="accountBox" spacing="10">
-            <row id="accountRow" spacing="10">
-              <text id="avatarBadge" size="12">S</text>
-              <column id="accountTextBox" spacing="0">
-                <text id="accountName" size="13">@string/account.name</text>
-                <text id="accountRole" size="11">@string/brand.sub</text>
-              </column>
-            </row>
-          </column>
-          <row id="sideFootRow" spacing="8">
-            <row id="connChip" spacing="6">
-              <text id="connShort" bind="connShort" size="12">@string/api.idleShort</text>
-            </row>
-            <button id="newCampaignBtn" variant="outlined" size="s" icon="add" on-click="newCampaign">@string/nav.newCampaign</button>
-          </row>
+        <column id="sideFoot" spacing="8">
+          <button id="newCampaignBtn" variant="filled" size="l" icon="add" on-click="openNew">@string/nav.new</button>
         </column>
       </column>
 
       <!-- ================= Workspace ================= -->
       <column id="workspace" spacing="0">
 
-        <!-- Page head: big title + quiet actions (Nidele pageHead) -->
         <row id="workspaceBar" spacing="12">
-          <column id="workspaceTitleBox" spacing="2">
-            <text id="viewTitle" bind="viewTitle" size="30">@string/view.overview.title</text>
-            <text id="viewSubtitle" bind="viewSubtitle" size="13">@string/view.overview.sub</text>
-          </column>
-          <row id="pageActions" spacing="6">
-            <row id="dateChip" spacing="6">
-              <text id="dateChipText" size="12">@string/date.all</text>
-            </row>
-            <button id="topRefreshBtn" variant="text" size="s" icon="refresh" on-click="refreshAll" width="40" height="40"/>
-          </row>
+          <text id="viewTitle" bind="viewTitle" size="28">@string/view.overview.title</text>
+          <column id="viewHeadExtra" spacing="0"></column>
+          <button id="topRefreshBtn" variant="tonal" size="s" icon="refresh" on-click="refreshAll" width="40" height="40"/>
         </row>
 
         <column id="workspaceBody" spacing="16">
 
-          <!-- Inline API notice host (neutral, filled by app.js when unreachable) -->
-          <column id="apiNoticeHost" spacing="0"></column>
-
-          <!-- ---------- 空き状況 ---------- -->
+          <!-- 概要 -->
           <column id="overviewPanel" spacing="16">
-            <column id="overviewKpiHost" spacing="0"></column>
-
-            <column id="overviewSlotsCard" spacing="12">
-              <row id="slotsHeadRow" spacing="8">
-                <text id="slotsCardTitle" size="16">@string/overview.slotsTitle</text>
-                <text id="slotsCardHint" size="12">@string/overview.slotsHint</text>
-              </row>
-              <column id="overviewSlotsHost" spacing="0"></column>
-            </column>
-
-            <column id="overviewOverallCard" spacing="12">
-              <row id="overallHeadRow" spacing="8">
-                <text id="overallCardTitle" size="16">@string/overview.overallTitle</text>
-                <text id="overallCardHint" size="12">@string/overview.overallHint</text>
-              </row>
-              <column id="overviewOverallHost" spacing="0"></column>
-            </column>
-
-            <column id="overviewRecentCard" spacing="12">
-              <row id="recentHeadRow" spacing="8">
-                <text id="recentCardTitle" size="16">@string/overview.recentTitle</text>
-                <text id="recentCardHint" size="12">@string/overview.recentHint</text>
-              </row>
-              <column id="overviewRecentHost" spacing="0"></column>
-            </column>
+            <column id="overviewHost" spacing="16"></column>
           </column>
 
-          <!-- ---------- キャンペーン（管理） ---------- -->
-          <column id="campaignsPanel" spacing="12">
-            <column id="campaignsConnectHint" spacing="10">
-              <text id="campaignsConnectText" size="13">@string/campaigns.connectHint</text>
-              <button id="gotoSettingsBtn" variant="filled" size="s" icon="settings" on-click="goSettings">@string/tab.settings</button>
-            </column>
-
-            <column id="adminBody" spacing="10">
-              <row id="campaignsToolbar" spacing="8">
-                <row id="filterGroup" spacing="8">
-                  <text id="adminFilterLabel" size="12">@string/admin.filterLabel</text>
-                  <select id="adminStatusFilter" bind="adminStatusFilter" on-change="adminFilterChanged">
-                    <option value="">@string/admin.filterAll</option>
-                    <option value="pending_review">@string/status.pending_review</option>
-                    <option value="active">@string/status.active</option>
-                    <option value="paused">@string/status.paused</option>
-                    <option value="awaiting_payment">@string/status.awaiting_payment</option>
-                    <option value="awaiting_creative">@string/status.awaiting_creative</option>
-                    <option value="completed">@string/status.completed</option>
-                    <option value="rejected">@string/status.rejected</option>
-                    <option value="refunded">@string/status.refunded</option>
-                    <option value="cancelled">@string/status.cancelled</option>
-                  </select>
-                  <text id="adminCount" size="12"></text>
-                  <button id="adminClearSelBtn" variant="text" size="s" on-click="clearSelection">@string/admin.clearSelection</button>
-                </row>
-                <row id="adminToolbarRight" spacing="8">
-                  <input id="adminSearch" placeholder="@string/admin.search"/>
-                  <button id="adminColumnsBtn" variant="text" size="s" icon="data" on-click="toggleColumns">@string/admin.columns</button>
-                  <button id="adminRefreshBtn" variant="text" size="s" icon="refresh" on-click="refreshAdmin" width="36" height="36"/>
-                </row>
-              </row>
-              <column id="adminListHost" spacing="0"></column>
-            </column>
+          <!-- 空き状況 -->
+          <column id="availabilityPanel" spacing="16">
+            <column id="availabilityHost" spacing="16"></column>
           </column>
 
-          <!-- ---------- 新規出稿（3-step guided form + sticky preview） ---------- -->
-          <row id="orderPanel" spacing="24">
-            <column id="orderLeft" spacing="0">
-
-              <!-- Thin horizontal stepper -->
-              <row id="stepProgress" spacing="8">
-                <column id="stepProg1" spacing="4">
-                  <row id="stepProg1Head" spacing="6">
-                    <text id="stepProg1Num" size="11">1</text>
-                    <text id="stepProg1Label" size="12">@string/step.planTitle</text>
-                  </row>
-                </column>
-                <column id="stepProg2" spacing="4">
-                  <row id="stepProg2Head" spacing="6">
-                    <text id="stepProg2Num" size="11">2</text>
-                    <text id="stepProg2Label" size="12">@string/step.creativeTitle</text>
-                  </row>
-                </column>
-                <column id="stepProg3" spacing="4">
-                  <row id="stepProg3Head" spacing="6">
-                    <text id="stepProg3Num" size="11">3</text>
-                    <text id="stepProg3Label" size="12">@string/order.advertiser</text>
-                  </row>
-                </column>
-              </row>
-
-              <!-- Step 1: 広告枠・日額・掲載日数 -->
-              <column id="stepPlan" spacing="10">
-                <row id="stepPlanHead" spacing="8">
-                  <text id="stepPlanNum" size="12">1</text>
-                  <text id="stepPlanTitle" size="16">@string/step.planTitle</text>
-                  <text id="stepPlanHint" size="12">@string/plans.hint</text>
-                  <text id="stepPlanState" bind="stepPlanState" size="12">@string/step.planTodo</text>
-                </row>
-                <column id="slotCardsHost" spacing="0"></column>
-
-                <row id="orderInputsRow" spacing="12">
-                  <column id="dailyBudgetField" spacing="4">
-                    <text id="dailyBudgetLabel" size="12">@string/order.dailyBudget</text>
-                    <input id="dailyBudgetInput" placeholder="50"/>
-                    <text id="dailyBudgetHint" size="11">@string/order.dailyBudgetHint</text>
-                  </column>
-                  <column id="durationField" spacing="4">
-                    <text id="durationLabel" size="12">@string/order.duration</text>
-                    <input id="durationInput" placeholder="14"/>
-                    <text id="durationHint" size="11">@string/order.durationHint</text>
-                  </column>
-                </row>
-                <column id="orderQuoteHost" spacing="0"></column>
-                <text id="selectedPlanText" bind="selectedPlanText" size="12">@string/plans.none</text>
-              </column>
-
-              <!-- Step 2: クリエイティブ入稿 -->
-              <column id="stepCreative" spacing="10">
-                <row id="stepCreativeHead" spacing="8">
-                  <text id="stepCreativeNum" size="12">2</text>
-                  <text id="stepCreativeTitle" size="16">@string/step.creativeTitle</text>
-                  <text id="creativeType" bind="creativeType" size="12">@string/creative.typeNone</text>
-                  <text id="stepCreativeState" bind="stepCreativeState" size="12">@string/step.inputTodo</text>
-                </row>
-
-                <!-- 共通バナー用フォーム -->
-                <column id="bannerFields" spacing="12">
-                  <column id="iconField" spacing="4">
-                    <text id="iconLabel" size="12">@string/creative.icon</text>
-                    <input id="iconUrl" placeholder="https://example.com/icon.png"/>
-                  </column>
-                  <column id="titleField" spacing="4">
-                    <text id="titleLabel" size="12">@string/creative.titleLabel</text>
-                    <input id="titleInput" placeholder="タイトル"/>
-                  </column>
-                  <column id="textField" spacing="4">
-                    <text id="textLabel" size="12">@string/creative.text</text>
-                    <textarea id="textInput" rows="2" placeholder="広告本文（160文字以内）"></textarea>
-                  </column>
-                  <row id="link1Row" spacing="12">
-                    <column id="link1LabelField" spacing="4">
-                      <text id="link1LabelText" size="12">@string/creative.link1Label</text>
-                      <input id="link1Label" placeholder="詳しく見る"/>
-                    </column>
-                    <column id="link1UrlField" spacing="4">
-                      <text id="link1UrlText" size="12">@string/creative.link1Url</text>
-                      <input id="link1Url" placeholder="https://example.com/"/>
-                    </column>
-                  </row>
-                  <row id="link2Row" spacing="12">
-                    <column id="link2LabelField" spacing="4">
-                      <text id="link2LabelText" size="12">@string/creative.link2Label</text>
-                      <input id="link2Label" placeholder="（任意）"/>
-                    </column>
-                    <column id="link2UrlField" spacing="4">
-                      <text id="link2UrlText" size="12">@string/creative.link2Url</text>
-                      <input id="link2Url" placeholder="（任意）https://..."/>
-                    </column>
-                  </row>
-                </column>
-
-                <!-- SaeTab リンク用フォーム -->
-                <column id="saetabFields" spacing="12">
-                  <column id="saetabIconField" spacing="4">
-                    <text id="saetabIconLabel" size="12">@string/creative.icon</text>
-                    <input id="saetabIconUrl" placeholder="https://example.com/icon.png"/>
-                  </column>
-                  <column id="saetabTitleField" spacing="4">
-                    <text id="saetabTitleLabel" size="12">@string/creative.titleLabel</text>
-                    <input id="saetabTitle" placeholder="タイトル"/>
-                  </column>
-                  <column id="saetabUrlField" spacing="4">
-                    <text id="saetabUrlLabel" size="12">@string/creative.saetabUrl</text>
-                    <input id="saetabUrl" placeholder="https://example.com/"/>
-                  </column>
-                </column>
-              </column>
-
-              <!-- Step 3: 広告主情報・決済 -->
-              <column id="stepAdvertiser" spacing="10">
-                <row id="stepAdvertiserHead" spacing="8">
-                  <text id="stepAdvertiserNum" size="12">3</text>
-                  <text id="stepAdvertiserTitle" size="16">@string/order.advertiser</text>
-                  <text id="stepAdvertiserState" bind="stepAdvertiserState" size="12">@string/step.inputTodo</text>
-                </row>
-                <column id="advertiserFields" spacing="12">
-                  <column id="nameField" spacing="4">
-                    <text id="nameLabel" size="12">@string/order.name</text>
-                    <input id="advertiserName" placeholder="例: サンプル商事"/>
-                  </column>
-                  <column id="emailField" spacing="4">
-                    <text id="emailLabel" size="12">@string/order.email</text>
-                    <input id="advertiserEmail" placeholder="ad@example.com"/>
-                  </column>
-                </column>
-                <row id="createRow" spacing="10">
-                  <button id="createOrderBtn" variant="filled" size="m" icon="send" on-click="createOrder">@string/order.create</button>
-                </row>
-                <text id="orderNote" size="12">@string/order.note</text>
-              </column>
-
-              <!-- 注文結果・決済 -->
-              <column id="orderResultCard" spacing="10">
-                <row id="resultHead" spacing="10">
-                  <text id="resultTitle" size="16">@string/result.title</text>
-                  <text id="resultStatus" bind="resultStatus" size="12"></text>
-                </row>
-                <column id="orderResultHost" spacing="0"></column>
-                <text id="tokenNote" size="12">@string/result.tokenNote</text>
-                <row id="resultActions" spacing="8">
-                  <button id="openCheckoutBtn" variant="filled" size="s" icon="open_in_new" on-click="openCheckout">@string/result.pay</button>
-                  <button id="checkPaidBtn" variant="outlined" size="s" icon="refresh" on-click="refreshOrder">@string/result.check</button>
-                  <button id="submitCreativeBtn" variant="text" size="s" icon="upload" on-click="submitCreative">@string/result.submitCreative</button>
-                </row>
-              </column>
-            </column>
-
-            <!-- Sticky live preview + order summary -->
-            <column id="orderRight" spacing="0">
-              <column id="previewCard" spacing="10">
-                <row id="previewHead" spacing="8">
-                  <text id="previewTitle" size="14">@string/creative.preview</text>
-                  <text id="previewHint" size="12">@string/preview.hint</text>
-                </row>
-                <column id="creativePreviewHost" spacing="0"></column>
-                <divider id="previewDivider"/>
-                <text id="planSummaryTitle" size="12">@string/preview.planTitle</text>
-                <column id="planSummaryHost" spacing="0"></column>
-              </column>
-            </column>
-          </row>
-
-          <!-- ---------- 注文確認（個別実績 + 日額引き上げ + 全体実績） ---------- -->
-          <column id="statusPanel" spacing="12">
-            <column id="lookupCard" spacing="10">
-              <text id="lookupTitle" size="16">@string/lookup.title</text>
-              <text id="lookupHelp" size="12">@string/lookup.help</text>
-              <row id="lookupRow" spacing="8">
-                <input id="lookupOrderId" placeholder="@string/lookup.orderId"/>
-                <input id="lookupToken" placeholder="@string/lookup.token"/>
-                <button id="lookupBtn" variant="filled" size="s" icon="search" on-click="lookupOrder">@string/lookup.button</button>
-              </row>
-            </column>
-            <column id="lookupResultHost" spacing="0"></column>
+          <!-- 注文確認 -->
+          <column id="ordersPanel" spacing="16">
+            <column id="ordersHost" spacing="16"></column>
           </column>
 
-          <!-- ---------- 設定 ---------- -->
-          <column id="settingsPanel" spacing="12">
-            <column id="apiCard" spacing="10">
-              <text id="apiCardTitle" size="16">@string/settings.apiTitle</text>
-              <text id="apiLabel" size="12">@string/api.label</text>
-              <row id="apiRow" spacing="8">
-                <input id="apiBase" bind="apiBase" placeholder="https://adservice.takesen2278.workers.dev"/>
-                <button id="apiConnectBtn" variant="filled" size="s" icon="refresh" on-click="connectApi">@string/api.connect</button>
-              </row>
-              <text id="connStatus" bind="connStatus" size="12">@string/api.idle</text>
-            </column>
-
-            <column id="adminLoginCard" spacing="10">
-              <text id="adminTitle" size="16">@string/admin.title</text>
-              <text id="adminHelp" size="12">@string/admin.help</text>
-              <row id="adminLoginRow" spacing="8">
-                <input id="adminToken" bind="adminToken" placeholder="@string/admin.tokenPlaceholder"/>
-                <button id="adminConnectBtn" variant="filled" size="s" icon="login" on-click="connectAdmin">@string/admin.connect</button>
-              </row>
-              <text id="adminStatus" bind="adminStatus" size="12">@string/admin.disconnected</text>
-            </column>
-
-            <column id="embedCard" spacing="10">
-              <text id="embedTitle" size="16">@string/embed.title</text>
-              <text id="embedHelp" size="12">@string/embed.help</text>
-              <column id="embedHost" spacing="0"></column>
-            </column>
+          <!-- 管理（?admin=1 のときだけナビに表示） -->
+          <column id="adminPanel" spacing="16">
+            <column id="adminHost" spacing="16"></column>
           </column>
 
         </column>
       </column>
     </row>
+
+    <!-- ================= 新規広告（viewport 100% 全画面モーダル） ================= -->
+    <column id="newModal" spacing="0">
+      <row id="newTop" spacing="12">
+        <button id="newCloseBtn" variant="text" size="m" icon="close" on-click="closeNew" width="44" height="44"/>
+        <text id="newHeading" size="18">@string/new.title</text>
+        <column id="newStepsHost" spacing="0"></column>
+        <button id="newSubmitBtn" variant="filled" size="m" on-click="createOrder">@string/new.submit</button>
+      </row>
+      <column id="newProgressHost" spacing="0"></column>
+
+      <row id="newBody" spacing="28">
+        <column id="newLeft" spacing="28">
+
+          <!-- ① 広告の種類・基本情報 -->
+          <column id="newStep1" spacing="12">
+            <row id="newStep1Head" spacing="8">
+              <text id="newStep1Num" size="13">1</text>
+              <text id="newStep1Title" size="16">@string/new.step1</text>
+            </row>
+            <column id="slotCardsHost" spacing="0"></column>
+            <row id="newPriceRow" spacing="20">
+              <column id="dailyBudgetField" spacing="2">
+                <text id="dailyBudgetLabel" size="12">@string/new.dailyBudget</text>
+                <input id="dailyBudgetInput" placeholder="50"/>
+                <text id="dailyBudgetHint" size="11">@string/new.dailyBudgetHint</text>
+              </column>
+              <column id="durationField" spacing="2">
+                <text id="durationLabel" size="12">@string/new.duration</text>
+                <input id="durationInput" placeholder="10"/>
+                <text id="durationHint" size="11">@string/new.durationHint</text>
+              </column>
+            </row>
+          </column>
+
+          <!-- ② 広告の内容 -->
+          <column id="newStep2" spacing="12">
+            <row id="newStep2Head" spacing="8">
+              <text id="newStep2Num" size="13">2</text>
+              <text id="newStep2Title" size="16">@string/new.step2</text>
+            </row>
+
+            <column id="bannerFields" spacing="14">
+              <row id="bannerTopRow" spacing="20">
+                <column id="iconField" spacing="2">
+                  <text id="iconLabel" size="12">@string/creative.icon</text>
+                  <input id="iconUrl" placeholder="https://example.com/icon.png"/>
+                </column>
+                <column id="titleField" spacing="2">
+                  <text id="titleLabel" size="12">@string/creative.titleLabel</text>
+                  <input id="titleInput" placeholder="タイトル"/>
+                </column>
+              </row>
+              <column id="textField" spacing="2">
+                <text id="textLabel" size="12">@string/creative.text</text>
+                <textarea id="textInput" rows="2" placeholder="広告本文（160文字以内）"></textarea>
+              </column>
+              <row id="link1Row" spacing="20">
+                <column id="link1LabelField" spacing="2">
+                  <text id="link1LabelText" size="12">@string/creative.link1Label</text>
+                  <input id="link1Label" placeholder="詳しく見る"/>
+                </column>
+                <column id="link1UrlField" spacing="2">
+                  <text id="link1UrlText" size="12">@string/creative.link1Url</text>
+                  <input id="link1Url" placeholder="https://example.com/"/>
+                </column>
+              </row>
+              <row id="link2Row" spacing="20">
+                <column id="link2LabelField" spacing="2">
+                  <text id="link2LabelText" size="12">@string/creative.link2Label</text>
+                  <input id="link2Label" placeholder="（任意）"/>
+                </column>
+                <column id="link2UrlField" spacing="2">
+                  <text id="link2UrlText" size="12">@string/creative.link2Url</text>
+                  <input id="link2Url" placeholder="（任意）https://..."/>
+                </column>
+              </row>
+            </column>
+
+            <column id="saetabFields" spacing="14">
+              <column id="saetabIconField" spacing="2">
+                <text id="saetabIconLabel" size="12">@string/creative.icon</text>
+                <input id="saetabIconUrl" placeholder="https://example.com/icon.png"/>
+              </column>
+              <row id="saetabRow" spacing="20">
+                <column id="saetabTitleField" spacing="2">
+                  <text id="saetabTitleLabel" size="12">@string/creative.titleLabel</text>
+                  <input id="saetabTitle" placeholder="タイトル"/>
+                </column>
+                <column id="saetabUrlField" spacing="2">
+                  <text id="saetabUrlLabel" size="12">@string/creative.saetabUrl</text>
+                  <input id="saetabUrl" placeholder="https://example.com/"/>
+                </column>
+              </row>
+            </column>
+          </column>
+
+          <!-- ③ 広告主情報 -->
+          <column id="newStep3" spacing="12">
+            <row id="newStep3Head" spacing="8">
+              <text id="newStep3Num" size="13">3</text>
+              <text id="newStep3Title" size="16">@string/new.step3</text>
+            </row>
+            <row id="advertiserRow" spacing="20">
+              <column id="nameField" spacing="2">
+                <text id="nameLabel" size="12">@string/order.name</text>
+                <input id="advertiserName" placeholder="例: サンプル商事"/>
+              </column>
+              <column id="emailField" spacing="2">
+                <text id="emailLabel" size="12">@string/order.email</text>
+                <input id="advertiserEmail" placeholder="ad@example.com"/>
+              </column>
+            </row>
+          </column>
+
+        </column>
+
+        <!-- Right: live preview + quote -->
+        <column id="newRight" spacing="0">
+          <column id="previewCard" spacing="12">
+            <text id="previewTitle" size="14">@string/creative.preview</text>
+            <column id="creativePreviewHost" spacing="0"></column>
+            <divider id="previewDivider"/>
+            <column id="planSummaryHost" spacing="0"></column>
+            <column id="orderQuoteHost" spacing="0"></column>
+          </column>
+        </column>
+      </row>
+    </column>
 
     <!-- Bridge fields (hidden by Wren) -->
     <input id="jobTicket" bind="jobTicket"/>
