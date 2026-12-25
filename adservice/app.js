@@ -476,7 +476,9 @@
       var v = opts.adValue ? (Number(opts.adValue(r)) + Number(opts.houseValue ? opts.houseValue(r) : 0)) : Number(opts.value(r));
       if (v > max) max = v;
     });
-    if (max <= 0) max = 1;
+    if (max <= 0) {
+      return '<p class="ad-empty ad-empty-plain">まだ表示回数はありません（計測が入ると1時間ごとの棒グラフが表示されます）。</p>';
+    }
     var cols = rows.map(function (r) {
       var adV = Number(opts.adValue ? opts.adValue(r) : opts.value(r)) || 0;
       var houseV = Number(opts.houseValue ? opts.houseValue(r) : 0) || 0;
@@ -1265,7 +1267,7 @@
           '<div class="ad-stat"><span class="ad-stat-label">現在の日額</span><b class="ad-stat-num">' + yen(order.daily_budget_yen) + '<span class="ad-unit">/日</span></b>' +
             '<span class="ad-stat-sub">' + (pending ? '次正時（' + esc(nextHourLabel(order.pending_effective_hour)) + '）から ' + yen(order.pending_daily_budget_yen) + '/日' : '累計お支払い ' + yen(order.total_paid_jpy)) + '</span></div>' +
           '<div class="ad-stat"><span class="ad-stat-label">累計表示回数</span><b class="ad-stat-num">' + num(order.impressions_total) + '</b><span class="ad-stat-sub">クリック ' + num(order.clicks_total) + '</span></div>' +
-          '<div class="ad-stat"><span class="ad-stat-label">累計 計算上シェア</span><b class="ad-stat-num">' + pct(t.computed_share_avg !== undefined ? t.computed_share_avg : t.computed_share_current, 2) + '</b><span class="ad-stat-sub">現在 ' + pct(t.computed_share_current, 2) + '</span></div>' +
+          '<div class="ad-stat"><span class="ad-stat-label">累計 計算上シェア</span><b class="ad-stat-num">' + pct(t.computed_share_avg > 0 ? t.computed_share_avg : t.computed_share_current, 2) + '</b><span class="ad-stat-sub">現在 ' + pct(t.computed_share_current, 2) + '</span></div>' +
           '<div class="ad-stat"><span class="ad-stat-label">累計 実際のシェア</span><b class="ad-stat-num">' + pct(t.actual_share, 2) + '</b><span class="ad-stat-sub">' + num(t.hourly_impressions) + ' ÷ 枠内総表示 ' + num(t.slot_impressions_total) + '</span></div>' +
         '</div>' +
 
