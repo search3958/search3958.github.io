@@ -1,7 +1,11 @@
-/* Sentaro AdService — 管理コンソール (v5 · 2026-12-26, Figma Frame 8 / 9 / 10 忠実再現)
+/* Sentaro AdService — 管理コンソール (v6 · 2026-12-26, Figma Frame 8 / 9 / 10 忠実再現)
  *
- * Palette: pale grey canvas #F4F5F7 (panel) on #ECEDEF page, white #FFFFFF
- * cards, ink #1B1C1F / #5F6368, accent blue #347CF4 (from the Figma frames).
+ * Palette: neutral canvas #F4F5F7 beside a white left rail #FFFFFF separated by
+ * a single straight 1px #ECEEF2 line (no rounded seam), white #FFFFFF cards
+ * that lift off the canvas with a quiet shadow, ink #1B1C1F / #5F6368, accent
+ * blue #347CF4. Weights: page title 500 / section heading 500 / card title 500 /
+ * KPI figures 600. Real Sentaro cube logo (sentaro-logo.svg, the site's own
+ * logo asset).
  * Blue KPI cards carry white text; white chart cards sit beside them.
  * Charts: 表示回数 = blue line; 想定(計算)シェア = black line, 実際 = blue line,
  * ズレ band = pale blue (想定 > 実際) / grey (想定 < 実際); 空き状況 = あなた = blue,
@@ -20,12 +24,16 @@
   color-scheme: light;
 
   /* surfaces */
-  --ad-page: #ECEDEF;          /* page behind the rail / panel edge */
-  --ad-rail: #EEEFF2;          /* left rail */
-  --ad-bg: #F4F5F7;            /* canvas (workspace panel, 新規広告) */
+  --ad-page: #F4F5F7;          /* page behind (mobile) */
+  --ad-rail: #FFFFFF;          /* left rail — brighter than the canvas */
+  --ad-bg: #F4F5F7;            /* canvas (workspace panel, 新規広告) — neutral, no blue cast */
   --ad-surface: #FFFFFF;       /* white cards */
+  --ad-split: #ECEEF2;         /* 1px straight boundary between rail and canvas */
   --ad-fill: #E9EBEE;          /* quiet fill on white */
   --ad-fill-2: #DFE2E6;        /* hover / pressed fill */
+
+  /* cards stand off the canvas by face + a very quiet shadow (no borders) */
+  --ad-card-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 6px 16px rgba(16, 24, 40, 0.05);
 
   /* ink */
   --ad-ink: #1B1C1F;
@@ -53,7 +61,7 @@
   --ad-chart-grid: #E3E5E9;
   --ad-chart-axis: #D2D5DA;
 
-  --ad-rail-w: 88px;
+  --ad-rail-w: 92px;
   --ad-ease: cubic-bezier(0.2, 0, 0, 1);
   --ad-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Roboto Mono", monospace;
 }
@@ -102,7 +110,7 @@ body {
   gap: 0 !important;
   width: 100%;
   min-height: 100vh;
-  background: var(--ad-page);
+  background: var(--ad-bg);
 }
 
 /* ========================================================================== */
@@ -122,8 +130,9 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 0 !important;
-  padding: 18px 6px 16px;
+  padding: 20px 6px 16px;
   background: var(--ad-rail);
+  border-right: 1px solid var(--ad-split);
   box-sizing: border-box;
   z-index: 5;
 }
@@ -134,14 +143,17 @@ body {
   justify-content: center;
   flex-wrap: nowrap !important;
   gap: 0 !important;
-  padding: 0 0 16px;
+  padding: 0 0 18px;
   width: 100%;
 }
 #app-root [data-mb-id="brandLogo"] {
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
-  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 0 !important;
+  clip-path: none !important;
+  overflow: visible !important;
+  display: block;
 }
 #app-root [data-mb-id="brandName"] { display: none !important; }
 
@@ -190,7 +202,7 @@ body {
   margin-left: -22px;
   border-radius: 50%;
   background: #FFFFFF;
-  box-shadow: 0 2px 8px rgba(20, 24, 32, 0.14);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 4px 12px rgba(16, 24, 40, 0.08);
   transition: background-color 150ms var(--ad-ease), box-shadow 150ms var(--ad-ease);
 }
 #app-root .mb-button[data-mb-id="newCampaignBtn"] .mb-symbol {
@@ -290,7 +302,7 @@ body {
 #app-root [data-mb-id="mainTabs"] .mb-tab-active:hover {
   background: transparent !important;
   color: var(--ad-accent) !important;
-  font-weight: 700;
+  font-weight: 600;
 }
 #app-root [data-mb-id="mainTabs"] .mb-tab-active::before,
 #app-root [data-mb-id="mainTabs"] .mb-tab-active:hover::before { background: var(--ad-accent); }
@@ -304,25 +316,37 @@ body {
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 12V2.4A9.6 9.6 0 1 0 21.6 12Z' fill='%23000'/%3E%3Cpath d='M13.4 3.1A9.6 9.6 0 0 1 20.9 10.6H13.4Z' fill='%23000'/%3E%3C/svg%3E");
 }
 
+/* 概要 = filled house (Figma), not the thin 0f8 outline */
+#app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="overview"] .mb-symbol {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3.15c-.36 0-.7.12-.98.34L3.6 9.8c-.46.37-.72.93-.72 1.52 0 1.13.92 2.05 2.05 2.05h.57v5.63c0 1.1.9 2 2 2h2.95c.55 0 1-.45 1-1v-4.1c0-.3.24-.54.54-.54h.02c.3 0 .54.24.54.54V20c0 .55.45 1 1 1h2.95c1.1 0 2-.9 2-2v-5.63h.57c1.13 0 2.05-.92 2.05-2.05 0-.59-.26-1.15-.72-1.52l-7.42-6.31c-.28-.22-.62-.34-.98-.34Z' fill='%23000'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3.15c-.36 0-.7.12-.98.34L3.6 9.8c-.46.37-.72.93-.72 1.52 0 1.13.92 2.05 2.05 2.05h.57v5.63c0 1.1.9 2 2 2h2.95c.55 0 1-.45 1-1v-4.1c0-.3.24-.54.54-.54h.02c.3 0 .54.24.54.54V20c0 .55.45 1 1 1h2.95c1.1 0 2-.9 2-2v-5.63h.57c1.13 0 2.05-.92 2.05-2.05 0-.59-.26-1.15-.72-1.52l-7.42-6.31c-.28-.22-.62-.34-.98-.34Z' fill='%23000'/%3E%3C/svg%3E");
+}
+
+/* 注文確認 = clean stroke check */
+#app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="orders"] .mb-symbol {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.8l4.3 4.3L19 7.6'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.8l4.3 4.3L19 7.6'/%3E%3C/svg%3E");
+}
+
 /* the admin tab only appears with ?admin=1 */
 #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] { display: none; }
 html.ads-admin #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] { display: inline-flex; }
 
 /* ========================================================================== */
-/* Workspace — rounded light canvas panel                                      */
+/* Workspace — flat canvas directly beside the rail (1px straight boundary)    */
 /* ========================================================================== */
 
 #app-root [data-mb-id="workspace"] {
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 0 !important;
   background: var(--ad-bg);
-  border-radius: 28px;
-  margin: 12px 14px 12px 0;
-  min-height: calc(100vh - 24px);
-  box-shadow: 0 1px 2px rgba(20, 24, 32, 0.04), 0 14px 34px rgba(20, 24, 32, 0.06);
+  border-radius: 0;
+  margin: 0;
+  min-height: 100vh;
+  box-shadow: none;
   box-sizing: border-box;
   overflow: hidden;
 }
@@ -339,11 +363,11 @@ html.ads-admin #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] 
   box-sizing: border-box;
 }
 #app-root [data-mb-id="viewTitle"] {
-  font-size: 34px !important;
-  font-weight: 700;
+  font-size: 30px !important;
+  font-weight: 500;
   color: var(--ad-ink);
-  line-height: 1.2;
-  letter-spacing: -0.6px;
+  line-height: 1.25;
+  letter-spacing: -0.4px;
   white-space: nowrap;
   flex: 0 0 auto;
 }
@@ -446,9 +470,9 @@ html.ads-admin #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] 
 }
 .ad-block-title-col { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .ad-block-title-row { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
-.ad-block-title { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.3px; color: var(--ad-ink); line-height: 1.3; }
+.ad-block-title { margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -0.2px; color: var(--ad-ink); line-height: 1.3; }
 .ad-block-note { margin: 0; font-size: 12px; color: var(--ad-ink-3); line-height: 1.5; }
-.ad-total { font-size: 20px; font-weight: 600; color: var(--ad-ink); font-variant-numeric: tabular-nums; line-height: 1.2; letter-spacing: -0.2px; }
+.ad-total { font-size: 20px; font-weight: 500; color: var(--ad-ink); font-variant-numeric: tabular-nums; line-height: 1.2; letter-spacing: -0.2px; }
 .ad-total small { font-size: 12px; font-weight: 500; color: var(--ad-ink-3); margin-left: 2px; }
 .ad-block-total { font-size: 12px; font-weight: 500; color: var(--ad-ink-3); font-variant-numeric: tabular-nums; }
 
@@ -503,14 +527,14 @@ html.ads-admin #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] 
 .ad-kpi-sub { font-size: 13.5px; color: rgba(255, 255, 255, 0.86); }
 .ad-kpi-big {
   font-size: 34px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.5px;
   color: #FFFFFF;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.ad-kpi-big small { font-size: 0.68em; font-weight: 700; margin-left: 1px; }
+.ad-kpi-big small { font-size: 0.68em; font-weight: 600; margin-left: 1px; }
 
 .ad-chart-card {
   flex: 1 1 auto;
@@ -524,6 +548,7 @@ html.ads-admin #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] 
   border-radius: 26px;
   padding: 14px 18px 10px;
   box-sizing: border-box;
+  box-shadow: var(--ad-card-shadow);
 }
 
 /* Quiet canvas-tone / white card for detail, admin, etc. */
@@ -532,7 +557,7 @@ html.ads-admin #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] 
   border: 0;
   border-radius: 22px;
   padding: 20px 22px;
-  box-shadow: none;
+  box-shadow: var(--ad-card-shadow);
   box-sizing: border-box;
   min-width: 0;
 }
@@ -577,7 +602,7 @@ html.ads-admin #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] 
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   height: 40px; padding: 0 18px;
   border: none; border-radius: 999px;
-  font: inherit; font-size: 13.5px; font-weight: 600;
+  font: inherit; font-size: 13.5px; font-weight: 500;
   text-decoration: none; white-space: nowrap; cursor: pointer;
   transition: background-color 140ms var(--ad-ease), transform 120ms var(--ad-ease);
 }
@@ -595,7 +620,7 @@ html.ads-admin #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] 
   appearance: none; display: inline-flex; align-items: center; justify-content: center;
   height: 28px; padding: 0 10px; border: none; border-radius: 999px;
   background: var(--ad-fill); color: var(--ad-ink-2);
-  font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  font: inherit; font-size: 11.5px; font-weight: 500; cursor: pointer; white-space: nowrap;
   transition: background-color 140ms var(--ad-ease);
 }
 .ad-mini-btn:hover { background: var(--ad-fill-2); }
@@ -650,12 +675,14 @@ html.ads-admin #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] 
 .ad-sync-row {
   display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
   padding: 18px 20px; border-radius: 22px; background: var(--ad-surface);
+  box-shadow: var(--ad-card-shadow);
 }
 .ad-sync-text { font-size: 15px; font-weight: 500; letter-spacing: -0.1px; color: var(--ad-ink); }
 
 .ad-account-row {
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
   padding: 16px 20px; border-radius: 22px; background: var(--ad-surface);
+  box-shadow: var(--ad-card-shadow);
 }
 .ad-avatar {
   display: inline-flex; align-items: center; justify-content: center;
@@ -664,15 +691,16 @@ html.ads-admin #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] 
   font-size: 14px; font-weight: 700;
 }
 .ad-account-meta { display: flex; flex-direction: column; gap: 0; min-width: 0; flex: 1 1 auto; }
-.ad-account-meta b { font-size: 14px; font-weight: 600; color: var(--ad-ink); }
+.ad-account-meta b { font-size: 14px; font-weight: 500; color: var(--ad-ink); }
 .ad-account-meta span { font-size: 11.5px; color: var(--ad-ink-3); }
 
 .ad-orders-section {
   display: flex; flex-direction: column; gap: 6px;
   background: var(--ad-surface); border-radius: 22px; padding: 16px 20px 14px;
+  box-shadow: var(--ad-card-shadow);
 }
 .ad-section-head { display: flex; align-items: baseline; gap: 10px; padding: 2px 2px 2px; }
-.ad-section-title { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -0.1px; color: var(--ad-ink); }
+.ad-section-title { margin: 0; font-size: 15px; font-weight: 500; letter-spacing: -0.1px; color: var(--ad-ink); }
 
 .ad-order-list { display: flex; flex-direction: column; gap: 0; margin: 0 -8px; }
 .ad-order-card {
@@ -687,14 +715,14 @@ button.ad-order-card:hover { background: var(--ad-bg); }
 button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outline-offset: -2px; }
 .ad-order-card.is-error { cursor: default; }
 .ad-order-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
-.ad-order-title { font-size: 14.5px; font-weight: 600; color: var(--ad-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ad-order-title { font-size: 14.5px; font-weight: 500; color: var(--ad-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ad-order-sub { font-size: 11.5px; color: var(--ad-ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ad-order-side { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: 0 0 auto; }
 .ad-order-imp { font-size: 11px; color: var(--ad-ink-3); font-variant-numeric: tabular-nums; }
 .ad-order-chev { flex: 0 0 auto; font-size: 20px; line-height: 1; color: #80868B; padding: 0 2px; }
 
 /* Status as plain text (no chip, no pill) */
-.ad-status { font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.ad-status { font-size: 11.5px; font-weight: 500; white-space: nowrap; }
 .ad-status.is-ok, .ad-status.is-info { color: var(--ad-accent); }
 .ad-status.is-warn { color: var(--ad-warn); }
 .ad-status.is-danger { color: var(--ad-error); }
@@ -712,6 +740,7 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
 .ad-add-block {
   display: flex; flex-direction: column; gap: 10px; padding: 16px 20px 18px;
   border-radius: 22px; background: var(--ad-surface);
+  box-shadow: var(--ad-card-shadow);
 }
 .ad-add-row { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
 .ad-add-row .ad-underline-input { flex: 1 1 160px; width: auto; }
@@ -723,7 +752,7 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
 
 .ad-detail-top { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; padding: 2px 0 0; }
 .ad-detail-heading { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
-.ad-detail-title { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -0.3px; color: var(--ad-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ad-detail-title { margin: 0; font-size: 21px; font-weight: 500; letter-spacing: -0.2px; color: var(--ad-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ad-detail-id { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .ad-detail-card { display: flex; flex-direction: column; gap: 18px; }
 .ad-stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
@@ -747,12 +776,12 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
   display: flex; flex-direction: column; gap: 12px;
   padding: 18px 18px 16px; border-radius: 20px; background: var(--ad-bg);
 }
-.ad-subhead { margin: 0; font-size: 14px; font-weight: 700; color: var(--ad-ink); }
+.ad-subhead { margin: 0; font-size: 14px; font-weight: 500; color: var(--ad-ink); }
 .ad-seg { display: inline-flex; align-self: flex-start; gap: 2px; padding: 3px; border-radius: 999px; background: var(--ad-fill-2); }
 .ad-seg-btn {
   appearance: none; border: none; height: 30px; padding: 0 14px; border-radius: 999px;
   background: transparent; color: var(--ad-ink-2);
-  font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer;
   transition: background-color 140ms var(--ad-ease), color 140ms var(--ad-ease);
 }
 .ad-seg-btn.is-on { background: var(--ad-surface); color: var(--ad-ink); }
@@ -779,11 +808,11 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
 }
 .ad-pv-banner .ad-icon-box, .ad-pv-saetab .ad-icon-box { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 12px; }
 .ad-pv-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; padding-right: 26px; }
-.ad-pv-title { font-size: 14px; font-weight: 600; color: var(--ad-ink); line-height: 1.35; word-break: break-word; }
+.ad-pv-title { font-size: 14px; font-weight: 500; color: var(--ad-ink); line-height: 1.35; word-break: break-word; }
 .ad-pv-text { font-size: 12.5px; color: var(--ad-ink-2); line-height: 1.45; word-break: break-word; }
 .ad-pv-url { font-size: 11.5px; color: var(--ad-ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ad-pv-links { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 2px; }
-.ad-pv-link { font-size: 12px; font-weight: 600; color: var(--ad-accent); white-space: nowrap; }
+.ad-pv-link { font-size: 12px; font-weight: 500; color: var(--ad-accent); white-space: nowrap; }
 .ad-pv-ph { color: #80868B; font-weight: 400; }
 .ad-pv-tag { position: absolute; top: 9px; right: 11px; font-size: 10px; font-weight: 600; color: var(--ad-ink-3); letter-spacing: 0.4px; }
 .ad-pv-arrow { align-self: center; font-size: 16px; color: var(--ad-ink-3); flex: 0 0 auto; }
@@ -850,9 +879,10 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
 #app-root .mb-button[data-mb-id="newCloseBtn"]:hover { background: rgba(0, 0, 0, 0.05) !important; filter: none !important; }
 #app-root .mb-button[data-mb-id="newCloseBtn"] .mb-symbol { font-size: 22px; }
 #app-root [data-mb-id="newHeading"] {
-  font-size: 26px !important;
-  font-weight: 700;
-  letter-spacing: -0.4px;
+  font-size: 28px !important;
+  font-weight: 500;
+  letter-spacing: -0.3px;
+  line-height: 1.25;
   color: var(--ad-ink);
   white-space: nowrap;
 }
@@ -887,8 +917,8 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
   background: var(--ad-accent) !important;
   color: #FFFFFF !important;
   font-size: 14px !important;
-  font-weight: 600;
-  box-shadow: 0 6px 16px rgba(52, 124, 244, 0.24) !important;
+  font-weight: 500;
+  box-shadow: 0 4px 12px rgba(52, 124, 244, 0.20) !important;
   filter: none !important;
   transition: background-color 160ms var(--ad-ease), box-shadow 160ms var(--ad-ease);
 }
@@ -937,7 +967,7 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
   background: #DDE0E4;
   color: #5F6368 !important;
   font-size: 14px !important;
-  font-weight: 700;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   line-height: 1;
   transition: background-color 180ms var(--ad-ease), color 180ms var(--ad-ease);
@@ -953,7 +983,7 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
 }
 #app-root [data-mb-id="newStep1Title"],
 #app-root [data-mb-id="newStep2Title"],
-#app-root [data-mb-id="newStep3Title"] { font-size: 17px !important; font-weight: 700; color: var(--ad-ink); letter-spacing: -0.2px; }
+#app-root [data-mb-id="newStep3Title"] { font-size: 17px !important; font-weight: 500; color: var(--ad-ink); letter-spacing: -0.1px; }
 
 /* Section rows */
 #app-root [data-mb-id="newPriceRow"],
@@ -1002,7 +1032,7 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
 #app-root [data-mb-id="slotKindLabel"],
 #app-root [data-mb-id="priceSectionLabel"] {
   font-size: 12.5px !important;
-  font-weight: 700 !important;
+  font-weight: 500 !important;
   color: #303134 !important;
   margin-top: 2px;
 }
@@ -1052,11 +1082,12 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
   padding: 16px 18px 18px;
   border: none; border-radius: 24px;
   background: var(--ad-surface);
+  box-shadow: var(--ad-card-shadow);
   color: var(--ad-ink);
   font: inherit; text-align: left; cursor: pointer;
   transition: box-shadow 160ms var(--ad-ease), transform 140ms var(--ad-ease);
 }
-.ad-slotpick:hover { box-shadow: 0 4px 14px rgba(20, 24, 32, 0.08); }
+.ad-slotpick:hover { box-shadow: 0 2px 4px rgba(16, 24, 40, 0.05), 0 10px 22px rgba(16, 24, 40, 0.08); }
 .ad-slotpick:active { transform: scale(0.99); }
 .ad-slotpick:focus-visible { outline: 2px solid var(--ad-accent); outline-offset: 2px; }
 .ad-slotpick.is-soldout { opacity: 0.5; cursor: default; }
@@ -1065,12 +1096,12 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
   height: 26px; padding: 0 12px; margin-bottom: 8px;
   border-radius: 999px;
   background: #ECECF0; color: #6B7078;
-  font-size: 11.5px; font-weight: 600; line-height: 1;
+  font-size: 11.5px; font-weight: 500; line-height: 1;
   transition: background-color 160ms var(--ad-ease), color 160ms var(--ad-ease);
 }
 .ad-slotpick.is-selected .ad-slotpick-pill { background: var(--ad-accent); color: #FFFFFF; }
 .ad-slotpick-pill svg { width: 12px; height: 12px; }
-.ad-slotpick-name { font-size: 16px; font-weight: 700; letter-spacing: -0.1px; line-height: 1.35; }
+.ad-slotpick-name { font-size: 16px; font-weight: 500; letter-spacing: -0.1px; line-height: 1.35; }
 .ad-slotpick-price { font-size: 12.5px; font-weight: 500; color: var(--ad-ink-3); font-variant-numeric: tabular-nums; }
 
 /* Right preview column — large white rounded プレビュー欄 */
@@ -1078,6 +1109,7 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
   display: flex; flex-direction: column; gap: 14px !important;
   min-height: calc(100vh - 150px);
   padding: 26px; border-radius: 30px; background: var(--ad-surface);
+  box-shadow: var(--ad-card-shadow);
   box-sizing: border-box;
 }
 #app-root [data-mb-id="previewCard"].is-empty {
@@ -1107,7 +1139,7 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
 
 .ad-quote { display: flex; flex-direction: column; gap: 2px; }
 .ad-quote-label { font-size: 11.5px; color: var(--ad-ink-3); font-weight: 500; }
-.ad-quote-amount { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; color: var(--ad-ink); line-height: 1.15; font-variant-numeric: tabular-nums; }
+.ad-quote-amount { font-size: 28px; font-weight: 600; letter-spacing: -0.4px; color: var(--ad-ink); line-height: 1.15; font-variant-numeric: tabular-nums; }
 .ad-quote-sub { font-size: 12px; color: var(--ad-ink-2); font-weight: 500; }
 .ad-quote-note { margin: 0; font-size: 12px; line-height: 1.5; }
 .ad-quote-note.is-muted { color: var(--ad-ink-3); }
@@ -1151,6 +1183,8 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
     gap: 2px !important;
     padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
     background: #FFFFFF;
+    border-right: 0;
+    border-top: 1px solid var(--ad-split);
     border-radius: 22px 22px 0 0;
     box-shadow: 0 -6px 22px rgba(20, 24, 32, 0.10);
     z-index: 40;
@@ -1289,6 +1323,19 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
 @media (max-width: 360px) {
   .ad-slotpick-grid { grid-template-columns: minmax(0, 1fr); }
   .ad-step-pill { width: 18px; }
+}
+
+/* Compact desktop (MacBook Air/Pro split window ~1024–1152): keep the header on
+   one line with zero horizontal overflow. */
+@media (min-width: 861px) and (max-width: 1160px) {
+  #app-root [data-mb-id="workspaceBar"] { padding: 24px 26px 6px; gap: 10px; }
+  #app-root [data-mb-id="workspaceBody"] { padding: 16px 26px 64px; }
+  #app-root [data-mb-id="viewTitle"] { font-size: 28px !important; }
+  .ad-kpi { flex-basis: 196px; width: 196px; }
+  .ad-select-plain select { min-width: 132px; max-width: 220px; }
+  .ad-period-pill select { min-width: 118px; padding: 0 36px 0 18px; }
+  #app-root [data-mb-id="newBody"] { padding-left: 26px; padding-right: 26px; gap: 24px !important; }
+  #app-root [data-mb-id="newRight"] { flex-basis: 360px; width: 360px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

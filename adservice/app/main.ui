@@ -6,7 +6,7 @@
       <!-- ================= Left rail (v5: slim icon rail, drawn straight on the canvas) ================= -->
       <column id="sideNav" spacing="0">
         <row id="brandRow" spacing="0">
-          <image id="brandLogo" src="/adservice/logo.svg" width="34" height="34"/>
+          <image id="brandLogo" src="/adservice/sentaro-logo.svg" width="36" height="36"/>
         </row>
 
         <column id="sideFoot" spacing="0">
