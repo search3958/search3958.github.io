@@ -1,23 +1,26 @@
 <window transition="smooth" back="false">
   <column id="newScreen" spacing="0">
 
-    <!-- Top bar: × 新規広告 …… 決済へ進む (no divider, no progress bar, no counter) -->
-    <row id="newTop" spacing="12">
+    <!-- Top bar: × 新規広告 …… 3 step pills …… 決済へ進む -->
+    <row id="newTop" spacing="14">
       <button id="newCloseBtn" variant="text" size="m" icon="close" on-click="closeNew" width="44" height="44"/>
-      <text id="newHeading" size="18">@string/new.title</text>
+      <text id="newHeading" size="20">@string/new.title</text>
+      <row id="stepPillsHost" spacing="0"></row>
       <button id="newSubmitBtn" variant="filled" size="m" on-click="createOrder">@string/new.submit</button>
     </row>
 
     <row id="newBody" spacing="28">
-      <column id="newLeft" spacing="28">
+      <column id="newLeft" spacing="26">
 
-        <!-- 1 広告の種類・基本情報 -->
+        <!-- 1 基本情報 -->
         <column id="newStep1" spacing="12">
-          <row id="newStep1Head" spacing="8">
+          <row id="newStep1Head" spacing="10">
             <text id="newStep1Num" size="13">1</text>
-            <text id="newStep1Title" size="16">@string/new.step1</text>
+            <text id="newStep1Title" size="17">@string/new.step1</text>
           </row>
+          <text id="slotKindLabel" size="12">@string/new.slotKind</text>
           <column id="slotCardsHost" spacing="0"></column>
+          <text id="priceSectionLabel" size="12">@string/new.price</text>
           <row id="newPriceRow" spacing="20">
             <column id="dailyBudgetField" spacing="2">
               <text id="dailyBudgetLabel" size="12">@string/new.dailyBudget</text>
@@ -34,9 +37,9 @@
 
         <!-- 2 広告の内容 -->
         <column id="newStep2" spacing="12">
-          <row id="newStep2Head" spacing="8">
+          <row id="newStep2Head" spacing="10">
             <text id="newStep2Num" size="13">2</text>
-            <text id="newStep2Title" size="16">@string/new.step2</text>
+            <text id="newStep2Title" size="17">@string/new.step2</text>
           </row>
 
           <column id="bannerFields" spacing="14">
@@ -96,9 +99,9 @@
 
         <!-- 3 広告主情報 -->
         <column id="newStep3" spacing="12">
-          <row id="newStep3Head" spacing="8">
+          <row id="newStep3Head" spacing="10">
             <text id="newStep3Num" size="13">3</text>
-            <text id="newStep3Title" size="16">@string/new.step3</text>
+            <text id="newStep3Title" size="17">@string/new.step3</text>
           </row>
           <row id="advertiserRow" spacing="20">
             <column id="nameField" spacing="2">
@@ -114,10 +117,12 @@
 
       </column>
 
-      <!-- Right: live preview + quote (all on one quiet fill, no divider) -->
+      <!-- Right: large white rounded プレビュー欄 -->
       <column id="newRight" spacing="0">
         <column id="previewCard" spacing="12">
-          <text id="previewTitle" size="14">@string/creative.preview</text>
+          <column id="previewEmpty" spacing="0">
+            <text id="previewEmptyText" size="20">@string/creative.previewEmpty</text>
+          </column>
           <column id="creativePreviewHost" spacing="0"></column>
           <column id="planSummaryHost" spacing="0"></column>
           <column id="orderQuoteHost" spacing="0"></column>

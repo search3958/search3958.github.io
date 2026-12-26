@@ -11,9 +11,11 @@
   "view.admin.title": "管理",
   "new.title": "新規広告",
   "new.submit": "決済へ進む",
-  "new.step1": "広告の種類・基本情報",
+  "new.step1": "基本情報",
   "new.step2": "広告の内容",
   "new.step3": "広告主情報",
+  "new.slotKind": "広告種類",
+  "new.price": "金額設定",
   "new.dailyBudget": "1日あたりの日額（円）",
   "new.duration": "掲載日数（日）",
   "new.dailyBudgetHint": "22円〜8,000円",
@@ -27,6 +29,7 @@
   "creative.link2Url": "リンク2のURL（任意）",
   "creative.saetabUrl": "リンク先のURL",
   "creative.preview": "プレビュー",
+  "creative.previewEmpty": "プレビュー欄",
   "order.name": "広告主名・サービス名",
   "order.email": "連絡先メールアドレス"
 }

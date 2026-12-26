@@ -67,7 +67,13 @@
     cancelled: 'キャンセル',
     failed: '失敗'
   };
-  var PERIOD_LABEL = { '24h': '24時間', '7d': '7日', 'all': '累計' };
+  var PERIOD_LABEL = { '24h': '24時間', '7d': '7日間', 'all': '累計' };
+  /* v5 chart palette — no yellow, no green anywhere. */
+  var CH_BLUE = '#347CF4';        /* 実シェア / あなたシェア / 表示回数 */
+  var CH_BLACK = '#202124';      /* 想定（計算）シェア */
+  var CH_GAP_LIGHT = '#CFE0FB';  /* 想定 > 実際 のズレ帯（薄い青） */
+  var CH_GAP_GRAY = '#D3D6DA';   /* 想定 < 実際 のズレ帯（灰色） */
+  var CH_OTHER = ['#9AA0A6', '#43474D']; /* 他の広告: 灰色・黒の交互 */
 
   var STATE = {
     apiBase: '',
@@ -80,6 +86,7 @@
     overview: { adFilter: 'all', period: '24h' },
     overviewOrderStats: {},   // orderId -> { hourly, totals } (campaignStats payload)
     overviewOrderLoading: {},
+    overviewOrderFailed: {},
     overviewModel: null,
     availModels: {},
     newAd: { open: false, slotId: '', busy: false, draft: {} },
@@ -569,7 +576,7 @@
     return Math.max(240, Math.round(w || 600));
   }
   function chartHeight(box, w) {
-    return w < 520 ? 184 : 208;
+    return w < 520 ? 190 : 210;
   }
   function niceMax(v) {
     if (!isFinite(v) || v <= 0) return 1;
@@ -599,7 +606,7 @@
     return out.join('');
   }
 
-  /* Smooth line chart (表示回数 — Google Amber secondary series) */
+  /* Smooth line chart (表示回数 — v5: blue line + soft blue area) */
   function buildLineChartSvg(model, W, H, gradientId) {
     var buckets = model.buckets;
     var n = buckets.length;
@@ -618,7 +625,7 @@
     var out = ['<svg class="ad-svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(model.ariaLabel || '表示回数') + '">'];
     if (hasData) {
       out.push('<defs><linearGradient id="' + gradientId + '" x1="0" y1="0" x2="0" y2="1">' +
-        '<stop offset="0" stop-color="#F9AB00" stop-opacity="0.12"/><stop offset="1" stop-color="#F9AB00" stop-opacity="0"/>' +
+        '<stop offset="0" stop-color="' + CH_BLUE + '" stop-opacity="0.14"/><stop offset="1" stop-color="' + CH_BLUE + '" stop-opacity="0"/>' +
         '</linearGradient></defs>');
     }
     // grid + y labels (max at top, 0 at bottom)
@@ -665,29 +672,31 @@
       }
     }
     if (n === 1) {
-      out.push('<path d="' + d + '" fill="none" stroke="#F9AB00" stroke-width="2.4" stroke-linecap="round"/>');
+      out.push('<path d="' + d + '" fill="none" stroke="' + CH_BLUE + '" stroke-width="2.4" stroke-linecap="round"/>');
     } else {
       var area = d + ' L' + f1(xs[n - 1]) + ',' + f1(baseY) + ' L' + f1(xs[0]) + ',' + f1(baseY) + ' Z';
       out.push('<path d="' + area + '" fill="url(#' + gradientId + ')"/>');
-      out.push('<path d="' + d + '" fill="none" stroke="#F9AB00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>');
+      out.push('<path d="' + d + '" fill="none" stroke="' + CH_BLUE + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>');
     }
     // dots
     var showDots = n <= 48;
     if (showDots) {
       for (var k = 0; k < n; k++) {
-        out.push('<circle cx="' + f1(xs[k]) + '" cy="' + f1(ys[k]) + '" r="3.1" fill="#FFFFFF" stroke="#F9AB00" stroke-width="1.9"><title>' +
+        out.push('<circle cx="' + f1(xs[k]) + '" cy="' + f1(ys[k]) + '" r="3.1" fill="#FFFFFF" stroke="' + CH_BLUE + '" stroke-width="1.9"><title>' +
           esc(bucketLabel(buckets[k].t, model.kind || 'hour', model.period || '24h')) + ': ' + esc(num(values[k])) + '</title></circle>');
       }
     }
     // latest point highlight
     var li = n - 1;
-    out.push('<circle cx="' + f1(xs[li]) + '" cy="' + f1(ys[li]) + '" r="7" fill="#F9AB00" opacity="0.14"/>');
-    out.push('<circle cx="' + f1(xs[li]) + '" cy="' + f1(ys[li]) + '" r="3.4" fill="#F9AB00"/>');
+    out.push('<circle cx="' + f1(xs[li]) + '" cy="' + f1(ys[li]) + '" r="7" fill="' + CH_BLUE + '" opacity="0.14"/>');
+    out.push('<circle cx="' + f1(xs[li]) + '" cy="' + f1(ys[li]) + '" r="3.4" fill="' + CH_BLUE + '"/>');
     out.push('</svg>');
     return out.join('');
   }
 
-  /* Step (stairs) chart for シェア: 実際 (blue) vs 計算 (amber) + ズレ area (red) */
+  /* Share step chart (v5): 想定（計算）シェア = 黒 / 実際のシェア = 青.
+   * ズレ帯: 想定 > 実際 → 薄い青 (is-expected-high) / 想定 < 実際 → 灰色 (is-expected-low).
+   * No yellow, no red, no green. */
   function buildShareStepSvg(model, W, H, opts) {
     opts = opts || {};
     var buckets = model.buckets || [];
@@ -702,7 +711,6 @@
     var padL = 38, padR = 14, padT = 18, padB = 28;
     var plotW = W - padL - padR;
     var plotH = H - padT - padB;
-    var baseY = padT + plotH;
     function xAt(i) { return n <= 1 ? padL + plotW / 2 : padL + (plotW * i) / (n - 1); }
     function yAt(v) { return padT + plotH * (1 - v); }
     var out = ['<svg class="ad-svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(opts.ariaLabel || 'シェア') + '">'];
@@ -719,6 +727,20 @@
       out.push('</svg>');
       return out.join('');
     }
+    // ズレ帯 — one step band per bucket, coloured by which line is on top
+    var rightX = W - padR;
+    for (var g = 0; g < pts.length; g++) {
+      var gp = pts[g];
+      var gx1 = xAt(gp.i);
+      var gx2 = g + 1 < pts.length ? xAt(pts[g + 1].i) : rightX;
+      if (gx2 <= gx1) continue;
+      var diff = gp.computed - gp.actual;
+      if (Math.abs(diff) < 0.0001) continue;
+      var yTop = yAt(Math.max(gp.computed, gp.actual));
+      var yBot = yAt(Math.min(gp.computed, gp.actual));
+      var up = diff > 0;
+      out.push('<rect x="' + f1(gx1) + '" y="' + f1(yTop) + '" width="' + f1(gx2 - gx1) + '" height="' + f1(Math.max(1, yBot - yTop)) + '" class="ad-gap-band ' + (up ? 'is-expected-high' : 'is-expected-low') + '" fill="' + (up ? CH_GAP_LIGHT : CH_GAP_GRAY) + '" data-gap="' + (up ? 'expected-high' : 'expected-low') + '"/>');
+    }
     // stepped path helpers
     function stepLine(prop) {
       var d = 'M' + f1(xAt(pts[0].i)) + ',' + f1(yAt(pts[0][prop]));
@@ -727,49 +749,33 @@
       }
       return d;
     }
-    // gap polygon between 計算 and 実際
-    if (pts.length > 1) {
-      var top = [], bottom = [];
-      for (var k = 0; k < pts.length; k++) {
-        var isUp = pts[k].actual >= pts[k].computed;
-        top.push(yAt(isUp ? pts[k].actual : pts[k].computed));
-        bottom.push(yAt(isUp ? pts[k].computed : pts[k].actual));
-      }
-      var gap = 'M' + f1(xAt(pts[0].i)) + ',' + f1(top[0]);
-      for (var k2 = 1; k2 < pts.length; k2++) gap += ' H' + f1(xAt(pts[k2].i)) + ' V' + f1(top[k2]);
-      for (var k3 = pts.length - 1; k3 >= 0; k3--) {
-        gap += ' V' + f1(bottom[k3]);
-        if (k3 > 0) gap += ' H' + f1(xAt(pts[k3 - 1].i));
-      }
-      gap += ' Z';
-      out.push('<path d="' + gap + '" fill="#D93025" fill-opacity="0.16"/>');
-    }
-    // 計算 line (dashed Google Amber), 実際 line (Google Blue)
+    // 想定（計算） = 黒 の線, 実際 = 青 の線
     if (pts.length === 1) {
       var px = xAt(pts[0].i);
-      out.push('<line x1="' + f1(px - 16) + '" y1="' + f1(yAt(pts[0].computed)) + '" x2="' + f1(px + 16) + '" y2="' + f1(yAt(pts[0].computed)) + '" stroke="#F9AB00" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 4"/>');
-      out.push('<line x1="' + f1(px - 16) + '" y1="' + f1(yAt(pts[0].actual)) + '" x2="' + f1(px + 16) + '" y2="' + f1(yAt(pts[0].actual)) + '" stroke="#1A73E8" stroke-width="2.4" stroke-linecap="round"/>');
+      out.push('<line class="ad-share-computed" data-series="computed" x1="' + f1(px - 20) + '" y1="' + f1(yAt(pts[0].computed)) + '" x2="' + f1(px + 20) + '" y2="' + f1(yAt(pts[0].computed)) + '" stroke="' + CH_BLACK + '" stroke-width="2.2" stroke-linecap="round"/>');
+      out.push('<line class="ad-share-actual" data-series="actual" x1="' + f1(px - 20) + '" y1="' + f1(yAt(pts[0].actual)) + '" x2="' + f1(px + 20) + '" y2="' + f1(yAt(pts[0].actual)) + '" stroke="' + CH_BLUE + '" stroke-width="2.4" stroke-linecap="round"/>');
     } else {
-      out.push('<path d="' + stepLine('computed') + '" fill="none" stroke="#F9AB00" stroke-width="1.9" stroke-dasharray="5 4" stroke-linejoin="round"/>');
-      out.push('<path d="' + stepLine('actual') + '" fill="none" stroke="#1A73E8" stroke-width="2.4" stroke-linejoin="round"/>');
+      out.push('<path class="ad-share-computed" data-series="computed" d="' + stepLine('computed') + '" fill="none" stroke="' + CH_BLACK + '" stroke-width="2.2" stroke-linejoin="round"/>');
+      out.push('<path class="ad-share-actual" data-series="actual" d="' + stepLine('actual') + '" fill="none" stroke="' + CH_BLUE + '" stroke-width="2.4" stroke-linejoin="round"/>');
     }
     for (var k4 = 0; k4 < pts.length; k4++) {
       var b = buckets[pts[k4].i];
-      out.push('<circle cx="' + f1(xAt(pts[k4].i)) + '" cy="' + f1(yAt(pts[k4].actual)) + '" r="3" fill="#FFFFFF" stroke="#1A73E8" stroke-width="1.9"><title>' +
-        esc(bucketLabel(b.t, model.kind || 'hour', model.period || '24h')) + ' 実際 ' + esc(pct(pts[k4].actual, 1)) + ' / 計算 ' + esc(pct(pts[k4].computed, 1)) + ' / ズレ ' + esc(signedPt(pts[k4].actual - pts[k4].computed)) + '</title></circle>');
+      out.push('<circle cx="' + f1(xAt(pts[k4].i)) + '" cy="' + f1(yAt(pts[k4].actual)) + '" r="3" fill="#FFFFFF" stroke="' + CH_BLUE + '" stroke-width="1.9"><title>' +
+        esc(bucketLabel(b.t, model.kind || 'hour', model.period || '24h')) + ' 実際 ' + esc(pct(pts[k4].actual, 1)) + ' / 想定 ' + esc(pct(pts[k4].computed, 1)) + ' / ズレ ' + esc(signedPt(pts[k4].actual - pts[k4].computed)) + '</title></circle>');
     }
     out.push('</svg>');
     return out.join('');
   }
 
-  /* Stacked step area chart (空き状況: 掲載中広告 blue vs 自社・AdSense amber) */
-  function buildStackedStepSvg(model, W, H) {
+  /* Availability stacked step chart (v5):
+   *   他の各広告 = 灰色・黒の交互 / あなたシェア = 青 / 自社広告・空欄 = 色付けしない（白のまま） */
+  function buildAvailabilitySvg(model, W, H) {
     var buckets = model.buckets || [];
+    var segments = model.segments || [];
     var n = buckets.length;
     var padL = 38, padR = 14, padT = 18, padB = 28;
     var plotW = W - padL - padR;
     var plotH = H - padT - padB;
-    var baseY = padT + plotH;
     function xAt(i) { return n <= 1 ? padL + plotW / 2 : padL + (plotW * i) / (n - 1); }
     function yAt(v) { return padT + plotH * (1 - clamp01(v)); }
     var out = ['<svg class="ad-svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(model.ariaLabel || '空き状況') + '">'];
@@ -780,28 +786,26 @@
     });
     var xs = [];
     for (var i = 0; i < n; i++) xs.push(xAt(i));
-    out.push(xAxisLabels(buckets, 'hour', '24h', xs).replace(/AXIS_Y/g, String(H - 8)));
+    out.push(xAxisLabels(buckets, model.kind || 'hour', model.period || '24h', xs).replace(/AXIS_Y/g, String(H - 8)));
     if (!n) { out.push('</svg>'); return out.join(''); }
-    // boundary (ads share) stepped line
-    var line = 'M' + f1(xs[0]) + ',' + f1(yAt(buckets[0].ads));
-    for (var k = 1; k < n; k++) line += ' H' + f1(xs[k]) + ' V' + f1(yAt(buckets[k].ads));
-    // ads area (bottom)
-    var adsArea = line + ' L' + f1(xs[n - 1]) + ',' + f1(baseY) + ' L' + f1(xs[0]) + ',' + f1(baseY) + ' Z';
-    // house area (top)
-    var houseArea = 'M' + f1(xs[0]) + ',' + f1(yAt(1)) + ' L' + f1(xs[0]) + ',' + f1(yAt(buckets[0].ads));
-    for (var k2 = 1; k2 < n; k2++) houseArea += ' H' + f1(xs[k2]) + ' V' + f1(yAt(buckets[k2].ads));
-    houseArea += ' L' + f1(xs[n - 1]) + ',' + f1(yAt(1)) + ' Z';
-    out.push('<path d="' + houseArea + '" fill="#F9AB00" fill-opacity="0.16"/>');
-    out.push('<path d="' + adsArea + '" fill="#1A73E8" fill-opacity="0.20"/>');
-    out.push('<path d="' + line + '" fill="none" stroke="#1A73E8" stroke-width="2.3" stroke-linejoin="round"/>');
-    // top boundary line (100%)
-    out.push('<line x1="' + padL + '" y1="' + f1(yAt(1)) + '" x2="' + (W - padR) + '" y2="' + f1(yAt(1)) + '" stroke="#DADCE0" stroke-width="1.4" stroke-dasharray="5 4"/>');
-    // dots at each hour boundary
-    for (var k3 = 0; k3 < n; k3 += 1) {
-      var b = buckets[k3];
-      out.push('<circle cx="' + f1(xs[k3]) + '" cy="' + f1(yAt(b.ads)) + '" r="2.6" fill="#FFFFFF" stroke="#1A73E8" stroke-width="1.6"><title>' +
-        esc(jstHourLabel(b.t)) + ' 掲載中広告 ' + esc(pct(b.ads, 1)) + ' / 自社・AdSense ' + esc(pct(b.house, 1)) + (b.hasData ? '' : '（計算値）') + '</title></circle>');
-    }
+    var anyAds = buckets.some(function (b) { return clamp01(b.ads) > 0; });
+    var rightX = W - padR;
+    var cum = 0;
+    segments.forEach(function (seg) {
+      if (!(seg.rel > 0)) return;
+      if (!anyAds) { cum += seg.rel; return; }
+      var lo = cum;
+      var hi = cum + seg.rel;
+      cum = hi;
+      var d = 'M' + f1(xAt(0)) + ',' + f1(yAt(clamp01(buckets[0].ads) * hi));
+      for (var k = 1; k < n; k++) d += ' H' + f1(xAt(k)) + ' V' + f1(yAt(clamp01(buckets[k].ads) * hi));
+      d += ' H' + f1(rightX);
+      for (var k2 = n - 1; k2 >= 0; k2--) d += ' H' + f1(xAt(k2)) + ' V' + f1(yAt(clamp01(buckets[k2].ads) * lo));
+      d += ' Z';
+      var label = seg.kind === 'you' ? 'あなたシェア' : '他のシェア';
+      out.push('<path class="ad-avail-seg ' + (seg.kind === 'you' ? 'is-you' : 'is-other') + '" data-seg="' + seg.kind + '" d="' + d + '" fill="' + seg.color + '" stroke="#FFFFFF" stroke-width="1" stroke-linejoin="round"><title>' +
+        esc(label) + ' ' + esc(pct(seg.rel * (model.curAds || 0), 1)) + '</title></path>');
+    });
     out.push('</svg>');
     return out.join('');
   }
@@ -848,10 +852,19 @@
     return html;
   }
 
+  function periodPillHtml() {
+    var cur = STATE.overview.period || '24h';
+    var options = ['24h', '7d', 'all'].map(function (p) {
+      return '<option value="' + p + '"' + (cur === p ? ' selected' : '') + '>' + PERIOD_LABEL[p] + '</option>';
+    }).join('');
+    return '<label class="ad-period-pill"><select data-overview-period aria-label="期間">' + options + '</select></label>';
+  }
+
   function renderViewHeadExtra() {
     var host = field('viewHeadExtra');
-    if (!host) return;
-    host.innerHTML = STATE.tab === 'overview' ? overviewFilterHtml() : '';
+    if (host) host.innerHTML = STATE.tab === 'overview' ? overviewFilterHtml() : '';
+    var ph = field('periodHost');
+    if (ph) ph.innerHTML = (STATE.tab === 'overview' || STATE.tab === 'availability') ? periodPillHtml() : '';
   }
 
   function getSlotHourlyAll() {
@@ -882,6 +895,7 @@
   function ensureOverviewOrderStats(id) {
     if (!id) return;
     if (STATE.overviewOrderStats[id]) return;
+    if (STATE.overviewOrderFailed && STATE.overviewOrderFailed[id]) return;
     if (STATE.orders.detail && STATE.orders.selectedId === id && STATE.orders.detail.stats) {
       STATE.overviewOrderStats[id] = STATE.orders.detail.stats;
       return;
@@ -905,7 +919,12 @@
     }
     req.then(function () {
       STATE.overviewOrderLoading[id] = false;
+      if (!STATE.overviewOrderStats[id]) {
+        if (!STATE.overviewOrderFailed) STATE.overviewOrderFailed = {};
+        STATE.overviewOrderFailed[id] = true;
+      }
       if (STATE.tab === 'overview' && STATE.overview.adFilter === 'order:' + id) renderOverview();
+      else if (STATE.tab === 'availability') renderAvailability();
     });
   }
 
@@ -1024,30 +1043,40 @@
     }
     var model = overviewModel();
     STATE.overviewModel = model;
+    var periodSub = { '24h': '過去24時間', '7d': '過去7日間', 'all': '累計' }[model.period] || '過去24時間';
+    var summary = model.summary;
     var legend = '<div class="ad-legend">' +
-      '<span class="ad-legend-item"><i class="ad-dot is-actual"></i>実際</span>' +
-      '<span class="ad-legend-item"><i class="ad-dot is-computed"></i>計算</span>' +
-      '<span class="ad-legend-item"><i class="ad-dot is-gap"></i>ズレ</span>' +
+      '<span class="ad-legend-item"><i class="ad-dot is-computed"></i>想定シェア</span>' +
+      '<span class="ad-legend-item"><i class="ad-dot is-actual"></i>実シェア</span>' +
       '</div>';
-    var periodOptions = ['24h', '7d', 'all'].map(function (p) {
-      return '<option value="' + p + '"' + (model.period === p ? ' selected' : '') + '>' + PERIOD_LABEL[p] + '</option>';
-    }).join('');
     host.innerHTML =
-      '<section class="ad-block">' +
+      '<section class="ad-block" data-block="impressions">' +
         '<div class="ad-block-head">' +
-          '<div class="ad-block-title-row">' +
-            '<h2 class="ad-block-title">表示回数</h2>' +
-            '<span class="ad-total">' + esc(num(model.totalImpressions)) + '<small>回</small></span>' +
+          '<div class="ad-block-title-row"><h2 class="ad-block-title">表示回数</h2></div>' +
+        '</div>' +
+        '<div class="ad-kpi-row">' +
+          '<div class="ad-kpi ad-kpi-imp">' +
+            '<b class="ad-kpi-big">' + esc(num(model.totalImpressions)) + '<small>回</small></b>' +
+            '<span class="ad-kpi-sub">' + esc(periodSub) + '</span>' +
           '</div>' +
-          '<label class="ad-select-plain"><select data-overview-period aria-label="期間">' + periodOptions + '</select></label>' +
+          '<div class="ad-card ad-chart-card"><div class="ad-chart" data-chart="overview-impressions"></div></div>' +
         '</div>' +
-        '<div class="ad-chart" data-chart="overview-impressions"></div>' +
       '</section>' +
-      '<section class="ad-block">' +
+      '<section class="ad-block" data-block="share">' +
         '<div class="ad-block-head">' +
-          '<div class="ad-block-title-row"><h2 class="ad-block-title">シェア</h2></div>' + legend +
+          '<div class="ad-block-title-col">' +
+            '<div class="ad-block-title-row"><h2 class="ad-block-title">表示シェア</h2></div>' +
+            '<p class="ad-block-note">表示は補正を行わない完全なランダムなため、想定と実際の表示シェアで若干のズレが発生します。</p>' +
+          '</div>' +
+          legend +
         '</div>' +
-        '<div class="ad-chart" data-chart="overview-share"></div>' +
+        '<div class="ad-kpi-row">' +
+          '<div class="ad-kpi ad-kpi-share">' +
+            '<div class="ad-kpi-item"><span class="ad-kpi-label">想定シェア</span><b class="ad-kpi-big">' + (summary ? esc(pct(summary.computed, 1)) : '—') + '</b></div>' +
+            '<div class="ad-kpi-item"><span class="ad-kpi-label">実際のシェア</span><b class="ad-kpi-big">' + (summary ? esc(pct(summary.actual, 1)) : '—') + '</b></div>' +
+          '</div>' +
+          '<div class="ad-card ad-chart-card"><div class="ad-chart" data-chart="overview-share"></div></div>' +
+        '</div>' +
       '</section>';
     paintOverviewCharts();
   }
@@ -1071,49 +1100,132 @@
   /* 空き状況 (availability)                                                  */
   /* ======================================================================== */
 
+  function ownSlotAds(slotId) {
+    var list = [], seen = {};
+    function add(id, order) {
+      if (!order || seen[id]) return;
+      seen[id] = true;
+      if (order.slot_id !== slotId || order.status !== 'active') return;
+      var st = STATE.overviewOrderStats[id];
+      var share = 0;
+      if (st) {
+        if (st.totals && st.totals.computed_share_current !== undefined && st.totals.computed_share_current !== null) share = Number(st.totals.computed_share_current) || 0;
+        else if (st.allocation && st.allocation.computed_share_current !== undefined && st.allocation.computed_share_current !== null) share = Number(st.allocation.computed_share_current) || 0;
+      }
+      list.push({ id: id, share: share, hasStats: !!st || !!(STATE.overviewOrderFailed && STATE.overviewOrderFailed[id]) });
+    }
+    if (STATE.orders.loggedIn) STATE.orders.accountOrders.forEach(function (o) { add(o.id, o); });
+    STATE.orders.localOrders.forEach(function (lo) {
+      var d = STATE.orders.localDetails[lo.id];
+      if (d && d.order) add(lo.id, d.order);
+    });
+    return list;
+  }
+
+  /* Bands of the availability chart: 他の各広告 (灰色・黒の交互) → あなたシェア (青).
+   * 自社広告・空欄 is never drawn — it stays the white of the card. */
+  function availabilitySegments(slotId, model) {
+    var own = ownSlotAds(slotId);
+    var ownCount = own.length;
+    var ownTotal = own.reduce(function (a, o) { return a + (o.share || 0); }, 0);
+    var activeCount = Math.max(0, model.activeCount);
+    var adsTotal = model.curAds;
+    var others = Math.max(0, activeCount - ownCount);
+    var ownRel = (adsTotal > 0 && ownTotal > 0) ? Math.min(1, ownTotal / adsTotal) : 0;
+    var segs = [];
+    var otherRel = others > 0 ? Math.max(0, 1 - ownRel) / others : 0;
+    for (var j = 0; j < others; j++) {
+      segs.push({ kind: 'other', rel: otherRel, color: CH_OTHER[j % 2] });
+    }
+    if (ownCount > 0 && ownRel > 0) {
+      for (var i = 0; i < ownCount; i++) segs.push({ kind: 'you', rel: ownRel / ownCount, color: CH_BLUE });
+    }
+    var rest = 1 - segs.reduce(function (a, s) { return a + s.rel; }, 0);
+    if (rest > 0.001) segs.push({ kind: 'other', rel: rest, color: CH_OTHER[segs.length % 2] });
+    return segs;
+  }
+
   function buildAvailabilityModel(slotId) {
     var stats = STATE.slotStats[slotId] || null;
     var slot = slotInfo(slotId) || {};
     var alloc = (stats && stats.allocation) || slot.allocation || {};
     var houseShare = Number(alloc.house_share !== undefined ? alloc.house_share : (slot.house_share || 0));
     var curAds = clamp01(1 - houseShare);
-    var byHour = {};
+    var period = STATE.overview.period || '24h';
+    var hourlyMap = {};
     ((stats && stats.hourly) || []).forEach(function (h) {
       var a = clamp01(h.ads_computed_share);
       var ho = clamp01(h.house_computed_share);
       if (a + ho <= 0) return;
-      byHour[hourKeyOf(h.hour)] = { ads: a, house: ho };
+      hourlyMap[hourKeyOf(h.hour)] = { ads: a };
     });
-    var curHour = Math.floor(Date.now() / HOUR) * HOUR;
+    var now = Date.now();
+    var curHour = Math.floor(now / HOUR) * HOUR;
+    var todayStart = Math.floor((now + JST) / DAY) * DAY - JST;
     var buckets = [];
-    for (var i = 23; i >= 0; i--) {
-      var t = curHour - i * HOUR;
-      var row = byHour[t];
-      buckets.push({
-        t: t,
-        ads: row ? row.ads : curAds,
-        house: row ? row.house : clamp01(1 - curAds),
-        hasData: !!row
-      });
+    function push(t, k) { buckets.push({ t: t, k: k, sum: 0, count: 0, ads: 0, house: 1, hasData: false }); }
+    var kind = 'hour';
+    if (period === '7d') {
+      kind = 'day';
+      for (var d = 6; d >= 0; d--) push(todayStart - d * DAY, 'day');
+    } else if (period === 'all') {
+      var keys = Object.keys(hourlyMap).map(Number).sort(function (a, b) { return a - b; });
+      var first = keys.length ? keys[0] : curHour - 23 * HOUR;
+      var last = Math.max(keys.length ? keys[keys.length - 1] : curHour, curHour);
+      if (last - first <= 72 * HOUR) {
+        kind = 'hour';
+        for (var t = first; t <= last; t += HOUR) push(t, 'hour');
+      } else {
+        kind = 'day';
+        var sDay = Math.floor((first + JST) / DAY) * DAY - JST;
+        for (var t2 = sDay; t2 <= todayStart; t2 += DAY) push(t2, 'day');
+      }
+    } else {
+      for (var i = 23; i >= 0; i--) push(curHour - i * HOUR, 'hour');
     }
-    return {
+    var idx = {};
+    buckets.forEach(function (b, i) { idx[b.k === 'hour' ? 'h:' + b.t : 'd:' + jstDayKey(b.t)] = i; });
+    Object.keys(hourlyMap).forEach(function (kStr) {
+      var hk = Number(kStr);
+      var bi = kind === 'hour' ? idx['h:' + hk] : idx['d:' + jstDayKey(hk)];
+      if (bi === undefined) return;
+      var b = buckets[bi];
+      b.sum += hourlyMap[kStr].ads;
+      b.count += 1;
+      b.hasData = true;
+    });
+    buckets.forEach(function (b) {
+      b.ads = b.count > 0 ? clamp01(b.sum / b.count) : curAds;
+      b.house = clamp01(1 - b.ads);
+      delete b.sum; delete b.count; delete b.k;
+    });
+    var model = {
       slotId: slotId,
+      period: period,
+      kind: kind,
       buckets: buckets,
       curAds: curAds,
       curHouse: clamp01(1 - curAds),
       activeCount: Number(alloc.active_count !== undefined ? alloc.active_count : (slot.active_count || 0)),
       capacity: Number(slot.capacity || 20),
+      free: Number(slot.remaining !== undefined ? slot.remaining : Math.max(0, Number(slot.capacity || 20) - Number(slot.active_count || 0))),
+      maxShare: curAds,
       sumDaily: Number(alloc.sum_daily_budget_yen !== undefined ? alloc.sum_daily_budget_yen : (slot.sum_daily_budget_yen || 0)),
       floorMin: Number(alloc.floor_min_daily_yen !== undefined ? alloc.floor_min_daily_yen : (slot.floor_min_daily_yen || 0)),
       shortfall: Number(alloc.shortfall_yen !== undefined ? alloc.shortfall_yen : (slot.shortfall_yen || 0)),
       available: slot.available !== false,
       ariaLabel: slotShort(slotId) + 'の空き状況'
     };
+    model.segments = availabilitySegments(slotId, model);
+    return model;
   }
 
-  function metricHtml(label, value, sub) {
-    return '<div class="ad-metric"><span class="ad-metric-label">' + esc(label) + '</span>' +
-      '<b class="ad-metric-value">' + value + (sub ? '<span class="ad-metric-sub">' + esc(sub) + '</span>' : '') + '</b></div>';
+  function availabilityLegendHtml() {
+    return '<div class="ad-legend">' +
+      '<span class="ad-legend-item"><i class="ad-dot is-empty"></i>空欄・自社</span>' +
+      '<span class="ad-legend-item"><i class="ad-dot is-other"></i>他のシェア</span>' +
+      '<span class="ad-legend-item"><i class="ad-dot is-you"></i>あなたシェア</span>' +
+      '</div>';
   }
 
   function renderAvailability() {
@@ -1124,17 +1236,27 @@
       return;
     }
     STATE.availModels = {};
+    var pendingOwn = [];
     host.innerHTML = ['banner', 'saetab_link'].map(function (slotId) {
       var model = buildAvailabilityModel(slotId);
       STATE.availModels[slotId] = model;
-      return '<section class="ad-block">' +
+      ownSlotAds(slotId).forEach(function (o) { if (!o.hasStats) pendingOwn.push(o.id); });
+      return '<section class="ad-block" data-slot="' + esc(slotId) + '">' +
         '<div class="ad-block-head">' +
-          '<div class="ad-block-title-row"><h2 class="ad-block-title">' + esc(slotShort(slotId)) + '</h2></div>' +
+          '<h2 class="ad-block-title">' + esc(slotShort(slotId)) + '</h2>' +
+          availabilityLegendHtml() +
         '</div>' +
-        '<div class="ad-chart" data-chart="avail-' + slotId + '"></div>' +
+        '<div class="ad-kpi-row">' +
+          '<div class="ad-kpi ad-kpi-share">' +
+            '<div class="ad-kpi-item"><span class="ad-kpi-label">空き枠数</span><b class="ad-kpi-big">' + esc(num(model.free)) + '</b></div>' +
+            '<div class="ad-kpi-item"><span class="ad-kpi-label">広告の最大シェア</span><b class="ad-kpi-big">' + esc(pct(model.maxShare, 1)) + '</b></div>' +
+          '</div>' +
+          '<div class="ad-card ad-chart-card"><div class="ad-chart" data-chart="avail-' + slotId + '"></div></div>' +
+        '</div>' +
       '</section>';
     }).join('');
     paintAvailabilityCharts();
+    pendingOwn.forEach(function (id) { ensureOverviewOrderStats(id); });
   }
 
   function paintAvailabilityCharts() {
@@ -1143,7 +1265,7 @@
       if (!box) return;
       var model = STATE.availModels[slotId];
       var w = chartWidth(box);
-      box.innerHTML = buildStackedStepSvg(model, w, chartHeight(box, w));
+      box.innerHTML = buildAvailabilitySvg(model, w, chartHeight(box, w));
     });
   }
 
@@ -1425,7 +1547,7 @@
     var shareTone = (t.actual_share !== undefined && t.actual_share !== null && computedAvg !== undefined && computedAvg !== null)
       ? '<div class="ad-legend">' +
           '<span class="ad-legend-item"><i class="ad-dot is-actual"></i>実際 <b>' + esc(pct(t.actual_share, 1)) + '</b></span>' +
-          '<span class="ad-legend-item"><i class="ad-dot is-computed"></i>計算 <b>' + esc(pct(computedAvg, 1)) + '</b></span>' +
+          '<span class="ad-legend-item"><i class="ad-dot is-computed"></i>想定 <b>' + esc(pct(computedAvg, 1)) + '</b></span>' +
           '<span class="ad-legend-item"><i class="ad-dot is-gap"></i>ズレ <b>' + esc(signedPt(Number(t.actual_share || 0) - Number(computedAvg || 0))) + '</b></span>' +
         '</div>' : '';
     html += '<article class="ad-card ad-chart-card">' +
@@ -1736,9 +1858,9 @@
       var min = rule.min_daily_yen !== undefined ? rule.min_daily_yen : (s.min_daily_yen || (s.id === 'saetab_link' ? 33 : 22));
       var max = rule.max_daily_yen !== undefined ? rule.max_daily_yen : (s.max_daily_yen || 8000);
       return '<button type="button" class="ad-slotpick' + (selected ? ' is-selected' : '') + (soldout ? ' is-soldout' : '') + '" data-slot-pick="' + esc(s.id) + '"' + (soldout ? ' disabled' : '') + '>' +
-        '<span class="ad-slotpick-check" aria-hidden="true">' + (selected ? '<span class="ad-slotpick-check-ic">' + checkSvg() + '</span>' : '') + '</span>' +
+        '<span class="ad-slotpick-pill">' + (selected ? checkSvg() + '選択中' : '未選択') + '</span>' +
         '<span class="ad-slotpick-name">' + esc(slotShort(s.id)) + '</span>' +
-        '<span class="ad-slotpick-price">' + esc(yen(min)) + '〜' + esc(yen(max)) + '<small>/日</small></span>' +
+        '<span class="ad-slotpick-price">' + esc(yen(min)) + '〜' + esc(num(max)) + '/日</span>' +
       '</button>';
     }).join('') + '</div>';
   }
@@ -1775,13 +1897,23 @@
     return { ok: true, daily: daily, days: days, total: daily * days, rule: rule, slot: s };
   }
 
+  function creativeHasContent(creative) {
+    if (!creative) return false;
+    if ((creative.icon_url || '').trim() || (creative.title || '').trim() || (creative.text || '').trim() || (creative.url || '').trim()) return true;
+    return !!(creative.links && creative.links.some(function (l) { return (l.label || '').trim() || (l.url || '').trim(); }));
+  }
+
   function renderPreview() {
+    var s = selectedSlot();
+    var creative = s ? collectCreative() : null;
+    var hasContent = creativeHasContent(creative);
+    var card = field('previewCard');
+    if (card) card.classList.toggle('is-empty', !hasContent);
     var host = field('creativePreviewHost');
     if (host) {
-      var s = selectedSlot();
-      if (!s) host.innerHTML = creativePreviewHtml(null);
+      if (!hasContent) host.innerHTML = '';
       else {
-        host.innerHTML = creativePreviewHtml(collectCreative());
+        host.innerHTML = creativePreviewHtml(creative);
         wireBrokenImages(host);
       }
     }
@@ -1791,6 +1923,8 @@
   function renderPlanSummary() {
     var host = field('planSummaryHost');
     if (!host) return;
+    var card = field('previewCard');
+    if (card && card.classList.contains('is-empty')) { host.innerHTML = ''; return; }
     var s = selectedSlot();
     if (!s) { host.innerHTML = ''; return; }
     var q = orderQuoteState();
@@ -1807,6 +1941,8 @@
   function renderOrderQuote() {
     var host = field('orderQuoteHost');
     if (!host) return;
+    var card = field('previewCard');
+    if (card && card.classList.contains('is-empty')) { host.innerHTML = ''; return; }
     var q = orderQuoteState();
     if (!q.ok) {
       var s = selectedSlot();
@@ -1833,10 +1969,27 @@
     var advMail = val('advertiserEmail').trim();
     var step3 = !!advName && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(advMail);
     var marks = [step1, step2, step3];
+    var firstOpen = marks.indexOf(false);
+    var active = firstOpen === -1 ? 3 : firstOpen + 1;
     [1, 2, 3].forEach(function (n) {
       var el = field('newStep' + n);
-      if (el) el.classList.toggle('is-done', !!marks[n - 1]);
+      if (el) {
+        el.classList.toggle('is-done', !!marks[n - 1]);
+        el.classList.toggle('is-active', n === active);
+      }
     });
+    var pills = field('stepPillsHost');
+    if (pills) {
+      pills.innerHTML = [1, 2, 3].map(function (n) {
+        return '<span class="ad-step-pill' + (n <= active ? ' is-on' : '') + '" data-step="' + n + '"></span>';
+      }).join('');
+    }
+    var submit = field('newSubmitBtn');
+    if (submit) {
+      var complete = !!(step1 && step2 && step3);
+      submit.classList.toggle('is-incomplete', !complete);
+      submit.setAttribute('aria-disabled', complete ? 'false' : 'true');
+    }
   }
 
   /* ---- 新規広告 screen (app/new.ui — manifest.screens.new) -----------------
@@ -2219,7 +2372,7 @@
       updateSteps();
       return;
     }
-    if (PREVIEW_FIELDS[id]) { renderPreview(); updateSteps(); return; }
+    if (PREVIEW_FIELDS[id]) { renderPreview(); renderOrderQuote(); updateSteps(); return; }
     if (id === 'advertiserName' || id === 'advertiserEmail') { updateSteps(); return; }
   }
 
@@ -2234,7 +2387,11 @@
     }
     if (target.hasAttribute('data-overview-period')) {
       STATE.overview.period = String(target.value || '24h');
-      renderOverview();
+      if (STATE.tab === 'availability') {
+        renderAvailability();
+      } else {
+        renderOverview();
+      }
       return;
     }
   }

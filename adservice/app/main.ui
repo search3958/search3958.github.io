@@ -3,32 +3,32 @@
 
     <row id="shell" spacing="0">
 
-      <!-- ================= Sidebar (no divider, drawn straight on the canvas) ================= -->
+      <!-- ================= Left rail (v5: slim icon rail, drawn straight on the canvas) ================= -->
       <column id="sideNav" spacing="0">
-        <row id="brandRow" spacing="10">
-          <image id="brandLogo" src="/adservice/logo.svg" width="28" height="28"/>
-          <text id="brandName" size="18">@string/brand.name</text>
+        <row id="brandRow" spacing="0">
+          <image id="brandLogo" src="/adservice/logo.svg" width="34" height="34"/>
         </row>
 
+        <column id="sideFoot" spacing="0">
+          <button id="newCampaignBtn" variant="filled" size="l" icon="add" on-click="openNew">@string/nav.new</button>
+        </column>
+
         <tabs id="mainTabs" bind="tab" on-change="tabChanged">
-          <tab value="overview" panel="overviewPanel" icon="home">@string/nav.overview</tab>
+          <tab value="overview" panel="overviewPanel" icon="home_classic">@string/nav.overview</tab>
           <tab value="availability" panel="availabilityPanel" icon="clock">@string/nav.availability</tab>
           <tab value="orders" panel="ordersPanel" icon="done">@string/nav.orders</tab>
           <tab value="admin" panel="adminPanel" icon="settings">@string/nav.admin</tab>
         </tabs>
-
-        <column id="sideFoot" spacing="8">
-          <button id="newCampaignBtn" variant="filled" size="l" icon="add" on-click="openNew">@string/nav.new</button>
-        </column>
       </column>
 
-      <!-- ================= Workspace (white clean surface on the canvas) ================= -->
+      <!-- ================= Workspace (rounded canvas panel on the page) ================= -->
       <column id="workspace" spacing="0">
 
         <row id="workspaceBar" spacing="12">
           <text id="viewTitle" bind="viewTitle" size="28">@string/view.overview.title</text>
           <column id="viewHeadExtra" spacing="0"></column>
-          <button id="topRefreshBtn" variant="text" size="s" icon="refresh" on-click="refreshAll" width="40" height="40"/>
+          <button id="topRefreshBtn" variant="text" size="s" icon="refresh" on-click="refreshAll" width="48" height="44">更新</button>
+          <column id="periodHost" spacing="0"></column>
         </row>
 
         <column id="workspaceBody" spacing="16">

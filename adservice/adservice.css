@@ -1,54 +1,59 @@
-/* Sentaro AdService — 管理コンソール (v4 · 2026-12-26, Google Ads palette)
+/* Sentaro AdService — 管理コンソール (v5 · 2026-12-26, Figma Frame 8 / 9 / 10 忠実再現)
  *
- * Same v3 borderless structure, colours only: Google Ads palette — #F8F9FA
- * canvas, #FFFFFF surface, #202124 ink / #5F6368 secondary, #1A73E8 primary
- * accent (hover #1765CC), #E8F0FE tint with #1967D2 text for selection, and
- * Google chart series colours (blue #1A73E8 / amber #F9AB00 / red #D93025).
- * No green anywhere. No card outlines, no shadows, no decorative badges.
- * Hierarchy comes from tone difference (#F8F9FA canvas vs #FFFFFF surface)
- * and whitespace only. Text fields keep mosaicboard's bottom-line-only style
- * with the animating focus underline.
+ * Palette: pale grey canvas #F4F5F7 (panel) on #ECEDEF page, white #FFFFFF
+ * cards, ink #1B1C1F / #5F6368, accent blue #347CF4 (from the Figma frames).
+ * Blue KPI cards carry white text; white chart cards sit beside them.
+ * Charts: 表示回数 = blue line; 想定(計算)シェア = black line, 実際 = blue line,
+ * ズレ band = pale blue (想定 > 実際) / grey (想定 < 実際); 空き状況 = あなた = blue,
+ * 他の広告 = grey / black alternating, 自社・空欄 = unfilled (white).
+ * No yellow anywhere (the Figma note forbids it), no green anywhere.
  *
- * 新規広告 is a separate mosaicboard screen (app/new.ui) opened through
- * UI.navigate("new"); its open/close animation is the engine's own smooth
- * container-transform transition (renderer/web/motion.js) — nothing custom.
+ * Left rail: slim vertical icon rail on PC (cube logo, white + 新規 circle,
+ * 概要 / 空き状況 / 注文確認 with a blue icon pill on the active item); a
+ * bottom navigation bar on mobile (no horizontal overflow).
+ *
+ * 新規広告 is still its own mosaicboard screen (app/new.ui) opened through
+ * UI.navigate("new") — the engine's own 420ms smooth transition is untouched.
  */
 
 :root {
   color-scheme: light;
 
-  /* tones — Google Ads light */
-  --ad-bg: #F8F9FA;            /* canvas (Google light grey) */
-  --ad-surface: #FFFFFF;       /* clean surface (workspace, 新規広告) */
-  --ad-fill: #F1F3F4;          /* quiet fill on white */
-  --ad-fill-2: #E8EAED;        /* hover / pressed fill */
+  /* surfaces */
+  --ad-page: #ECEDEF;          /* page behind the rail / panel edge */
+  --ad-rail: #EEEFF2;          /* left rail */
+  --ad-bg: #F4F5F7;            /* canvas (workspace panel, 新規広告) */
+  --ad-surface: #FFFFFF;       /* white cards */
+  --ad-fill: #E9EBEE;          /* quiet fill on white */
+  --ad-fill-2: #DFE2E6;        /* hover / pressed fill */
 
-  /* ink — Google grey ramp */
-  --ad-ink: #202124;           /* primary text */
-  --ad-ink-2: #5F6368;         /* secondary text */
-  --ad-ink-3: #80868B;         /* captions / hints */
+  /* ink */
+  --ad-ink: #1B1C1F;
+  --ad-ink-2: #5F6368;
+  --ad-ink-3: #8A8F97;
 
-  /* Google Blue accent + semantics */
-  --ad-line: #DADCE0;          /* underline inputs only */
-  --ad-accent: #1A73E8;        /* Google Blue 600 */
-  --ad-accent-hover: #1765CC;  /* hover */
-  --ad-accent-ink: #1967D2;    /* text / icons on the soft tint */
-  --ad-accent-soft: #E8F0FE;   /* selected / active tint */
-  --ad-warn: #B06000;          /* Google Yellow 900 */
-  --ad-warn-soft: #FEF7E0;
-  --ad-error: #D93025;         /* Google Red 600 */
+  /* accent blue (sampled from the Figma frames: rgb(52,124,244)) */
+  --ad-line: #D6D9DE;
+  --ad-accent: #347CF4;
+  --ad-accent-hover: #2A6EE6;
+  --ad-accent-ink: #2A6EE6;
+  --ad-accent-soft: #E6EFFE;
+  --ad-accent-pale: #C0D4F4;   /* disabled 決済へ進む */
+  --ad-warn: #9A6700;
+  --ad-error: #D93025;
   --ad-error-soft: #FCE8E6;
 
-  /* charts — Google Ads series colours (no green) */
-  --ad-chart-actual: #1A73E8;  /* 主系列: 実際 / 稼働 */
-  --ad-chart-computed: #F9AB00;/* 副系列: 表示回数 / 比較 / 空き */
-  --ad-chart-gap: #D93025;     /* 第3系列: ズレ / 注意 */
-  --ad-chart-house: #F9AB00;   /* 自社・AdSense（空き） */
-  --ad-chart-grid: #E8EAED;
-  --ad-chart-axis: #DADCE0;
+  /* charts — v5 rules */
+  --ad-chart-actual: #347CF4;    /* 実シェア / あなたシェア / 表示回数 */
+  --ad-chart-computed: #202124;  /* 想定（計算）シェア = 黒 */
+  --ad-chart-gap-light: #CFE0FB; /* 想定 > 実際 = 薄い青 */
+  --ad-chart-gap-gray: #D3D6DA;  /* 想定 < 実際 = 灰色 */
+  --ad-chart-other-a: #9AA0A6;   /* 他の広告（灰色） */
+  --ad-chart-other-b: #43474D;   /* 他の広告（黒） */
+  --ad-chart-grid: #E3E5E9;
+  --ad-chart-axis: #D2D5DA;
 
-  --ad-side-w: 232px;
-  --ad-content-w: 1040px;
+  --ad-rail-w: 88px;
   --ad-ease: cubic-bezier(0.2, 0, 0, 1);
   --ad-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Roboto Mono", monospace;
 }
@@ -59,7 +64,7 @@ html, body {
   height: 100%;
   overflow: hidden;
   /* beat mosaicboard's derived --mb-background (tinted by primary) */
-  background: var(--ad-bg) !important;
+  background: var(--ad-page) !important;
 }
 body {
   font-family: Roboto, "Noto Sans JP", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont,
@@ -78,10 +83,10 @@ body {
 #app-root [data-mb-id="pageEvent"] { display: none !important; }
 
 /* ---- mosaicboard shell overrides ---------------------------------------- */
-#app-root .mb-window { background: var(--ad-bg); }
+#app-root .mb-window { background: var(--ad-page); }
 #app-root .mb-window-content {
   padding: 0;
-  background: var(--ad-bg);
+  background: var(--ad-page);
   overflow-x: hidden;
   overflow-y: auto;
   scroll-behavior: auto;
@@ -97,16 +102,16 @@ body {
   gap: 0 !important;
   width: 100%;
   min-height: 100vh;
-  background: var(--ad-bg);
+  background: var(--ad-page);
 }
 
 /* ========================================================================== */
-/* Sidebar — straight on the canvas, no divider                                */
+/* Left rail — slim vertical icon rail (PC)                                    */
 /* ========================================================================== */
 
 #app-root [data-mb-id="sideNav"] {
-  flex: 0 0 var(--ad-side-w);
-  width: var(--ad-side-w);
+  flex: 0 0 var(--ad-rail-w);
+  width: var(--ad-rail-w);
   min-width: 0;
   position: sticky;
   top: 0;
@@ -115,9 +120,10 @@ body {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 0 !important;
-  padding: 22px 14px 18px;
-  background: transparent;
+  padding: 18px 6px 16px;
+  background: var(--ad-rail);
   box-sizing: border-box;
   z-index: 5;
 }
@@ -125,32 +131,98 @@ body {
 #app-root [data-mb-id="brandRow"] {
   display: flex !important;
   align-items: center;
+  justify-content: center;
   flex-wrap: nowrap !important;
-  gap: 10px !important;
-  padding: 4px 12px 30px;
-  min-height: 34px;
+  gap: 0 !important;
+  padding: 0 0 16px;
+  width: 100%;
 }
 #app-root [data-mb-id="brandLogo"] {
-  width: 28px;
-  height: 28px;
-  flex: 0 0 28px;
-  border-radius: 6px;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 8px;
 }
-#app-root [data-mb-id="brandName"] {
-  font-size: 18px !important;
-  font-weight: 700;
-  letter-spacing: -0.2px;
-  color: var(--ad-ink);
-  line-height: 1.2;
-  white-space: nowrap;
-}
+#app-root [data-mb-id="brandName"] { display: none !important; }
 
-/* Sidebar nav: quiet list, active item = plain white pill (no colour) */
+/* 新規: white circle with a blue +, label underneath */
+#app-root [data-mb-id="sideFoot"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: 0 !important;
+  padding: 0 0 14px;
+  margin: 0;
+}
+#app-root .mb-button[data-mb-id="newCampaignBtn"] {
+  position: relative;
+  display: inline-flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  min-height: 0;
+  padding: 0 6px;
+  border: none;
+  border-radius: 16px !important;
+  background: transparent !important;
+  color: var(--ad-ink-2) !important;
+  font-size: 11px !important;
+  font-weight: 500;
+  letter-spacing: 0;
+  box-shadow: none !important;
+  filter: none !important;
+  clip-path: none !important;
+  transition: none;
+}
+/* white circle behind the blue + (mask icons take their colour from background-color) */
+#app-root .mb-button[data-mb-id="newCampaignBtn"]::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(20, 24, 32, 0.14);
+  transition: background-color 150ms var(--ad-ease), box-shadow 150ms var(--ad-ease);
+}
+#app-root .mb-button[data-mb-id="newCampaignBtn"] .mb-symbol {
+  position: relative;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background-color: var(--ad-accent);
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-mask-size: 20px 20px;
+  mask-size: 20px 20px;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+#app-root .mb-button[data-mb-id="newCampaignBtn"] .mb-label {
+  font-size: 11px;
+  line-height: 1.1;
+  color: var(--ad-ink-2);
+}
+#app-root .mb-button[data-mb-id="newCampaignBtn"]:hover { background: transparent !important; filter: none !important; }
+#app-root .mb-button[data-mb-id="newCampaignBtn"]:hover::before { background: #EAF1FE; box-shadow: 0 2px 10px rgba(52, 124, 244, 0.24); }
+#app-root .mb-button[data-mb-id="newCampaignBtn"]:active { transform: scale(0.96); }
+#app-root .mb-button[data-mb-id="newCampaignBtn"]:focus-visible { outline: 2px solid var(--ad-accent); outline-offset: 2px; }
+
+/* Rail tabs: icon above, small label under; active = blue pill + blue label */
 #app-root [data-mb-id="mainTabs"] {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: 2px !important;
+  align-items: center;
+  gap: 10px !important;
   width: 100%;
   margin: 0;
   padding: 0;
@@ -162,70 +234,82 @@ body {
 }
 #app-root [data-mb-id="mainTabs"] .mb-tab-indicator { display: none !important; }
 #app-root [data-mb-id="mainTabs"] .mb-tab {
+  position: relative;
   width: 100%;
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: 12px;
-  min-height: 46px;
-  height: 46px;
-  padding: 0 14px;
+  gap: 5px;
+  min-height: 0;
+  height: auto;
+  padding: 0 2px;
   border: none;
-  border-radius: 14px !important;
+  border-radius: 16px !important;
   background: transparent;
   color: var(--ad-ink-2);
-  font-size: 14.5px;
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 0;
   box-shadow: none !important;
-  transition: background-color 140ms var(--ad-ease), color 140ms var(--ad-ease);
+  transition: color 140ms var(--ad-ease);
 }
-#app-root [data-mb-id="mainTabs"] .mb-tab .mb-symbol { font-size: 19px; width: 20px; height: 20px; }
-#app-root [data-mb-id="mainTabs"] .mb-tab:hover { background: rgba(60, 64, 67, 0.08); color: var(--ad-ink); }
+/* the pill sits behind the masked icon glyph */
+#app-root [data-mb-id="mainTabs"] .mb-tab::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 52px;
+  height: 30px;
+  margin-left: -26px;
+  border-radius: 999px;
+  background: transparent;
+  transition: background-color 160ms var(--ad-ease);
+}
+#app-root [data-mb-id="mainTabs"] .mb-tab .mb-symbol {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  width: 52px;
+  height: 30px;
+  padding: 0;
+  border-radius: 0;
+  background-color: currentColor;
+  color: inherit;
+  font-size: 18px;
+  -webkit-mask-size: 22px 22px;
+  mask-size: 22px 22px;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+#app-root [data-mb-id="mainTabs"] .mb-tab .mb-label { position: relative; z-index: 1; font-size: 10.5px; line-height: 1.2; white-space: nowrap; }
+#app-root [data-mb-id="mainTabs"] .mb-tab:hover { background: transparent; color: var(--ad-accent); }
+#app-root [data-mb-id="mainTabs"] .mb-tab:hover::before { background: rgba(52, 124, 244, 0.12); }
 #app-root [data-mb-id="mainTabs"] .mb-tab-active,
 #app-root [data-mb-id="mainTabs"] .mb-tab-active:hover {
-  background: var(--ad-accent-soft) !important;
-  color: var(--ad-accent-ink) !important;
-  font-weight: 600;
+  background: transparent !important;
+  color: var(--ad-accent) !important;
+  font-weight: 700;
 }
-#app-root [data-mb-id="mainTabs"] .mb-tab:focus-visible { outline: 2px solid var(--ad-accent); outline-offset: -2px; }
+#app-root [data-mb-id="mainTabs"] .mb-tab-active::before,
+#app-root [data-mb-id="mainTabs"] .mb-tab-active:hover::before { background: var(--ad-accent); }
+#app-root [data-mb-id="mainTabs"] .mb-tab-active .mb-symbol,
+#app-root [data-mb-id="mainTabs"] .mb-tab-active:hover .mb-symbol { background-color: #FFFFFF; }
+#app-root [data-mb-id="mainTabs"] .mb-tab:focus-visible { outline: 2px solid var(--ad-accent); outline-offset: 0; }
+
+/* 空き状況 = pie chart glyph (the set has no pie icon, so the mask is swapped) */
+#app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="availability"] .mb-symbol {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 12V2.4A9.6 9.6 0 1 0 21.6 12Z' fill='%23000'/%3E%3Cpath d='M13.4 3.1A9.6 9.6 0 0 1 20.9 10.6H13.4Z' fill='%23000'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 12V2.4A9.6 9.6 0 1 0 21.6 12Z' fill='%23000'/%3E%3Cpath d='M13.4 3.1A9.6 9.6 0 0 1 20.9 10.6H13.4Z' fill='%23000'/%3E%3C/svg%3E");
+}
 
 /* the admin tab only appears with ?admin=1 */
 #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] { display: none; }
 html.ads-admin #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] { display: inline-flex; }
 
-/* Sidebar foot: charcoal "+ 新規" pill */
-#app-root [data-mb-id="sideFoot"] {
-  margin-top: auto;
-  padding: 18px 2px 0;
-  gap: 10px !important;
-  align-items: stretch;
-}
-#app-root .mb-button[data-mb-id="newCampaignBtn"] {
-  align-self: stretch;
-  justify-content: center;
-  width: 100%;
-  height: 54px;
-  min-height: 54px;
-  padding: 0 20px;
-  border: none;
-  border-radius: 999px !important;
-  background: var(--ad-accent) !important;
-  color: #FFFFFF !important;
-  font-size: 15px !important;
-  font-weight: 600;
-  gap: 8px;
-  box-shadow: none !important;
-  filter: none !important;
-  transition: background-color 150ms var(--ad-ease), transform 140ms var(--ad-ease);
-}
-#app-root .mb-button[data-mb-id="newCampaignBtn"] .mb-symbol { font-size: 20px; }
-#app-root .mb-button[data-mb-id="newCampaignBtn"]:hover { background: var(--ad-accent-hover) !important; filter: none !important; }
-#app-root .mb-button[data-mb-id="newCampaignBtn"]:active { transform: scale(0.985); }
-#app-root .mb-button[data-mb-id="newCampaignBtn"]:focus-visible { outline: 2px solid var(--ad-accent); outline-offset: 2px; }
-
 /* ========================================================================== */
-/* Workspace — the single white clean surface                                  */
+/* Workspace — rounded light canvas panel                                      */
 /* ========================================================================== */
 
 #app-root [data-mb-id="workspace"] {
@@ -234,58 +318,107 @@ html.ads-admin #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] 
   display: flex;
   flex-direction: column;
   gap: 0 !important;
-  background: var(--ad-surface);
-  border-radius: 26px;
-  margin: 14px 14px 14px 0;
-  min-height: calc(100vh - 28px);
+  background: var(--ad-bg);
+  border-radius: 28px;
+  margin: 12px 14px 12px 0;
+  min-height: calc(100vh - 24px);
+  box-shadow: 0 1px 2px rgba(20, 24, 32, 0.04), 0 14px 34px rgba(20, 24, 32, 0.06);
   box-sizing: border-box;
+  overflow: hidden;
 }
 
 #app-root [data-mb-id="workspaceBar"] {
   display: flex !important;
   flex-wrap: nowrap !important;
   align-items: center;
-  gap: 12px;
-  width: min(var(--ad-content-w), calc(100% - 72px));
-  margin: 0 auto;
-  padding: 30px 0 4px;
+  gap: 14px;
+  width: 100%;
+  margin: 0;
+  padding: 26px 36px 6px;
   background: transparent;
   box-sizing: border-box;
 }
 #app-root [data-mb-id="viewTitle"] {
-  font-size: 27px !important;
-  font-weight: 600;
+  font-size: 34px !important;
+  font-weight: 700;
   color: var(--ad-ink);
-  line-height: 1.25;
-  letter-spacing: -0.4px;
+  line-height: 1.2;
+  letter-spacing: -0.6px;
   white-space: nowrap;
   flex: 0 0 auto;
 }
-#app-root [data-mb-id="viewHeadExtra"] { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; min-width: 0; gap: 6px !important; }
+#app-root [data-mb-id="viewHeadExtra"] {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+  gap: 8px !important;
+  flex: 0 1 auto;
+}
+
+/* 更新: icon over a tiny label, right beside the blue period pill */
 #app-root .mb-button[data-mb-id="topRefreshBtn"] {
   margin-left: auto;
   flex: 0 0 auto;
-  width: 38px !important;
-  height: 38px !important;
-  min-height: 38px !important;
+  display: inline-flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 52px !important;
+  height: 50px !important;
+  min-height: 50px !important;
   padding: 0 !important;
   border: none;
-  border-radius: 50% !important;
+  border-radius: 14px !important;
   background: transparent !important;
-  color: var(--ad-ink-3) !important;
+  color: var(--ad-ink-2) !important;
+  font-size: 11px !important;
+  font-weight: 500;
   box-shadow: none !important;
   filter: none !important;
+  clip-path: none !important;
 }
-#app-root .mb-button[data-mb-id="topRefreshBtn"]:hover { background: var(--ad-fill) !important; color: var(--ad-ink) !important; }
-#app-root .mb-button[data-mb-id="topRefreshBtn"] .mb-symbol { font-size: 20px; }
+#app-root .mb-button[data-mb-id="topRefreshBtn"] .mb-symbol { font-size: 19px; }
+#app-root .mb-button[data-mb-id="topRefreshBtn"] .mb-label { font-size: 11px; line-height: 1; }
+#app-root .mb-button[data-mb-id="topRefreshBtn"]:hover { background: rgba(52, 124, 244, 0.08) !important; color: var(--ad-accent) !important; filter: none !important; }
+
+#app-root [data-mb-id="periodHost"] { flex: 0 0 auto; display: flex; align-items: center; }
+.ad-period-pill { position: relative; display: inline-flex; align-items: center; }
+.ad-period-pill select {
+  appearance: none;
+  -webkit-appearance: none;
+  border: none;
+  outline: none;
+  height: 44px;
+  min-width: 132px;
+  padding: 0 40px 0 20px;
+  border-radius: 999px;
+  background-color: var(--ad-accent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='16' height='16' fill='none' stroke='%23FFFFFF' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 13px 13px;
+  color: #FFFFFF;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(52, 124, 244, 0.22);
+  transition: background-color 140ms var(--ad-ease);
+}
+.ad-period-pill select:hover { background-color: var(--ad-accent-hover); }
+.ad-period-pill select:focus-visible { outline: 2px solid var(--ad-accent); outline-offset: 2px; }
+.ad-period-pill option { color: var(--ad-ink); background: #FFFFFF; }
 
 #app-root [data-mb-id="workspaceBody"] {
   display: flex;
   flex-direction: column;
-  gap: 30px !important;
-  width: min(var(--ad-content-w), calc(100% - 72px));
-  margin: 0 auto;
-  padding: 12px 0 80px;
+  gap: 26px !important;
+  width: 100%;
+  margin: 0;
+  padding: 18px 36px 72px;
   min-width: 0;
   box-sizing: border-box;
 }
@@ -294,36 +427,41 @@ html.ads-admin #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] 
 #app-root [data-mb-id="ordersPanel"],
 #app-root [data-mb-id="adminPanel"] { display: flex; flex-direction: column; gap: 0 !important; width: 100%; min-width: 0; }
 #app-root [data-mb-id="overviewHost"],
-#app-root [data-mb-id="availabilityHost"] { display: flex; flex-direction: column; gap: 36px !important; width: 100%; min-width: 0; }
-#app-root [data-mb-id="ordersHost"] { display: flex; flex-direction: column; gap: 22px !important; width: 100%; min-width: 0; }
-#app-root [data-mb-id="adminHost"] { display: flex; flex-direction: column; gap: 18px !important; width: 100%; min-width: 0; }
+#app-root [data-mb-id="availabilityHost"] { display: flex; flex-direction: column; gap: 30px !important; width: 100%; min-width: 0; }
+#app-root [data-mb-id="ordersHost"] { display: flex; flex-direction: column; gap: 16px !important; width: 100%; min-width: 0; }
+#app-root [data-mb-id="adminHost"] { display: flex; flex-direction: column; gap: 16px !important; width: 100%; min-width: 0; }
 
 /* ========================================================================== */
 /* Blocks, headings, legend                                                    */
 /* ========================================================================== */
 
-.ad-block { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.ad-block { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .ad-block-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px 16px;
   min-width: 0;
 }
+.ad-block-title-col { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .ad-block-title-row { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
-.ad-block-title { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.15px; color: var(--ad-ink); line-height: 1.3; }
+.ad-block-title { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.3px; color: var(--ad-ink); line-height: 1.3; }
+.ad-block-note { margin: 0; font-size: 12px; color: var(--ad-ink-3); line-height: 1.5; }
 .ad-total { font-size: 20px; font-weight: 600; color: var(--ad-ink); font-variant-numeric: tabular-nums; line-height: 1.2; letter-spacing: -0.2px; }
 .ad-total small { font-size: 12px; font-weight: 500; color: var(--ad-ink-3); margin-left: 2px; }
 .ad-block-total { font-size: 12px; font-weight: 500; color: var(--ad-ink-3); font-variant-numeric: tabular-nums; }
 
-.ad-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; }
-.ad-legend-item { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ad-ink-2); white-space: nowrap; }
-.ad-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: 0 0 8px; }
+.ad-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; padding-top: 5px; }
+.ad-legend-item { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ad-ink-2); white-space: nowrap; }
+.ad-dot { display: inline-block; width: 13px; height: 7px; border-radius: 999px; flex: 0 0 13px; background: #C9CCD1; }
 .ad-dot.is-actual { background: var(--ad-chart-actual); }
 .ad-dot.is-computed { background: var(--ad-chart-computed); }
-.ad-dot.is-gap { background: var(--ad-chart-gap); }
-.ad-dot.is-house { background: var(--ad-chart-house); }
+.ad-dot.is-you { background: var(--ad-chart-actual); }
+.ad-dot.is-other { background: var(--ad-chart-other-b); }
+.ad-dot.is-empty { background: #FFFFFF; box-shadow: inset 0 0 0 1.5px #C6C9CE; }
+.ad-dot.is-gap { background: var(--ad-chart-gap-light); }
+.ad-dot.is-house { background: var(--ad-chart-other-a); }
 
 .ad-loading { color: var(--ad-ink-3); font-size: 13px; padding: 28px 0; }
 .ad-empty {
@@ -338,45 +476,97 @@ html.ads-admin #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] 
 .ad-inline-note { margin: 0; font-size: 12.5px; color: var(--ad-ink-3); }
 .ad-inline-note.is-error { color: var(--ad-error); }
 
-/* Quiet canvas-tone block (detail loading, admin, etc.) */
+/* ========================================================================== */
+/* KPI row — blue KPI card + white chart card                                  */
+/* ========================================================================== */
+
+.ad-kpi-row { display: flex; align-items: stretch; gap: 16px; min-width: 0; }
+.ad-kpi {
+  flex: 0 0 216px;
+  width: 216px;
+  min-height: 196px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: 22px 24px;
+  border-radius: 26px;
+  background: var(--ad-accent);
+  color: #FFFFFF;
+  box-sizing: border-box;
+  box-shadow: 0 8px 20px rgba(52, 124, 244, 0.22);
+}
+.ad-kpi-imp { align-items: center; text-align: center; gap: 6px; }
+.ad-kpi-share { align-items: flex-start; }
+.ad-kpi-item { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.ad-kpi-label { font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, 0.86); line-height: 1.35; }
+.ad-kpi-sub { font-size: 13.5px; color: rgba(255, 255, 255, 0.86); }
+.ad-kpi-big {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.5px;
+  color: #FFFFFF;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ad-kpi-big small { font-size: 0.68em; font-weight: 700; margin-left: 1px; }
+
+.ad-chart-card {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 196px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  background: var(--ad-surface);
+  border-radius: 26px;
+  padding: 14px 18px 10px;
+  box-sizing: border-box;
+}
+
+/* Quiet canvas-tone / white card for detail, admin, etc. */
 .ad-card {
-  background: var(--ad-bg);
+  background: var(--ad-surface);
   border: 0;
-  border-radius: 20px;
+  border-radius: 22px;
   padding: 20px 22px;
   box-shadow: none;
   box-sizing: border-box;
   min-width: 0;
 }
 
-/* Plain dropdown (no pill background, chevron only) */
+/* Outlined pill dropdown (全ての広告 ▾) */
 .ad-select-plain { position: relative; display: inline-flex; align-items: center; flex: 0 0 auto; max-width: 100%; }
 .ad-select-plain select {
   appearance: none;
   -webkit-appearance: none;
-  border: none;
   outline: none;
-  height: 34px;
-  padding: 0 26px 0 10px;
-  margin: 0 0 0 -10px;
-  border-radius: 10px;
+  height: 42px;
+  padding: 0 36px 0 18px;
+  margin: 0;
+  border: 1.5px solid #C6CAD1;
+  border-radius: 999px;
   background-color: transparent;
-  color: var(--ad-ink-2);
+  color: var(--ad-ink);
   font: inherit;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 500;
   cursor: pointer;
+  min-width: 150px;
   max-width: 260px;
   text-overflow: ellipsis;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='16' height='16' fill='none' stroke='%234B4F56' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='16' height='16' fill='none' stroke='%23303434' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right 8px center;
-  background-size: 14px 14px;
-  transition: background-color 140ms var(--ad-ease), color 140ms var(--ad-ease);
+  background-position: right 14px center;
+  background-size: 13px 13px;
+  transition: background-color 140ms var(--ad-ease), border-color 140ms var(--ad-ease);
 }
-.ad-select-plain select:hover { background-color: var(--ad-fill); color: var(--ad-ink); }
+.ad-select-plain select:hover { background-color: #E9EBEE; }
 .ad-select-plain select:focus-visible { outline: 2px solid var(--ad-accent); outline-offset: 1px; }
-.ad-filter-pill select { height: 38px; font-size: 14px; max-width: 260px; padding-left: 12px; margin-left: 0; }
+.ad-filter-pill { flex: 0 1 auto; }
+.ad-filter-pill select { width: 100%; }
 
 /* ========================================================================== */
 /* Buttons, links, underlined inputs                                          */
@@ -450,6 +640,8 @@ html.ads-admin #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] 
 .ad-svg-label { font-size: 10.5px; fill: #5F6368; font-family: inherit; }
 .ad-svg-label.is-muted { fill: #80868B; }
 .ad-svg-empty { font-size: 12px; fill: #80868B; font-family: inherit; }
+.ad-gap-band.is-expected-high { fill: var(--ad-chart-gap-light); }
+.ad-gap-band.is-expected-low { fill: var(--ad-chart-gap-gray); }
 
 /* ========================================================================== */
 /* 注文確認 — sync row, account row, flat order rows, add-by-ID               */
@@ -457,24 +649,30 @@ html.ads-admin #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] 
 
 .ad-sync-row {
   display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
-  padding: 0 2px 4px;
+  padding: 18px 20px; border-radius: 22px; background: var(--ad-surface);
 }
 .ad-sync-text { font-size: 15px; font-weight: 500; letter-spacing: -0.1px; color: var(--ad-ink); }
 
-.ad-account-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 0 2px 4px; }
+.ad-account-row {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 16px 20px; border-radius: 22px; background: var(--ad-surface);
+}
 .ad-avatar {
   display: inline-flex; align-items: center; justify-content: center;
   width: 36px; height: 36px; flex: 0 0 36px; border-radius: 50%;
-  background: var(--ad-fill); color: var(--ad-ink);
+  background: var(--ad-accent-soft); color: var(--ad-accent-ink);
   font-size: 14px; font-weight: 700;
 }
 .ad-account-meta { display: flex; flex-direction: column; gap: 0; min-width: 0; flex: 1 1 auto; }
 .ad-account-meta b { font-size: 14px; font-weight: 600; color: var(--ad-ink); }
 .ad-account-meta span { font-size: 11.5px; color: var(--ad-ink-3); }
 
-.ad-orders-section { display: flex; flex-direction: column; gap: 6px; }
-.ad-section-head { display: flex; align-items: baseline; gap: 10px; padding: 4px 4px 2px; }
-.ad-section-title { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.1px; color: var(--ad-ink); }
+.ad-orders-section {
+  display: flex; flex-direction: column; gap: 6px;
+  background: var(--ad-surface); border-radius: 22px; padding: 16px 20px 14px;
+}
+.ad-section-head { display: flex; align-items: baseline; gap: 10px; padding: 2px 2px 2px; }
+.ad-section-title { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -0.1px; color: var(--ad-ink); }
 
 .ad-order-list { display: flex; flex-direction: column; gap: 0; margin: 0 -8px; }
 .ad-order-card {
@@ -511,7 +709,10 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
 .ad-icon-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .ad-icon-img.is-broken { display: none; }
 
-.ad-add-block { display: flex; flex-direction: column; gap: 10px; padding-top: 2px; }
+.ad-add-block {
+  display: flex; flex-direction: column; gap: 10px; padding: 16px 20px 18px;
+  border-radius: 22px; background: var(--ad-surface);
+}
 .ad-add-row { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
 .ad-add-row .ad-underline-input { flex: 1 1 160px; width: auto; }
 .ad-add-row .ad-btn { flex: 0 0 auto; }
@@ -522,10 +723,9 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
 
 .ad-detail-top { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; padding: 2px 0 0; }
 .ad-detail-heading { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
-.ad-detail-title { margin: 0; font-size: 21px; font-weight: 600; letter-spacing: -0.3px; color: var(--ad-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ad-detail-title { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -0.3px; color: var(--ad-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ad-detail-id { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.ad-detail-card { display: flex; flex-direction: column; gap: 18px; background: transparent; padding: 0; }
-.ad-chart-card { display: flex; flex-direction: column; gap: 12px; background: transparent; padding: 0; }
+.ad-detail-card { display: flex; flex-direction: column; gap: 18px; }
 .ad-stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .ad-stat-tile {
   display: flex; flex-direction: column; gap: 3px; min-width: 0;
@@ -547,7 +747,7 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
   display: flex; flex-direction: column; gap: 12px;
   padding: 18px 18px 16px; border-radius: 20px; background: var(--ad-bg);
 }
-.ad-subhead { margin: 0; font-size: 14px; font-weight: 600; color: var(--ad-ink); }
+.ad-subhead { margin: 0; font-size: 14px; font-weight: 700; color: var(--ad-ink); }
 .ad-seg { display: inline-flex; align-self: flex-start; gap: 2px; padding: 3px; border-radius: 999px; background: var(--ad-fill-2); }
 .ad-seg-btn {
   appearance: none; border: none; height: 30px; padding: 0 14px; border-radius: 999px;
@@ -574,10 +774,9 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
 .ad-pv-banner, .ad-pv-saetab {
   display: flex; align-items: flex-start; gap: 12px;
   padding: 13px 13px 12px; border-radius: 16px;
-  background: var(--ad-surface);
+  background: var(--ad-bg);
   position: relative; min-width: 0;
 }
-.ad-detail-preview .ad-pv-banner, .ad-detail-preview .ad-pv-saetab { background: var(--ad-bg); }
 .ad-pv-banner .ad-icon-box, .ad-pv-saetab .ad-icon-box { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 12px; }
 .ad-pv-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; padding-right: 26px; }
 .ad-pv-title { font-size: 14px; font-weight: 600; color: var(--ad-ink); line-height: 1.35; word-break: break-word; }
@@ -605,7 +804,7 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
 .ad-row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 
 /* ========================================================================== */
-/* 新規広告 — its own mosaicboard screen (app/new.ui)                          */
+/* 新規広告 — its own mosaicboard screen (app/new.ui, Figma Frame 10)          */
 /* ========================================================================== */
 
 #app-root [data-mb-id="newScreen"] {
@@ -616,7 +815,7 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
   display: flex;
   flex-direction: column;
   gap: 0 !important;
-  background: var(--ad-surface);
+  background: var(--ad-bg);
   box-sizing: border-box;
 }
 
@@ -628,12 +827,12 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
   display: flex !important;
   flex-wrap: nowrap !important;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   width: 100%;
-  min-height: 64px;
-  padding: 8px 22px;
+  min-height: 76px;
+  padding: 14px 28px 8px;
   box-sizing: border-box;
-  background: var(--ad-surface);
+  background: var(--ad-bg);
 }
 #app-root .mb-button[data-mb-id="newCloseBtn"] {
   flex: 0 0 44px;
@@ -646,32 +845,60 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
   color: var(--ad-ink-2) !important;
   box-shadow: none !important;
   filter: none !important;
+  clip-path: none !important;
 }
-#app-root .mb-button[data-mb-id="newCloseBtn"]:hover { background: var(--ad-fill) !important; }
+#app-root .mb-button[data-mb-id="newCloseBtn"]:hover { background: rgba(0, 0, 0, 0.05) !important; filter: none !important; }
 #app-root .mb-button[data-mb-id="newCloseBtn"] .mb-symbol { font-size: 22px; }
 #app-root [data-mb-id="newHeading"] {
-  font-size: 18px !important;
-  font-weight: 600;
-  letter-spacing: -0.2px;
+  font-size: 26px !important;
+  font-weight: 700;
+  letter-spacing: -0.4px;
   color: var(--ad-ink);
   white-space: nowrap;
 }
+
+/* 3 step pills: blue for reached steps, grey for the rest */
+#app-root [data-mb-id="stepPillsHost"] {
+  display: flex !important;
+  align-items: center;
+  gap: 8px !important;
+  flex: 0 1 auto;
+  margin: 0 auto 0 26px;
+  min-width: 0;
+}
+.ad-step-pill {
+  display: inline-block;
+  width: 92px;
+  height: 10px;
+  border-radius: 999px;
+  background: #D2D4D7;
+  transition: background-color 200ms var(--ad-ease);
+}
+.ad-step-pill.is-on { background: var(--ad-accent); }
+
 #app-root .mb-button[data-mb-id="newSubmitBtn"] {
   margin-left: auto;
   flex: 0 0 auto;
-  height: 42px;
-  min-height: 42px;
-  padding: 0 22px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 24px;
   border: none;
   border-radius: 999px !important;
   background: var(--ad-accent) !important;
   color: #FFFFFF !important;
   font-size: 14px !important;
   font-weight: 600;
-  box-shadow: none !important;
+  box-shadow: 0 6px 16px rgba(52, 124, 244, 0.24) !important;
   filter: none !important;
+  transition: background-color 160ms var(--ad-ease), box-shadow 160ms var(--ad-ease);
 }
 #app-root .mb-button[data-mb-id="newSubmitBtn"]:hover { background: var(--ad-accent-hover) !important; filter: none !important; }
+#app-root .mb-button[data-mb-id="newSubmitBtn"].is-incomplete,
+#app-root .mb-button[data-mb-id="newSubmitBtn"].is-incomplete:hover {
+  background: var(--ad-accent-pale) !important;
+  box-shadow: none !important;
+  color: #FFFFFF !important;
+}
 #app-root .mb-button[data-mb-id="newSubmitBtn"]:focus-visible { outline: 2px solid var(--ad-accent); outline-offset: 2px; }
 
 #app-root [data-mb-id="newBody"] {
@@ -681,41 +908,52 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
   align-items: flex-start;
   gap: 32px !important;
   width: 100%;
-  max-width: 1080px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 14px 24px 56px;
+  padding: 14px 28px 56px;
   box-sizing: border-box;
   min-width: 0;
   min-height: 0;
 }
 #app-root [data-mb-id="newLeft"] { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 30px !important; }
-#app-root [data-mb-id="newRight"] { flex: 0 0 340px; width: 340px; position: sticky; top: 76px; min-width: 0; }
+#app-root [data-mb-id="newRight"] { flex: 0 0 410px; width: 410px; position: sticky; top: 88px; min-width: 0; align-self: flex-start; }
 
 #app-root [data-mb-id="newStep1"],
 #app-root [data-mb-id="newStep2"],
 #app-root [data-mb-id="newStep3"] { display: flex; flex-direction: column; gap: 12px !important; min-width: 0; }
 #app-root [data-mb-id="newStep1Head"],
 #app-root [data-mb-id="newStep2Head"],
-#app-root [data-mb-id="newStep3Head"] { display: flex !important; flex-wrap: nowrap !important; align-items: baseline; gap: 10px !important; }
+#app-root [data-mb-id="newStep3Head"] { display: flex !important; flex-wrap: nowrap !important; align-items: center; gap: 12px !important; }
 #app-root [data-mb-id="newStep1Num"],
 #app-root [data-mb-id="newStep2Num"],
 #app-root [data-mb-id="newStep3Num"] {
-  display: inline-block;
-  width: 12px;
-  flex: 0 0 12px;
-  font-size: 12px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border-radius: 50%;
+  background: #DDE0E4;
+  color: #5F6368 !important;
+  font-size: 14px !important;
   font-weight: 700;
-  color: var(--ad-ink-3);
   font-variant-numeric: tabular-nums;
-  line-height: 1.4;
-  transition: color 180ms var(--ad-ease);
+  line-height: 1;
+  transition: background-color 180ms var(--ad-ease), color 180ms var(--ad-ease);
 }
 #app-root [data-mb-id="newStep1"].is-done [data-mb-id="newStep1Num"],
+#app-root [data-mb-id="newStep1"].is-active [data-mb-id="newStep1Num"],
 #app-root [data-mb-id="newStep2"].is-done [data-mb-id="newStep2Num"],
-#app-root [data-mb-id="newStep3"].is-done [data-mb-id="newStep3Num"] { color: var(--ad-accent); }
+#app-root [data-mb-id="newStep2"].is-active [data-mb-id="newStep2Num"],
+#app-root [data-mb-id="newStep3"].is-done [data-mb-id="newStep3Num"],
+#app-root [data-mb-id="newStep3"].is-active [data-mb-id="newStep3Num"] {
+  background: var(--ad-accent);
+  color: #FFFFFF !important;
+}
 #app-root [data-mb-id="newStep1Title"],
 #app-root [data-mb-id="newStep2Title"],
-#app-root [data-mb-id="newStep3Title"] { font-size: 16px !important; font-weight: 600; color: var(--ad-ink); letter-spacing: -0.1px; }
+#app-root [data-mb-id="newStep3Title"] { font-size: 17px !important; font-weight: 700; color: var(--ad-ink); letter-spacing: -0.2px; }
 
 /* Section rows */
 #app-root [data-mb-id="newPriceRow"],
@@ -760,6 +998,14 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
   color: var(--ad-ink-3);
   line-height: 1.4;
 }
+/* 広告種類 / 金額設定 sub-headings */
+#app-root [data-mb-id="slotKindLabel"],
+#app-root [data-mb-id="priceSectionLabel"] {
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  color: #303134 !important;
+  margin-top: 2px;
+}
 
 /* Inputs in the new screen: bottom line only (mosaicboard style), the focus
    line grows from the centre with the engine's own emphasized easing. */
@@ -796,46 +1042,59 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
   box-shadow: none;
 }
 
-/* Slot pick cards — two quiet tiles, selected = soft accent tone, ring check */
+/* Slot pick cards — white tiles; blue ✓選択中 pill / grey 未選択 pill */
 #app-root [data-mb-id="slotCardsHost"] { display: block; width: 100%; }
-.ad-slotpick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ad-slotpick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .ad-slotpick {
   appearance: none;
   position: relative;
-  display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
-  padding: 16px 16px 14px; padding-right: 44px;
-  border: none; border-radius: 18px;
-  background: var(--ad-bg);
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+  padding: 16px 18px 18px;
+  border: none; border-radius: 24px;
+  background: var(--ad-surface);
   color: var(--ad-ink);
   font: inherit; text-align: left; cursor: pointer;
-  transition: background-color 160ms var(--ad-ease);
+  transition: box-shadow 160ms var(--ad-ease), transform 140ms var(--ad-ease);
 }
-.ad-slotpick:hover { background: var(--ad-fill); }
+.ad-slotpick:hover { box-shadow: 0 4px 14px rgba(20, 24, 32, 0.08); }
+.ad-slotpick:active { transform: scale(0.99); }
 .ad-slotpick:focus-visible { outline: 2px solid var(--ad-accent); outline-offset: 2px; }
-.ad-slotpick.is-selected { background: var(--ad-accent-soft); color: var(--ad-ink); }
-.ad-slotpick.is-selected:hover { background: #D2E3FC; }
 .ad-slotpick.is-soldout { opacity: 0.5; cursor: default; }
-.ad-slotpick-check {
-  position: absolute; top: 13px; right: 13px;
-  width: 20px; height: 20px; border-radius: 50%;
-  display: inline-flex; align-items: center; justify-content: center;
-  background: transparent; box-shadow: inset 0 0 0 1.5px #BDC1C6;
-  transition: background-color 160ms var(--ad-ease), box-shadow 160ms var(--ad-ease);
+.ad-slotpick-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 26px; padding: 0 12px; margin-bottom: 8px;
+  border-radius: 999px;
+  background: #ECECF0; color: #6B7078;
+  font-size: 11.5px; font-weight: 600; line-height: 1;
+  transition: background-color 160ms var(--ad-ease), color 160ms var(--ad-ease);
 }
-.ad-slotpick.is-selected .ad-slotpick-check { background: var(--ad-accent); box-shadow: none; color: #FFFFFF; }
-.ad-slotpick-check-ic { display: inline-flex; }
-.ad-slotpick-name { font-size: 15px; font-weight: 600; letter-spacing: -0.1px; line-height: 1.35; }
-.ad-slotpick-price { font-size: 13px; font-weight: 500; color: var(--ad-ink-2); font-variant-numeric: tabular-nums; }
-.ad-slotpick.is-selected .ad-slotpick-price { color: var(--ad-ink-2); }
-.ad-slotpick-price small { font-size: 10.5px; font-weight: 500; color: var(--ad-ink-3); margin-left: 1px; }
+.ad-slotpick.is-selected .ad-slotpick-pill { background: var(--ad-accent); color: #FFFFFF; }
+.ad-slotpick-pill svg { width: 12px; height: 12px; }
+.ad-slotpick-name { font-size: 16px; font-weight: 700; letter-spacing: -0.1px; line-height: 1.35; }
+.ad-slotpick-price { font-size: 12.5px; font-weight: 500; color: var(--ad-ink-3); font-variant-numeric: tabular-nums; }
 
-/* Right preview column — one quiet canvas-tone panel, no divider */
+/* Right preview column — large white rounded プレビュー欄 */
 #app-root [data-mb-id="previewCard"] {
   display: flex; flex-direction: column; gap: 14px !important;
-  padding: 18px; border-radius: 22px; background: var(--ad-bg);
+  min-height: calc(100vh - 150px);
+  padding: 26px; border-radius: 30px; background: var(--ad-surface);
   box-sizing: border-box;
 }
-#app-root [data-mb-id="previewTitle"] { font-size: 12px !important; font-weight: 600; color: var(--ad-ink-3); letter-spacing: 0.02em; }
+#app-root [data-mb-id="previewCard"].is-empty {
+  align-items: center;
+  justify-content: center;
+}
+#app-root [data-mb-id="previewCard"].is-empty [data-mb-id="creativePreviewHost"],
+#app-root [data-mb-id="previewCard"].is-empty [data-mb-id="planSummaryHost"],
+#app-root [data-mb-id="previewCard"].is-empty [data-mb-id="orderQuoteHost"] { display: none !important; }
+#app-root [data-mb-id="previewCard"]:not(.is-empty) [data-mb-id="previewEmpty"] { display: none !important; }
+#app-root [data-mb-id="previewEmpty"] { display: flex; align-items: center; justify-content: center; width: 100%; }
+#app-root [data-mb-id="previewEmptyText"] {
+  font-size: 22px !important;
+  font-weight: 500 !important;
+  color: #9AA0A6 !important;
+  letter-spacing: 0.02em;
+}
 #app-root [data-mb-id="creativePreviewHost"],
 #app-root [data-mb-id="planSummaryHost"],
 #app-root [data-mb-id="orderQuoteHost"] { display: block; width: 100%; }
@@ -869,100 +1128,121 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
 .ad-admin-sub { font-size: 11px; color: var(--ad-ink-3); }
 
 /* ========================================================================== */
-/* Mobile (<= 860px)                                                           */
+/* Mobile (<= 860px): bottom navigation bar, single column, no overflow        */
 /* ========================================================================== */
 
 @media (max-width: 860px) {
   #app-root [data-mb-id="shell"] { flex-direction: column; min-height: 100vh; }
 
+  /* Rail becomes a bottom navigation bar: [新規] [概要] [空き状況] [注文確認] */
   #app-root [data-mb-id="sideNav"] {
-    position: sticky;
-    top: 0;
-    flex: 0 0 auto;
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
     width: 100%;
     height: auto;
+    align-self: auto;
     overflow: visible;
-    padding: 12px 14px 10px;
-    gap: 10px !important;
-    background: var(--ad-bg);
-    z-index: 30;
-  }
-  #app-root [data-mb-id="brandRow"] { padding: 2px 4px 0; min-height: 30px; gap: 8px !important; }
-  #app-root [data-mb-id="brandLogo"] { width: 24px !important; height: 24px !important; flex-basis: 24px; }
-  #app-root [data-mb-id="brandName"] { font-size: 17px !important; }
-
-  #app-root [data-mb-id="mainTabs"] {
     flex-direction: row;
-    align-items: center;
-    gap: 4px !important;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 2px !important;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    background: #FFFFFF;
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -6px 22px rgba(20, 24, 32, 0.10);
+    z-index: 40;
+    box-sizing: border-box;
   }
-  #app-root [data-mb-id="mainTabs"]::-webkit-scrollbar { display: none; }
-  #app-root [data-mb-id="mainTabs"] .mb-tab {
-    width: auto; flex: 0 0 auto;
-    height: 38px; min-height: 38px;
-    padding: 0 12px;
-    border-radius: 12px !important;
-    font-size: 13.5px;
-    gap: 6px;
-    justify-content: center;
-  }
-  #app-root [data-mb-id="mainTabs"] .mb-tab .mb-symbol { font-size: 17px; width: 18px; height: 18px; }
+  #app-root [data-mb-id="brandRow"] { display: none !important; }
 
   #app-root [data-mb-id="sideFoot"] {
-    display: contents !important;
-    padding: 0; margin: 0;
-    width: 100%;
+    order: 0;
+    flex: 0 0 auto;
+    width: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    margin: 0;
   }
-  #app-root .mb-button[data-mb-id="newCampaignBtn"] {
-    position: fixed;
-    right: 16px;
-    bottom: calc(18px + env(safe-area-inset-bottom));
-    z-index: 45;
-    width: auto !important;
-    min-width: 0;
-    height: 52px;
-    min-height: 52px;
-    padding: 0 20px 0 16px;
-    border-radius: 999px !important;
+  #app-root .mb-button[data-mb-id="newCampaignBtn"] { padding: 0 4px; gap: 3px; }
+  #app-root .mb-button[data-mb-id="newCampaignBtn"]::before { width: 34px; height: 34px; margin-left: -17px; background: var(--ad-accent-soft); box-shadow: none; }
+  #app-root .mb-button[data-mb-id="newCampaignBtn"] .mb-symbol { width: 34px; height: 34px; -webkit-mask-size: 16px 16px; mask-size: 16px 16px; }
+  #app-root .mb-button[data-mb-id="newCampaignBtn"] .mb-label { font-size: 10.5px; }
+
+  #app-root [data-mb-id="mainTabs"] {
+    order: 1;
+    flex: 1 1 auto;
+    width: auto;
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: space-around;
+    gap: 2px !important;
+    overflow: visible;
   }
+  #app-root [data-mb-id="mainTabs"] .mb-tab { flex: 1 1 0; width: auto; min-width: 0; padding: 0 2px; gap: 3px; }
+  #app-root [data-mb-id="mainTabs"] .mb-tab::before { width: 44px; height: 26px; margin-left: -22px; }
+  #app-root [data-mb-id="mainTabs"] .mb-tab .mb-symbol { width: 44px; height: 26px; -webkit-mask-size: 18px 18px; mask-size: 18px 18px; }
+  #app-root [data-mb-id="mainTabs"] .mb-tab .mb-label { font-size: 10.5px; }
 
   #app-root [data-mb-id="workspace"] {
     margin: 0;
-    border-radius: 24px 24px 0 0;
+    border-radius: 0;
     min-height: 0;
     flex: 1 1 auto;
+    box-shadow: none;
+    overflow: visible;
   }
   #app-root [data-mb-id="workspaceBar"] {
     width: 100%;
-    padding: 18px 18px 4px;
-    gap: 6px 8px;
+    padding: 16px 16px 4px;
+    gap: 8px 10px;
     flex-wrap: wrap !important;
   }
-  #app-root [data-mb-id="viewTitle"] { font-size: 24px !important; }
+  #app-root [data-mb-id="viewTitle"] { font-size: 26px !important; }
   #app-root [data-mb-id="viewHeadExtra"] { order: 3; flex: 1 1 100%; }
-  #app-root .mb-button[data-mb-id="topRefreshBtn"] { width: 36px !important; height: 36px !important; min-height: 36px !important; }
-  .ad-filter-pill select { max-width: 100%; }
+  #app-root .mb-button[data-mb-id="topRefreshBtn"] { width: 44px !important; height: 44px !important; min-height: 44px !important; }
+  #app-root [data-mb-id="periodHost"] { order: 2; }
+  .ad-period-pill select { height: 40px; min-width: 112px; padding: 0 34px 0 16px; font-size: 13.5px; background-position: right 13px center; }
+  .ad-filter-pill { flex: 1 1 100%; }
+  .ad-select-plain select { width: 100%; max-width: 100%; min-width: 0; height: 40px; font-size: 13.5px; }
 
   #app-root [data-mb-id="workspaceBody"] {
     width: 100%;
-    padding: 8px 18px calc(104px + env(safe-area-inset-bottom));
-    gap: 26px !important;
+    padding: 8px 16px calc(104px + env(safe-area-inset-bottom));
+    gap: 24px !important;
   }
   #app-root [data-mb-id="overviewHost"],
-  #app-root [data-mb-id="availabilityHost"] { gap: 28px !important; }
-  #app-root [data-mb-id="ordersHost"] { gap: 20px !important; }
+  #app-root [data-mb-id="availabilityHost"] { gap: 24px !important; }
+  #app-root [data-mb-id="ordersHost"] { gap: 14px !important; }
 
-  .ad-block-title { font-size: 16px; }
-  .ad-total { font-size: 19px; }
+  .ad-block-title { font-size: 18px; }
   .ad-block-head { gap: 8px 12px; }
-  .ad-block-head > .ad-legend { flex: 1 1 100%; }
+  .ad-block-head > .ad-legend { flex: 1 1 100%; justify-content: flex-start; padding-top: 0; }
+  .ad-legend { gap: 6px 12px; }
+  .ad-legend-item { font-size: 12px; }
 
-  .ad-sync-row { padding: 0 0 2px; gap: 10px; }
+  /* KPI stacks above its chart; the blue card turns into a compact row */
+  .ad-kpi-row { flex-direction: column; gap: 12px; }
+  .ad-kpi {
+    flex: 0 0 auto;
+    width: 100%;
+    min-height: 0;
+    padding: 16px 18px;
+    border-radius: 22px;
+  }
+  .ad-kpi-imp { align-items: flex-start; text-align: left; gap: 2px; }
+  .ad-kpi-share { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 6px 26px; }
+  .ad-kpi-big { font-size: 26px; }
+  .ad-kpi-label, .ad-kpi-sub { font-size: 12px; }
+  .ad-chart-card { min-height: 0; border-radius: 22px; padding: 12px 12px 8px; }
+
+  .ad-sync-row { padding: 14px 16px; gap: 10px; }
   .ad-sync-text { font-size: 14.5px; }
+  .ad-account-row, .ad-orders-section, .ad-add-block, .ad-card { padding: 14px 16px; border-radius: 20px; }
   .ad-order-list { margin: 0 -6px; }
   .ad-order-card { padding: 12px 8px; gap: 11px; }
 
@@ -974,20 +1254,23 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
   .ad-quote-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ad-kv-row dt { flex-basis: 76px; }
 
-  /* 新規広告 screen on mobile: single column */
-  #app-root [data-mb-id="newTop"] { min-height: 56px; padding: 6px 8px 6px 6px; gap: 6px; }
-  #app-root [data-mb-id="newHeading"] { font-size: 16.5px !important; }
-  #app-root .mb-button[data-mb-id="newSubmitBtn"] { height: 40px; min-height: 40px; padding: 0 16px; font-size: 13px !important; }
+  /* 新規広告 screen on mobile: single column, preview card on top of the fields */
+  #app-root [data-mb-id="newTop"] { min-height: 60px; padding: 8px 8px 6px 6px; gap: 6px; }
+  #app-root [data-mb-id="newHeading"] { font-size: 18px !important; }
+  #app-root [data-mb-id="stepPillsHost"] { margin: 0 auto 0 4px; gap: 5px !important; }
+  .ad-step-pill { width: 26px; height: 6px; }
+  #app-root .mb-button[data-mb-id="newSubmitBtn"] { height: 40px; min-height: 40px; padding: 0 14px; font-size: 12.5px !important; }
   #app-root [data-mb-id="newBody"] {
     flex-direction: column;
     flex-wrap: nowrap !important;
     align-items: stretch;
-    gap: 22px !important;
-    padding: 12px 16px calc(40px + env(safe-area-inset-bottom));
+    gap: 20px !important;
+    padding: 10px 16px calc(40px + env(safe-area-inset-bottom));
   }
   #app-root [data-mb-id="newLeft"] { flex: 0 0 auto; width: 100%; gap: 24px !important; }
   #app-root [data-mb-id="newRight"] { flex: 0 0 auto; width: 100%; position: static; }
-  #app-root [data-mb-id="previewCard"] { padding: 15px; border-radius: 20px; }
+  #app-root [data-mb-id="previewCard"] { min-height: 150px; padding: 18px; border-radius: 24px; }
+  #app-root [data-mb-id="previewEmptyText"] { font-size: 18px !important; }
   #app-root [data-mb-id="newPriceRow"],
   #app-root [data-mb-id="bannerTopRow"],
   #app-root [data-mb-id="link1Row"],
@@ -996,20 +1279,22 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
   #app-root [data-mb-id="advertiserRow"] { gap: 14px !important; }
   #app-root [data-mb-id="newScreen"] .mb-input { min-height: 42px !important; font-size: 16px; }
   #app-root [data-mb-id="newScreen"] .mb-textarea { font-size: 16px; }
-  .ad-slotpick { padding: 13px 12px 12px; padding-right: 34px; border-radius: 16px; }
+  .ad-slotpick { padding: 13px 12px 14px; border-radius: 18px; }
+  .ad-slotpick-pill { height: 24px; padding: 0 10px; margin-bottom: 6px; }
   .ad-slotpick-name { font-size: 14px; }
-  .ad-slotpick-price { font-size: 12px; }
-  .ad-slotpick-check { top: 10px; right: 10px; width: 20px; height: 20px; }
+  .ad-slotpick-price { font-size: 11.5px; }
   .ad-quote-amount { font-size: 26px; }
 }
 
 @media (max-width: 360px) {
   .ad-slotpick-grid { grid-template-columns: minmax(0, 1fr); }
+  .ad-step-pill { width: 18px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ad-btn, .ad-mini-btn, .ad-icon-btn, .ad-slotpick, .ad-order-card, .ad-underline-input,
   #app-root [data-mb-id="mainTabs"] .mb-tab,
+  #app-root [data-mb-id="mainTabs"] .mb-tab .mb-symbol,
   #app-root [data-mb-id="newScreen"] .mb-input,
   #app-root [data-mb-id="newScreen"] .mb-textarea { transition-duration: 1ms !important; }
 }
