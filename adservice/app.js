@@ -599,7 +599,7 @@
     return out.join('');
   }
 
-  /* Smooth line chart (表示回数) */
+  /* Smooth line chart (表示回数 — Google Amber secondary series) */
   function buildLineChartSvg(model, W, H, gradientId) {
     var buckets = model.buckets;
     var n = buckets.length;
@@ -618,7 +618,7 @@
     var out = ['<svg class="ad-svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(model.ariaLabel || '表示回数') + '">'];
     if (hasData) {
       out.push('<defs><linearGradient id="' + gradientId + '" x1="0" y1="0" x2="0" y2="1">' +
-        '<stop offset="0" stop-color="#3355AA" stop-opacity="0.12"/><stop offset="1" stop-color="#3355AA" stop-opacity="0"/>' +
+        '<stop offset="0" stop-color="#F9AB00" stop-opacity="0.12"/><stop offset="1" stop-color="#F9AB00" stop-opacity="0"/>' +
         '</linearGradient></defs>');
     }
     // grid + y labels (max at top, 0 at bottom)
@@ -631,7 +631,7 @@
     var axisLabels = xAxisLabels(buckets, model.kind || 'hour', model.period || '24h', xs).replace(/AXIS_Y/g, String(H - 8));
     out.push(axisLabels);
     if (!hasData) {
-      out.push('<line x1="' + padL + '" y1="' + baseY + '" x2="' + (W - padR) + '" y2="' + baseY + '" stroke="#C3C7CE" stroke-width="1.6" stroke-dasharray="4 5"/>');
+      out.push('<line x1="' + padL + '" y1="' + baseY + '" x2="' + (W - padR) + '" y2="' + baseY + '" stroke="#DADCE0" stroke-width="1.6" stroke-dasharray="4 5"/>');
       out.push('<text x="' + f1(W / 2) + '" y="' + f1(padT + plotH / 2) + '" text-anchor="middle" class="ad-svg-empty">まだ表示回数はありません</text>');
       out.push('</svg>');
       return out.join('');
@@ -665,29 +665,29 @@
       }
     }
     if (n === 1) {
-      out.push('<path d="' + d + '" fill="none" stroke="#3355AA" stroke-width="2.4" stroke-linecap="round"/>');
+      out.push('<path d="' + d + '" fill="none" stroke="#F9AB00" stroke-width="2.4" stroke-linecap="round"/>');
     } else {
       var area = d + ' L' + f1(xs[n - 1]) + ',' + f1(baseY) + ' L' + f1(xs[0]) + ',' + f1(baseY) + ' Z';
       out.push('<path d="' + area + '" fill="url(#' + gradientId + ')"/>');
-      out.push('<path d="' + d + '" fill="none" stroke="#3355AA" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>');
+      out.push('<path d="' + d + '" fill="none" stroke="#F9AB00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>');
     }
     // dots
     var showDots = n <= 48;
     if (showDots) {
       for (var k = 0; k < n; k++) {
-        out.push('<circle cx="' + f1(xs[k]) + '" cy="' + f1(ys[k]) + '" r="3.1" fill="#FFFFFF" stroke="#3355AA" stroke-width="1.9"><title>' +
+        out.push('<circle cx="' + f1(xs[k]) + '" cy="' + f1(ys[k]) + '" r="3.1" fill="#FFFFFF" stroke="#F9AB00" stroke-width="1.9"><title>' +
           esc(bucketLabel(buckets[k].t, model.kind || 'hour', model.period || '24h')) + ': ' + esc(num(values[k])) + '</title></circle>');
       }
     }
     // latest point highlight
     var li = n - 1;
-    out.push('<circle cx="' + f1(xs[li]) + '" cy="' + f1(ys[li]) + '" r="7" fill="#3355AA" opacity="0.14"/>');
-    out.push('<circle cx="' + f1(xs[li]) + '" cy="' + f1(ys[li]) + '" r="3.4" fill="#3355AA"/>');
+    out.push('<circle cx="' + f1(xs[li]) + '" cy="' + f1(ys[li]) + '" r="7" fill="#F9AB00" opacity="0.14"/>');
+    out.push('<circle cx="' + f1(xs[li]) + '" cy="' + f1(ys[li]) + '" r="3.4" fill="#F9AB00"/>');
     out.push('</svg>');
     return out.join('');
   }
 
-  /* Step (stairs) chart for シェア: 実際 vs 計算 + ズレ area */
+  /* Step (stairs) chart for シェア: 実際 (blue) vs 計算 (amber) + ズレ area (red) */
   function buildShareStepSvg(model, W, H, opts) {
     opts = opts || {};
     var buckets = model.buckets || [];
@@ -742,27 +742,27 @@
         if (k3 > 0) gap += ' H' + f1(xAt(pts[k3 - 1].i));
       }
       gap += ' Z';
-      out.push('<path d="' + gap + '" fill="#B26A00" fill-opacity="0.16"/>');
+      out.push('<path d="' + gap + '" fill="#D93025" fill-opacity="0.16"/>');
     }
-    // 計算 line (dashed blue-gray), 実際 line (primary)
+    // 計算 line (dashed Google Amber), 実際 line (Google Blue)
     if (pts.length === 1) {
       var px = xAt(pts[0].i);
-      out.push('<line x1="' + f1(px - 16) + '" y1="' + f1(yAt(pts[0].computed)) + '" x2="' + f1(px + 16) + '" y2="' + f1(yAt(pts[0].computed)) + '" stroke="#8A9099" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 4"/>');
-      out.push('<line x1="' + f1(px - 16) + '" y1="' + f1(yAt(pts[0].actual)) + '" x2="' + f1(px + 16) + '" y2="' + f1(yAt(pts[0].actual)) + '" stroke="#3355AA" stroke-width="2.4" stroke-linecap="round"/>');
+      out.push('<line x1="' + f1(px - 16) + '" y1="' + f1(yAt(pts[0].computed)) + '" x2="' + f1(px + 16) + '" y2="' + f1(yAt(pts[0].computed)) + '" stroke="#F9AB00" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 4"/>');
+      out.push('<line x1="' + f1(px - 16) + '" y1="' + f1(yAt(pts[0].actual)) + '" x2="' + f1(px + 16) + '" y2="' + f1(yAt(pts[0].actual)) + '" stroke="#1A73E8" stroke-width="2.4" stroke-linecap="round"/>');
     } else {
-      out.push('<path d="' + stepLine('computed') + '" fill="none" stroke="#8A9099" stroke-width="1.9" stroke-dasharray="5 4" stroke-linejoin="round"/>');
-      out.push('<path d="' + stepLine('actual') + '" fill="none" stroke="#3355AA" stroke-width="2.4" stroke-linejoin="round"/>');
+      out.push('<path d="' + stepLine('computed') + '" fill="none" stroke="#F9AB00" stroke-width="1.9" stroke-dasharray="5 4" stroke-linejoin="round"/>');
+      out.push('<path d="' + stepLine('actual') + '" fill="none" stroke="#1A73E8" stroke-width="2.4" stroke-linejoin="round"/>');
     }
     for (var k4 = 0; k4 < pts.length; k4++) {
       var b = buckets[pts[k4].i];
-      out.push('<circle cx="' + f1(xAt(pts[k4].i)) + '" cy="' + f1(yAt(pts[k4].actual)) + '" r="3" fill="#FFFFFF" stroke="#3355AA" stroke-width="1.9"><title>' +
+      out.push('<circle cx="' + f1(xAt(pts[k4].i)) + '" cy="' + f1(yAt(pts[k4].actual)) + '" r="3" fill="#FFFFFF" stroke="#1A73E8" stroke-width="1.9"><title>' +
         esc(bucketLabel(b.t, model.kind || 'hour', model.period || '24h')) + ' 実際 ' + esc(pct(pts[k4].actual, 1)) + ' / 計算 ' + esc(pct(pts[k4].computed, 1)) + ' / ズレ ' + esc(signedPt(pts[k4].actual - pts[k4].computed)) + '</title></circle>');
     }
     out.push('</svg>');
     return out.join('');
   }
 
-  /* Stacked step area chart (空き状況: 掲載中広告 vs 自社・AdSense) */
+  /* Stacked step area chart (空き状況: 掲載中広告 blue vs 自社・AdSense amber) */
   function buildStackedStepSvg(model, W, H) {
     var buckets = model.buckets || [];
     var n = buckets.length;
@@ -791,15 +791,15 @@
     var houseArea = 'M' + f1(xs[0]) + ',' + f1(yAt(1)) + ' L' + f1(xs[0]) + ',' + f1(yAt(buckets[0].ads));
     for (var k2 = 1; k2 < n; k2++) houseArea += ' H' + f1(xs[k2]) + ' V' + f1(yAt(buckets[k2].ads));
     houseArea += ' L' + f1(xs[n - 1]) + ',' + f1(yAt(1)) + ' Z';
-    out.push('<path d="' + houseArea + '" fill="#8A9099" fill-opacity="0.16"/>');
-    out.push('<path d="' + adsArea + '" fill="#3355AA" fill-opacity="0.20"/>');
-    out.push('<path d="' + line + '" fill="none" stroke="#3355AA" stroke-width="2.3" stroke-linejoin="round"/>');
+    out.push('<path d="' + houseArea + '" fill="#F9AB00" fill-opacity="0.16"/>');
+    out.push('<path d="' + adsArea + '" fill="#1A73E8" fill-opacity="0.20"/>');
+    out.push('<path d="' + line + '" fill="none" stroke="#1A73E8" stroke-width="2.3" stroke-linejoin="round"/>');
     // top boundary line (100%)
-    out.push('<line x1="' + padL + '" y1="' + f1(yAt(1)) + '" x2="' + (W - padR) + '" y2="' + f1(yAt(1)) + '" stroke="#B9BEC6" stroke-width="1.4" stroke-dasharray="5 4"/>');
+    out.push('<line x1="' + padL + '" y1="' + f1(yAt(1)) + '" x2="' + (W - padR) + '" y2="' + f1(yAt(1)) + '" stroke="#DADCE0" stroke-width="1.4" stroke-dasharray="5 4"/>');
     // dots at each hour boundary
     for (var k3 = 0; k3 < n; k3 += 1) {
       var b = buckets[k3];
-      out.push('<circle cx="' + f1(xs[k3]) + '" cy="' + f1(yAt(b.ads)) + '" r="2.6" fill="#FFFFFF" stroke="#3355AA" stroke-width="1.6"><title>' +
+      out.push('<circle cx="' + f1(xs[k3]) + '" cy="' + f1(yAt(b.ads)) + '" r="2.6" fill="#FFFFFF" stroke="#1A73E8" stroke-width="1.6"><title>' +
         esc(jstHourLabel(b.t)) + ' 掲載中広告 ' + esc(pct(b.ads, 1)) + ' / 自社・AdSense ' + esc(pct(b.house, 1)) + (b.hasData ? '' : '（計算値）') + '</title></circle>');
     }
     out.push('</svg>');

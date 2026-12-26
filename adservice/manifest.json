@@ -6,7 +6,7 @@
   "screens": {
     "new": "app/new.ui"
   },
-  "theme": { "primary": "#3355AA" },
+  "theme": { "primary": "#1A73E8" },
   "transition": "smooth",
   "defaultLocale": "ja",
   "locales": {

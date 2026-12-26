@@ -1,9 +1,11 @@
-/* Sentaro AdService — 管理コンソール (v3 · 2026-12-26)
+/* Sentaro AdService — 管理コンソール (v4 · 2026-12-26, Google Ads palette)
  *
- * Neutral, borderless Material 3: a quiet #F2F3F5 canvas, one white clean
- * surface for the workspace, charcoal ink and a single restrained blue accent.
- * No green. No card outlines, no shadows, no decorative badges or count pills.
- * Hierarchy comes from tone difference (#F2F3F5 canvas vs #FFFFFF surface)
+ * Same v3 borderless structure, colours only: Google Ads palette — #F8F9FA
+ * canvas, #FFFFFF surface, #202124 ink / #5F6368 secondary, #1A73E8 primary
+ * accent (hover #1765CC), #E8F0FE tint with #1967D2 text for selection, and
+ * Google chart series colours (blue #1A73E8 / amber #F9AB00 / red #D93025).
+ * No green anywhere. No card outlines, no shadows, no decorative badges.
+ * Hierarchy comes from tone difference (#F8F9FA canvas vs #FFFFFF surface)
  * and whitespace only. Text fields keep mosaicboard's bottom-line-only style
  * with the animating focus underline.
  *
@@ -15,34 +17,35 @@
 :root {
   color-scheme: light;
 
-  /* tones */
-  --ad-bg: #F2F3F5;            /* canvas (sidebar, tiles, quiet fills) */
+  /* tones — Google Ads light */
+  --ad-bg: #F8F9FA;            /* canvas (Google light grey) */
   --ad-surface: #FFFFFF;       /* clean surface (workspace, 新規広告) */
-  --ad-fill: #ECEEF1;          /* quiet fill on white */
-  --ad-fill-2: #E1E4E8;        /* hover / pressed fill */
+  --ad-fill: #F1F3F4;          /* quiet fill on white */
+  --ad-fill-2: #E8EAED;        /* hover / pressed fill */
 
-  /* ink */
-  --ad-ink: #17181B;           /* charcoal */
-  --ad-ink-2: #4B4F56;
-  --ad-ink-3: #7D828A;
+  /* ink — Google grey ramp */
+  --ad-ink: #202124;           /* primary text */
+  --ad-ink-2: #5F6368;         /* secondary text */
+  --ad-ink-3: #80868B;         /* captions / hints */
 
-  /* the one accent + semantics */
-  --ad-line: #C5CAD2;          /* underline inputs only */
-  --ad-accent: #3355AA;
-  --ad-accent-hover: #2B4892;
-  --ad-accent-soft: #E6EBF7;
-  --ad-warn: #A86200;
-  --ad-warn-soft: #FBF1DC;
-  --ad-error: #B3261E;
-  --ad-error-soft: #FBEAE8;
+  /* Google Blue accent + semantics */
+  --ad-line: #DADCE0;          /* underline inputs only */
+  --ad-accent: #1A73E8;        /* Google Blue 600 */
+  --ad-accent-hover: #1765CC;  /* hover */
+  --ad-accent-ink: #1967D2;    /* text / icons on the soft tint */
+  --ad-accent-soft: #E8F0FE;   /* selected / active tint */
+  --ad-warn: #B06000;          /* Google Yellow 900 */
+  --ad-warn-soft: #FEF7E0;
+  --ad-error: #D93025;         /* Google Red 600 */
+  --ad-error-soft: #FCE8E6;
 
-  /* charts */
-  --ad-chart-actual: #3355AA;
-  --ad-chart-computed: #8A9099;
-  --ad-chart-gap: #B26A00;
-  --ad-chart-house: #8A9099;
-  --ad-chart-grid: #E4E7EB;
-  --ad-chart-axis: #D3D7DD;
+  /* charts — Google Ads series colours (no green) */
+  --ad-chart-actual: #1A73E8;  /* 主系列: 実際 / 稼働 */
+  --ad-chart-computed: #F9AB00;/* 副系列: 表示回数 / 比較 / 空き */
+  --ad-chart-gap: #D93025;     /* 第3系列: ズレ / 注意 */
+  --ad-chart-house: #F9AB00;   /* 自社・AdSense（空き） */
+  --ad-chart-grid: #E8EAED;
+  --ad-chart-axis: #DADCE0;
 
   --ad-side-w: 232px;
   --ad-content-w: 1040px;
@@ -55,7 +58,8 @@ html, body {
   padding: 0;
   height: 100%;
   overflow: hidden;
-  background: var(--ad-bg);
+  /* beat mosaicboard's derived --mb-background (tinted by primary) */
+  background: var(--ad-bg) !important;
 }
 body {
   font-family: Roboto, "Noto Sans JP", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont,
@@ -177,11 +181,11 @@ body {
   transition: background-color 140ms var(--ad-ease), color 140ms var(--ad-ease);
 }
 #app-root [data-mb-id="mainTabs"] .mb-tab .mb-symbol { font-size: 19px; width: 20px; height: 20px; }
-#app-root [data-mb-id="mainTabs"] .mb-tab:hover { background: rgba(23, 24, 27, 0.05); color: var(--ad-ink); }
+#app-root [data-mb-id="mainTabs"] .mb-tab:hover { background: rgba(60, 64, 67, 0.08); color: var(--ad-ink); }
 #app-root [data-mb-id="mainTabs"] .mb-tab-active,
 #app-root [data-mb-id="mainTabs"] .mb-tab-active:hover {
-  background: var(--ad-surface) !important;
-  color: var(--ad-ink) !important;
+  background: var(--ad-accent-soft) !important;
+  color: var(--ad-accent-ink) !important;
   font-weight: 600;
 }
 #app-root [data-mb-id="mainTabs"] .mb-tab:focus-visible { outline: 2px solid var(--ad-accent); outline-offset: -2px; }
@@ -206,7 +210,7 @@ html.ads-admin #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] 
   padding: 0 20px;
   border: none;
   border-radius: 999px !important;
-  background: var(--ad-ink) !important;
+  background: var(--ad-accent) !important;
   color: #FFFFFF !important;
   font-size: 15px !important;
   font-weight: 600;
@@ -216,7 +220,7 @@ html.ads-admin #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] 
   transition: background-color 150ms var(--ad-ease), transform 140ms var(--ad-ease);
 }
 #app-root .mb-button[data-mb-id="newCampaignBtn"] .mb-symbol { font-size: 20px; }
-#app-root .mb-button[data-mb-id="newCampaignBtn"]:hover { background: #2C2E35 !important; filter: none !important; }
+#app-root .mb-button[data-mb-id="newCampaignBtn"]:hover { background: var(--ad-accent-hover) !important; filter: none !important; }
 #app-root .mb-button[data-mb-id="newCampaignBtn"]:active { transform: scale(0.985); }
 #app-root .mb-button[data-mb-id="newCampaignBtn"]:focus-visible { outline: 2px solid var(--ad-accent); outline-offset: 2px; }
 
@@ -389,8 +393,8 @@ html.ads-admin #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] 
 }
 .ad-btn:active { transform: scale(0.98); }
 .ad-btn[disabled] { opacity: 0.4; pointer-events: none; }
-.ad-btn.is-filled { background: var(--ad-ink); color: #FFFFFF; }
-.ad-btn.is-filled:hover { background: #2C2E35; }
+.ad-btn.is-filled { background: var(--ad-accent); color: #FFFFFF; }
+.ad-btn.is-filled:hover { background: var(--ad-accent-hover); }
 .ad-btn.is-tonal { background: var(--ad-fill); color: var(--ad-ink); }
 .ad-btn.is-tonal:hover { background: var(--ad-fill-2); }
 .ad-btn.is-text { background: transparent; color: var(--ad-accent); padding: 0 12px; }
@@ -405,7 +409,7 @@ html.ads-admin #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] 
   transition: background-color 140ms var(--ad-ease);
 }
 .ad-mini-btn:hover { background: var(--ad-fill-2); }
-.ad-mini-btn.is-primary { background: var(--ad-accent-soft); color: var(--ad-accent); }
+.ad-mini-btn.is-primary { background: var(--ad-accent-soft); color: var(--ad-accent-ink); }
 .ad-mini-btn.is-danger { background: var(--ad-error-soft); color: var(--ad-error); }
 .ad-icon-btn {
   appearance: none; display: inline-flex; align-items: center; justify-content: center;
@@ -426,7 +430,7 @@ html.ads-admin #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] 
   transition: border-color 200ms var(--ad-ease), box-shadow 200ms var(--ad-ease);
 }
 .ad-underline-input::placeholder { color: var(--ad-ink-3); }
-.ad-underline-input:hover { border-bottom-color: #9BA2AC; }
+.ad-underline-input:hover { border-bottom-color: #BDC1C6; }
 .ad-underline-input:focus { border-bottom-color: var(--ad-accent); box-shadow: 0 1px 0 0 var(--ad-accent); }
 
 .ad-token, .ad-detail-id code, .ad-admin-sub code {
@@ -443,9 +447,9 @@ html.ads-admin #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] 
 .ad-svg { display: block; width: 100%; height: auto; overflow: visible; }
 .ad-svg-grid { stroke: var(--ad-chart-grid); stroke-width: 1; }
 .ad-svg-grid.is-base { stroke: var(--ad-chart-axis); }
-.ad-svg-label { font-size: 10.5px; fill: #9096A0; font-family: inherit; }
-.ad-svg-label.is-muted { fill: #A0A6AE; }
-.ad-svg-empty { font-size: 12px; fill: #9AA0A8; font-family: inherit; }
+.ad-svg-label { font-size: 10.5px; fill: #5F6368; font-family: inherit; }
+.ad-svg-label.is-muted { fill: #80868B; }
+.ad-svg-empty { font-size: 12px; fill: #80868B; font-family: inherit; }
 
 /* ========================================================================== */
 /* 注文確認 — sync row, account row, flat order rows, add-by-ID               */
@@ -489,7 +493,7 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
 .ad-order-sub { font-size: 11.5px; color: var(--ad-ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ad-order-side { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: 0 0 auto; }
 .ad-order-imp { font-size: 11px; color: var(--ad-ink-3); font-variant-numeric: tabular-nums; }
-.ad-order-chev { flex: 0 0 auto; font-size: 20px; line-height: 1; color: #A9AFB8; padding: 0 2px; }
+.ad-order-chev { flex: 0 0 auto; font-size: 20px; line-height: 1; color: #80868B; padding: 0 2px; }
 
 /* Status as plain text (no chip, no pill) */
 .ad-status { font-size: 11.5px; font-weight: 600; white-space: nowrap; }
@@ -581,7 +585,7 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
 .ad-pv-url { font-size: 11.5px; color: var(--ad-ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ad-pv-links { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 2px; }
 .ad-pv-link { font-size: 12px; font-weight: 600; color: var(--ad-accent); white-space: nowrap; }
-.ad-pv-ph { color: #A2A8B0; font-weight: 400; }
+.ad-pv-ph { color: #80868B; font-weight: 400; }
 .ad-pv-tag { position: absolute; top: 9px; right: 11px; font-size: 10px; font-weight: 600; color: var(--ad-ink-3); letter-spacing: 0.4px; }
 .ad-pv-arrow { align-self: center; font-size: 16px; color: var(--ad-ink-3); flex: 0 0 auto; }
 
@@ -660,14 +664,14 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
   padding: 0 22px;
   border: none;
   border-radius: 999px !important;
-  background: var(--ad-ink) !important;
+  background: var(--ad-accent) !important;
   color: #FFFFFF !important;
   font-size: 14px !important;
   font-weight: 600;
   box-shadow: none !important;
   filter: none !important;
 }
-#app-root .mb-button[data-mb-id="newSubmitBtn"]:hover { background: #2C2E35 !important; filter: none !important; }
+#app-root .mb-button[data-mb-id="newSubmitBtn"]:hover { background: var(--ad-accent-hover) !important; filter: none !important; }
 #app-root .mb-button[data-mb-id="newSubmitBtn"]:focus-visible { outline: 2px solid var(--ad-accent); outline-offset: 2px; }
 
 #app-root [data-mb-id="newBody"] {
@@ -780,9 +784,9 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
 }
 #app-root [data-mb-id="newScreen"] .mb-textarea { min-height: 62px !important; padding: 6px 1px !important; line-height: 1.5; resize: vertical; }
 #app-root [data-mb-id="newScreen"] .mb-input::placeholder,
-#app-root [data-mb-id="newScreen"] .mb-textarea::placeholder { color: #A2A8B0; }
+#app-root [data-mb-id="newScreen"] .mb-textarea::placeholder { color: #80868B; }
 #app-root [data-mb-id="newScreen"] .mb-input:hover,
-#app-root [data-mb-id="newScreen"] .mb-textarea:hover { background-color: transparent !important; border-bottom-color: #9BA2AC !important; }
+#app-root [data-mb-id="newScreen"] .mb-textarea:hover { background-color: transparent !important; border-bottom-color: #BDC1C6 !important; }
 #app-root [data-mb-id="newScreen"] .mb-input:focus,
 #app-root [data-mb-id="newScreen"] .mb-textarea:focus {
   outline: none;
@@ -809,13 +813,13 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
 .ad-slotpick:hover { background: var(--ad-fill); }
 .ad-slotpick:focus-visible { outline: 2px solid var(--ad-accent); outline-offset: 2px; }
 .ad-slotpick.is-selected { background: var(--ad-accent-soft); color: var(--ad-ink); }
-.ad-slotpick.is-selected:hover { background: #DCE3F4; }
+.ad-slotpick.is-selected:hover { background: #D2E3FC; }
 .ad-slotpick.is-soldout { opacity: 0.5; cursor: default; }
 .ad-slotpick-check {
   position: absolute; top: 13px; right: 13px;
   width: 20px; height: 20px; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
-  background: transparent; box-shadow: inset 0 0 0 1.5px #B4BAC4;
+  background: transparent; box-shadow: inset 0 0 0 1.5px #BDC1C6;
   transition: background-color 160ms var(--ad-ease), box-shadow 160ms var(--ad-ease);
 }
 .ad-slotpick.is-selected .ad-slotpick-check { background: var(--ad-accent); box-shadow: none; color: #FFFFFF; }
