@@ -241,6 +241,123 @@
     return '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   }
 
+  /* ---------- mosaicboard v5 renderer modules (v8.1) ------------------------
+   *
+   * The console's dynamic hosts are plain HTML (painted with innerHTML), so they
+   * load and call the SAME modules the mosaicboard v5 engine uses itself:
+   *   squircle.js  SquircleClipper + smoothCornerPath → clip-path: path(...)
+   *   motion.js    DURATION / EASING / animate / finished → .mb-menu open/close
+   * Nothing is re-implemented here; only the selector / menu markup the engine
+   * would generate for its own <select> is supplied for the .ad-* surfaces. */
+
+  var MB_V5_RENDERER = '/frameworks/mosaicboard/v5/renderer/web/';
+  var mbModules = null;
+  var mbMotion = null;
+  var adClipper = null;
+
+  function loadMbModules() {
+    if (!mbModules) {
+      mbModules = Promise.all([
+        import(MB_V5_RENDERER + 'squircle.js'),
+        import(MB_V5_RENDERER + 'motion.js')
+      ]).then(function (mods) {
+        return { squircle: mods[0], motion: mods[1] };
+      }).catch(function () { return null; });
+    }
+    return mbModules;
+  }
+
+  /* Painted surfaces of the console that take the mosaicboard smooth-corner
+   * outline. mosaicboard's SquircleClipper matches only its own .mb-* widgets,
+   * so the same clipper gets this selector for the console's .ad-* cards/pills. */
+  var AD_SQUIRCLE_SELECTOR = [
+    '#app-root .ad-kpi',
+    '#app-root .ad-chart-card',
+    '#app-root .ad-card',
+    '#app-root .ad-slotpick',
+    '#app-root .ad-slotpick-pill',
+    '#app-root .ad-pv-banner',
+    '#app-root .ad-pv-saetab',
+    '#app-root .ad-sync-row',
+    '#app-root .ad-account-row',
+    '#app-root .ad-orders-section',
+    '#app-root .ad-add-block',
+    '#app-root .ad-order-card',
+    '#app-root .ad-stat-tile',
+    '#app-root .ad-budget-box',
+    '#app-root .ad-quote-grid',
+    '#app-root .ad-seg',
+    '#app-root .ad-seg-btn',
+    '#app-root .ad-btn',
+    '#app-root .ad-mini-btn',
+    '#app-root .ad-step-pill',
+    '#app-root .ad-select-trigger',
+    '#app-root .ad-icon-box',
+    '#app-root .ad-avatar',
+    '#app-root [data-mb-id="previewCard"]'
+  ].join(', ');
+
+  function startAdSquircle(squircle) {
+    if (adClipper || !squircle || !squircle.SquircleClipper) return;
+    var sel = AD_SQUIRCLE_SELECTOR;
+    var clipper = new squircle.SquircleClipper({ document: document, window: window });
+    function collect(node) {
+      var out = [];
+      if (!node || node.nodeType !== 1) return out;
+      if (typeof node.matches === 'function' && node.matches(sel)) out.push(node);
+      if (typeof node.querySelectorAll === 'function') {
+        var list = node.querySelectorAll(sel);
+        for (var i = 0; i < list.length; i++) out.push(list[i]);
+      }
+      return out;
+    }
+    /* Same ResizeObserver/MutationObserver machinery as mosaicboard's own
+       clipper (_plan/_commit), only the element filter is widened. */
+    clipper.applyTree = function (node) {
+      if (!node || node.nodeType !== 1) return;
+      this._batch(collect(node));
+    };
+    clipper.apply = function (el) {
+      if (!el || el.nodeType !== 1 || !el.matches || !el.matches(sel)) return;
+      this._batch([el]);
+    };
+    clipper._release = function (node) {
+      if (node.isConnected) return;
+      if (this._observer) this._observer.unobserve(node);
+      this._states.delete(node);
+      if (typeof node.querySelectorAll !== 'function') return;
+      var list = node.querySelectorAll(sel);
+      for (var i = 0; i < list.length; i++) {
+        if (this._observer) this._observer.unobserve(list[i]);
+        this._states.delete(list[i]);
+      }
+    };
+    clipper.attach(document.getElementById('app-root') || document.body);
+    adClipper = clipper;
+
+    /* Pseudo-element surfaces (＋新規 white circle, rail active pill) cannot be
+       observed as elements, so their fixed-size outlines are published as CSS
+       custom properties computed by the real smoothCornerPath(). */
+    try {
+      var sp = squircle.smoothCornerPath;
+      var rs = document.documentElement.style;
+      rs.setProperty('--ad-sq-circle-36', 'path("' + sp(36, 36, 18) + '")');
+      rs.setProperty('--ad-sq-circle-34', 'path("' + sp(34, 34, 17) + '")');
+      rs.setProperty('--ad-sq-tabpill-50x34', 'path("' + sp(50, 34, 999) + '")');
+      rs.setProperty('--ad-sq-tabpill-44x26', 'path("' + sp(44, 26, 999) + '")');
+    } catch (e) { /* ignore */ }
+  }
+
+  /* The responsive breakpoints change some border-radii (30px ↔ 22px …) while
+   * the clipper caches the radius per element; clear the caches on resize and
+   * re-measure so every card keeps the right squircle. */
+  function refreshAdSquircle() {
+    if (!adClipper) return;
+    adClipper._radii = new WeakMap();
+    adClipper._states.forEach(function (state) { state.measured = false; });
+    adClipper.applyTree(document.getElementById('app-root') || document.body);
+  }
+
   /* ---------- API ---------------------------------------------------------- */
 
   function api(path, opts) {
@@ -835,30 +952,270 @@
     return list;
   }
 
+  /* ======================================================================== */
+  /* Header dropdowns as real mosaicboard M2 menus (v8.1)                      */
+  /*                                                                          */
+  /* The trigger keeps the pill face (blue 24時間 ▾ / outlined 全ての広告 ▾);    */
+  /* pressing it opens the engine's own .mb-menu markup: 20px shell, 0px rows, */
+  /* trailing check, opening scale/opacity on DURATION.menu with                */
+  /* EASING.emphasizedIn and closing on EASING.close — the same code path as   */
+  /* web-renderer.js _openSelectMenu / _closeSelectMenu.                        */
+  /* ======================================================================== */
+
+  var AD_MENU_CHECK_PATH = 'M5 12.5l4.2 4.3L19 7';
+  var AD_MENU = { open: null };
+
+  function adMenuOptions(kind) {
+    if (kind === 'overview-filter') {
+      var out = [{ value: 'all', label: 'すべての広告' }];
+      ownOrderChoices().forEach(function (c) {
+        out.push({ value: 'order:' + c.id, label: c.label });
+      });
+      return out;
+    }
+    if (kind === 'overview-period') {
+      return ['24h', '7d', 'all'].map(function (p) {
+        return { value: p, label: PERIOD_LABEL[p] };
+      });
+    }
+    return [];
+  }
+
+  function adMenuValue(kind) {
+    if (kind === 'overview-filter') {
+      var cur = STATE.overview.adFilter || 'all';
+      if (cur !== 'all') {
+        var found = false;
+        var list = adMenuOptions(kind);
+        for (var i = 0; i < list.length; i++) if (list[i].value === cur) { found = true; break; }
+        if (!found) cur = STATE.overview.adFilter = 'all';
+      }
+      return cur;
+    }
+    if (kind === 'overview-period') return STATE.overview.period || '24h';
+    return '';
+  }
+
+  function adMenuLabel(kind, value) {
+    var list = adMenuOptions(kind);
+    for (var i = 0; i < list.length; i++) if (list[i].value === value) return list[i].label;
+    return value;
+  }
+
+  /* Same node markup svgIcon() builds in web-renderer.js (24px viewBox, stroke 2). */
+  function adMenuCheckSvg() {
+    return '<svg class="mb-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+      '<path d="' + AD_MENU_CHECK_PATH + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
+  }
+
+  function highlightAdMenu() {
+    var open = AD_MENU.open;
+    if (!open) return;
+    var cur = adMenuValue(open.kind);
+    open.items.forEach(function (item) {
+      var selected = item.getAttribute('data-mb-value') === cur;
+      item.setAttribute('aria-selected', selected ? 'true' : 'false');
+      item.classList.toggle('mb-menu-item-selected', selected);
+      var check = item.querySelector('.mb-menu-check');
+      if (check) check.setAttribute('aria-hidden', selected ? 'false' : 'true');
+    });
+  }
+
+  function setAdMenuActive(index, scroll, visual) {
+    var open = AD_MENU.open;
+    if (!open) return;
+    var clamped = Math.max(0, Math.min(open.items.length - 1, index));
+    open.active = clamped;
+    open.items.forEach(function (item, i) {
+      item.classList.toggle('mb-menu-item-active', visual !== false && i === clamped);
+    });
+    var active = open.items[clamped];
+    open.trigger.setAttribute('aria-activedescendant', (active && active.id) || '');
+    if (scroll && active && active.scrollIntoView) active.scrollIntoView({ block: 'nearest' });
+  }
+
+  function closeAdMenu(immediate) {
+    var open = AD_MENU.open;
+    if (!open) return;
+    AD_MENU.open = null;
+    open.trigger.setAttribute('aria-expanded', 'false');
+    open.trigger.removeAttribute('aria-activedescendant');
+    open.trigger.classList.remove('is-open');
+    open.listeners.forEach(function (l) { l.el.removeEventListener(l.type, l.listener, l.options); });
+    var menu = open.menu;
+    var remove = function () { if (menu.parentNode) menu.parentNode.removeChild(menu); };
+    var motion = mbMotion;
+    if (immediate || !motion || !motion.animate) { remove(); return; }
+    var animation = motion.animate(menu, [
+      { opacity: 1, transform: 'none' },
+      { opacity: 0, transform: 'scale(0.94)' }
+    ], { duration: motion.DURATION.fast + 40, easing: motion.EASING.close });
+    if (!animation) { remove(); return; }
+    motion.finished(animation).then(remove);
+  }
+
+  function openAdMenu(trigger) {
+    var kind = trigger.getAttribute('data-ad-menu');
+    if (!kind) return;
+    if (AD_MENU.open) closeAdMenu(true);
+    var options = adMenuOptions(kind);
+    if (!options.length) return;
+    var cur = adMenuValue(kind);
+    var doc = document;
+    var menu = doc.createElement('div');
+    menu.className = 'mb-menu';
+    menu.setAttribute('role', 'listbox');
+    menu.setAttribute('data-ad-menu-list', kind);
+    menu.setAttribute('aria-label', trigger.getAttribute('aria-label') || '');
+    var items = [];
+    options.forEach(function (option, index) {
+      var item = doc.createElement('div');
+      item.className = 'mb-menu-item';
+      item.setAttribute('role', 'option');
+      item.setAttribute('data-mb-component', 'option');
+      item.setAttribute('data-mb-value', option.value);
+      item.setAttribute('id', 'ad-menu-' + kind + '-option-' + index);
+      item.tabIndex = -1;
+      var itemLabel = doc.createElement('span');
+      itemLabel.className = 'mb-menu-label';
+      itemLabel.textContent = option.label;
+      item.appendChild(itemLabel);
+      var check = doc.createElement('span');
+      check.className = 'mb-menu-check';
+      check.setAttribute('aria-hidden', 'true');
+      check.innerHTML = adMenuCheckSvg();
+      item.appendChild(check);
+      item.addEventListener('click', function () {
+        chooseAdMenuOption(kind, trigger, option.value);
+      });
+      item.addEventListener('mousemove', function () { setAdMenuActive(index, false, true); });
+      items.push(item);
+      menu.appendChild(item);
+    });
+    /* Placement identical to web-renderer.js _openSelectMenu. */
+    var rect = trigger.getBoundingClientRect();
+    var itemHeight = 48;
+    var estimated = Math.min(items.length * itemHeight, 360);
+    var below = rect.bottom + estimated + 12 <= window.innerHeight;
+    var width = Math.max(rect.width, 200);
+    menu.style.minWidth = width + 'px';
+    if (below) menu.style.top = (rect.bottom + 6) + 'px';
+    else menu.style.top = Math.max(8, rect.top - 6 - estimated) + 'px';
+    menu.style.left = Math.min(rect.left, window.innerWidth - width - 12) + 'px';
+    doc.body.appendChild(menu);
+    var motion = mbMotion;
+    if (motion && motion.animate) {
+      var animation = motion.animate(menu, [
+        { opacity: 0, transform: 'scale(0.92) translateY(-6px)' },
+        { opacity: 1, transform: 'none' }
+      ], { duration: motion.DURATION.menu, easing: motion.EASING.emphasizedIn });
+      if (!animation) menu.style.opacity = '1';
+    } else {
+      menu.style.opacity = '1';
+    }
+    var open = { kind: kind, trigger: trigger, menu: menu, items: items, active: -1, listeners: [] };
+    AD_MENU.open = open;
+    trigger.setAttribute('aria-expanded', 'true');
+    trigger.classList.add('is-open');
+    highlightAdMenu();
+    var selectedIndex = -1;
+    options.forEach(function (o, i) { if (o.value === cur) selectedIndex = i; });
+    setAdMenuActive(selectedIndex >= 0 ? selectedIndex : 0, false, false);
+
+    var onPointerDown = function (event) {
+      if (menu.contains(event.target) || trigger.contains(event.target)) return;
+      closeAdMenu();
+    };
+    var onKey = function (event) {
+      var current = AD_MENU.open;
+      if (!current || current.trigger !== trigger) return;
+      switch (event.key) {
+        case 'Escape':
+          event.preventDefault(); event.stopPropagation();
+          closeAdMenu(); trigger.focus();
+          break;
+        case 'ArrowDown':
+          event.preventDefault(); setAdMenuActive(current.active + 1, true, true);
+          break;
+        case 'ArrowUp':
+          event.preventDefault(); setAdMenuActive(current.active - 1, true, true);
+          break;
+        case 'Home':
+          event.preventDefault(); setAdMenuActive(0, true, true);
+          break;
+        case 'End':
+          event.preventDefault(); setAdMenuActive(current.items.length - 1, true, true);
+          break;
+        case 'Enter':
+        case ' ':
+        case 'Spacebar': {
+          event.preventDefault();
+          var item = current.items[current.active];
+          if (item) chooseAdMenuOption(current.kind, current.trigger, item.getAttribute('data-mb-value'));
+          break;
+        }
+        case 'Tab':
+          closeAdMenu();
+          break;
+        default: break;
+      }
+    };
+    doc.addEventListener('pointerdown', onPointerDown, true);
+    doc.addEventListener('keydown', onKey, true);
+    open.listeners = [
+      { el: doc, type: 'pointerdown', listener: onPointerDown, options: true },
+      { el: doc, type: 'keydown', listener: onKey, options: true }
+    ];
+  }
+
+  function toggleAdMenu(trigger) {
+    if (AD_MENU.open && AD_MENU.open.trigger === trigger) { closeAdMenu(); return; }
+    openAdMenu(trigger);
+  }
+
+  function syncAdMenuTrigger(kind) {
+    var btn = qs('#app-root [data-ad-menu="' + kind + '"]');
+    if (!btn) return;
+    var valueEl = btn.querySelector('.ad-select-value');
+    if (valueEl) valueEl.textContent = adMenuLabel(kind, adMenuValue(kind));
+  }
+
+  function chooseAdMenuOption(kind, trigger, value) {
+    closeAdMenu();
+    if (kind === 'overview-filter') {
+      STATE.overview.adFilter = String(value || 'all');
+      if (STATE.overview.adFilter.indexOf('order:') === 0) ensureOverviewOrderStats(STATE.overview.adFilter.slice(6));
+      syncAdMenuTrigger(kind);
+      renderOverview();
+    } else if (kind === 'overview-period') {
+      STATE.overview.period = String(value || '24h');
+      syncAdMenuTrigger(kind);
+      if (STATE.tab === 'availability') renderAvailability();
+      else renderOverview();
+    }
+    if (trigger && trigger.isConnected) { try { trigger.focus(); } catch (e) { /* ignore */ } }
+  }
+
   function overviewFilterHtml() {
     var choices = ownOrderChoices();
     var cur = STATE.overview.adFilter || 'all';
     if (cur !== 'all' && !choices.some(function (c) { return 'order:' + c.id === cur; })) cur = STATE.overview.adFilter = 'all';
-    var html = '<label class="ad-select-plain ad-filter-pill"><select data-overview-filter aria-label="広告を切り替え">';
-    html += '<option value="all"' + (cur === 'all' ? ' selected' : '') + '>すべての広告</option>';
-    if (choices.length) {
-      html += '<optgroup label="自分の広告">' + choices.map(function (c) {
-        return '<option value="order:' + esc(c.id) + '"' + (cur === 'order:' + c.id ? ' selected' : '') + '>' + esc(c.label) + '</option>';
-      }).join('') + '</optgroup>';
+    var label = 'すべての広告';
+    for (var i = 0; i < choices.length; i++) {
+      if ('order:' + choices[i].id === cur) { label = choices[i].label; break; }
     }
-    html += '</select></label>';
-    return html;
+    return '<button type="button" class="ad-select-trigger ad-filter-trigger ad-filter-pill" data-ad-menu="overview-filter" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-label="広告を切り替え">' +
+      '<span class="ad-select-value">' + esc(label) + '</span></button>';
   }
 
   function periodPillHtml() {
     var cur = STATE.overview.period || '24h';
-    var options = ['24h', '7d', 'all'].map(function (p) {
-      return '<option value="' + p + '"' + (cur === p ? ' selected' : '') + '>' + PERIOD_LABEL[p] + '</option>';
-    }).join('');
-    return '<label class="ad-period-pill"><select data-overview-period aria-label="期間">' + options + '</select></label>';
+    return '<button type="button" class="ad-select-trigger ad-period-trigger" data-ad-menu="overview-period" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-label="期間">' +
+      '<span class="ad-select-value">' + esc(PERIOD_LABEL[cur] || cur) + '</span></button>';
   }
 
   function renderViewHeadExtra() {
+    closeAdMenu(true);
     var host = field('viewHeadExtra');
     if (host) host.innerHTML = STATE.tab === 'overview' ? overviewFilterHtml() : '';
     var ph = field('periodHost');
@@ -2486,28 +2843,20 @@
   }
 
   function onChangeCapture(event) {
+    /* v8.1: the two header dropdowns are no longer native <select>; they are
+       the mosaicboard .mb-menu triggers (data-ad-menu), and choosing an option
+       runs chooseAdMenuOption(). Nothing left to catch on `change` here. */
     var target = event.target;
     if (!target || !target.getAttribute) return;
-    if (target.hasAttribute('data-overview-filter')) {
-      STATE.overview.adFilter = String(target.value || 'all');
-      if (STATE.overview.adFilter.indexOf('order:') === 0) ensureOverviewOrderStats(STATE.overview.adFilter.slice(6));
-      renderOverview();
-      return;
-    }
-    if (target.hasAttribute('data-overview-period')) {
-      STATE.overview.period = String(target.value || '24h');
-      if (STATE.tab === 'availability') {
-        renderAvailability();
-      } else {
-        renderOverview();
-      }
-      return;
-    }
   }
 
   function onClickCapture(event) {
     var target = event.target;
     if (!target || !target.closest) return;
+
+    // ---- header dropdown triggers (mosaicboard .mb-menu, v8.1) -------------
+    var menuTrigger = target.closest('[data-ad-menu]');
+    if (menuTrigger && menuTrigger.closest('#app-root')) { toggleAdMenu(menuTrigger); return; }
 
     var copyBtn = target.closest('[data-copy]');
     if (copyBtn) {
@@ -2656,6 +3005,7 @@
     if (STATE.tab === 'overview') paintOverviewCharts();
     else if (STATE.tab === 'availability') paintAvailabilityCharts();
     else if (STATE.tab === 'orders' && STATE.orders.selectedId) paintDetailCharts();
+    refreshAdSquircle();
   }, 120);
 
   /* ---------- attach --------------------------------------------------------- */
@@ -2693,6 +3043,15 @@
     lastNewHost = field('slotCardsHost');
     renderAll();
     window.setInterval(screenTick, 60);
+
+    // mosaicboard v5 renderer modules: squircle clips on the .ad-* cards and
+    // motion.js timing for the .mb-menu dropdowns (v8.1).
+    loadMbModules().then(function (mods) {
+      if (!mods) return;
+      mbMotion = mods.motion;
+      startAdSquircle(mods.squircle);
+    });
+
 
     refreshAllData().then(function () {
       if (ADMIN_MODE && STATE.admin.token) loadAdmin();

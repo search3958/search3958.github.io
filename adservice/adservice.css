@@ -1,4 +1,14 @@
-/* Sentaro AdService — 管理コンソール (v8 · 2026-12-26)
+/* Sentaro AdService — 管理コンソール (v8.1 · 2026-12-26)
+ *
+ * v8.1 (mosaicboard v5 をカードとプルダウンに直接組み込み):
+ *   - 主要カード・ピルに frameworks/mosaicboard/v5/renderer/web/squircle.js の
+ *     本物の SquircleClipper / smoothCornerPath を適用（clip-path: path(...)）。
+ *     影は clip に切られないよう、角に沿う無彩色の drop-shadow に置換。
+ *   - ヘッダーの 2 つのプルダウンをネイティブ <select> から mosaicboard の
+ *     .mb-menu（シェル 20px・行 0px・右端チェック・motion.js の menu アニメ）へ。
+ *     ピル見た目（青 24時間 ▾ / 枠付き 全ての広告 ▾）は v8 のまま維持。
+ *   - Noto Sans JP を Google Fonts から読み込み --ad-font の先頭に。
+ *   - check.js?check=none の同意カード / 情報ウィジェットは非表示。
  *
  * v8 (セキュリティ3点 + UI 5点徹底修正):
  *   - 青い影を全撤去: すべての box-shadow を無彩色のごく薄いニュートラル影
@@ -46,6 +56,12 @@
   /* cards stand off the canvas by face + a very quiet NEUTRAL shadow (no blue cast) */
   --ad-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 3px 8px rgba(0, 0, 0, 0.04);
   --ad-pop-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(0, 0, 0, 0.07);
+  /* v8.1: the mosaicboard squircle clip (clip-path: path(...)) also cuts an outer
+     box-shadow away at the corner, so every clipped surface lifts with the same
+     quiet NEUTRAL drop-shadow instead (the mosaicboard style.css idiom — the
+     filter runs on the clipped result and keeps the smooth-corner outline). */
+  --ad-drop-card: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.04)) drop-shadow(0 3px 8px rgba(0, 0, 0, 0.04));
+  --ad-drop-pop: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.05)) drop-shadow(0 4px 12px rgba(0, 0, 0, 0.07));
 
   /* ink */
   --ad-ink: #1B1C1F;
@@ -82,7 +98,9 @@
      (input / textarea / select / button) resolve to a gothic face on every
      OS — macOS (-apple-system / Hiragino), Windows (Yu Gothic UI), Android
      (Noto Sans JP / CJK) and Linux test boxes (IPAGothic). */
-  --ad-font: "Inter", "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Hiragino Sans",
+  /* v8.1: Noto Sans JP is loaded from Google Fonts (index.html) and used FIRST;
+     the rest stays as the same gothic fallback stack for every text control. */
+  --ad-font: "Noto Sans JP", "Inter", -apple-system, BlinkMacSystemFont, "Hiragino Sans",
     "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, "Noto Sans CJK JP",
     "IPAGothic", "Noto Sans CJK KR", "WenQuanYi Zen Hei", "Segoe UI", Roboto, system-ui,
     "Helvetica Neue", Arial, sans-serif;
@@ -117,6 +135,11 @@ button, input, select, textarea, optgroup, option {
 #app-root .mb-tab {
   font-family: inherit;
 }
+
+/* v8.1: adservice runs check.js?check=none and keeps the console clean — the
+   RedCheck consent card / bottom-right info widget never show here. */
+.RedCheck-consent-card,
+.RedCheck-info-widget { display: none !important; }
 
 #app-root { position: fixed; top: 0; right: 0; bottom: 0; left: 0; }
 
@@ -241,6 +264,10 @@ button, input, select, textarea, optgroup, option {
   border-radius: 50%;
   background: #FFFFFF;
   box-shadow: var(--ad-pop-shadow);
+  /* v8.1: the white ＋新規 circle gets the mosaicboard smooth-corner outline
+     (path from smoothCornerPath(36, 36, 18), published by app.js). */
+  clip-path: var(--ad-sq-circle-36, none);
+  filter: var(--ad-drop-pop);
   transition: background-color 150ms var(--ad-ease), box-shadow 150ms var(--ad-ease);
 }
 #app-root .mb-button[data-mb-id="newCampaignBtn"] .mb-symbol {
@@ -315,6 +342,8 @@ button, input, select, textarea, optgroup, option {
   margin-left: -25px;
   border-radius: 999px;
   background: transparent;
+  /* v8.1: selective pill → mosaicboard smooth-corner pill (smoothCornerPath(50, 34, 999)) */
+  clip-path: var(--ad-sq-tabpill-50x34, none);
   transition: background-color 160ms var(--ad-ease);
 }
 #app-root [data-mb-id="mainTabs"] .mb-tab .mb-symbol {
@@ -447,32 +476,75 @@ html.ads-admin #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] 
 #app-root .mb-button[data-mb-id="topRefreshBtn"]:hover { background: rgba(52, 124, 244, 0.08) !important; color: var(--ad-accent) !important; filter: none !important; }
 
 #app-root [data-mb-id="periodHost"] { flex: 0 0 auto; display: flex; align-items: center; }
-.ad-period-pill { position: relative; display: inline-flex; align-items: center; }
-.ad-period-pill select {
+
+/* ========================================================================== */
+/* mosaicboard M2 dropdown triggers (v8.1)                                     */
+/* The pill face is unchanged (blue 24時間 ▾ / outlined 全ての広告 ▾ with the   */
+/* tiny ▾ arrow); the open list is the real mosaicboard .mb-menu (20px shell,  */
+/* 0px rows, trailing check) driven by motion.js DURATION.menu / emphasizedIn. */
+/* ========================================================================== */
+
+.ad-select-trigger {
   appearance: none;
   -webkit-appearance: none;
-  border: none;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
   outline: none;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+  background-repeat: no-repeat;
+  background-size: 9px 9px;
+  transition: background-color 140ms var(--ad-ease), border-color 140ms var(--ad-ease);
+}
+.ad-select-trigger .ad-select-value {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* 24時間 ▾ — blue pill, white bold label, small white ▾ */
+.ad-period-trigger {
   height: 44px;
   min-width: 132px;
   padding: 0 40px 0 20px;
+  border: none;
   border-radius: 999px;
   background-color: var(--ad-accent);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' width='10' height='10'%3E%3Cpath d='M1.7 3.3h6.6L5 7.2z' fill='%23FFFFFF'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
   background-position: right 16px center;
-  background-size: 9px 9px;
   color: #FFFFFF;
-  font: inherit;
   font-size: 14.5px;
   font-weight: 600;
-  cursor: pointer;
-  box-shadow: var(--ad-pop-shadow);
-  transition: background-color 140ms var(--ad-ease);
+  filter: var(--ad-drop-pop);
 }
-.ad-period-pill select:hover { background-color: var(--ad-accent-hover); }
-.ad-period-pill select:focus-visible { outline: 2px solid var(--ad-accent); outline-offset: 2px; }
-.ad-period-pill option { color: var(--ad-ink); background: #FFFFFF; }
+.ad-period-trigger:hover { background-color: var(--ad-accent-hover); }
+.ad-period-trigger:focus-visible { outline: 2px solid var(--ad-accent); outline-offset: 2px; }
+
+/* 全ての広告 ▾ — outlined pill, ink label, small dark ▾ */
+.ad-filter-trigger {
+  height: 42px;
+  min-width: 178px;
+  max-width: 280px;
+  padding: 0 36px 0 18px;
+  border: 1.5px solid #C6CAD1;
+  border-radius: 999px;
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' width='10' height='10'%3E%3Cpath d='M1.7 3.3h6.6L5 7.2z' fill='%23303434'/%3E%3C/svg%3E");
+  background-position: right 16px center;
+  color: var(--ad-ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+.ad-filter-trigger:hover { background-color: #E9EBEE; }
+.ad-filter-trigger:focus-visible { outline: 2px solid var(--ad-accent); outline-offset: 1px; }
+.ad-filter-pill { flex: 0 1 auto; }
 
 #app-root [data-mb-id="workspaceBody"] {
   display: flex;
@@ -559,7 +631,9 @@ html.ads-admin #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] 
   background: var(--ad-accent);
   color: #FFFFFF;
   box-sizing: border-box;
-  box-shadow: var(--ad-pop-shadow);
+  /* v8.1: squircle-clipped (clip-path: path) → neutral drop-shadow keeps the lift */
+  box-shadow: none;
+  filter: var(--ad-drop-pop);
 }
 .ad-kpi-imp { align-items: flex-start; text-align: left; gap: 10px; }
 .ad-kpi-share { align-items: flex-start; text-align: left; }
@@ -591,7 +665,8 @@ html.ads-admin #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] 
   border-radius: 30px;
   padding: 14px 18px 10px;
   box-sizing: border-box;
-  box-shadow: var(--ad-card-shadow);
+  box-shadow: none;
+  filter: var(--ad-drop-card);
 }
 
 /* Quiet canvas-tone / white card for detail, admin, etc. */
@@ -600,7 +675,8 @@ html.ads-admin #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] 
   border: 0;
   border-radius: 22px;
   padding: 20px 22px;
-  box-shadow: var(--ad-card-shadow);
+  box-shadow: none;
+  filter: var(--ad-drop-card);
   box-sizing: border-box;
   min-width: 0;
 }
@@ -608,36 +684,7 @@ html.ads-admin #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] 
    blue card; tight padding so the SVG sets the row height) */
 .ad-card.ad-chart-card { border-radius: 30px; padding: 14px 18px 10px; }
 
-/* Outlined pill dropdown (全ての広告 ▾) */
-.ad-select-plain { position: relative; display: inline-flex; align-items: center; flex: 0 0 auto; max-width: 100%; }
-.ad-select-plain select {
-  appearance: none;
-  -webkit-appearance: none;
-  outline: none;
-  height: 42px;
-  padding: 0 36px 0 18px;
-  margin: 0;
-  border: 1.5px solid #C6CAD1;
-  border-radius: 999px;
-  background-color: transparent;
-  color: var(--ad-ink);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  min-width: 178px;
-  max-width: 280px;
-  text-overflow: ellipsis;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' width='10' height='10'%3E%3Cpath d='M1.7 3.3h6.6L5 7.2z' fill='%23303434'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 16px center;
-  background-size: 9px 9px;
-  transition: background-color 140ms var(--ad-ease), border-color 140ms var(--ad-ease);
-}
-.ad-select-plain select:hover { background-color: #E9EBEE; }
-.ad-select-plain select:focus-visible { outline: 2px solid var(--ad-accent); outline-offset: 1px; }
-.ad-filter-pill { flex: 0 1 auto; }
-.ad-filter-pill select { width: 100%; }
+/* Outlined pill dropdown (全ての広告 ▾) — see .ad-filter-trigger above (v8.1). */
 
 /* ========================================================================== */
 /* Buttons, links, underlined inputs                                          */
@@ -730,14 +777,14 @@ html.ads-admin #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] 
 .ad-sync-row {
   display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
   padding: 18px 20px; border-radius: 22px; background: var(--ad-surface);
-  box-shadow: var(--ad-card-shadow);
+  box-shadow: none; filter: var(--ad-drop-card);
 }
 .ad-sync-text { font-size: 15px; font-weight: 500; letter-spacing: -0.1px; color: var(--ad-ink); }
 
 .ad-account-row {
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
   padding: 16px 20px; border-radius: 22px; background: var(--ad-surface);
-  box-shadow: var(--ad-card-shadow);
+  box-shadow: none; filter: var(--ad-drop-card);
 }
 .ad-avatar {
   display: inline-flex; align-items: center; justify-content: center;
@@ -752,7 +799,7 @@ html.ads-admin #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] 
 .ad-orders-section {
   display: flex; flex-direction: column; gap: 6px;
   background: var(--ad-surface); border-radius: 22px; padding: 16px 20px 14px;
-  box-shadow: var(--ad-card-shadow);
+  box-shadow: none; filter: var(--ad-drop-card);
 }
 .ad-section-head { display: flex; align-items: baseline; gap: 10px; padding: 2px 2px 2px; }
 .ad-section-title { margin: 0; font-size: 15px; font-weight: 500; letter-spacing: -0.1px; color: var(--ad-ink); }
@@ -795,7 +842,7 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
 .ad-add-block {
   display: flex; flex-direction: column; gap: 10px; padding: 16px 20px 18px;
   border-radius: 22px; background: var(--ad-surface);
-  box-shadow: var(--ad-card-shadow);
+  box-shadow: none; filter: var(--ad-drop-card);
 }
 .ad-add-row { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
 .ad-add-row .ad-underline-input { flex: 1 1 160px; width: auto; }
@@ -993,15 +1040,16 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
   color: #FFFFFF !important;
   font-size: 14px !important;
   font-weight: 500;
-  box-shadow: var(--ad-pop-shadow) !important;
-  filter: none !important;
-  transition: background-color 160ms var(--ad-ease), box-shadow 160ms var(--ad-ease);
+  box-shadow: none !important;
+  filter: var(--ad-drop-pop) !important;
+  transition: background-color 160ms var(--ad-ease), filter 160ms var(--ad-ease);
 }
-#app-root .mb-button[data-mb-id="newSubmitBtn"]:hover { background: var(--ad-accent-hover) !important; filter: none !important; }
+#app-root .mb-button[data-mb-id="newSubmitBtn"]:hover { background: var(--ad-accent-hover) !important; box-shadow: none !important; filter: var(--ad-drop-pop) !important; }
 #app-root .mb-button[data-mb-id="newSubmitBtn"].is-incomplete,
 #app-root .mb-button[data-mb-id="newSubmitBtn"].is-incomplete:hover {
   background: var(--ad-accent-pale) !important;
   box-shadow: none !important;
+  filter: none !important;
   color: #FFFFFF !important;
 }
 #app-root .mb-button[data-mb-id="newSubmitBtn"]:focus-visible { outline: 2px solid var(--ad-accent); outline-offset: 2px; }
@@ -1166,14 +1214,15 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
   padding: 16px 18px 18px;
   border: none; border-radius: 24px;
   background: var(--ad-surface);
-  box-shadow: var(--ad-card-shadow);
+  box-shadow: none;
+  filter: var(--ad-drop-card);
   color: var(--ad-ink);
   font: inherit; text-align: left; cursor: pointer;
-  transition: box-shadow 160ms var(--ad-ease), transform 140ms var(--ad-ease);
+  transition: filter 160ms var(--ad-ease), transform 140ms var(--ad-ease);
 }
-.ad-slotpick:hover { box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05), 0 10px 22px rgba(0, 0, 0, 0.08); }
+.ad-slotpick:hover { filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.05)) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.08)); }
 .ad-slotpick:active { transform: scale(0.99); }
-.ad-slotpick:focus-visible { outline: 2px solid var(--ad-accent); outline-offset: 2px; }
+.ad-slotpick:focus-visible { outline: 2px solid var(--ad-accent); outline-offset: -4px; }
 .ad-slotpick.is-soldout { opacity: 0.5; cursor: default; }
 .ad-slotpick-pill {
   display: inline-flex; align-items: center;
@@ -1213,7 +1262,7 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
   display: flex; flex-direction: column; gap: 14px !important;
   min-height: calc(100vh - 150px);
   padding: 26px; border-radius: 30px; background: var(--ad-surface);
-  box-shadow: var(--ad-card-shadow);
+  box-shadow: none; filter: var(--ad-drop-card);
   box-sizing: border-box;
 }
 #app-root [data-mb-id="previewCaption"] {
@@ -1298,7 +1347,7 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
     margin: 0;
   }
   #app-root .mb-button[data-mb-id="newCampaignBtn"] { padding: 0 4px; gap: 3px; }
-  #app-root .mb-button[data-mb-id="newCampaignBtn"]::before { width: 34px; height: 34px; margin-left: -17px; background: #FFFFFF; box-shadow: none; }
+  #app-root .mb-button[data-mb-id="newCampaignBtn"]::before { width: 34px; height: 34px; margin-left: -17px; background: #FFFFFF; box-shadow: none; filter: none; clip-path: var(--ad-sq-circle-34, none); }
   #app-root .mb-button[data-mb-id="newCampaignBtn"] .mb-symbol { width: 34px; height: 34px; -webkit-mask-size: 16px 16px; mask-size: 16px 16px; }
   #app-root .mb-button[data-mb-id="newCampaignBtn"] .mb-label { font-size: 10.5px; }
 
@@ -1313,7 +1362,7 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
     overflow: visible;
   }
   #app-root [data-mb-id="mainTabs"] .mb-tab { flex: 1 1 0; width: auto; min-width: 0; padding: 0 2px; gap: 3px; }
-  #app-root [data-mb-id="mainTabs"] .mb-tab::before { width: 44px; height: 26px; margin-left: -22px; }
+  #app-root [data-mb-id="mainTabs"] .mb-tab::before { width: 44px; height: 26px; margin-left: -22px; clip-path: var(--ad-sq-tabpill-44x26, none); }
   #app-root [data-mb-id="mainTabs"] .mb-tab .mb-symbol { width: 44px; height: 26px; -webkit-mask-size: 18px 18px; mask-size: 18px 18px; }
   #app-root [data-mb-id="mainTabs"] .mb-tab .mb-label { font-size: 10.5px; }
 
@@ -1335,9 +1384,9 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
   #app-root [data-mb-id="viewHeadExtra"] { order: 3; flex: 1 1 100%; }
   #app-root .mb-button[data-mb-id="topRefreshBtn"] { width: 44px !important; height: 44px !important; min-height: 44px !important; }
   #app-root [data-mb-id="periodHost"] { order: 2; }
-  .ad-period-pill select { height: 40px; min-width: 112px; padding: 0 34px 0 16px; font-size: 13.5px; background-position: right 13px center; }
+  .ad-period-trigger { height: 40px; min-width: 112px; padding: 0 34px 0 16px; font-size: 13.5px; background-position: right 13px center; }
   .ad-filter-pill { flex: 1 1 100%; }
-  .ad-select-plain select { width: 100%; max-width: 100%; min-width: 0; height: 40px; font-size: 13.5px; }
+  .ad-filter-trigger { width: 100%; max-width: 100%; min-width: 0; height: 40px; font-size: 13.5px; }
 
   #app-root [data-mb-id="workspaceBody"] {
     width: 100%;
@@ -1431,8 +1480,8 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
   #app-root [data-mb-id="workspaceBody"] { padding: 16px 26px 64px; }
   #app-root [data-mb-id="viewTitle"] { font-size: 28px !important; }
   .ad-kpi { flex-basis: 212px; width: 212px; }
-  .ad-select-plain select { min-width: 132px; max-width: 220px; }
-  .ad-period-pill select { min-width: 118px; padding: 0 36px 0 18px; }
+  .ad-filter-trigger { min-width: 132px; max-width: 220px; }
+  .ad-period-trigger { min-width: 118px; padding: 0 36px 0 18px; }
   #app-root [data-mb-id="newBody"] { padding-left: 26px; padding-right: 26px; gap: 24px !important; }
   #app-root [data-mb-id="newRight"] { flex-basis: 360px; width: 360px; }
 }
@@ -1443,4 +1492,7 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
   #app-root [data-mb-id="mainTabs"] .mb-tab .mb-symbol,
   #app-root [data-mb-id="newScreen"] .mb-input,
   #app-root [data-mb-id="newScreen"] .mb-textarea { transition-duration: 1ms !important; }
+  /* a smooth-corner clip is recomputed from the box, so it must snap (same rule
+     mosaicboard's own style.css uses for [data-mb-clip]). */
+  [data-mb-clip] { transition-property: none !important; }
 }
