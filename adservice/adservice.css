@@ -1,23 +1,22 @@
-/* Sentaro AdService — 管理コンソール (v7 · 2026-12-26, Figma Frame 8 / 9 / 10 忠実再現)
+/* Sentaro AdService — 管理コンソール (v8 · 2026-12-26)
  *
- * v7 (Figma 突き合わせの徹底修正):
- *   - 左レール ＋新規: mosaicboard の .mb-column > .mb-button { align-self:flex-start }
- *     に押されて白丸・ラベルが 11.5px 左へずれていた → align-self:center で軸を統一、
- *     白丸 36px・＋ 15px・ラベル間隔 6px (Figma)。
- *   - フォント: --ad-font のゴシック 1 スタックを body/button/input/select/textarea へ。
- *     明朝フォールバックを全廃。
- *   - 青 KPI カード: 全テキスト左揃え、角丸 30px、ほぼ正方形 (216×220 ≒ Figma 141×144)、
- *     内側余白 24/28px、シェア系の数値 25px。
- *   - 空き状況アイコン = 白十字の 3 分割パイ、選択ピル 50×34、ヘッダー矢印は小さな ▾。
- *   - 新規広告: プレビュー欄 22px、段間余白拡大、影をより薄く、SaeTabリンク 表記。
- *   - グラフ: 表示シェアは全区間で想定(黒)/実際(青)を描画、表示回数の 0 区間は淡い小点。
+ * v8 (セキュリティ3点 + UI 5点徹底修正):
+ *   - 青い影を全撤去: すべての box-shadow を無彩色のごく薄いニュートラル影
+ *     （rgba(0,0,0,0.04〜0.08)）または影なしに統一。
+ *   - 左レールの背景をメインと同じ #F4F5F7 にし、境界は 1px solid #E2E5EA の
+ *     直線だけに（白い ＋新規 丸は純白 #FFFFFF のまま）。
+ *   - 新規広告の番号バッジ（1・2・3）を横長ピル型（min-width 44px / 高さ 28px）へ。
+ *   - プレビュー欄は常に実広告モック（サンプル文入り）を表示し、入力をリアルタイム反映。
+ *   - 選択中 ↔ 未選択 チップはチェック幅・文字・色を 280ms でなめらかに同時遷移。
  *
- * Palette: neutral canvas #F4F5F7 beside a white left rail #FFFFFF separated by
- * a single straight 1px #ECEEF2 line (no rounded seam), white #FFFFFF cards
- * that lift off the canvas with a quiet shadow, ink #1B1C1F / #5F6368, accent
- * blue #347CF4. Weights: page title 500 / section heading 500 / card title 500 /
- * KPI figures 600. Real Sentaro cube logo (sentaro-logo.svg, the site's own
- * logo asset).
+ * v7: Figma Frame 8 / 9 / 10 突き合わせ修正（レール中心軸・ゴシック統一・
+ * 青 KPI カード正方形 30px 角丸・3分割パイ・全区間シェア線・SaeTabリンク 表記）。
+ *
+ * Palette: neutral canvas #F4F5F7 (rail も同じ #F4F5F7) with a 1px #E2E5EA
+ * straight boundary, white #FFFFFF cards that lift off the canvas with a
+ * quiet neutral shadow, ink #1B1C1F / #5F6368, accent blue #347CF4.
+ * Weights: page title 500 / section heading 500 / card title 500 /
+ * KPI figures 600. Real Sentaro cube logo (sentaro-logo.svg).
  * Blue KPI cards carry white text; white chart cards sit beside them.
  * Charts: 表示回数 = blue line; 想定(計算)シェア = black line, 実際 = blue line,
  * ズレ band = pale blue (想定 > 実際) / grey (想定 < 実際); 空き状況 = あなた = blue,
@@ -35,17 +34,18 @@
 :root {
   color-scheme: light;
 
-  /* surfaces */
+  /* surfaces — v8: rail uses the same canvas tone as the main area */
   --ad-page: #F4F5F7;          /* page behind (mobile) */
-  --ad-rail: #FFFFFF;          /* left rail — brighter than the canvas */
+  --ad-rail: #F4F5F7;          /* left rail — same as the canvas (#F4F5F7) */
   --ad-bg: #F4F5F7;            /* canvas (workspace panel, 新規広告) — neutral, no blue cast */
   --ad-surface: #FFFFFF;       /* white cards */
-  --ad-split: #ECEEF2;         /* 1px straight boundary between rail and canvas */
+  --ad-split: #E2E5EA;         /* 1px straight boundary between rail and canvas */
   --ad-fill: #E9EBEE;          /* quiet fill on white */
   --ad-fill-2: #DFE2E6;        /* hover / pressed fill */
 
-  /* cards stand off the canvas by face + a very quiet shadow (no borders) */
-  --ad-card-shadow: 0 1px 2px rgba(16, 24, 40, 0.03), 0 3px 8px rgba(16, 24, 40, 0.03);
+  /* cards stand off the canvas by face + a very quiet NEUTRAL shadow (no blue cast) */
+  --ad-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 3px 8px rgba(0, 0, 0, 0.04);
+  --ad-pop-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(0, 0, 0, 0.07);
 
   /* ink */
   --ad-ink: #1B1C1F;
@@ -75,6 +75,7 @@
 
   --ad-rail-w: 92px;
   --ad-ease: cubic-bezier(0.2, 0, 0, 1);
+  --ad-ease-soft: cubic-bezier(0.65, 0.29, 0.01, 1);
   --ad-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Roboto Mono", monospace;
   /* v7: one UI gothic stack for every text control (no serif fallback anywhere).
      Japanese system faces come before the generic keywords so form controls
@@ -239,7 +240,7 @@ button, input, select, textarea, optgroup, option {
   margin-left: -18px;
   border-radius: 50%;
   background: #FFFFFF;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 4px 12px rgba(16, 24, 40, 0.08);
+  box-shadow: var(--ad-pop-shadow);
   transition: background-color 150ms var(--ad-ease), box-shadow 150ms var(--ad-ease);
 }
 #app-root .mb-button[data-mb-id="newCampaignBtn"] .mb-symbol {
@@ -262,7 +263,7 @@ button, input, select, textarea, optgroup, option {
   color: var(--ad-ink-2);
 }
 #app-root .mb-button[data-mb-id="newCampaignBtn"]:hover { background: transparent !important; filter: none !important; }
-#app-root .mb-button[data-mb-id="newCampaignBtn"]:hover::before { background: #EAF1FE; box-shadow: 0 2px 10px rgba(52, 124, 244, 0.24); }
+#app-root .mb-button[data-mb-id="newCampaignBtn"]:hover::before { background: #FFFFFF; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.10); }
 #app-root .mb-button[data-mb-id="newCampaignBtn"]:active { transform: scale(0.96); }
 #app-root .mb-button[data-mb-id="newCampaignBtn"]:focus-visible { outline: 2px solid var(--ad-accent); outline-offset: 2px; }
 
@@ -466,7 +467,7 @@ html.ads-admin #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] 
   font-size: 14.5px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(52, 124, 244, 0.22);
+  box-shadow: var(--ad-pop-shadow);
   transition: background-color 140ms var(--ad-ease);
 }
 .ad-period-pill select:hover { background-color: var(--ad-accent-hover); }
@@ -558,7 +559,7 @@ html.ads-admin #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] 
   background: var(--ad-accent);
   color: #FFFFFF;
   box-sizing: border-box;
-  box-shadow: 0 8px 20px rgba(52, 124, 244, 0.22);
+  box-shadow: var(--ad-pop-shadow);
 }
 .ad-kpi-imp { align-items: flex-start; text-align: left; gap: 10px; }
 .ad-kpi-share { align-items: flex-start; text-align: left; }
@@ -657,6 +658,8 @@ html.ads-admin #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] 
 .ad-btn.is-filled:hover { background: var(--ad-accent-hover); }
 .ad-btn.is-tonal { background: var(--ad-fill); color: var(--ad-ink); }
 .ad-btn.is-tonal:hover { background: var(--ad-fill-2); }
+.ad-btn.is-danger { background: var(--ad-error-soft); color: var(--ad-error); }
+.ad-btn.is-danger:hover { background: #F8D7D3; }
 .ad-btn.is-text { background: transparent; color: var(--ad-accent); padding: 0 12px; }
 .ad-btn.is-text:hover { background: var(--ad-accent-soft); }
 .ad-btn:focus-visible { outline: 2px solid var(--ad-accent); outline-offset: 2px; }
@@ -691,7 +694,14 @@ html.ads-admin #app-root [data-mb-id="mainTabs"] .mb-tab[data-mb-value="admin"] 
 }
 .ad-underline-input::placeholder { color: var(--ad-ink-3); }
 .ad-underline-input:hover { border-bottom-color: #BDC1C6; }
-.ad-underline-input:focus { border-bottom-color: var(--ad-accent); box-shadow: 0 1px 0 0 var(--ad-accent); }
+/* focus line grows as a 2px underline via background gradient (no coloured box-shadow) */
+.ad-underline-input:focus {
+  border-bottom-color: transparent;
+  background-image: linear-gradient(var(--ad-accent), var(--ad-accent));
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: 100% 2px;
+}
 
 .ad-token, .ad-detail-id code, .ad-admin-sub code {
   font-family: var(--ad-mono); font-size: 12px; color: var(--ad-ink-2);
@@ -845,22 +855,42 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
 /* Ad previews                                                                 */
 /* ========================================================================== */
 
+/* v8: preview mockup follows the embed.js creative layout (banner = icon +
+   title + text + link pills + PR tag; saetab_link = 36px icon + title + host +
+   arrow + PR tag). Empty fields show muted sample text (is-ph). */
 .ad-pv-banner, .ad-pv-saetab {
   display: flex; align-items: flex-start; gap: 12px;
-  padding: 13px 13px 12px; border-radius: 16px;
+  padding: 13px 14px 12px; border-radius: 16px;
   background: var(--ad-bg);
   position: relative; min-width: 0;
 }
-.ad-pv-banner .ad-icon-box, .ad-pv-saetab .ad-icon-box { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 12px; }
-.ad-pv-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; padding-right: 26px; }
-.ad-pv-title { font-size: 14px; font-weight: 500; color: var(--ad-ink); line-height: 1.35; word-break: break-word; }
-.ad-pv-text { font-size: 12.5px; color: var(--ad-ink-2); line-height: 1.45; word-break: break-word; }
+.ad-pv-saetab { align-items: center; gap: 11px; padding: 10px 12px; min-height: 52px; }
+.ad-pv-banner .ad-icon-box { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 12px; }
+.ad-pv-saetab .ad-icon-box { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 10px; }
+.ad-pv-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 auto; padding-right: 26px; }
+.ad-pv-saetab .ad-pv-body { padding-right: 0; }
+.ad-pv-title { font-size: 14px; font-weight: 600; color: var(--ad-ink); line-height: 1.4; word-break: break-word; }
+.ad-pv-saetab .ad-pv-title { font-size: 13.5px; }
+.ad-pv-text { font-size: 12.5px; color: var(--ad-ink-2); line-height: 1.55; word-break: break-word; }
 .ad-pv-url { font-size: 11.5px; color: var(--ad-ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ad-pv-links { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 2px; }
-.ad-pv-link { font-size: 12px; font-weight: 500; color: var(--ad-accent); white-space: nowrap; }
-.ad-pv-ph { color: #80868B; font-weight: 400; }
-.ad-pv-tag { position: absolute; top: 9px; right: 11px; font-size: 10px; font-weight: 600; color: var(--ad-ink-3); letter-spacing: 0.4px; }
-.ad-pv-arrow { align-self: center; font-size: 16px; color: var(--ad-ink-3); flex: 0 0 auto; }
+.ad-pv-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.ad-pv-link {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 4px 10px; border-radius: 999px;
+  background: rgba(52, 124, 244, 0.08);
+  font-size: 12px; font-weight: 600; color: var(--ad-accent); line-height: 1.3;
+  white-space: nowrap; max-width: 100%;
+}
+.ad-pv-link-arrow { font-size: 11px; line-height: 1; }
+.ad-pv-title.is-ph, .ad-pv-text.is-ph, .ad-pv-url.is-ph { color: #80868B; font-weight: 400; }
+.ad-pv-link.is-ph { opacity: 0.55; }
+.ad-pv-tag {
+  position: absolute; top: 7px; right: 10px; padding: 1px 6px; border-radius: 6px;
+  background: #EBEEF2; font-size: 9.5px; font-weight: 600; color: var(--ad-ink-3);
+  letter-spacing: 0.06em; line-height: 1.5; text-transform: uppercase; pointer-events: none;
+}
+.ad-pv-saetab .ad-pv-tag { position: static; flex: 0 0 auto; }
+.ad-pv-arrow { align-self: center; font-size: 14px; color: var(--ad-ink-3); flex: 0 0 auto; }
 
 /* ========================================================================== */
 /* Tables — no grid lines, spacing and tabular numbers only                    */
@@ -963,7 +993,7 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
   color: #FFFFFF !important;
   font-size: 14px !important;
   font-weight: 500;
-  box-shadow: 0 4px 12px rgba(52, 124, 244, 0.20) !important;
+  box-shadow: var(--ad-pop-shadow) !important;
   filter: none !important;
   transition: background-color 160ms var(--ad-ease), box-shadow 160ms var(--ad-ease);
 }
@@ -999,22 +1029,26 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
 #app-root [data-mb-id="newStep1Head"],
 #app-root [data-mb-id="newStep2Head"],
 #app-root [data-mb-id="newStep3Head"] { display: flex !important; flex-wrap: nowrap !important; align-items: center; gap: 12px !important; }
+/* v8: number badges 1 / 2 / 3 = horizontal pill (Figma Frame 10: wide blue pill, not a circle) */
 #app-root [data-mb-id="newStep1Num"],
 #app-root [data-mb-id="newStep2Num"],
 #app-root [data-mb-id="newStep3Num"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
-  flex: 0 0 30px;
-  border-radius: 50%;
+  width: auto;
+  min-width: 44px;
+  height: 28px;
+  padding: 0 14px;
+  flex: 0 0 auto;
+  border-radius: 999px;
   background: #DDE0E4;
   color: #5F6368 !important;
-  font-size: 14px !important;
-  font-weight: 500;
+  font-size: 13.5px !important;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1;
+  box-sizing: border-box;
   transition: background-color 180ms var(--ad-ease), color 180ms var(--ad-ease);
 }
 #app-root [data-mb-id="newStep1"].is-done [data-mb-id="newStep1Num"],
@@ -1063,8 +1097,8 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
 /* Field labels + hints inside the new screen (v7: .mb-text only, so the
    inputs that happen to end in "Label" — link1Label / link2Label — and the
    preview placeholder are not styled as tiny grey labels). */
-#app-root [data-mb-id="newScreen"] .mb-text[data-mb-id$="Label"]:not([data-mb-id="previewEmptyText"]),
-#app-root [data-mb-id="newScreen"] .mb-text[data-mb-id$="Text"]:not([data-mb-id="previewEmptyText"]) {
+#app-root [data-mb-id="newScreen"] .mb-text[data-mb-id$="Label"],
+#app-root [data-mb-id="newScreen"] .mb-text[data-mb-id$="Text"] {
   font-size: 11.5px !important;
   font-weight: 500;
   color: var(--ad-ink-3);
@@ -1119,7 +1153,10 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
   box-shadow: none;
 }
 
-/* Slot pick cards — white tiles; blue ✓選択中 pill / grey 未選択 pill */
+/* Slot pick cards — white tiles; blue ✓選択中 pill / grey 未選択 pill.
+ * v8: 選択中 ↔ 未選択 switches in place with a smooth chip animation —
+ * check icon width (0 → 16px) + scale/fade, text crossfade, colour fade,
+ * all on cubic-bezier(0.65, 0.29, 0.01, 1) (same easing family as mosaicboard). */
 #app-root [data-mb-id="slotCardsHost"] { display: block; width: 100%; }
 .ad-slotpick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .ad-slotpick {
@@ -1134,24 +1171,44 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
   font: inherit; text-align: left; cursor: pointer;
   transition: box-shadow 160ms var(--ad-ease), transform 140ms var(--ad-ease);
 }
-.ad-slotpick:hover { box-shadow: 0 2px 4px rgba(16, 24, 40, 0.05), 0 10px 22px rgba(16, 24, 40, 0.08); }
+.ad-slotpick:hover { box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05), 0 10px 22px rgba(0, 0, 0, 0.08); }
 .ad-slotpick:active { transform: scale(0.99); }
 .ad-slotpick:focus-visible { outline: 2px solid var(--ad-accent); outline-offset: 2px; }
 .ad-slotpick.is-soldout { opacity: 0.5; cursor: default; }
 .ad-slotpick-pill {
-  display: inline-flex; align-items: center; gap: 4px;
+  display: inline-flex; align-items: center;
   height: 26px; padding: 0 12px; margin-bottom: 8px;
   border-radius: 999px;
   background: #ECECF0; color: #6B7078;
   font-size: 11.5px; font-weight: 500; line-height: 1;
-  transition: background-color 160ms var(--ad-ease), color 160ms var(--ad-ease);
+  white-space: nowrap; overflow: hidden;
+  transition: background-color 280ms var(--ad-ease-soft), color 280ms var(--ad-ease-soft);
 }
+.ad-slotpick-check {
+  display: inline-flex; align-items: center; justify-content: flex-start;
+  width: 0; flex: 0 0 auto; opacity: 0;
+  transform: scale(0.4);
+  transition:
+    width 280ms var(--ad-ease-soft),
+    opacity 220ms var(--ad-ease-soft),
+    transform 280ms var(--ad-ease-soft);
+}
+.ad-slotpick-check svg { width: 12px; height: 12px; flex: 0 0 12px; margin-right: 4px; }
+.ad-slotpick.is-selected .ad-slotpick-check { width: 16px; opacity: 1; transform: scale(1); }
+.ad-slotpick-pill-text { display: inline-grid; align-items: center; }
+.ad-slotpick-pill-text > span {
+  grid-area: 1 / 1;
+  transition: opacity 220ms var(--ad-ease-soft), transform 280ms var(--ad-ease-soft);
+}
+.ad-slotpick-pill-on { opacity: 0; transform: translateY(3px); }
+.ad-slotpick-pill-off { opacity: 1; transform: translateY(0); }
+.ad-slotpick.is-selected .ad-slotpick-pill-on { opacity: 1; transform: translateY(0); }
+.ad-slotpick.is-selected .ad-slotpick-pill-off { opacity: 0; transform: translateY(-3px); }
 .ad-slotpick.is-selected .ad-slotpick-pill { background: var(--ad-accent); color: #FFFFFF; }
-.ad-slotpick-pill svg { width: 12px; height: 12px; }
 .ad-slotpick-name { font-size: 16px; font-weight: 500; letter-spacing: -0.1px; line-height: 1.35; }
 .ad-slotpick-price { font-size: 12.5px; font-weight: 500; color: var(--ad-ink-3); font-variant-numeric: tabular-nums; }
 
-/* Right preview column — large white rounded プレビュー欄 */
+/* Right preview column — large white rounded card: caption + real ad mockup */
 #app-root [data-mb-id="previewCard"] {
   display: flex; flex-direction: column; gap: 14px !important;
   min-height: calc(100vh - 150px);
@@ -1159,20 +1216,11 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
   box-shadow: var(--ad-card-shadow);
   box-sizing: border-box;
 }
-#app-root [data-mb-id="previewCard"].is-empty {
-  align-items: center;
-  justify-content: center;
-}
-#app-root [data-mb-id="previewCard"].is-empty [data-mb-id="creativePreviewHost"],
-#app-root [data-mb-id="previewCard"].is-empty [data-mb-id="planSummaryHost"],
-#app-root [data-mb-id="previewCard"].is-empty [data-mb-id="orderQuoteHost"] { display: none !important; }
-#app-root [data-mb-id="previewCard"]:not(.is-empty) [data-mb-id="previewEmpty"] { display: none !important; }
-#app-root [data-mb-id="previewEmpty"] { display: flex; align-items: center; justify-content: center; width: 100%; }
-#app-root [data-mb-id="previewEmptyText"] {
-  font-size: 22px !important;
-  font-weight: 500 !important;
-  color: #9AA0A6 !important;
-  letter-spacing: 0.02em;
+#app-root [data-mb-id="previewCaption"] {
+  font-size: 12px !important;
+  font-weight: 500;
+  color: var(--ad-ink-3);
+  line-height: 1.4;
 }
 #app-root [data-mb-id="creativePreviewHost"],
 #app-root [data-mb-id="planSummaryHost"],
@@ -1229,11 +1277,11 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
     justify-content: space-between;
     gap: 2px !important;
     padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-    background: #FFFFFF;
+    background: var(--ad-rail);
     border-right: 0;
     border-top: 1px solid var(--ad-split);
-    border-radius: 22px 22px 0 0;
-    box-shadow: 0 -6px 22px rgba(20, 24, 32, 0.10);
+    border-radius: 0;
+    box-shadow: none;
     z-index: 40;
     box-sizing: border-box;
   }
@@ -1250,7 +1298,7 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
     margin: 0;
   }
   #app-root .mb-button[data-mb-id="newCampaignBtn"] { padding: 0 4px; gap: 3px; }
-  #app-root .mb-button[data-mb-id="newCampaignBtn"]::before { width: 34px; height: 34px; margin-left: -17px; background: var(--ad-accent-soft); box-shadow: none; }
+  #app-root .mb-button[data-mb-id="newCampaignBtn"]::before { width: 34px; height: 34px; margin-left: -17px; background: #FFFFFF; box-shadow: none; }
   #app-root .mb-button[data-mb-id="newCampaignBtn"] .mb-symbol { width: 34px; height: 34px; -webkit-mask-size: 16px 16px; mask-size: 16px 16px; }
   #app-root .mb-button[data-mb-id="newCampaignBtn"] .mb-label { font-size: 10.5px; }
 
@@ -1351,7 +1399,11 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
   #app-root [data-mb-id="newLeft"] { flex: 0 0 auto; width: 100%; gap: 24px !important; }
   #app-root [data-mb-id="newRight"] { flex: 0 0 auto; width: 100%; position: static; }
   #app-root [data-mb-id="previewCard"] { min-height: 150px; padding: 18px; border-radius: 24px; }
-  #app-root [data-mb-id="previewEmptyText"] { font-size: 18px !important; }
+  #app-root [data-mb-id="newStep1Num"],
+  #app-root [data-mb-id="newStep2Num"],
+  #app-root [data-mb-id="newStep3Num"] { min-width: 38px; height: 24px; padding: 0 11px; font-size: 12.5px !important; }
+  .ad-slotpick-pill { height: 24px; padding: 0 10px; margin-bottom: 6px; }
+  .ad-slotpick-check svg { width: 11px; height: 11px; flex-basis: 11px; }
   #app-root [data-mb-id="newPriceRow"],
   #app-root [data-mb-id="bannerTopRow"],
   #app-root [data-mb-id="link1Row"],

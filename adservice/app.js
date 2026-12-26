@@ -273,19 +273,10 @@
   }
 
   function resolveApiBase() {
-    try {
-      var params = new URLSearchParams(window.location.search);
-      var fromQuery = params.get('api');
-      if (fromQuery) return fromQuery.replace(/\/+$/, '');
-    } catch (e) { /* ignore */ }
-    try {
-      var saved = window.localStorage.getItem('adservice.apiBase');
-      if (saved && !/example\.workers\.dev/.test(saved)) return saved.replace(/\/+$/, '');
-      if (saved) window.localStorage.removeItem('adservice.apiBase');
-    } catch (e) { /* ignore */ }
-    if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-      return window.location.origin;
-    }
+    /* v8 security: the console ALWAYS talks to this fixed Worker origin.
+     * ?api=… query overrides and the old localStorage 'adservice.apiBase' key
+     * were removed completely (2026-12-26), so a crafted link cannot redirect
+     * API calls, order tokens or checkout links to another server. */
     return DEFAULT_API_BASE;
   }
 
@@ -1439,6 +1430,8 @@
       if (payment && order.payment_due_at) {
         out.push('<span class="ad-inline-note">支払い期限 ' + esc(fmtDateTime(order.payment_due_at)) + '</span>');
       }
+      // v8: buyer cancel (pending_payment only) — asks for confirmation, then calls the Worker cancel API.
+      out.push('<button type="button" class="ad-btn is-danger" data-order-cancel="' + esc(order.id) + '">キャンセル</button>');
     }
     out.push('<button type="button" class="ad-btn is-tonal" data-order-refresh="' + esc(order.id) + '">状態を更新</button>');
     return '<div class="ad-actions-row">' + out.join('') + '</div>';
@@ -1751,6 +1744,37 @@
     });
   }
 
+  // v8: 購入者による注文キャンセル（支払い待ちのみ）。確認ダイアログ → Worker の cancel API。
+  function orderCancelCommand(id) {
+    if (!id) return;
+    var ok = window.confirm('この注文をキャンセルしますか？\n枠が解放され、発行済みの決済ページ（Square の支払いリンク）は無効になります。');
+    if (!ok) return;
+    var headers = {};
+    var body = {};
+    if (STATE.orders.detailSource === 'local') {
+      var token = localToken(id);
+      if (!token) { toast('確認用コードが見つかりません'); return; }
+      headers['X-Order-Token'] = token;
+    } else {
+      var auth = currentAuth();
+      if (!auth) { toast('ログインが必要です'); return; }
+      body.account = auth;
+    }
+    var btn = qs('#app-root [data-order-cancel="' + id + '"]');
+    if (btn) { btn.disabled = true; }
+    api('/v1/orders/' + encodeURIComponent(id) + '/cancel', { method: 'POST', headers: headers, body: body }).then(function (res) {
+      if (btn) { btn.disabled = false; }
+      if (!res.ok) { toast(errorMessage(res, 'キャンセルできませんでした')); return; }
+      toast('注文をキャンセルしました。枠を解放しました');
+      if (STATE.orders.detail && res.json && res.json.order) STATE.orders.detail.order = res.json.order;
+      if (STATE.orders.detail && res.json && res.json.payment) STATE.orders.detail.payment = res.json.payment;
+      renderOrders();
+      loadOrderDetail(id, STATE.orders.detailSource);
+      refreshLocalOrders();
+      loadAllSlotStats().then(function () { if (STATE.tab === 'availability') renderAvailability(); });
+    });
+  }
+
   function addOrderById() {
     var idEl = qs('#app-root [data-add-order-id]');
     var tkEl = qs('#app-root [data-add-order-token]');
@@ -1826,24 +1850,57 @@
     return '';
   }
 
+  /* ---- v8 ad preview -----------------------------------------------------
+   * The preview card always shows a real ad mockup that follows the embed.js
+   * creative spec (banner: icon + title + text + link pills + PR tag;
+   * saetab_link: icon + title + host + arrow + PR tag). Untyped fields show
+   * muted sample text so the card is never empty; typing swaps each field in
+   * real time and switching 共通バナー ↔ SaeTabリンク switches the layout. */
+  var PREVIEW_SAMPLE_BANNER = {
+    title: 'ここにタイトルが入ります',
+    text: 'ここに広告の本文が入ります。入力した内容がリアルタイムでプレビューに反映されます。',
+    links: ['詳しく見る', 'サービスを見る']
+  };
+  var PREVIEW_SAMPLE_SAETAB = {
+    title: 'ここにタイトルが入ります',
+    url: 'example.com'
+  };
+
   function creativePreviewHtml(creative) {
-    if (!creative) return '<div class="ad-empty">広告の内容を入力するとここに表示されます</div>';
-    if (creative.type === 'saetab_link') {
-      return '<div class="ad-pv-saetab">' + iconBoxHtml(creative.icon_url, creative.title) +
-        '<span class="ad-pv-body"><span class="ad-pv-title">' + (esc(creative.title) || '<span class="ad-pv-ph">タイトル</span>') + '</span>' +
-        '<span class="ad-pv-url">' + esc(hostOf(creative.url) || 'リンク先 URL') + '</span></span>' +
+    var c = creative || {};
+    var type = c.type === 'saetab_link' ? 'saetab_link' : 'banner';
+    var iconUrl = (c.icon_url || '').trim();
+    var title = (c.title || '').trim();
+    if (type === 'saetab_link') {
+      var url = (c.url || '').trim();
+      return '<div class="ad-pv-saetab">' + iconBoxHtml(iconUrl, title || 'A') +
+        '<span class="ad-pv-body"><span class="ad-pv-title' + (title ? '' : ' is-ph') + '">' +
+          esc(title || PREVIEW_SAMPLE_SAETAB.title) + '</span>' +
+        '<span class="ad-pv-url' + (url ? '' : ' is-ph') + '">' + esc(hostOf(url) || PREVIEW_SAMPLE_SAETAB.url) + '</span></span>' +
         '<span class="ad-pv-arrow" aria-hidden="true">→</span>' +
-        '<span class="ad-pv-tag">広告</span></div>';
+        '<span class="ad-pv-tag">PR</span></div>';
     }
-    var links = (creative.links || []).map(function (link) {
-      if (!link.label && !link.url) return '';
-      return '<span class="ad-pv-link">' + (esc(link.label) || 'リンク') + ' →</span>';
-    }).join('');
-    return '<div class="ad-pv-banner">' + iconBoxHtml(creative.icon_url, creative.title) +
-      '<span class="ad-pv-body"><span class="ad-pv-title">' + (esc(creative.title) || '<span class="ad-pv-ph">タイトル</span>') + '</span>' +
-      '<span class="ad-pv-text">' + (esc(creative.text) || '<span class="ad-pv-ph">テキスト</span>') + '</span>' +
-      '<span class="ad-pv-links">' + (links || '<span class="ad-pv-ph">リンク</span>') + '</span></span>' +
-      '<span class="ad-pv-tag">広告</span></div>';
+    var text = (c.text || '').trim();
+    var links = (c.links || []).filter(function (l) {
+      return l && ((l.label || '').trim() || (l.url || '').trim());
+    });
+    var linksHtml;
+    if (links.length) {
+      linksHtml = links.map(function (link) {
+        var label = (link.label || '').trim() || hostOf(link.url) || 'リンク';
+        return '<span class="ad-pv-link">' + esc(label) + ' <span class="ad-pv-link-arrow" aria-hidden="true">→</span></span>';
+      }).join('');
+    } else {
+      linksHtml = PREVIEW_SAMPLE_BANNER.links.map(function (label) {
+        return '<span class="ad-pv-link is-ph">' + esc(label) + ' <span class="ad-pv-link-arrow" aria-hidden="true">→</span></span>';
+      }).join('');
+    }
+    return '<div class="ad-pv-banner">' + iconBoxHtml(iconUrl, title || 'A') +
+      '<span class="ad-pv-body"><span class="ad-pv-title' + (title ? '' : ' is-ph') + '">' +
+        esc(title || PREVIEW_SAMPLE_BANNER.title) + '</span>' +
+        '<span class="ad-pv-text' + (text ? '' : ' is-ph') + '">' + esc(text || PREVIEW_SAMPLE_BANNER.text) + '</span>' +
+        '<span class="ad-pv-links">' + linksHtml + '</span></span>' +
+      '<span class="ad-pv-tag">PR</span></div>';
   }
 
   function updateDailyBudgetHint() {
@@ -1868,6 +1925,24 @@
     if (saetab) saetab.hidden = !s || !isSaetab;
   }
 
+  function slotCardsSignature(slots) {
+    return slots.map(function (s) {
+      return [s.id, s.available ? 1 : 0, s.remaining, s.min_daily_yen, s.max_daily_yen].join(':');
+    }).join('|');
+  }
+
+  function syncSlotCardSelection() {
+    var host = field('slotCardsHost');
+    if (!host) return;
+    Array.prototype.forEach.call(host.querySelectorAll('[data-slot-pick]'), function (btn) {
+      var id = btn.getAttribute('data-slot-pick');
+      var selected = id === STATE.newAd.slotId;
+      // class toggle only (no innerHTML rebuild) so the pill/check/label CSS transitions run
+      btn.classList.toggle('is-selected', selected);
+      btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    });
+  }
+
   function renderSlotCards() {
     var host = field('slotCardsHost');
     if (!host) return;
@@ -1876,14 +1951,28 @@
       host.innerHTML = STATE.apiReachable === false ? '<div class="ad-empty">広告枠を読み込めませんでした</div>' : '<div class="ad-empty">読み込み中…</div>';
       return;
     }
+    // Reuse the existing cards when the slot data has not changed: switching the
+    // selection then animates in place (選択中 ↔ 未選択 chip transition, v8).
+    var sig = slotCardsSignature(slots);
+    if (host.getAttribute('data-slot-sig') === sig && host.querySelector('.ad-slotpick-grid')) {
+      syncSlotCardSelection();
+      return;
+    }
+    host.setAttribute('data-slot-sig', sig);
     host.innerHTML = '<div class="ad-slotpick-grid">' + slots.map(function (s) {
       var selected = s.id === STATE.newAd.slotId;
       var soldout = !s.available && s.remaining <= 0;
       var rule = ruleFor(s.id) || {};
       var min = rule.min_daily_yen !== undefined ? rule.min_daily_yen : (s.min_daily_yen || (s.id === 'saetab_link' ? 33 : 22));
       var max = rule.max_daily_yen !== undefined ? rule.max_daily_yen : (s.max_daily_yen || 8000);
-      return '<button type="button" class="ad-slotpick' + (selected ? ' is-selected' : '') + (soldout ? ' is-soldout' : '') + '" data-slot-pick="' + esc(s.id) + '"' + (soldout ? ' disabled' : '') + '>' +
-        '<span class="ad-slotpick-pill">' + (selected ? checkSvg() + '選択中' : '未選択') + '</span>' +
+      return '<button type="button" class="ad-slotpick' + (selected ? ' is-selected' : '') + (soldout ? ' is-soldout' : '') + '" data-slot-pick="' + esc(s.id) + '" aria-pressed="' + (selected ? 'true' : 'false') + '"' + (soldout ? ' disabled' : '') + '>' +
+        '<span class="ad-slotpick-pill" aria-hidden="true">' +
+          '<span class="ad-slotpick-check">' + checkSvg() + '</span>' +
+          '<span class="ad-slotpick-pill-text">' +
+            '<span class="ad-slotpick-pill-on">選択中</span>' +
+            '<span class="ad-slotpick-pill-off">未選択</span>' +
+          '</span>' +
+        '</span>' +
         '<span class="ad-slotpick-name">' + esc(slotShort(s.id)) + '</span>' +
         '<span class="ad-slotpick-price">' + esc(yen(min)) + '〜' + esc(num(max)) + '/日</span>' +
       '</button>';
@@ -1897,7 +1986,7 @@
     STATE.newAd.slotId = s.id;
     syncSlotFieldVisibility();
     updateDailyBudgetHint();
-    renderSlotCards();
+    renderSlotCards(); // same slot data → in-place class toggle (animated chip)
     renderPreview();
     renderOrderQuote();
     updateSteps();
@@ -1931,16 +2020,11 @@
   function renderPreview() {
     var s = selectedSlot();
     var creative = s ? collectCreative() : null;
-    var hasContent = creativeHasContent(creative);
-    var card = field('previewCard');
-    if (card) card.classList.toggle('is-empty', !hasContent);
     var host = field('creativePreviewHost');
     if (host) {
-      if (!hasContent) host.innerHTML = '';
-      else {
-        host.innerHTML = creativePreviewHtml(creative);
-        wireBrokenImages(host);
-      }
+      // v8: always show a real ad mockup (sample text for empty fields) — no "プレビュー欄" placeholder text.
+      host.innerHTML = creative ? creativePreviewHtml(creative) : '';
+      wireBrokenImages(host);
     }
     renderPlanSummary();
   }
@@ -1948,8 +2032,6 @@
   function renderPlanSummary() {
     var host = field('planSummaryHost');
     if (!host) return;
-    var card = field('previewCard');
-    if (card && card.classList.contains('is-empty')) { host.innerHTML = ''; return; }
     var s = selectedSlot();
     if (!s) { host.innerHTML = ''; return; }
     var q = orderQuoteState();
@@ -1966,8 +2048,6 @@
   function renderOrderQuote() {
     var host = field('orderQuoteHost');
     if (!host) return;
-    var card = field('previewCard');
-    if (card && card.classList.contains('is-empty')) { host.innerHTML = ''; return; }
     var q = orderQuoteState();
     if (!q.ok) {
       var s = selectedSlot();
@@ -2215,6 +2295,9 @@
           actions.push('<button type="button" class="ad-mini-btn is-primary" data-admin-action="approve" data-id="' + esc(cmp.id) + '">承認</button>');
           actions.push('<button type="button" class="ad-mini-btn is-danger" data-admin-action="reject" data-id="' + esc(cmp.id) + '">却下</button>');
         }
+        if (cmp.status === 'awaiting_payment') {
+          actions.push('<button type="button" class="ad-mini-btn is-danger" data-admin-action="cancel" data-id="' + esc(cmp.id) + '">キャンセル</button>');
+        }
         if (cmp.status === 'active') {
           actions.push('<button type="button" class="ad-mini-btn" data-admin-action="pause" data-id="' + esc(cmp.id) + '">停止</button>');
           actions.push('<button type="button" class="ad-mini-btn is-danger" data-admin-action="end" data-id="' + esc(cmp.id) + '">終了</button>');
@@ -2264,6 +2347,7 @@
       pause: { url: '/v1/admin/campaigns/' + encodeURIComponent(id) + '/pause', body: { reason: '管理画面から停止' }, done: '配信を停止しました' },
       resume: { url: '/v1/admin/campaigns/' + encodeURIComponent(id) + '/resume', body: {}, done: '配信を再開しました' },
       end: { url: '/v1/admin/campaigns/' + encodeURIComponent(id) + '/end', body: { reason: '管理画面から手動終了' }, done: 'キャンペーンを手動終了しました' },
+      cancel: { url: '/v1/admin/campaigns/' + encodeURIComponent(id) + '/cancel', body: { reason: '管理画面からキャンセル' }, done: '注文をキャンセルして枠を解放しました' },
       refund: { url: '/v1/admin/payments/' + encodeURIComponent(paymentId) + '/refund', body: { reason: '管理画面から返金' }, done: '返金を記録しました' }
     }[action];
     if (!cfg) return;
@@ -2473,6 +2557,8 @@
     }
     var checkoutBtn = target.closest('[data-order-checkout]');
     if (checkoutBtn) { orderCheckoutCommand(checkoutBtn.getAttribute('data-order-checkout')); return; }
+    var cancelOrderBtn = target.closest('[data-order-cancel]');
+    if (cancelOrderBtn) { orderCancelCommand(cancelOrderBtn.getAttribute('data-order-cancel')); return; }
 
     var modeBtn = target.closest('[data-budget-mode]');
     if (modeBtn) {

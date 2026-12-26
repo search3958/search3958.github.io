@@ -14,7 +14,7 @@
  *   data-ad-fallback="hide|placeholder"  配信が無い/通信失敗時（既定 hide）
  *   data-ad-target="_blank|_self"     リンクの開き方（既定 _blank）
  *   data-ad-limit="1"                 1ボックスに出す件数（1〜3、既定 1）
- *   data-ad-api="https://..."         API の向き先（既定は本番 Worker）
+ *   (v8: API 接続先は本番 Worker 固定。data-ad-api / window.ADSERVICE_API_BASE による差し替えは廃止)
  *   data-ad-surface="site-home"       impression の surface 名（既定 host+path）
  *   data-ad-label="PR"                広告ラベルの文言（既定 PR）
  *   data-adsense-client="ca-pub-..."  自社/AdSense枠が AdSense のときの client 上書き
@@ -37,11 +37,9 @@
   if (window.AdServiceEmbed && window.AdServiceEmbed.version) return;
 
   var VERSION = '1.0.0';
-  var DEFAULT_API = 'https://adservice.takesen2278.workers.dev';
+  /* v8 security (2026-12-26): the SDK always calls the production Worker. */
+  var API_BASE = 'https://adservice.takesen2278.workers.dev';
   var MIN_VISIBLE_FALLBACK_MS = 2000;
-  var isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-  var GLOBAL_API_BASE = (window.ADSERVICE_API_BASE || '').trim().replace(/\/+$/, '')
-    || (isLocal ? location.origin : DEFAULT_API);
 
   var STYLE = [
     ':host { all: initial; display: block; }',
@@ -124,11 +122,8 @@
     return v === null || v === '' ? fallback : v;
   }
 
-  function apiBaseFor(el) {
-    var fromEl = (el.getAttribute('data-ad-api') || '').trim().replace(/\/+$/, '');
-    if (fromEl) return fromEl;
-    if (isLocal && GLOBAL_API_BASE && GLOBAL_API_BASE !== DEFAULT_API) return GLOBAL_API_BASE;
-    return GLOBAL_API_BASE || DEFAULT_API;
+  function apiBaseFor() {
+    return API_BASE;
   }
 
   function makeId() {
@@ -654,7 +649,7 @@
     version: VERSION,
     scan: scan,
     renderBox: renderBox,
-    apiBase: GLOBAL_API_BASE,
+    apiBase: API_BASE,
   };
 
   if (document.readyState === 'loading') {

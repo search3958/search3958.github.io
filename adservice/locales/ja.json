@@ -29,7 +29,7 @@
   "creative.link2Url": "リンク2のURL（任意）",
   "creative.saetabUrl": "リンク先のURL",
   "creative.preview": "プレビュー",
-  "creative.previewEmpty": "プレビュー欄",
+  "creative.previewCaption": "入力内容がここに反映されます",
   "order.name": "広告主名・サービス名",
   "order.email": "連絡先メールアドレス"
 }

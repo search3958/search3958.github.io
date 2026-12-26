@@ -107,13 +107,6 @@
     .topbar-links { width: 100%; }
   }
 </style>
-<script>
-  // ?api=https://... で API の向き先を上書き（ローカル検証用）
-  (function () {
-    var api = new URLSearchParams(location.search).get('api');
-    if (api) window.ADSERVICE_API_BASE = api;
-  })();
-</script>
 </head>
 <body>
 <div class="wrap">
@@ -215,7 +208,8 @@
 <script>
 (function () {
   'use strict';
-  var apiShown = window.ADSERVICE_API_BASE || ((/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) ? location.origin : 'https://adservice.takesen2278.workers.dev');
+  // v8 security: API の向き先は本番 Worker 固定（?api= 等による差し替えは廃止）
+  var apiShown = 'https://adservice.takesen2278.workers.dev';
   document.getElementById('apiPill').textContent = 'API: ' + apiShown;
 
   // ---- theme switch (sets document-level data-ad-theme; boxes follow) --------

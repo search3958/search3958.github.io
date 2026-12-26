@@ -117,12 +117,10 @@
 
       </column>
 
-      <!-- Right: large white rounded プレビュー欄 -->
+      <!-- Right: large white rounded preview card (real ad mockup, always shown) -->
       <column id="newRight" spacing="0">
         <column id="previewCard" spacing="12">
-          <column id="previewEmpty" spacing="0">
-            <text id="previewEmptyText" size="20">@string/creative.previewEmpty</text>
-          </column>
+          <text id="previewCaption" size="12">@string/creative.previewCaption</text>
           <column id="creativePreviewHost" spacing="0"></column>
           <column id="planSummaryHost" spacing="0"></column>
           <column id="orderQuoteHost" spacing="0"></column>
