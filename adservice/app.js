@@ -173,7 +173,7 @@
     return (days * 24).toFixed(1) + '時間';
   }
   function slotInfo(slotId) { return STATE.slots.filter(function (x) { return x.id === slotId; })[0] || null; }
-  function slotShort(slotId) { return slotId === 'saetab_link' ? 'SaeTab リンク' : '共通バナー'; }
+  function slotShort(slotId) { return slotId === 'saetab_link' ? 'SaeTabリンク' : '共通バナー'; }
   function ruleFor(slotId) {
     var r = STATE.rules && STATE.rules.slots ? STATE.rules.slots[slotId] : null;
     return r || null;
@@ -576,7 +576,7 @@
     return Math.max(240, Math.round(w || 600));
   }
   function chartHeight(box, w) {
-    return w < 520 ? 190 : 210;
+    return w < 520 ? 176 : 196;
   }
   function niceMax(v) {
     if (!isFinite(v) || v <= 0) return 1;
@@ -678,18 +678,24 @@
       out.push('<path d="' + area + '" fill="url(#' + gradientId + ')"/>');
       out.push('<path d="' + d + '" fill="none" stroke="' + CH_BLUE + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>');
     }
-    // dots
+    // dots — v7: zero hours get a small faint dot, measured points stay crisp
     var showDots = n <= 48;
     if (showDots) {
       for (var k = 0; k < n; k++) {
-        out.push('<circle cx="' + f1(xs[k]) + '" cy="' + f1(ys[k]) + '" r="3.1" fill="#FFFFFF" stroke="' + CH_BLUE + '" stroke-width="1.9"><title>' +
+        var isZero = !(values[k] > 0);
+        out.push('<circle class="ad-line-dot' + (isZero ? ' is-zero' : ' is-value') + '" cx="' + f1(xs[k]) + '" cy="' + f1(ys[k]) + '" r="' + (isZero ? '1.9' : '3.1') + '" fill="' + (isZero ? 'none' : '#FFFFFF') + '" stroke="' + (isZero ? '#BFD3FA' : CH_BLUE) + '" stroke-width="' + (isZero ? '1.4' : '1.9') + '"><title>' +
           esc(bucketLabel(buckets[k].t, model.kind || 'hour', model.period || '24h')) + ': ' + esc(num(values[k])) + '</title></circle>');
       }
     }
     // latest point highlight
     var li = n - 1;
-    out.push('<circle cx="' + f1(xs[li]) + '" cy="' + f1(ys[li]) + '" r="7" fill="' + CH_BLUE + '" opacity="0.14"/>');
-    out.push('<circle cx="' + f1(xs[li]) + '" cy="' + f1(ys[li]) + '" r="3.4" fill="' + CH_BLUE + '"/>');
+    if (values[li] > 0) {
+      out.push('<circle cx="' + f1(xs[li]) + '" cy="' + f1(ys[li]) + '" r="7" fill="' + CH_BLUE + '" opacity="0.14"/>');
+      out.push('<circle cx="' + f1(xs[li]) + '" cy="' + f1(ys[li]) + '" r="3.4" fill="' + CH_BLUE + '"/>');
+    } else {
+      out.push('<circle cx="' + f1(xs[li]) + '" cy="' + f1(ys[li]) + '" r="5" fill="' + CH_BLUE + '" opacity="0.10"/>');
+      out.push('<circle cx="' + f1(xs[li]) + '" cy="' + f1(ys[li]) + '" r="2.4" fill="' + CH_BLUE + '"/>');
+    }
     out.push('</svg>');
     return out.join('');
   }
@@ -703,10 +709,9 @@
     var n = buckets.length;
     var pts = [];
     buckets.forEach(function (b, i) {
-      if (!b.hasData) return;
       if (b.computed === null || b.computed === undefined) return;
-      var actual = (b.actual === null || b.actual === undefined) ? Number(b.computed) : Number(b.actual);
-      pts.push({ i: i, computed: clamp01(b.computed), actual: clamp01(actual) });
+      var actual = (b.actual === null || b.actual === undefined) ? 0 : Number(b.actual);
+      pts.push({ i: i, computed: clamp01(b.computed), actual: clamp01(actual), measured: !!b.hasData });
     });
     var padL = 38, padR = 14, padT = 18, padB = 28;
     var plotW = W - padL - padR;
@@ -739,7 +744,7 @@
       var yTop = yAt(Math.max(gp.computed, gp.actual));
       var yBot = yAt(Math.min(gp.computed, gp.actual));
       var up = diff > 0;
-      out.push('<rect x="' + f1(gx1) + '" y="' + f1(yTop) + '" width="' + f1(gx2 - gx1) + '" height="' + f1(Math.max(1, yBot - yTop)) + '" class="ad-gap-band ' + (up ? 'is-expected-high' : 'is-expected-low') + '" fill="' + (up ? CH_GAP_LIGHT : CH_GAP_GRAY) + '" data-gap="' + (up ? 'expected-high' : 'expected-low') + '"/>');
+      out.push('<rect x="' + f1(gx1) + '" y="' + f1(yTop) + '" width="' + f1(gx2 - gx1 + 0.5) + '" height="' + f1(Math.max(1, yBot - yTop)) + '" class="ad-gap-band ' + (up ? 'is-expected-high' : 'is-expected-low') + '" fill="' + (up ? CH_GAP_LIGHT : CH_GAP_GRAY) + '" data-gap="' + (up ? 'expected-high' : 'expected-low') + '" shape-rendering="crispEdges"/>');
     }
     // stepped path helpers
     function stepLine(prop) {
@@ -759,6 +764,8 @@
       out.push('<path class="ad-share-actual" data-series="actual" d="' + stepLine('actual') + '" fill="none" stroke="' + CH_BLUE + '" stroke-width="2.4" stroke-linejoin="round"/>');
     }
     for (var k4 = 0; k4 < pts.length; k4++) {
+      // v7: dots mark the hours that actually carried impressions
+      if (!pts[k4].measured) continue;
       var b = buckets[pts[k4].i];
       out.push('<circle cx="' + f1(xAt(pts[k4].i)) + '" cy="' + f1(yAt(pts[k4].actual)) + '" r="3" fill="#FFFFFF" stroke="' + CH_BLUE + '" stroke-width="1.9"><title>' +
         esc(bucketLabel(b.t, model.kind || 'hour', model.period || '24h')) + ' 実際 ' + esc(pct(pts[k4].actual, 1)) + ' / 想定 ' + esc(pct(pts[k4].computed, 1)) + ' / ズレ ' + esc(signedPt(pts[k4].actual - pts[k4].computed)) + '</title></circle>');
@@ -1027,6 +1034,24 @@
       summary.gap = summary.actual - summary.computed;
     }
     var hasData = bmap.some(function (b) { return b.hasData; });
+    /* v7: 表示シェアの折れ線を全区間で描く。
+     *  - 想定（計算）シェアは配分が変わるまで一定なので、スナップショットの無い
+     *    時間は前後の実測値で埋める（前方優先で繰り越し、先頭の欠けは後方から埋める）。
+     *  - 実際のシェアは表示が 0 件の時間は 0%（Worker の ads_actual_share と同じ扱い）。
+     *  summary は埋める前の実測だけで計算済み（値を変えない）。 */
+    var carry = null;
+    bmap.forEach(function (b) {
+      if (b.computed !== null) carry = b.computed;
+      else if (carry !== null) b.computed = carry;
+    });
+    carry = null;
+    for (var bi2 = bmap.length - 1; bi2 >= 0; bi2--) {
+      if (bmap[bi2].computed !== null) carry = bmap[bi2].computed;
+      else if (carry !== null) bmap[bi2].computed = carry;
+    }
+    bmap.forEach(function (b) {
+      if (b.actual === null || b.actual === undefined) b.actual = 0;
+    });
     return {
       buckets: bmap, period: period, kind: kind, filter: filter,
       totalImpressions: total, summary: summary, hasData: hasData,
