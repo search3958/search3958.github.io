@@ -2906,6 +2906,8 @@
     var coupons = STATE.admin.coupons || [];
     var cf = STATE.admin.couponForm || { type: 'percent' };
     var type = cf.type === 'fixed' ? 'fixed' : 'percent';
+    var anonAllowed = !!cf.allowAnonymous;
+    var perUserUnlimited = cf.perUserUnlimited === true;
     var form =
       '<div class="ad-add-row ad-coupon-form">' +
         '<input class="ad-underline-input" data-coupon-new-code placeholder="コード（例: SELF100）" autocomplete="off" spellcheck="false" value="' + esc(cf.code || '') + '"/>' +
@@ -2915,21 +2917,35 @@
         '</div>' +
         '<input class="ad-underline-input" data-coupon-new-value type="number" inputmode="numeric" min="1" step="1" placeholder="' + (type === 'fixed' ? '割引額（円）' : '割引率（%）') + '" value="' + esc(cf.value || '') + '"/>' +
         '<input class="ad-underline-input" data-coupon-new-max type="number" inputmode="numeric" min="1" step="1" placeholder="回数上限（空=無制限）" value="' + esc(cf.max || '') + '"/>' +
+        '<div class="ad-seg" role="group" aria-label="1人あたりの上限">' +
+          '<button type="button" class="ad-seg-btn' + (!perUserUnlimited ? ' is-on' : '') + '" data-coupon-new-peruser="once">1人1回</button>' +
+          '<button type="button" class="ad-seg-btn' + (perUserUnlimited ? ' is-on' : '') + '" data-coupon-new-peruser="unlimited">1人無制限</button>' +
+        '</div>' +
+        '<div class="ad-seg" role="group" aria-label="100%OFFの利用条件">' +
+          '<button type="button" class="ad-seg-btn' + (!anonAllowed ? ' is-on' : '') + '" data-coupon-new-anon="0">要ログイン</button>' +
+          '<button type="button" class="ad-seg-btn' + (anonAllowed ? ' is-on' : '') + '" data-coupon-new-anon="1">匿名可</button>' +
+        '</div>' +
         '<button type="button" class="ad-btn is-filled" data-coupon-create="1"' + (STATE.admin.busy ? ' disabled' : '') + '>作成</button>' +
       '</div>';
     var rows = coupons.map(function (c) {
       var discount = c.discount_type === 'percent'
         ? esc(c.discount_value) + '%OFF'
         : '¥' + esc(Number(c.discount_value || 0).toLocaleString('ja-JP')) + '引き';
+      var perUser = c.max_uses_per_user === null || c.max_uses_per_user === undefined
+        ? '1人無制限'
+        : '1人' + esc(String(c.max_uses_per_user)) + '回';
+      var account = c.allowed_user_id
+        ? '<code>' + esc(c.allowed_user_id) + '</code>'
+        : (c.allow_anonymous ? '誰でも（匿名可）' : '誰でも（要ログイン）');
       var actions =
         '<button type="button" class="ad-mini-btn" data-coupon-toggle="' + esc(c.code) + '" data-active="' + (c.active ? '0' : '1') + '">' + (c.active ? '無効化' : '有効化') + '</button>' +
         '<button type="button" class="ad-mini-btn is-danger" data-coupon-delete="' + esc(c.code) + '">削除</button>';
       return '<tr>' +
         '<td><div class="ad-admin-name"><code>' + esc(c.code) + '</code></div>' + (c.note ? '<div class="ad-admin-sub">' + esc(c.note) + '</div>' : '') + '</td>' +
         '<td>' + discount + '</td>' +
-        '<td class="num">' + esc(num(c.used_count)) + (c.max_uses !== null ? ' / ' + esc(num(c.max_uses)) : '') + '</td>' +
+        '<td class="num">' + esc(num(c.used_count)) + (c.max_uses !== null ? ' / ' + esc(num(c.max_uses)) : '') + '<br><span class="ad-admin-sub">' + perUser + '</span></td>' +
         '<td>' + (c.expires_at ? esc(fmtDateTime(c.expires_at)) + (c.expired ? '（期限切れ）' : '') : '—') + '</td>' +
-        '<td>' + (c.allowed_user_id ? '<code>' + esc(c.allowed_user_id) + '</code>' : '誰でも') + '</td>' +
+        '<td>' + account + '</td>' +
         '<td><div class="ad-row-actions">' + (c.active ? '' : '<span class="ad-admin-sub">無効</span>') + actions + '</div></td>' +
       '</tr>';
     }).join('');
@@ -2946,13 +2962,19 @@
     var max = String(cf.max || '').trim();
     if (!code) { toast('クーポンコードを入力してください'); return; }
     if (!value) { toast(cf.type === 'fixed' ? '割引額（円）を入力してください' : '割引率（%）を入力してください'); return; }
-    var body = { code: code, discount_type: cf.type === 'fixed' ? 'fixed' : 'percent', discount_value: Number(value) };
+    var body = {
+      code: code,
+      discount_type: cf.type === 'fixed' ? 'fixed' : 'percent',
+      discount_value: Number(value),
+      max_uses_per_user: cf.perUserUnlimited === true ? null : 1,
+      allow_anonymous: cf.allowAnonymous === true
+    };
     if (max) body.max_uses = Number(max);
     STATE.admin.busy = true;
     api('/v1/admin/coupons', { method: 'POST', headers: adminHeaders(), body: body }).then(function (res) {
       STATE.admin.busy = false;
       if (!res.ok) { toast(errorMessage(res, 'クーポンを作成できませんでした')); renderAdmin(); return; }
-      STATE.admin.couponForm = { type: cf.type === 'fixed' ? 'fixed' : 'percent' };
+      STATE.admin.couponForm = { type: cf.type === 'fixed' ? 'fixed' : 'percent', allowAnonymous: cf.allowAnonymous === true, perUserUnlimited: cf.perUserUnlimited === true };
       toast('クーポンを作成しました');
       loadAdmin();
     });
@@ -3264,6 +3286,20 @@
     if (cTypeBtn) {
       if (!STATE.admin.couponForm) STATE.admin.couponForm = {};
       STATE.admin.couponForm.type = cTypeBtn.getAttribute('data-coupon-new-type') === 'fixed' ? 'fixed' : 'percent';
+      renderAdmin();
+      return;
+    }
+    var cPerUserBtn = target.closest('[data-coupon-new-peruser]');
+    if (cPerUserBtn) {
+      if (!STATE.admin.couponForm) STATE.admin.couponForm = {};
+      STATE.admin.couponForm.perUserUnlimited = cPerUserBtn.getAttribute('data-coupon-new-peruser') === 'unlimited';
+      renderAdmin();
+      return;
+    }
+    var cAnonBtn = target.closest('[data-coupon-new-anon]');
+    if (cAnonBtn) {
+      if (!STATE.admin.couponForm) STATE.admin.couponForm = {};
+      STATE.admin.couponForm.allowAnonymous = cAnonBtn.getAttribute('data-coupon-new-anon') === '1';
       renderAdmin();
       return;
     }
