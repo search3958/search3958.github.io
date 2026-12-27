@@ -4,7 +4,10 @@
     <!-- ================= 一覧画面 ================= -->
     <column id="listView" spacing="0">
       <row id="topbar" spacing="12">
-        <text id="appTitle" size="24">@string/app.title</text>
+        <row id="appBrand" spacing="8">
+          <image id="appLogo" src="../text4pro-logo.svg" width="32" height="32"/>
+          <text id="appTitle" size="24">@string/app.title</text>
+        </row>
 
         <row id="searchBox" spacing="8">
           <icon name="search" size="22"/>
@@ -12,29 +15,34 @@
         </row>
 
         <row id="rightActions" spacing="8">
-          <button id="trashOpenBtn" variant="tonal" size="s" icon="delete" on-click="openTrash"></button>
-          <button id="loginBtn" variant="tonal" size="s" icon="login" on-click="login">@string/action.login</button>
-
-          <row id="loggedArea" spacing="8">
-            <column id="syncWrap" spacing="0">
-              <button id="syncBtn" variant="tonal" size="s" icon="refresh" on-click="toggleSyncMenu"></button>
-              <column id="syncMenu" spacing="0">
+          <column id="backupWrap" spacing="0">
+            <button id="backupBtn" variant="tonal" size="s" icon="file" on-click="toggleBackupMenu"></button>
+            <column id="backupMenu" spacing="0">
+              <text id="backupMenuTitle" size="13">@string/backup.title</text>
+              <button id="backupExport" variant="text" size="s" icon="download" on-click="backupExport">@string/backup.export</button>
+              <button id="backupImport" variant="text" size="s" icon="upload" on-click="backupImport">@string/backup.import</button>
+              <divider id="backupDivider"/>
+              <column id="backupCloudGroup" spacing="0">
+                <text id="backupCloudTitle" size="13">@string/backup.cloud</text>
                 <button id="syncUp" variant="text" size="s" icon="upload" on-click="syncUpload">@string/sync.up</button>
                 <button id="syncDown" variant="text" size="s" icon="download" on-click="syncDownload">@string/sync.down</button>
               </column>
             </column>
+          </column>
 
-            <button id="addBtn" variant="filled" size="m" on-click="addNote">@string/action.new</button>
+          <button id="trashOpenBtn" variant="tonal" size="s" icon="delete" on-click="openTrash"></button>
+          <button id="loginBtn" variant="tonal" size="s" icon="login" on-click="login">@string/action.login</button>
 
-            <column id="accWrap" spacing="0">
-              <column id="avatarHost" spacing="0"></column>
-              <column id="accMenu" spacing="0">
-                <text id="accName" bind="accName" size="13"></text>
-                <button id="accManage" variant="text" size="s" icon="person" on-click="openAccountManage">@string/account.manage</button>
-                <button id="accLogout" variant="text" size="s" icon="logout" on-click="logout">@string/account.logout</button>
-              </column>
+          <column id="accWrap" spacing="0">
+            <column id="avatarHost" spacing="0"></column>
+            <column id="accMenu" spacing="0">
+              <text id="accName" bind="accName" size="13"></text>
+              <button id="accManage" variant="text" size="s" icon="person" on-click="openAccountManage">@string/account.manage</button>
+              <button id="accLogout" variant="text" size="s" icon="logout" on-click="logout">@string/account.logout</button>
             </column>
-          </row>
+          </column>
+
+          <button id="addBtn" variant="filled" size="m" on-click="addNote">@string/action.new</button>
         </row>
       </row>
 
