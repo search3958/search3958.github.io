@@ -1,17 +1,22 @@
-// 記録メモ — Wren owns the overlays (menus, confirm/message dialog, busy
+// Text4pro — Wren owns the overlays (menus, confirm/message dialog, busy
 // spinner, snackbar) and the screen-aware Escape handling. Every action is
-// routed to the page engine through `jobTicket`; the engine keeps the original
-// data layer (localStorage "notes", OF8Account auth + batch upload/download via
-// setItems, the card / trash / cloud list hosts, the listing ads and .txt
-// download) and owns the mosaicboard screens: main (list), editor, trash and
-// cloud are separate <window> screens navigated with the engine's smooth
+// routed to the page engine through `jobTicket`; the engine keeps the data
+// layer (localStorage "notes", OF8Account auth + batch upload/download via
+// setItems, the card / trash / cloud list hosts, the listing ads, the custom
+// Markdown editor, ZIP backup export/import, the copy button and the .txt
+// download) and owns the mosaicboard screens: main (list), editor, trash,
+// cloud, cover (theme list) and coverImages (image list, fullscreen
+// transition) are separate <window> screens navigated with the engine's
 // container-transform transition, so Wren no longer shows/hides full views.
 //
 // Wren → page (jobTicket "command|seq", or "command|arg|seq"):
 //   new            create a note and open the editor screen
 //   saveClose      save the active note and go back to the list screen
 //   trashNote      move the active note to the trash (back to list, undoable snackbar)
+//   copy           copy the open note's title + content to the clipboard
 //   download       download the open note as .txt
+//   backupExport   download every note as a ZIP backup
+//   backupImport   pick a ZIP backup and merge its notes
 //   trashOpen / trashClose
 //   restoreAll / emptyTrash
 //   upload         cloud upload (after the confirm dialog)
@@ -21,10 +26,10 @@
 //   undo           run the snackbar's undo
 //   snackTimer|token   ask the page to report back after 5 s
 //
-// page → Wren (pageEvent "kind|..."):
+// page → Wren (pageEvent "kind|...") :
 //   auth|in|<name>        auth|out
 //   logindone
-//   screen|<main|editor|trash|cloud>   a screen has just been mounted
+//   screen|<main|editor|trash|cloud|cover|coverImages>   a screen has just been mounted
 //   result|<ok|error>|<message>
 //   errmsg|<title>|<message>
 //   cloudready
@@ -69,9 +74,11 @@ class App {
 
     UI.hide("jobTicket")
     UI.hide("pageEvent")
-    UI.hide("loggedArea")
+    UI.hide("accWrap")
     UI.hide("loginBtn")
-    UI.hide("syncMenu")
+    UI.hide("backupMenu")
+    UI.hide("backupCloudGroup")
+    UI.hide("backupDivider")
     UI.hide("accMenu")
     UI.hide("busy")
     UI.hide("askDialog")
@@ -103,14 +110,14 @@ class App {
     send("logout")
   }
 
-  toggleSyncMenu() {
-    if (_menu == "sync") {
+  toggleBackupMenu() {
+    if (_menu == "backup") {
       closeMenus()
       return
     }
     closeMenus()
-    _menu = "sync"
-    UI.show("syncMenu")
+    _menu = "backup"
+    UI.show("backupMenu")
   }
 
   toggleAccMenu() {
@@ -126,7 +133,7 @@ class App {
   closeMenus() {
     if (_menu == "") return
     _menu = ""
-    UI.hide("syncMenu")
+    UI.hide("backupMenu")
     UI.hide("accMenu")
   }
 
@@ -138,6 +145,18 @@ class App {
   addNote() {
     closeMenus()
     send("new")
+  }
+
+  // ---- backup (ZIP) ----------------------------------------------------------
+
+  backupExport() {
+    closeMenus()
+    send("backupExport")
+  }
+
+  backupImport() {
+    closeMenus()
+    send("backupImport")
   }
 
   // ---- cloud -----------------------------------------------------------------
@@ -164,7 +183,13 @@ class App {
   editorBack() { send("saveClose") }
   saveNote() { send("saveClose") }
   trashNote() { send("trashNote") }
+  copyNote() { send("copy") }
   downloadNote() { send("download") }
+
+  // ---- cover picker ------------------------------------------------------------
+
+  // 戻るは page が判断する（画像一覧ならテーマ一覧へ、テーマ一覧なら編集画面へ）
+  coverBack() { send("coverBack") }
 
   // ---- trash -----------------------------------------------------------------
 
@@ -267,14 +292,19 @@ class App {
     UI.hide("jobTicket")
     UI.hide("pageEvent")
     if (name == "main") {
-      UI.hide("loggedArea")
+      UI.hide("accWrap")
       UI.hide("loginBtn")
-      UI.hide("syncMenu")
+      UI.hide("backupMenu")
+      UI.hide("backupCloudGroup")
+      UI.hide("backupDivider")
       UI.hide("accMenu")
       UI.hide("askDialog")
       UI.hide("snackbar")
       UI.hide("snackbarUndo")
       UI.hide("busy")
+    } else if (name == "editor") {
+      UI.hide("snackbar")
+      UI.hide("snackbarUndo")
     } else if (name == "trash") {
       UI.hide("askDialog")
       UI.hide("snackbar")
@@ -293,6 +323,8 @@ class App {
     }
     if (_screen == "editor") {
       editorBack()
+    } else if (_screen == "cover" || _screen == "coverImages") {
+      coverBack()
     } else if (_screen == "trash") {
       closeTrash()
     } else if (_screen == "cloud") {
@@ -317,11 +349,15 @@ class App {
       if (state == "in") {
         UI.set("accName", name)
         UI.hide("loginBtn")
-        UI.show("loggedArea")
+        UI.show("accWrap")
+        UI.show("backupCloudGroup")
+        UI.show("backupDivider")
       } else {
         UI.set("accName", "")
         closeMenus()
-        UI.hide("loggedArea")
+        UI.hide("accWrap")
+        UI.hide("backupCloudGroup")
+        UI.hide("backupDivider")
         UI.show("loginBtn")
       }
       return
@@ -371,7 +407,7 @@ class App {
       return
     }
     if (kind == "snacktimeout") {
-      if (rest == _snackToken.toString && (_screen == "main" || _screen == "trash")) UI.hide("snackbar")
+      if (rest == _snackToken.toString && (_screen == "main" || _screen == "trash" || _screen == "editor")) UI.hide("snackbar")
       return
     }
     if (kind == "closemenu") {

@@ -5,6 +5,7 @@
     <row id="editorBar" spacing="8">
       <button id="editorBackBtn" variant="text" size="s" icon="back" on-click="editorBack"></button>
       <row id="editorActions" spacing="8">
+        <button id="copyBtn" variant="text" size="s" icon="copy" on-click="copyNote">@string/action.copy</button>
         <button id="downloadBtn" variant="text" size="s" icon="download" on-click="downloadNote">@string/action.download</button>
         <button id="trashNoteBtn" variant="text" size="s" icon="delete" on-click="trashNote">@string/action.trash</button>
         <button id="saveBtn" variant="filled" size="m" on-click="saveNote">@string/action.save</button>
@@ -13,11 +14,20 @@
 
     <column id="editorScroll" spacing="0">
       <column id="editorContent" spacing="0">
+        <!-- カバー画像（未設定時は追加ボタン、設定時はバナー＋変更/削除。中身は page が描画） -->
+        <column id="editorCoverHost" spacing="0"></column>
         <textarea id="editorTitle" bind="editorTitle" rows="1" placeholder="@string/editor.title"></textarea>
-        <textarea id="editorBody" bind="editorBody" placeholder="@string/editor.body"></textarea>
+        <!-- 独自 Markdown エディタ（page が contenteditable を組み立てる） -->
+        <column id="editorHost" spacing="0"></column>
         <text id="editorStatus" bind="editorStatus" size="13"></text>
       </column>
     </column>
+
+    <!-- ================= スナックバー ================= -->
+    <row id="snackbar" spacing="16">
+      <text id="snackbarMsg" bind="snackbarMsg" size="14"></text>
+      <button id="snackbarUndo" variant="text" size="s" on-click="snackUndo">@string/snackbar.undo</button>
+    </row>
 
     <!-- ブリッジ（Wren が隠す） -->
     <input id="jobTicket" bind="jobTicket"/>

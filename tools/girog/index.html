@@ -3,25 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>記録メモ</title>
-<meta name="description" content="記録をカード形式で整理できるシンプルな記録メモ管理画面。">
-<link rel="icon" type="image/png" href="https://search3958.github.io/project/logos/girog_main.svg">
+<title>Text4pro</title>
+<meta name="description" content="カード形式で整理できるメモ管理アプリ Text4pro。Markdown の見出し・カバー画像・ZIP バックアップ・ダークモードに対応。">
+<link rel="icon" type="image/svg+xml" href="./text4pro-logo.svg">
 <link rel="canonical" href="https://search3958.github.io/tools/girog/">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="website">
-<meta property="og:title" content="記録メモ">
-<meta property="og:description" content="記録をカード形式で整理できるシンプルな記録メモ管理画面。">
+<meta property="og:title" content="Text4pro">
+<meta property="og:description" content="カード形式で整理できるメモ管理アプリ Text4pro。Markdown の見出し・カバー画像・ZIP バックアップ・ダークモードに対応。">
 <meta property="og:url" content="https://search3958.github.io/tools/girog/">
 <meta property="og:site_name" content="Sentaro Tools">
-<meta property="og:image" content="https://search3958.github.io/project/logos/3958logo_main.svg">
+<meta property="og:image" content="https://search3958.github.io/tools/girog/text4pro-logo.svg">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="記録メモ">
-<meta name="twitter:description" content="記録をカード形式で整理できるシンプルな記録メモ管理画面。">
-<meta name="twitter:image" content="https://search3958.github.io/project/logos/3958logo_main.svg">
+<meta name="twitter:title" content="Text4pro">
+<meta name="twitter:description" content="カード形式で整理できるメモ管理アプリ Text4pro。Markdown の見出し・カバー画像・ZIP バックアップ・ダークモードに対応。">
+<meta name="twitter:image" content="https://search3958.github.io/tools/girog/text4pro-logo.svg">
 
-<!-- Loading splash: the 記録メモ icon is shown until mosaicboard is ready. -->
+<!-- Loading splash: the Text4pro icon is shown until mosaicboard is ready. -->
 <script src="/frameworks/favicon-splash.js"
-        data-root="#app-root" data-bg="#F8F8F9" data-accent="#1A73E8"></script>
+        data-root="#app-root" data-bg="#F8F8F9" data-accent="#1A73E8" data-theme="auto"></script>
 
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6151036058675874"
      crossorigin="anonymous"></script>
@@ -45,12 +45,14 @@
 
   /* The mosaicboard window owns the whole viewport (no site header/footer on
      this page). No page scroll: the window content scrolls itself. */
-  #app-root { position: fixed; top: 0; right: 0; bottom: 0; left: 0; }
+  #app-root { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: var(--md-sys-color-surface); }
+  /* ダークモードの読み込みスプラッシュ（favicon-splash.js の fspl-dark） */
+  .fspl.fspl-dark { --fspl-bg: #101214 !important; }
 
   /* Bridge inputs Wren/engine use (jobTicket / pageEvent) never show. */
   #app-root [data-mb-id="jobTicket"], #app-root [data-mb-id="pageEvent"] { display: none !important; }
 
-  /* mosaicboard tokens → the original 記録メモ colours (tools/m3color.css). */
+  /* mosaicboard tokens → the original Text4pro colours (tools/m3color.css). */
   #app-root .mb-window {
     --mb-primary: var(--md-sys-color-primary) !important;
     --mb-on-primary: var(--md-sys-color-on-primary) !important;
@@ -88,10 +90,12 @@
   #app-root .mb-window-content { padding: 0; background: var(--md-sys-color-surface); scroll-behavior: auto; }
   #app-root .mb-window-content:has(> [data-mb-id="page"] > [data-mb-id="editorBar"]),
   #app-root .mb-window-content:has(> [data-mb-id="page"] > [data-mb-id="trashBar"]),
-  #app-root .mb-window-content:has(> [data-mb-id="page"] > [data-mb-id="cloudBar"]) { overflow: hidden; }
+  #app-root .mb-window-content:has(> [data-mb-id="page"] > [data-mb-id="cloudBar"]),
+  #app-root .mb-window-content:has(> [data-mb-id="page"] > [data-mb-id="coverBar"]) { overflow: hidden; }
   #app-root [data-mb-id="page"]:has(> [data-mb-id="editorBar"]),
   #app-root [data-mb-id="page"]:has(> [data-mb-id="trashBar"]),
-  #app-root [data-mb-id="page"]:has(> [data-mb-id="cloudBar"]) {
+  #app-root [data-mb-id="page"]:has(> [data-mb-id="cloudBar"]),
+  #app-root [data-mb-id="page"]:has(> [data-mb-id="coverBar"]) {
     height: 100vh; height: 100dvh; min-height: 0; flex: 1 1 auto;
   }
   #app-root .mb-window-content > .mb-column[data-mb-id="page"] { max-width: none; width: 100%; margin: 0; }
@@ -103,6 +107,12 @@
     display: flex; align-items: center; gap: 12px; flex-wrap: nowrap;
     padding: 12px 20px; min-height: 72px;
     background: var(--md-sys-color-surface);
+  }
+  #app-root [data-mb-id="appBrand"] {
+    display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; flex: 0 0 auto;
+  }
+  #app-root [data-mb-id="appLogo"] {
+    width: 32px; height: 32px; flex: 0 0 auto; border-radius: 8px;
   }
   #app-root [data-mb-id="appTitle"] {
     font-size: 24px !important; font-weight: 500; line-height: 1.2;
@@ -129,10 +139,7 @@
   #app-root [data-mb-id="rightActions"] {
     flex: 0 0 auto; display: flex; align-items: center; gap: 8px; flex-wrap: nowrap;
   }
-  #app-root [data-mb-id="loggedArea"] {
-    display: flex; align-items: center; gap: 8px; flex-wrap: nowrap;
-  }
-  #app-root [data-mb-id="syncWrap"], #app-root [data-mb-id="accWrap"] { position: relative; flex: 0 0 auto; gap: 0; }
+  #app-root [data-mb-id="backupWrap"], #app-root [data-mb-id="accWrap"] { position: relative; flex: 0 0 auto; gap: 0; }
 
   /* Buttons: flat and tonal-grey like the original Material Web buttons. */
   #app-root .mb-button { filter: none; }
@@ -146,10 +153,10 @@
     min-height: 40px; padding: 0 24px; font-size: 14px; font-weight: 500; gap: 8px;
   }
 
-  /* Popover menus (同期 / アカウント) — mosaicboard v5 menu design:
+  /* Popover menus (バックアップ / アカウント) — mosaicboard v5 menu design:
      white surface, 20px squircle panel, elevation drop-shadow, full-width
      48px rows with achromatic icons and a neutral hover surface. */
-  #app-root [data-mb-id="syncMenu"], #app-root [data-mb-id="accMenu"] {
+  #app-root [data-mb-id="backupMenu"], #app-root [data-mb-id="accMenu"] {
     position: absolute; top: calc(100% + 8px); right: 0; z-index: 60;
     display: flex; flex-direction: column; gap: 0; align-items: stretch;
     min-width: 220px; max-width: 340px; padding: 0; overflow: hidden;
@@ -158,8 +165,8 @@
     filter: var(--mb-drop-4);
     transform-origin: top right;
   }
-  #app-root [data-mb-id="syncMenu"] { min-width: 300px; }
-  #app-root [data-mb-id="syncMenu"] .mb-button,
+  #app-root [data-mb-id="backupMenu"] { min-width: 300px; }
+  #app-root [data-mb-id="backupMenu"] .mb-button,
   #app-root [data-mb-id="accMenu"] .mb-button {
     align-self: stretch; justify-content: flex-start; text-align: left;
     width: 100%; min-height: 48px; height: auto; padding: 0 20px;
@@ -169,16 +176,25 @@
     white-space: nowrap;
     transition: background-color 140ms var(--mb-ease);
   }
-  #app-root [data-mb-id="syncMenu"] .mb-button:hover,
-  #app-root [data-mb-id="syncMenu"] .mb-button:active,
+  #app-root [data-mb-id="backupMenu"] .mb-button:hover,
+  #app-root [data-mb-id="backupMenu"] .mb-button:active,
   #app-root [data-mb-id="accMenu"] .mb-button:hover,
   #app-root [data-mb-id="accMenu"] .mb-button:active {
     background: var(--mb-surface-container-high); filter: none; transform: none;
   }
-  #app-root [data-mb-id="syncMenu"] .mb-button .mb-symbol,
+  #app-root [data-mb-id="backupMenu"] .mb-button .mb-symbol,
   #app-root [data-mb-id="accMenu"] .mb-button .mb-symbol {
     color: var(--mb-on-surface-variant); font-size: 20px;
   }
+  #app-root [data-mb-id="backupMenuTitle"],
+  #app-root [data-mb-id="backupCloudTitle"] {
+    display: block; padding: 14px 20px 6px;
+    font-size: 13px !important; font-weight: 500; line-height: 1.4;
+    color: var(--mb-on-surface-variant); white-space: nowrap;
+  }
+  #app-root [data-mb-id="backupDivider"] { margin: 4px 0; background: var(--mb-outline-variant); }
+  #app-root [data-mb-id="backupCloudGroup"] { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  #app-root [data-mb-id="backupCloudGroup"] [data-mb-id="backupCloudTitle"] { padding-top: 8px; }
   #app-root [data-mb-id="accName"] {
     display: block; padding: 16px 20px 12px; margin-bottom: 4px;
     font-size: 13px !important; font-weight: 500; line-height: 1.4;
@@ -224,6 +240,19 @@
     display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
   }
   .card-date { margin-top: auto; font-size: 13px; color: var(--md-sys-color-on-surface-variant); }
+  /* カバー付きカード：カード上部にカバー画像を端まで敷き、角丸クリップは .card に任せる */
+  .card.has-cover { padding: 0; gap: 0; }
+  .card-cover {
+    width: 100%; height: 132px; flex: 0 0 auto; overflow: hidden;
+    background: var(--md-sys-color-surface-container);
+  }
+  .card-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .card-content {
+    display: flex; flex-direction: column; gap: 10px; flex: 1 1 auto; min-height: 0; overflow: hidden;
+    padding: 16px 22px 20px;
+  }
+  .card.has-cover .card-body { -webkit-line-clamp: 2; }
+  .cover-img-failed { opacity: 0; }
   .empty { grid-column: 1 / -1; text-align: center; padding: 96px 16px; color: var(--md-sys-color-on-surface-variant); font-size: 16px; }
   .listing-ad { display: block; width: 100%; min-width: 0; margin: 4px auto; overflow: hidden; }
 
@@ -250,26 +279,114 @@
   #app-root [data-mb-id="editorContent"] {
     width: min(980px, calc(100% - 48px)); margin: 0 auto; padding: 56px 0 120px; gap: 0;
   }
-  #app-root [data-mb-id="editorTitle"], #app-root [data-mb-id="editorBody"] {
+  #app-root [data-mb-id="editorTitle"] {
     display: block; width: 100%; border: 0; outline: 0; resize: none; background: transparent;
     overflow-anchor: none; padding: 0; border-radius: 0; box-shadow: none !important;
     color: var(--md-sys-color-on-surface); font-family: inherit;
-  }
-  #app-root [data-mb-id="editorTitle"] {
     font-size: clamp(32px, 4.5vw, 52px); line-height: 1.15; font-weight: 600;
     margin-bottom: 28px; overflow: hidden; height: auto; min-height: 0;
   }
-  /* 本文欄は固定高にして、入力ごとの自動伸長による親スクロールのずれを防ぐ */
-  #app-root [data-mb-id="editorBody"] {
-    font-size: 18px; line-height: 1.85; height: 60vh; min-height: 240px;
-    max-height: calc(100vh - 180px); overflow: auto; overscroll-behavior: contain;
+  #app-root [data-mb-id="editorHost"] { display: block; }
+
+  /* ---------- 独自 Markdown エディタ（contenteditable・行単位でサイズと太さを変える） ---------- */
+  .md-editor {
+    position: relative; display: block; width: 100%;
+    font-size: 18px; line-height: 1.85;
+    height: 60vh; min-height: 240px; max-height: calc(100vh - 180px);
+    overflow: auto; overscroll-behavior: contain; outline: none;
+    color: var(--md-sys-color-on-surface);
+    white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere;
+    -webkit-user-select: text; user-select: text;
+    caret-color: var(--md-sys-color-primary);
+    overflow-anchor: none;
   }
+  .md-editor[data-empty="true"]::before {
+    content: attr(data-placeholder); position: absolute; top: 0; left: 0;
+    color: var(--md-sys-color-on-surface-variant); pointer-events: none;
+  }
+  .md-line { display: block; min-height: 1.85em; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .md-line.md-h2 { font-size: 26px; line-height: 1.45; font-weight: 700; min-height: 1.45em; letter-spacing: -0.005em; }
+  .md-line.md-h3 { font-size: 22.5px; line-height: 1.55; font-weight: 700; min-height: 1.55em; }
+  .md-line.md-h4 { font-size: 20px; line-height: 1.65; font-weight: 600; min-height: 1.65em; }
+  .md-line.md-s { font-size: 14.5px; line-height: 1.75; font-weight: 400; min-height: 1.75em; color: var(--md-sys-color-on-surface-variant); }
+
+  /* フォーカス中に画面右側へ浮かぶ縦並びクイックツールバー（H2 / H3 / H4 / S） */
+  .md-toolbar {
+    position: absolute; right: 14px; top: 50%;
+    display: flex; flex-direction: column; gap: 4px; padding: 6px;
+    border-radius: 99px; z-index: 30;
+    background: color-mix(in srgb, var(--md-sys-color-surface-container-high) 50%, transparent);
+    -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.16);
+    transform: translateY(-50%) translateX(14px);
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity 200ms var(--mb-ease), transform 220ms var(--mb-ease-emphasized), visibility 0s linear 200ms;
+  }
+  .md-toolbar.is-visible {
+    opacity: 1; visibility: visible; pointer-events: auto;
+    transform: translateY(-50%) translateX(0);
+    transition: opacity 200ms var(--mb-ease), transform 220ms var(--mb-ease-emphasized), visibility 0s;
+  }
+  .md-toolbar-btn {
+    display: flex; align-items: center; justify-content: center;
+    width: 48px; height: 48px; padding: 0; border: 0; border-radius: 99px;
+    background: transparent; color: var(--md-sys-color-on-surface);
+    font-family: inherit; font-size: 14px; font-weight: 700; line-height: 1;
+    letter-spacing: 0.01em; cursor: pointer;
+    transition: background-color 140ms var(--mb-ease), color 140ms var(--mb-ease), transform 120ms var(--mb-ease);
+  }
+  .md-toolbar-btn:hover { background: var(--md-sys-color-surface-container-highest); }
+  .md-toolbar-btn:active { transform: scale(0.94); }
+  .md-toolbar-btn:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: -2px; }
+  .md-toolbar-btn.is-active { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+  .md-toolbar-btn[data-md-key="h2"] { font-size: 15px; }
+  .md-toolbar-btn[data-md-key="h3"] { font-size: 14px; }
+  .md-toolbar-btn[data-md-key="h4"] { font-size: 13px; }
+  .md-toolbar-btn[data-md-key="s"] { font-size: 13px; font-weight: 600; }
   #app-root [data-mb-id="editorStatus"] {
     display: block; margin-top: 20px; font-size: 13px !important;
     color: var(--md-sys-color-on-surface-variant);
   }
+
+  /* 編集画面のカバー画像（未設定：追加ボタン／設定済み：ワイドバナー＋変更・削除） */
+  #app-root [data-mb-id="editorCoverHost"] { display: block; }
+  .ed-cover-add {
+    display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px;
+    margin: 0 0 18px; border: 0; border-radius: 20px; cursor: pointer;
+    background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface);
+    font-family: inherit; font-size: 13px; font-weight: 500; line-height: 1;
+    transition: background-color 160ms var(--mb-ease), transform 120ms var(--mb-ease);
+  }
+  .ed-cover-add:hover { background: var(--md-sys-color-surface-container-highest); }
+  .ed-cover-add:active { transform: scale(0.97); }
+  .ed-cover-add:focus-visible { outline: 3px solid var(--mb-primary-tint); outline-offset: 2px; }
+  .ed-cover-add .mb-symbol { font-size: 18px; color: var(--md-sys-color-on-surface-variant); }
+  .ed-cover {
+    position: relative; width: 100%; height: clamp(150px, 26vw, 260px);
+    margin: 0 0 28px; overflow: hidden;
+    border-radius: 32px; corner-shape: superellipse(1.5);
+    background: var(--md-sys-color-surface-container);
+  }
+  .ed-cover-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .ed-cover-actions {
+    position: absolute; top: 12px; right: 12px; display: flex; gap: 8px; align-items: center;
+  }
+  #app-root .ed-cover-btn {
+    background: rgba(255, 255, 255, 0.92); color: #1f1f1f;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    min-height: 36px; padding: 0 14px; font-size: 13px; font-weight: 500; gap: 6px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+    transition: background-color 160ms var(--mb-ease), transform 120ms var(--mb-ease);
+  }
+  #app-root .ed-cover-btn:hover { background: #ffffff; filter: none; }
+  #app-root .ed-cover-btn:active { background: #f1f3f4; transform: scale(0.97); }
+  #app-root .ed-cover-btn .mb-symbol { font-size: 18px; }
+  /* マウス端末ではバナーにホバー／フォーカスしたときだけ変更・削除を出す（タッチ端末は常時表示） */
+  @media (hover: hover) and (pointer: fine) {
+    .ed-cover-actions { opacity: 0; transition: opacity 180ms var(--mb-ease); }
+    .ed-cover:hover .ed-cover-actions, .ed-cover:focus-within .ed-cover-actions { opacity: 1; }
+  }
   #app-root [data-mb-id="editorTitle"]::placeholder,
-  #app-root [data-mb-id="editorBody"]::placeholder,
   #app-root [data-mb-id="searchInput"]::placeholder { color: var(--md-sys-color-on-surface-variant); }
 
   /* ---------- ゴミ箱リスト ---------- */
@@ -341,6 +458,95 @@
   #app-root .cloud-note-headline { font-size: 16px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #app-root .supporting { display: block; font-size: 12px; line-height: 1.5; color: var(--md-sys-color-on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+  /* ---------- カバー画像ピッカー（千万里背景・独立画面） ---------- */
+  #app-root [data-mb-id="coverBar"] {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap;
+    height: 72px; min-height: 72px; padding: 0 16px; flex: 0 0 auto;
+    border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    background: var(--md-sys-color-surface);
+  }
+  #app-root [data-mb-id="coverBar"] .mb-button { white-space: nowrap; flex: 0 0 auto; }
+  #app-root [data-mb-id="coverLeft"] { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; min-width: 0; }
+  #app-root [data-mb-id="coverHeading"] { font-size: 18px !important; font-weight: 500; white-space: nowrap; }
+  #app-root [data-mb-id="coverScroll"] {
+    flex: 1 1 auto; min-height: 0; overflow: auto; overflow-anchor: none; scroll-behavior: auto; gap: 0;
+  }
+  #app-root [data-mb-id="coverHost"] { display: block; width: min(1120px, calc(100% - 48px)); margin: 0 auto; padding: 28px 0 64px; }
+  .cover-pane { display: block; }
+  .cover-lead { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 18px;flex-direction: column; }
+  .cover-lead-title { font-size: 20px; font-weight: 500; line-height: 1.3; }
+  .cover-lead-hint { font-size: 13px; color: var(--md-sys-color-on-surface-variant); }
+  .cover-cat-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 16px;
+  }
+  .cover-cat-card {
+    display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden; cursor: pointer;
+    border: 1px solid var(--md-sys-color-outline-variant); border-radius: 24px; corner-shape: superellipse(1.5);
+    background: var(--theme-white, #fff); color: var(--md-sys-color-on-surface); text-align: left;
+    font-family: inherit;
+    transition: box-shadow 180ms var(--mb-ease), transform 160ms var(--mb-ease), border-color 160ms var(--mb-ease);
+  }
+  .cover-cat-card:hover { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.10); transform: translateY(-1px); }
+  .cover-cat-card:active { transform: scale(0.985); }
+  .cover-cat-card:focus-visible { outline: 3px solid var(--mb-primary-tint); outline-offset: 2px; }
+  .cover-cat-thumb {
+    display: block; width: 100%; aspect-ratio: 16 / 10; overflow: hidden;
+    background: var(--md-sys-color-surface-container);
+  }
+  .cover-cat-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 300ms var(--mb-ease); }
+  .cover-cat-card:hover .cover-cat-thumb img { transform: scale(1.04); }
+  .cover-cat-card.is-no-preview .cover-cat-thumb img { opacity: 0; }
+  .cover-cat-name { display: block; padding: 10px 14px 12px; font-size: 14px; font-weight: 500; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cover-cat-head { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 18px; flex-direction: column;}
+  .cover-back-chip {
+    display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px 0 8px; cursor: pointer;
+    border: 0; border-radius: 18px; background: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface); font-family: inherit; font-size: 13px; font-weight: 500; line-height: 1;
+    transition: background-color 160ms var(--mb-ease), transform 120ms var(--mb-ease);
+  }
+  .cover-back-chip:hover { background: var(--md-sys-color-surface-container-highest); }
+  .cover-back-chip:active { transform: scale(0.97); }
+  .cover-back-chip .mb-symbol { font-size: 18px; }
+  .cover-cat-title { font-size: 20px; font-weight: 500; line-height: 1.3; }
+  .cover-cat-count { font-size: 13px; color: var(--md-sys-color-on-surface-variant); }
+  .cover-img-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 14px;
+  }
+  .cover-tile {
+    position: relative; display: flex; flex-direction: column; padding: 0; overflow: hidden; cursor: pointer;
+    border: 1px solid var(--md-sys-color-outline-variant); border-radius: 18px; corner-shape: superellipse(1.5);
+    background: var(--theme-white, #fff); color: var(--md-sys-color-on-surface); text-align: left;
+    font-family: inherit;
+    transition: box-shadow 180ms var(--mb-ease), transform 160ms var(--mb-ease);
+  }
+  .cover-tile:hover { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12); transform: translateY(-1px); }
+  .cover-tile:active { transform: scale(0.985); }
+  .cover-tile:focus-visible { outline: 3px solid var(--mb-primary-tint); outline-offset: 2px; }
+  .cover-tile.is-selected { border-color: var(--md-sys-color-primary); box-shadow: 0 0 0 1px var(--md-sys-color-primary); }
+  .cover-tile-img {
+    display: block; width: 100%; aspect-ratio: 16 / 10; overflow: hidden;
+    background: var(--md-sys-color-surface-container);
+  }
+  .cover-tile-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .cover-tile-name { display: block; padding: 8px 12px 10px; font-size: 12px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cover-tile-check {
+    position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  }
+  .cover-tile-check .mb-symbol { font-size: 16px; }
+  .cover-status {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    padding: 72px 16px; color: var(--md-sys-color-on-surface-variant); font-size: 14px; text-align: center;
+  }
+  .cover-status .mb-progress-spinner { width: 40px; height: 40px; }
+  .cover-status-text { line-height: 1.6; max-width: 420px; word-break: break-word; }
+  .cover-retry { margin-top: 4px; }
+  .cover-credit { margin: 28px 0 0; padding-top: 14px; border-top: 1px solid var(--md-sys-color-outline-variant); font-size: 12px; color: var(--md-sys-color-on-surface-variant); }
+  .cover-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+  .cover-credit a:hover { color: var(--md-sys-color-on-surface); }
+
   /* ---------- スナックバー ---------- */
   #app-root [data-mb-id="snackbar"] {
     position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%);
@@ -358,42 +564,142 @@
   }
   #app-root [data-mb-id="snackbarUndo"]:hover { background: rgba(255, 255, 255, 0.08); }
 
+
   @media (max-width: 600px) {
-    #app-root [data-mb-id="topbar"] { padding: 10px 12px; }
+    #app-root [data-mb-id="topbar"] { padding: 10px 10px; gap: 6px; }
     #app-root [data-mb-id="appTitle"] { display: none; }
+    #app-root [data-mb-id="appLogo"] { width: 28px; height: 28px; }
+    /* 検索欄を狭めすぎないよう、ログインボタンはモバイルではアイコンだけにする */
+    #app-root [data-mb-id="loginBtn"] { width: 40px; min-width: 40px; padding: 0; gap: 0; font-size: 0; }
+    #app-root [data-mb-id="loginBtn"] .mb-symbol { font-size: 20px; }
     #app-root [data-mb-id="content"] { padding: 8px 14px 40px; }
     #app-root [data-mb-id="editorContent"] { width: calc(100% - 32px); padding-top: 32px; }
-    #app-root [data-mb-id="editorBar"], #app-root [data-mb-id="trashBar"] { padding: 0 8px; }
+    #app-root [data-mb-id="editorBar"], #app-root [data-mb-id="trashBar"], #app-root [data-mb-id="coverBar"] { padding: 0 4px; gap: 4px; }
+    #app-root [data-mb-id="coverHost"] { width: calc(100% - 28px); padding: 18px 0 48px; }
+    .cover-cat-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+    .cover-img-grid { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 10px; }
+    .cover-cat-name { padding: 8px 10px 10px; font-size: 13px; }
+    .ed-cover { border-radius: 24px; height: clamp(140px, 40vw, 220px); margin-bottom: 22px; }
+    .ed-cover-actions { top: 10px; right: 10px; gap: 6px; }
+    #app-root .ed-cover-btn { min-height: 34px; padding: 0 12px; font-size: 12px; }
     #app-root [data-mb-id="rightActions"] { gap: 4px; }
-    #app-root [data-mb-id="loggedArea"] { gap: 4px; }
-    #app-root [data-mb-id="editorBody"] { height: 58vh; max-height: calc(100dvh - 160px); }
-    #app-root [data-mb-id="syncMenu"], #app-root [data-mb-id="accMenu"] {
+    #app-root [data-mb-id="accWrap"] { gap: 0; }
+    .md-editor { height: 58vh; max-height: calc(100dvh - 160px); font-size: 17px; }
+    .md-line.md-h2 { font-size: 24px; }
+    .md-line.md-h3 { font-size: 21px; }
+    .md-line.md-h4 { font-size: 19px; }
+    .md-line.md-s { font-size: 14px; }
+    .md-toolbar { right: 6px; padding: 4px; gap: 2px; border-radius: 20px; }
+    .md-toolbar-btn { width: 40px; height: 38px; border-radius: 12px; }
+    #app-root [data-mb-id="editorActions"] { gap: 0; }
+    #app-root [data-mb-id="editorBar"] .mb-button-text { padding: 0 6px; font-size: 12px; gap: 4px; }
+    #app-root [data-mb-id="editorBar"] .mb-button .mb-symbol { font-size: 17px; }
+    #app-root [data-mb-id="saveBtn"] { padding: 0 12px; font-size: 13px; min-height: 36px; }
+    #app-root [data-mb-id="backupMenu"], #app-root [data-mb-id="accMenu"] {
       position: fixed; top: 72px; left: 12px; right: 12px; max-width: none; min-width: 0;
     }
-    #app-root [data-mb-id="syncMenu"] .mb-button,
+    #app-root [data-mb-id="backupMenu"] .mb-button,
     #app-root [data-mb-id="accMenu"] .mb-button { white-space: normal; }
   }
   @media (max-width: 400px) {
-    #app-root [data-mb-id="addBtn"] { padding: 0 16px; }
-    #app-root [data-mb-id="loginBtn"] { padding: 0 16px; }
+    #app-root [data-mb-id="addBtn"] { padding: 0 10px; font-size: 13px; }
+    #app-root [data-mb-id="backupBtn"], #app-root [data-mb-id="trashOpenBtn"] { width: 36px; min-height: 36px; height: 36px; padding: 0; }
+    #app-root [data-mb-id="loginBtn"] { width: 36px; min-width: 36px; }
   }
   /* 320px: keep the search pill usable next to every topbar action. */
   @media (max-width: 360px) {
     #app-root [data-mb-id="topbar"] { padding: 10px 8px; gap: 8px; }
+    #app-root [data-mb-id="appLogo"] { width: 24px; height: 24px; }
     #app-root [data-mb-id="searchBox"] { padding: 0 10px; gap: 6px; }
     #app-root [data-mb-id="searchBox"] .mb-symbol { width: 20px; height: 20px; font-size: 20px; }
     #app-root [data-mb-id="searchInput"] { min-width: 36px; font-size: 14px; }
     #app-root [data-mb-id="rightActions"] { gap: 4px; }
-    #app-root [data-mb-id="loggedArea"] { gap: 4px; }
     #app-root [data-mb-id="addBtn"] { padding: 0 10px; font-size: 12px; min-height: 40px; gap: 4px; }
-    #app-root [data-mb-id="loginBtn"] { padding: 0 10px; font-size: 12px; gap: 4px; }
-    #app-root [data-mb-id="syncBtn"], #app-root [data-mb-id="trashOpenBtn"] { width: 36px; min-height: 36px; height: 36px; padding: 0; }
+    #app-root [data-mb-id="loginBtn"] { width: 36px; min-width: 36px; padding: 0; font-size: 0; gap: 0; }
+    #app-root [data-mb-id="backupBtn"], #app-root [data-mb-id="trashOpenBtn"] { width: 36px; min-height: 36px; height: 36px; padding: 0; }
     .avatar { width: 36px; height: 36px; }
     #app-root [data-mb-id="editorBar"], #app-root [data-mb-id="trashBar"] { padding: 0 4px; gap: 2px; }
     #app-root [data-mb-id="editorActions"], #app-root [data-mb-id="trashActions"], #app-root [data-mb-id="trashLeft"] { gap: 2px; }
     #app-root [data-mb-id="editorBar"] .mb-button-text,
-    #app-root [data-mb-id="trashBar"] .mb-button-text { padding: 0 6px; font-size: 12px; gap: 4px; }
-    #app-root [data-mb-id="saveBtn"] { padding: 0 12px; font-size: 12px; min-height: 36px; }
+    #app-root [data-mb-id="trashBar"] .mb-button-text { padding: 0 4px; font-size: 11px; gap: 2px; }
+    #app-root [data-mb-id="saveBtn"] { padding: 0 10px; font-size: 12px; min-height: 36px; }
+  }
+
+  /* ---------- ダークモード（prefers-color-scheme: dark） ---------- */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark !important;
+      --theme-white: #1C1F23;          /* カード面 */
+      --theme-surface: #101214;        /* アプリ背景 */
+      --theme-surface-page: #15171A;
+      --theme-text: #E8EAED;
+      --theme-text-secondary: #A9AEB6;
+      --theme-text-tertiary: #8B9098;
+      --theme-text-disabled: #6B7078;
+      --theme-border: #3C4048;
+      --theme-border-subtle: #2E3238;
+      --theme-border-divider: #282C32;
+      --theme-primary: #8AB4F8;
+      --theme-primary-hover: #A2C3FB;
+      --theme-primary-pressed: #6E9BE8;
+      --theme-primary-soft: #17243A;
+
+      --md-sys-color-primary: #8AB4F8;
+      --md-sys-color-on-primary: #0A1D36;
+      --md-sys-color-primary-container: #1C3355;
+      --md-sys-color-on-primary-container: #D6E4FF;
+      --md-sys-color-secondary: #A9AEB6;
+      --md-sys-color-on-secondary: #16181B;
+      --md-sys-color-secondary-container: #2A2E35;
+      --md-sys-color-on-secondary-container: #E2E5EA;
+      --md-sys-color-tertiary: #8B9098;
+      --md-sys-color-on-tertiary: #16181B;
+      --md-sys-color-tertiary-container: #262A31;
+      --md-sys-color-on-tertiary-container: #DDE0E4;
+      --md-sys-color-error: #F2B8B5;
+      --md-sys-color-on-error: #601410;
+      --md-sys-color-error-container: #5C1F1C;
+      --md-sys-color-on-error-container: #FFDAD6;
+      --md-sys-color-background: #15171A;
+      --md-sys-color-on-background: #E8EAED;
+      --md-sys-color-surface: #101214;
+      --md-sys-color-on-surface: #E8EAED;
+      --md-sys-color-surface-variant: #2A2E35;
+      --md-sys-color-on-surface-variant: #A9AEB6;
+      --md-sys-color-outline: #6A7079;
+      --md-sys-color-outline-variant: #2E3238;
+      --md-sys-color-inverse-surface: #E8EAED;
+      --md-sys-color-inverse-on-surface: #16181B;
+      --md-sys-color-inverse-primary: #1A73E8;
+      --md-sys-color-primary-fixed: #1C3355;
+      --md-sys-color-on-primary-fixed: #D6E4FF;
+      --md-sys-color-primary-fixed-dim: #2C4A75;
+      --md-sys-color-on-primary-fixed-variant: #8AB4F8;
+      --md-sys-color-secondary-fixed: #2A2E35;
+      --md-sys-color-on-secondary-fixed: #E2E5EA;
+      --md-sys-color-secondary-fixed-dim: #22262C;
+      --md-sys-color-on-secondary-fixed-variant: #A9AEB6;
+      --md-sys-color-surface-dim: #0D0E10;
+      --md-sys-color-surface-bright: #32363D;
+      --md-sys-color-surface-container-lowest: #0C0D0F;
+      --md-sys-color-surface-container-low: #181A1E;
+      --md-sys-color-surface-container: #1D2024;
+      --md-sys-color-surface-container-high: #262A30;
+      --md-sys-color-surface-container-highest: #30353C;
+    }
+    #app-root .mb-window { --mb-on-error: var(--md-sys-color-on-error) !important; }
+    html, body { background: var(--md-sys-color-surface) !important; }
+    #app-root [data-mb-id="busy"] { background: rgba(16, 18, 21, 0.72); }
+    #app-root [data-mb-id="askDialog"] { background: rgba(0, 0, 0, 0.56); }
+    .card:hover { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); }
+    #app-root .ed-cover-btn { background: rgba(30, 33, 38, 0.9); color: #E8EAED; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45); }
+    #app-root .ed-cover-btn:hover { background: rgba(40, 44, 50, 0.96); }
+    #app-root .ed-cover-btn:active { background: rgba(50, 55, 62, 0.96); }
+    .cover-cat-card:hover, .cover-tile:hover { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); }
+    .md-toolbar { box-shadow: 0 6px 22px rgba(0, 0, 0, 0.55); }
+    #app-root [data-mb-id="snackbar"] { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6); }
+    #app-root [data-mb-id="snackbarUndo"]:hover { background: rgba(0, 0, 0, 0.08); }
+    #app-root .mb-button-tonal:hover, #app-root .mb-button-tonal:active { background: var(--md-sys-color-surface-container-highest); }
   }
 </style>
 </head>
@@ -401,7 +707,7 @@
 
 <noscript>
   <p style="max-width:720px;margin:16px auto;padding:12px 14px;border:1px solid #D93025;border-radius:12px;color:#D93025;font-size:13px">
-    記録メモを使うには JavaScript を有効にしてください。
+    Text4proを使うには JavaScript を有効にしてください。
   </p>
 </noscript>
 
@@ -440,7 +746,7 @@
 
 <script>
 /* ---------------------------------------------------------------------------
-   記録メモ engine — ported from the previous page. The data layer is unchanged:
+   Text4pro engine — ported from the previous page. The data layer is unchanged:
    localStorage "notes", OF8Account (Artichoke) auth + sync including the batch
    upload via OF8Account.setItems (2 round trips), the card grid, the trash list,
    the cloud download list, the listing ads and the .txt download. The screen
@@ -501,7 +807,8 @@
 
   // エンジンは押された要素の矩形を起点に smooth 遷移を始める。カードや一覧は
   // 通常の DOM なので、renderer の captureOrigin と同じ形の起点をここで作る。
-  function originSnapshot(el) {
+  // transition を省略すると遷移先 <window transition="..."> の指定に従う。
+  function originSnapshot(el, transition = null) {
     if (!el || typeof el.getBoundingClientRect !== "function") return null;
     const rect = el.getBoundingClientRect();
     if (!rect || (rect.width === 0 && rect.height === 0)) return null;
@@ -515,7 +822,7 @@
     return {
       rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
       radius,
-      transition: "smooth",
+      transition,
       node: null,
       el
     };
@@ -540,19 +847,19 @@
     catch (e) { content.scrollTop = listScrollTop; }
   }
 
-  async function showScreen(name, originEl) {
+  async function showScreen(name, originEl, transition = null) {
     const rt = window.mosaicboard && window.mosaicboard.runtime;
     if (!rt || navBusy) return false;
     if (rt.currentScreen === name) { await onScreenMounted(name); return true; }
     navBusy = true;
     captureListScroll();
-    setOrigin(originSnapshot(originEl));
+    setOrigin(originSnapshot(originEl, transition));
     try {
       await rt.navigate(name);
       await onScreenMounted(name);
       return true;
     } catch (e) {
-      console.error("[記録メモ] 画面遷移に失敗しました。", name, e);
+      console.error("[Text4pro] 画面遷移に失敗しました。", name, e);
       setOrigin(null);
       return false;
     } finally {
@@ -571,7 +878,7 @@
       await onScreenMounted(rt.currentScreen);
       return true;
     } catch (e) {
-      console.error("[記録メモ] 前の画面へ戻れませんでした。", e);
+      console.error("[Text4pro] 前の画面へ戻れませんでした。", e);
       return false;
     } finally {
       navBusy = false;
@@ -582,7 +889,7 @@
   // メニュー・確認ダイアログ・処理中・スナックバーを、mosaicboard のメニュー
   // ／ダイアログと同じ曲線（scale + fade + blur）で開閉する。高さ 0 からの
   // 「上から落ちてくる」開閉は使わない。
-  const OVERLAY_IDS = new Set(["syncMenu", "accMenu", "askDialog", "busy", "snackbar"]);
+  const OVERLAY_IDS = new Set(["backupMenu", "accMenu", "askDialog", "busy", "snackbar"]);
 
   function animateSafe(el, keyframes, options) {
     if (!el || typeof el.animate !== "function" || reducedMotion()) return null;
@@ -603,7 +910,7 @@
       if (anim) anims.push(anim);
       return anim;
     };
-    if (id === "syncMenu" || id === "accMenu") {
+    if (id === "backupMenu" || id === "accMenu") {
       if (phase === "enter") {
         push(el, [
           { opacity: 0, transform: "scale(0.92) translateY(-6px)" },
@@ -691,13 +998,13 @@
       const stored = localStorage.getItem(STORAGE_KEY);
       return stored ? JSON.parse(stored) : [
         { id: "1", title: "お客様を歓迎します！", content: "", isDeleted: false },
-        { id: "2", title: "必ずご確認ください", content: "記録ノートへようこそ。", isDeleted: false }
+        { id: "2", title: "必ずご確認ください", content: "Text4proへようこそ。", isDeleted: false }
       ];
     } catch (error) {
-      console.error("[記録メモ] 保存データの読み込みに失敗しました。初期データを使用します。", error);
+      console.error("[Text4pro] 保存データの読み込みに失敗しました。初期データを使用します。", error);
       return [
         { id: "1", title: "お客様を歓迎します！", content: "", isDeleted: false },
-        { id: "2", title: "必ずご確認ください", content: "記録ノートへようこそ。", isDeleted: false }
+        { id: "2", title: "必ずご確認ください", content: "Text4proへようこそ。", isDeleted: false }
       ];
     }
   })().map(n => {
@@ -709,7 +1016,9 @@
       content: typeof n.content === "string" ? n.content : "",
       isDeleted: !!n.isDeleted,
       createdAt: Number(n.createdAt) || Date.now(),
-      updatedAt: Number(n.updatedAt) || Number(n.createdAt) || Date.now()
+      updatedAt: Number(n.updatedAt) || Number(n.createdAt) || Date.now(),
+      // cover の無い既存ノートは従来どおりカバーなし（undefined は保存・同期で省略される）
+      cover: normalizeCover(n.cover)
     };
   });
 
@@ -721,9 +1030,9 @@
   function saveNotes() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
-      console.info(`[記録メモ] ローカル保存完了（${notes.length}件）。`);
+      console.info(`[Text4pro] ローカル保存完了（${notes.length}件）。`);
     } catch (e) {
-      console.error("[記録メモ] localStorageへの保存に失敗しました。", e);
+      console.error("[Text4pro] localStorageへの保存に失敗しました。", e);
     }
   }
   const findNote = id => notes.find(n => n.id === id);
@@ -768,7 +1077,7 @@
         user = info.account;
       }
     } catch (e) {
-      console.error("[記録メモ] ログイン状態の確認に失敗しました。", e);
+      console.error("[Text4pro] ログイン状態の確認に失敗しました。", e);
       user = null;
     }
     view.user = user;
@@ -812,7 +1121,7 @@
       event("logindone");
       await refreshAuth();
     } catch (e) {
-      console.error("[記録メモ] ログインに失敗しました。", e);
+      console.error("[Text4pro] ログインに失敗しました。", e);
       event("errmsg", "ログインできませんでした", e.message || String(e));
     }
   }
@@ -824,7 +1133,7 @@
       event("logindone");
       await refreshAuth();
     } catch (e) {
-      console.error("[記録メモ] 操作に失敗しました。", e);
+      console.error("[Text4pro] 操作に失敗しました。", e);
       event("errmsg", "エラー", e.message || String(e));
     }
   }
@@ -847,7 +1156,9 @@
     for (const n of notes) {
       updates[cloudKey(n.uid)] = JSON.stringify({
         uid: n.uid, title: n.title, content: n.content, isDeleted: n.isDeleted,
-        createdAt: n.createdAt, updatedAt: n.updatedAt
+        createdAt: n.createdAt, updatedAt: n.updatedAt,
+        // カバーは参照情報だけの軽量 JSON（未設定は null）。旧クライアントは無視する
+        cover: n.cover || null
       });
     }
     // このアプリの階層のうち、端末に無いものはクラウドから削除
@@ -867,7 +1178,7 @@
         await serial(() => OF8.setItem(k, value));
       }
     }
-    console.info(`[記録メモ] クラウドへのアップロード完了（${notes.length}件）。`);
+    console.info(`[Text4pro] クラウドへのアップロード完了（${notes.length}件）。`);
   }
 
   async function runUpload() {
@@ -875,7 +1186,7 @@
       await uploadAll();
       event("result", "ok", "アップロードしました。");
     } catch (e) {
-      console.error("[記録メモ] 操作に失敗しました。", e);
+      console.error("[Text4pro] 操作に失敗しました。", e);
       event("result", "error", e.message || String(e));
     }
   }
@@ -891,12 +1202,12 @@
           const o = JSON.parse(v);
           return o && typeof o.uid === "string" && o.uid ? o : null;
         } catch (error) {
-          console.warn("[記録メモ] クラウドのメモ1件を解析できませんでした。", error);
+          console.warn("[Text4pro] クラウドのメモ1件を解析できませんでした。", error);
           return null;
         }
       })
       .filter(Boolean);
-    console.info(`[記録メモ] クラウドから${result.length}件を読み込みました。`);
+    console.info(`[Text4pro] クラウドから${result.length}件を読み込みました。`);
     return result;
   }
 
@@ -909,7 +1220,7 @@
     try {
       cloud = await fetchCloudNotes();
     } catch (e) {
-      console.error("[記録メモ] クラウドの読み込みに失敗しました。", e);
+      console.error("[Text4pro] クラウドの読み込みに失敗しました。", e);
       event("result", "error", e.message || String(e));
       return;
     }
@@ -925,13 +1236,13 @@
     cloudLocalUids = localUids;
     event("cloudready");
     // 同期ボタンから別ウィンドウ（cloud 画面）へスムーズに広がる。一覧はマウント時に描画する。
-    await showScreen("cloud", field("syncBtn"));
+    await showScreen("cloud", field("backupBtn"));
   }
 
   function renderCloudList(list, localUids) {
     const el = field("cloudListHost");
     if (!el) {
-      console.error('[記録メモ] ダウンロード一覧 "cloudListHost" が見つかりません。');
+      console.error('[Text4pro] ダウンロード一覧 "cloudListHost" が見つかりません。');
       return;
     }
     el.replaceChildren();
@@ -942,7 +1253,7 @@
       empty.textContent = "クラウドにメモがありません";
       el.appendChild(empty);
       updateDlCount();
-      console.info("[記録メモ] ダウンロード一覧は空です。");
+      console.info("[Text4pro] ダウンロード一覧は空です。");
       return;
     }
 
@@ -959,7 +1270,7 @@
       checkbox.dataset.uid = n.uid;
       checkbox.checked = false;
       checkbox.disabled = exists;
-      checkbox.setAttribute("aria-label", `${n.title || "無題の記録メモ"}を選択`);
+      checkbox.setAttribute("aria-label", `${n.title || "無題のメモ"}を選択`);
       checkbox.addEventListener("change", () => {
         item.classList.toggle("is-selected", checkbox.checked);
         updateDlCount();
@@ -969,7 +1280,7 @@
       copy.className = "cloud-note-copy";
       const headline = document.createElement("div");
       headline.className = "cloud-note-headline";
-      headline.textContent = `${n.title || "無題の記録メモ"}${n.isDeleted ? "（ゴミ箱）" : ""}`;
+      headline.textContent = `${n.title || "無題のメモ"}${n.isDeleted ? "（ゴミ箱）" : ""}`;
       const supporting = document.createElement("div");
       supporting.className = "supporting";
       supporting.textContent = `${(n.content || "").slice(0, 80)}${exists ? "　※この端末にあり" : ""}`;
@@ -995,13 +1306,13 @@
       el.appendChild(item);
     });
     updateDlCount();
-    console.info(`[記録メモ] ダウンロード一覧を表示しました（${list.length}件）。`);
+    console.info(`[Text4pro] ダウンロード一覧を表示しました（${list.length}件）。`);
   }
 
   function getSelectedCloudNotes() {
     const el = field("cloudListHost");
     if (!el) {
-      console.error('[記録メモ] ダウンロード一覧 "cloudListHost" が見つかりません。');
+      console.error('[Text4pro] ダウンロード一覧 "cloudListHost" が見つかりません。');
       return [];
     }
     return [...el.querySelectorAll('input.cloud-native-checkbox[type="checkbox"]')]
@@ -1018,7 +1329,7 @@
   function selectNewCloudNotes() {
     const el = field("cloudListHost");
     if (!el) {
-      console.error('[記録メモ] ダウンロード一覧 "cloudListHost" が見つかりません。');
+      console.error('[Text4pro] ダウンロード一覧 "cloudListHost" が見つかりません。');
       return;
     }
     const checkboxes = el.querySelectorAll('input.cloud-native-checkbox[type="checkbox"]');
@@ -1029,13 +1340,13 @@
       if (checkbox.checked) selected++;
     });
     updateDlCount();
-    console.info(`[記録メモ] この端末にないメモを選択しました（${selected}件）。`);
+    console.info(`[Text4pro] この端末にないメモを選択しました（${selected}件）。`);
   }
 
   function clearCloudSelection() {
     const el = field("cloudListHost");
     if (!el) {
-      console.error('[記録メモ] ダウンロード一覧 "cloudListHost" が見つかりません。');
+      console.error('[Text4pro] ダウンロード一覧 "cloudListHost" が見つかりません。');
       return;
     }
     el.querySelectorAll('input.cloud-native-checkbox[type="checkbox"]').forEach(checkbox => {
@@ -1043,13 +1354,13 @@
       checkbox.closest(".cloud-note-row")?.classList.remove("is-selected");
     });
     updateDlCount();
-    console.info("[記録メモ] ダウンロード選択を解除しました。");
+    console.info("[Text4pro] ダウンロード選択を解除しました。");
   }
 
   async function applyCloudSelection() {
     const picked = getSelectedCloudNotes();
     if (!picked.length) {
-      console.warn("[記録メモ] 追加するメモが選択されていません。");
+      console.warn("[Text4pro] 追加するメモが選択されていません。");
       return;
     }
 
@@ -1057,6 +1368,7 @@
     let updatedCount = 0;
     picked.forEach(n => {
       const existing = notes.find(note => note.uid === n.uid);
+      const cloudCover = normalizeCover(n.cover);
       const cloudNote = {
         id: existing ? existing.id : n.uid,
         uid: n.uid,
@@ -1066,6 +1378,9 @@
         createdAt: Number(n.createdAt) || Date.now(),
         updatedAt: Number(n.updatedAt) || Date.now()
       };
+      // cover キーが有るクラウドノートだけ反映（cover: null は削除、キー無しの旧データは端末側を維持）
+      if (cloudCover) cloudNote.cover = cloudCover;
+      else if (n && Object.prototype.hasOwnProperty.call(n, "cover")) cloudNote.cover = null;
       if (existing) {
         Object.assign(existing, cloudNote);
         updatedCount++;
@@ -1080,7 +1395,7 @@
     if (updatedCount) summary.push(`${updatedCount}件を更新`);
     await leaveScreen();
     showSnackbar(`${summary.join("、")}しました。`);
-    console.info(`[記録メモ] クラウドから${addedCount}件を追加、${updatedCount}件を更新しました。`);
+    console.info(`[Text4pro] クラウドから${addedCount}件を追加、${updatedCount}件を更新しました。`);
   }
 
   // ================= 一覧広告 =================
@@ -1100,15 +1415,15 @@
 
   function requestListingAd(ad) {
     if (!(ad instanceof HTMLElement) || !ad.isConnected) {
-      console.error("[記録メモ] 広告要素が一覧に配置されていません。");
+      console.error("[Text4pro] 広告要素が一覧に配置されていません。");
       return;
     }
     try {
       // adsbygoogle.js は head で一度だけ読み込み、広告ごとに表示要求を追加する。
       (window.adsbygoogle = window.adsbygoogle || []).push({});
-      console.info("[記録メモ] 一覧広告をリクエストしました。");
+      console.info("[Text4pro] 一覧広告をリクエストしました。");
     } catch (error) {
-      console.error("[記録メモ] 一覧広告のリクエストに失敗しました。", error);
+      console.error("[Text4pro] 一覧広告のリクエストに失敗しました。", error);
     }
   }
 
@@ -1134,8 +1449,8 @@
 
     grid.innerHTML = "";
     if (!list.length) {
-      grid.innerHTML = `<div class="empty">${q ? "一致する記録メモがありません。" : "まだ記録メモがありません。"}</div>`;
-      console.info("[記録メモ] 一覧を更新しました（0件）。");
+      grid.innerHTML = `<div class="empty">${q ? "一致するメモがありません。" : "まだメモがありません。"}</div>`;
+      console.info("[Text4pro] 一覧を更新しました（0件）。");
       return;
     }
 
@@ -1143,13 +1458,32 @@
     const adElements = [];
     list.forEach((note, index) => {
       const card = document.createElement("article");
-      card.className = "card";
+      const cover = normalizeCover(note.cover);
+      card.className = cover ? "card has-cover" : "card";
       card.tabIndex = 0;
-      card.innerHTML = `
-        <div class="card-title">${esc(note.title || "無題の記録メモ")}</div>
+      const inner = `
+        <div class="card-title">${esc(note.title || "無題のメモ")}</div>
         ${note.content ? `<div class="card-body">${esc(note.content)}</div>` : ""}
         <div class="card-date">${esc(formatDate(note))}</div>`;
-        card.addEventListener("click", () => openEditor(note.id, card));
+      if (cover) {
+        // カバー付きカード：上部にカバー画像、下にタイトル・本文・日付。
+        // 角丸（corner-shape: superellipse）のクリップは .card の overflow: hidden に任せる。
+        const media = document.createElement("div");
+        media.className = "card-cover";
+        const img = document.createElement("img");
+        img.alt = "";
+        img.loading = "lazy";
+        img.decoding = "async";
+        media.appendChild(img);
+        const body = document.createElement("div");
+        body.className = "card-content";
+        body.innerHTML = inner;
+        card.append(media, body);
+        applyCoverImage(img, cover);
+      } else {
+        card.innerHTML = inner;
+      }
+      card.addEventListener("click", () => openEditor(note.id, card));
       card.addEventListener("keydown", e => {
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openEditor(note.id, card); }
       });
@@ -1165,13 +1499,13 @@
 
     grid.appendChild(frag);
     adElements.forEach(requestListingAd);
-    console.info(`[記録メモ] 一覧を更新しました（メモ${list.length}件、広告${adElements.length}件）。`);
+    console.info(`[Text4pro] 一覧を更新しました（メモ${list.length}件、広告${adElements.length}件）。`);
   }
 
   // ================= 編集 =================
   function autoGrow(el) {
     if (!el) {
-      console.error("[記録メモ] 高さ調整対象の入力欄が見つかりません。");
+      console.error("[Text4pro] 高さ調整対象の入力欄が見つかりません。");
       return;
     }
     el.style.height = "auto";
@@ -1181,29 +1515,33 @@
   async function openEditor(id, originEl) {
     const note = findNote(id);
     if (!note) {
-      console.error(`[記録メモ] 編集対象のメモが見つかりません（id=${id}）。`);
+      console.error(`[Text4pro] 編集対象のメモが見つかりません（id=${id}）。`);
       return;
     }
     activeId = id;
+    activeCover = normalizeCover(note.cover) || null;
+    editorDraft = note.content;
+    editorCaret = null;
     setState("editorTitle", note.title);
-    setState("editorBody", note.content);
     setState("editorStatus", formatDate(note));
     // 押したカードの矩形から編集画面（別ウィンドウ）が広がる。
     await showScreen("editor", originEl);
-    console.info(`[記録メモ] 編集画面を開きました（id=${id}）。`);
+    console.info(`[Text4pro] 編集画面を開きました（id=${id}）。`);
   }
 
   function saveActive() {
     const note = findNote(activeId);
     if (!note) {
-      console.error("[記録メモ] 保存対象のメモが見つかりません。");
+      console.error("[Text4pro] 保存対象のメモが見つかりません。");
       return false;
     }
-    note.title = field("editorTitle").value.trim() || "無題の記録メモ";
-    note.content = field("editorBody").value.trim();
+    note.title = field("editorTitle").value.trim() || "無題のメモ";
+    note.content = editorValue().trim();
+    if (activeCover) note.cover = activeCover;
+    else delete note.cover;
     note.updatedAt = Date.now();
     saveNotes();
-    console.info(`[記録メモ] メモを保存しました（id=${note.id}）。`);
+    console.info(`[Text4pro] メモを保存しました（id=${note.id}）。`);
     return true;
   }
 
@@ -1212,7 +1550,7 @@
     activeId = null;
     // 戻るのは逆再生の smooth 遷移（編集画面が押したカードの矩形へ縮む）。
     await leaveScreen();
-    console.info("[記録メモ] 編集画面を閉じました。");
+    console.info("[Text4pro] 編集画面を閉じました。");
   }
 
   async function addNote() {
@@ -1226,7 +1564,7 @@
   async function trashActiveNote() {
     const note = findNote(activeId);
     if (!note) {
-      console.error("[記録メモ] ゴミ箱へ移動するメモが見つかりません。");
+      console.error("[Text4pro] ゴミ箱へ移動するメモが見つかりません。");
       return;
     }
     note.isDeleted = true;
@@ -1241,8 +1579,8 @@
   }
 
   function downloadActive() {
-    const title = field("editorTitle").value.trim() || "記録メモ";
-    const blob = new Blob([`${title}\n\n${field("editorBody").value}`], { type: "text/plain;charset=utf-8" });
+    const title = field("editorTitle").value.trim() || "Text4pro";
+    const blob = new Blob([`${title}\n\n${editorValue()}`], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -1251,28 +1589,1324 @@
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    console.info("[記録メモ] テキストファイルのダウンロードを開始しました。");
+    console.info("[Text4pro] テキストファイルのダウンロードを開始しました。");
+  }
+
+  async function copyActive() {
+    const titleEl = field("editorTitle");
+    const title = titleEl ? titleEl.value.trim() : "";
+    const body = editorValue();
+    const text = title ? `${title}\n\n${body}` : body;
+    let ok = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      }
+    } catch (e) { ok = false; }
+    if (!ok) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.left = "-1000px"; ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand("copy");
+        ta.remove();
+      } catch (e) { ok = false; }
+    }
+    if (ok) {
+      showSnackbar("コピーしました");
+      console.info("[Text4pro] メモをクリップボードへコピーしました。");
+    } else {
+      showSnackbar("コピーできませんでした");
+      console.warn("[Text4pro] クリップボードへコピーできませんでした。");
+    }
+  }
+
+  // ================= 独自 Markdown エディタ（contenteditable・行単位スタイル） =================
+  // mosaicboard の textarea は使わず、行ごとに <div class="md-line"> を持つ独自の
+  // contenteditable で実装する。行頭の `## ` `### ` `#### ` `-# ` に合わせて、その行だけ
+  // 文字サイズ・太さ・色を変える（記号はそのまま表示）。
+  const MD_PLACEHOLDER = "メモの内容を入力...";
+  const MD_PREFIXES = [
+    { key: "h4", cls: "md-h4", prefix: "#### " },
+    { key: "h3", cls: "md-h3", prefix: "### " },
+    { key: "h2", cls: "md-h2", prefix: "## " },
+    { key: "s", cls: "md-s", prefix: "-# " }
+  ];
+  const MD_PREVIEW = { h2: "## ", h3: "### ", h4: "#### ", s: "-# " };
+
+  let editorEl = null;
+  let editorToolbar = null;
+  let editorDraft = "";
+  let editorCaret = null;
+  let editorComposing = false;
+  let editorBlurTimer = 0;
+
+  function detectMdPrefix(text) {
+    const s = String(text || "");
+    for (const p of MD_PREFIXES) if (s.startsWith(p.prefix)) return p;
+    return null;
+  }
+
+  function buildMdLine(text) {
+    const div = document.createElement("div");
+    const p = detectMdPrefix(text);
+    div.className = p ? `md-line ${p.cls}` : "md-line";
+    if (text === "") div.appendChild(document.createElement("br"));
+    else div.textContent = text;
+    return div;
+  }
+
+  function setEditorText(el, text) {
+    const lines = String(text ?? "").replace(/\r\n?/g, "\n").split("\n");
+    if (!lines.length) lines.push("");
+    el.replaceChildren(...lines.map(buildMdLine));
+    el.setAttribute("data-empty", lines.length === 1 && lines[0] === "" ? "true" : "false");
+  }
+
+  function editorLineText(el) {
+    const raw = el.textContent || "";
+    if (el.querySelector && el.querySelector("br") && raw.length > 0) {
+      return String(el.innerText ?? raw).replace(/\r\n?/g, "\n").replace(/\u00a0/g, " ");
+    }
+    return raw.replace(/\u00a0/g, " ");
+  }
+
+  function editorTextFromDom(el = editorEl) {
+    if (!el) return "";
+    const out = [];
+    for (const n of el.childNodes) {
+      if (n.nodeType === 3) out.push(String(n.nodeValue || "").replace(/\u00a0/g, " "));
+      else if (n.nodeType === 1) {
+        if (n.tagName === "BR") out.push("");
+        else out.push(editorLineText(n));
+      }
+    }
+    return out.join("\n");
+  }
+
+  function editorValue() {
+    if (editorEl && editorEl.isConnected && currentScreenName() === "editor") return editorTextFromDom(editorEl);
+    return editorDraft;
+  }
+
+  function applyMdLineClasses(el = editorEl) {
+    if (!el) return;
+    for (const line of el.children) {
+      if (line.tagName !== "DIV") continue;
+      const p = detectMdPrefix(line.textContent || "");
+      const cls = p ? `md-line ${p.cls}` : "md-line";
+      if (line.className !== cls) line.className = cls;
+    }
+  }
+
+  function editorSyncEmpty(el = editorEl) {
+    if (!el) return;
+    el.setAttribute("data-empty", editorTextFromDom(el) === "" ? "true" : "false");
+  }
+
+  function closestMdLine(node, el = editorEl) {
+    if (!el || !node) return null;
+    if (node === el) return null;
+    let cur = node.nodeType === 1 ? node : node.parentNode;
+    while (cur && cur !== el) {
+      if (cur.parentNode === el) return cur.tagName === "DIV" ? cur : null;
+      cur = cur.parentNode;
+    }
+    return null;
+  }
+
+  function mdCaretPosition(el = editorEl) {
+    const sel = window.getSelection();
+    if (!el || !sel || !sel.rangeCount) return null;
+    const range = sel.getRangeAt(0);
+    if (!el.contains(range.startContainer)) return null;
+    const line = closestMdLine(range.startContainer, el);
+    if (line) {
+      const index = Array.prototype.indexOf.call(el.children, line);
+      const pre = document.createRange();
+      pre.selectNodeContents(line);
+      pre.setEnd(range.startContainer, range.startOffset);
+      return { line: Math.max(0, index), offset: pre.toString().length };
+    }
+    const lines = el.children;
+    if (!lines.length) return { line: 0, offset: 0 };
+    let index = lines.length - 1;
+    if (range.startContainer === el) index = Math.min(range.startOffset, lines.length - 1);
+    return { line: Math.max(0, index), offset: 0 };
+  }
+
+  function setMdCaret(lineIndex, offset) {
+    if (!editorEl) return;
+    const lines = Array.from(editorEl.children);
+    if (!lines.length) return;
+    const line = lines[Math.max(0, Math.min(lineIndex, lines.length - 1))];
+    const range = document.createRange();
+    const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+    let remaining = Math.max(0, offset);
+    let target = null;
+    let cur = walker.nextNode();
+    while (cur) {
+      const len = cur.nodeValue.length;
+      if (remaining <= len) { target = cur; break; }
+      remaining -= len;
+      cur = walker.nextNode();
+    }
+    if (target) range.setStart(target, remaining);
+    else if (line.firstChild && line.firstChild.nodeName === "BR") range.setStart(line, 0);
+    else range.setStart(line, line.childNodes.length);
+    range.collapse(true);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
+
+  function rebuildMdLines(el = editorEl) {
+    if (!el) return;
+    const pos = mdCaretPosition(el);
+    const lines = [];
+    for (const n of Array.from(el.childNodes)) {
+      if (n.nodeType === 3) {
+        lines.push(...String(n.nodeValue || "").replace(/\u00a0/g, " ").split("\n"));
+      } else if (n.nodeType === 1) {
+        if (n.tagName === "BR") { lines.push(""); continue; }
+        if (n.tagName !== "DIV") continue;
+        const t = String(n.innerText ?? n.textContent ?? "").replace(/\r\n?/g, "\n").replace(/\u00a0/g, " ");
+        const parts = t.split("\n");
+        if (parts.length > 1 && parts[parts.length - 1] === "") parts.pop();
+        lines.push(...parts);
+      }
+    }
+    if (!lines.length) lines.push("");
+    el.replaceChildren(...lines.map(buildMdLine));
+    applyMdLineClasses(el);
+    if (pos) setMdCaret(Math.min(pos.line, el.children.length - 1), pos.offset);
+    else setMdCaret(el.children.length - 1, 0);
+  }
+
+  function splitMdMultilineDivs(el = editorEl) {
+    if (!el) return false;
+    const divs = Array.from(el.childNodes);
+    let hasNewline = false;
+    for (const n of divs) {
+      if (n.nodeType === 1 && n.tagName === "DIV" && (n.textContent || "").indexOf("\n") !== -1) { hasNewline = true; break; }
+    }
+    if (!hasNewline) return false;
+    const pos = mdCaretPosition(el);
+    const out = [];
+    let lineCursor = 0;
+    let newCaret = pos ? { line: pos.line, offset: pos.offset } : null;
+    for (const n of divs) {
+      const isDiv = n.nodeType === 1 && n.tagName === "DIV";
+      const raw = isDiv ? (n.textContent || "") : null;
+      if (isDiv && raw.indexOf("\n") !== -1) {
+        const parts = raw.split("\n");
+        for (const part of parts) out.push(buildMdLine(part));
+        if (pos && pos.line === lineCursor) {
+          let acc = 0;
+          let mapped = { part: parts.length - 1, offset: parts[parts.length - 1].length };
+          for (let i = 0; i < parts.length; i++) {
+            const len = parts[i].length;
+            if (pos.offset <= acc + len) { mapped = { part: i, offset: pos.offset - acc }; break; }
+            acc += len + 1;
+          }
+          newCaret = { line: lineCursor + mapped.part, offset: mapped.offset };
+        } else if (pos && pos.line > lineCursor) {
+          newCaret = { line: pos.line + (parts.length - 1), offset: pos.offset };
+        }
+        lineCursor += parts.length;
+      } else {
+        out.push(n);
+        lineCursor += 1;
+      }
+    }
+    el.replaceChildren(...out);
+    applyMdLineClasses(el);
+    if (newCaret) setMdCaret(newCaret.line, newCaret.offset);
+    return true;
+  }
+
+  function rememberMdCaret() {
+    if (!editorEl) return;
+    const pos = mdCaretPosition(editorEl);
+    if (pos) editorCaret = pos;
+  }
+
+  function mdAfterInput() {
+    if (!editorEl) return;
+    const kids = Array.from(editorEl.childNodes);
+    const healthy = kids.length > 0 && kids.every(n => n.nodeType === 1 && n.tagName === "DIV" && n.classList.contains("md-line"));
+    if (!healthy) {
+      rebuildMdLines(editorEl);
+    } else if (!splitMdMultilineDivs(editorEl)) {
+      applyMdLineClasses(editorEl);
+    }
+    editorSyncEmpty();
+    updateMdToolbarState();
+    rememberMdCaret();
+    editorDraft = editorTextFromDom(editorEl);
+  }
+
+  function ensureMdToolbar(screenWindow) {
+    if (!screenWindow) return null;
+    const bar = document.createElement("div");
+    bar.className = "md-toolbar";
+    bar.setAttribute("role", "toolbar");
+    bar.setAttribute("aria-label", "書式");
+    bar.setAttribute("aria-hidden", "true");
+    for (const p of [{ key: "h2", label: "H2" }, { key: "h3", label: "H3" }, { key: "h4", label: "H4" }, { key: "s", label: "S" }]) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "md-toolbar-btn";
+      btn.dataset.mdKey = p.key;
+      btn.dataset.mdPrefix = MD_PREVIEW[p.key];
+      btn.textContent = p.label;
+      btn.setAttribute("aria-pressed", "false");
+      btn.setAttribute("aria-label", `${p.label}（${MD_PREVIEW[p.key]}）`);
+      btn.addEventListener("mousedown", ev => ev.preventDefault());
+      btn.addEventListener("click", ev => { ev.preventDefault(); applyMdFormat(p.key); });
+      bar.appendChild(btn);
+    }
+    screenWindow.appendChild(bar);
+    return bar;
+  }
+
+  function setMdToolbarVisible(visible) {
+    if (!editorToolbar) return;
+    editorToolbar.classList.toggle("is-visible", !!visible);
+    editorToolbar.setAttribute("aria-hidden", String(!visible));
+  }
+
+  function currentMdPrefix() {
+    let line = null;
+    if (editorEl) {
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount && editorEl.contains(sel.anchorNode)) line = closestMdLine(sel.anchorNode, editorEl);
+      if (!line && editorCaret && editorEl.children[editorCaret.line]) line = editorEl.children[editorCaret.line];
+    }
+    if (!line) return null;
+    return detectMdPrefix(line.textContent || "");
+  }
+
+  function updateMdToolbarState() {
+    if (!editorToolbar) return;
+    const cur = currentMdPrefix();
+    for (const btn of editorToolbar.querySelectorAll(".md-toolbar-btn")) {
+      const active = !!cur && cur.prefix === btn.dataset.mdPrefix;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    }
+  }
+
+  function applyMdFormat(key) {
+    const prefix = MD_PREVIEW[key];
+    if (!editorEl || !prefix) return;
+    let sel = window.getSelection();
+    let inside = sel && sel.rangeCount && editorEl.contains(sel.anchorNode);
+    if (!inside) {
+      if (editorCaret) setMdCaret(editorCaret.line, editorCaret.offset);
+      else setMdCaret(0, 0);
+      sel = window.getSelection();
+      inside = sel && sel.rangeCount && editorEl.contains(sel.anchorNode);
+      if (!inside) return;
+    }
+    const range = sel.getRangeAt(0);
+    const line = closestMdLine(range.startContainer, editorEl);
+    if (!line) return;
+    const pre = document.createRange();
+    pre.selectNodeContents(line);
+    pre.setEnd(range.startContainer, range.startOffset);
+    const offset = pre.toString().length;
+    const text = line.textContent || "";
+    const cur = detectMdPrefix(text);
+    let next, nextOffset;
+    if (cur && cur.prefix === prefix) {
+      next = text.slice(cur.prefix.length);
+      nextOffset = Math.max(0, offset - cur.prefix.length);
+    } else if (cur) {
+      next = prefix + text.slice(cur.prefix.length);
+      nextOffset = offset + prefix.length - cur.prefix.length;
+    } else {
+      next = prefix + text;
+      nextOffset = offset + prefix.length;
+    }
+    nextOffset = Math.max(0, Math.min(nextOffset, next.length));
+    line.textContent = next;
+    if (next === "") line.appendChild(document.createElement("br"));
+    const lineIndex = Array.prototype.indexOf.call(editorEl.children, line);
+    applyMdLineClasses(editorEl);
+    editorSyncEmpty(editorEl);
+    try { editorEl.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+    setMdCaret(lineIndex, nextOffset);
+    editorCaret = { line: lineIndex, offset: nextOffset };
+    updateMdToolbarState();
+    editorDraft = editorTextFromDom(editorEl);
+    try { line.scrollIntoView({ block: "nearest" }); } catch (e) { /* ignore */ }
+  }
+
+  function insertPlainAtCaret(plain) {
+    const sel = window.getSelection();
+    if (!sel || !sel.rangeCount || !editorEl) return;
+    const range = sel.getRangeAt(0);
+    range.deleteContents();
+    const line = closestMdLine(range.startContainer, editorEl);
+    if (!line) return;
+    const pos = mdCaretPosition(editorEl);
+    const text = line.textContent || "";
+    const off = pos ? pos.offset : text.length;
+    const before = text.slice(0, off) + String(plain || "");
+    const after = text.slice(off);
+    const parts = (before + after).split("\n");
+    const idx = Array.prototype.indexOf.call(editorEl.children, line);
+    line.replaceWith(...parts.map(buildMdLine));
+    applyMdLineClasses(editorEl);
+    const beforeParts = before.split("\n");
+    setMdCaret(idx + beforeParts.length - 1, beforeParts[beforeParts.length - 1].length);
+    mdAfterInput();
+  }
+
+  function mountMdEditor(host, text) {
+    host.replaceChildren();
+    const el = document.createElement("div");
+    el.className = "md-editor";
+    el.id = "mdEditor";
+    el.contentEditable = "true";
+    el.spellcheck = false;
+    el.setAttribute("role", "textbox");
+    el.setAttribute("aria-multiline", "true");
+    el.setAttribute("aria-label", "メモの内容");
+    el.dataset.placeholder = MD_PLACEHOLDER;
+    setEditorText(el, text);
+    host.appendChild(el);
+    editorEl = el;
+    applyMdLineClasses(el);
+    editorSyncEmpty(el);
+
+    const winEl = host.closest ? host.closest(".mb-window") : null;
+    editorToolbar = ensureMdToolbar(winEl || host);
+    setMdToolbarVisible(false);
+
+    el.addEventListener("compositionstart", () => { editorComposing = true; });
+    el.addEventListener("compositionend", () => {
+      editorComposing = false;
+      window.setTimeout(() => { if (editorEl === el) mdAfterInput(); }, 0);
+    });
+    el.addEventListener("input", () => {
+      if (editorComposing) return;
+      mdAfterInput();
+    });
+    el.addEventListener("keydown", ev => {
+      if (ev.key === "Tab" && !ev.isComposing) ev.preventDefault();
+    });
+    el.addEventListener("paste", ev => {
+      const clip = ev.clipboardData || window.clipboardData;
+      if (!clip) return;
+      ev.preventDefault();
+      const plain = String(clip.getData("text/plain") || "").replace(/\r\n?/g, "\n");
+      let ok = false;
+      try { ok = document.execCommand("insertText", false, plain); } catch (e) { ok = false; }
+      if (!ok) insertPlainAtCaret(plain);
+    });
+    el.addEventListener("drop", ev => ev.preventDefault());
+    el.addEventListener("focusin", () => {
+      window.clearTimeout(editorBlurTimer);
+      setMdToolbarVisible(true);
+      updateMdToolbarState();
+    });
+    el.addEventListener("focusout", () => {
+      window.clearTimeout(editorBlurTimer);
+      editorBlurTimer = window.setTimeout(() => {
+        if (editorEl !== el) return;
+        const active = document.activeElement;
+        if (active === el || el.contains(active)) return;
+        if (editorToolbar && editorToolbar.contains(active)) return;
+        setMdToolbarVisible(false);
+      }, 0);
+    });
+    el.addEventListener("mouseup", rememberMdCaret);
+    el.addEventListener("keyup", rememberMdCaret);
+  }
+
+  // ================= ZIP バックアップ（全件書き出し・読み込み） =================
+  // 書き出しは STORE 方式（無圧縮）の小さな ZIP ビルダーで行い、外部 CDN に依存しない。
+  // notes.json に全ノートの構造化データ（id・title・content・cover・ゴミ箱状態・時刻）、
+  // notes/<タイトル>.md に人が読める Markdown を各1ファイルで入れる。
+  const CRC32_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+  function crc32(bytes) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) c = CRC32_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function buildStoredZip(entries) {
+    const enc = new TextEncoder();
+    const now = new Date();
+    const dosTime = ((now.getHours() & 31) << 11) | ((now.getMinutes() & 63) << 5) | ((now.getSeconds() >> 1) & 31);
+    const dosDate = (((now.getFullYear() - 1980) & 127) << 9) | (((now.getMonth() + 1) & 15) << 5) | (now.getDate() & 31);
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+    for (const entry of entries) {
+      const nameBytes = enc.encode(entry.name);
+      const data = entry.data instanceof Uint8Array ? entry.data : enc.encode(String(entry.data ?? ""));
+      const crc = crc32(data);
+      const local = new Uint8Array(30 + nameBytes.length);
+      const lv = new DataView(local.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, 0, true);
+      lv.setUint16(10, dosTime, true);
+      lv.setUint16(12, dosDate, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, data.length, true);
+      lv.setUint32(22, data.length, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      local.set(nameBytes, 30);
+      localParts.push(local, data);
+      const cd = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(cd.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 0x031E, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, dosTime, true);
+      cv.setUint16(14, dosDate, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, data.length, true);
+      cv.setUint32(24, data.length, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      cd.set(nameBytes, 46);
+      centralParts.push(cd);
+      offset += local.length + data.length;
+    }
+    const centralSize = centralParts.reduce((sum, part) => sum + part.length, 0);
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+    return new Blob([...localParts, ...centralParts, eocd], { type: "application/zip" });
+  }
+
+  async function inflateRawBytes(raw) {
+    if (typeof DecompressionStream !== "function") throw new Error("DEFLATE_UNSUPPORTED");
+    try {
+      const stream = new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      return new Uint8Array(await new Response(stream).arrayBuffer());
+    } catch (e) {
+      throw new Error("DEFLATE_UNSUPPORTED");
+    }
+  }
+
+  async function readZipEntries(arrayBuffer) {
+    const view = new DataView(arrayBuffer);
+    const bytes = new Uint8Array(arrayBuffer);
+    let eocd = -1;
+    const min = Math.max(0, bytes.length - 22 - 65535);
+    for (let i = bytes.length - 22; i >= min; i--) {
+      if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error("ZIPファイルではありません。");
+    const count = view.getUint16(eocd + 10, true);
+    let pos = view.getUint32(eocd + 16, true);
+    const dec = new TextDecoder("utf-8");
+    const out = new Map();
+    for (let i = 0; i < count; i++) {
+      if (pos + 46 > bytes.length || view.getUint32(pos, true) !== 0x02014b50) throw new Error("ZIPを読み込めませんでした。");
+      const method = view.getUint16(pos + 10, true);
+      const compSize = view.getUint32(pos + 20, true);
+      const nameLen = view.getUint16(pos + 28, true);
+      const extraLen = view.getUint16(pos + 30, true);
+      const commentLen = view.getUint16(pos + 32, true);
+      const localOffset = view.getUint32(pos + 42, true);
+      const name = dec.decode(bytes.subarray(pos + 46, pos + 46 + nameLen)).replace(/\\/g, "/");
+      if (localOffset + 30 > bytes.length || view.getUint32(localOffset, true) !== 0x04034b50) throw new Error("ZIPを読み込めませんでした。");
+      const dataStart = localOffset + 30 + view.getUint16(localOffset + 26, true) + view.getUint16(localOffset + 28, true);
+      const raw = bytes.subarray(dataStart, dataStart + compSize);
+      let data;
+      if (method === 0) data = raw.slice();
+      else if (method === 8) data = await inflateRawBytes(raw);
+      else throw new Error(`対応していないZIPの圧縮形式です（method ${method}）。`);
+      out.set(name, data);
+      pos += 46 + nameLen + extraLen + commentLen;
+    }
+    return out;
+  }
+
+  async function unpackZipEntries(arrayBuffer) {
+    try {
+      return await readZipEntries(arrayBuffer);
+    } catch (e) {
+      if (e && e.message === "DEFLATE_UNSUPPORTED") {
+        const JSZip = await loadScriptOnce(JSZIP_SRC);
+        const zip = await JSZip.loadAsync(arrayBuffer);
+        const out = new Map();
+        const jobs = [];
+        zip.forEach((path, entry) => {
+          if (entry.dir) return;
+          jobs.push(entry.async("uint8array").then(data => out.set(path.replace(/\\/g, "/"), data)));
+        });
+        await Promise.all(jobs);
+        return out;
+      }
+      throw e;
+    }
+  }
+
+  function safeBackupName(title) {
+    let name = String(title || "").replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_").replace(/\s+/g, " ").trim();
+    name = name.replace(/^\.+/, "").slice(0, 60).trim();
+    return name || "無題のメモ";
+  }
+
+  function triggerDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function buildBackupEntries() {
+    const enc = new TextEncoder();
+    const exportedAt = new Date().toISOString();
+    const payload = {
+      app: "Text4pro",
+      format: "text4pro-backup",
+      version: 1,
+      exportedAt,
+      notes: notes.map(n => {
+        const item = {
+          id: n.id,
+          uid: n.uid,
+          title: n.title,
+          content: n.content,
+          isDeleted: !!n.isDeleted,
+          createdAt: n.createdAt,
+          updatedAt: n.updatedAt
+        };
+        if (n.cover) item.cover = n.cover;
+        return item;
+      })
+    };
+    const entries = [{ name: "notes.json", data: enc.encode(JSON.stringify(payload, null, 2)) }];
+    const used = new Set();
+    for (const n of notes) {
+      const base = safeBackupName(n.title);
+      let name = base;
+      let i = 2;
+      while (used.has(name.toLowerCase())) { name = `${base} ${i}`; i++; }
+      used.add(name.toLowerCase());
+      const md = `# ${n.title || "無題のメモ"}\n\n${n.content || ""}`.replace(/\s+$/, "") + "\n";
+      entries.push({ name: `notes/${name}.md`, data: enc.encode(md) });
+    }
+    return entries;
+  }
+
+  function exportBackupZip() {
+    try {
+      const entries = buildBackupEntries();
+      const blob = buildStoredZip(entries);
+      const d = new Date();
+      const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}`;
+      triggerDownload(blob, `text4pro-backup-${stamp}.zip`);
+      showSnackbar(`全${notes.length}件を ZIP でダウンロードしました。`);
+      console.info(`[Text4pro] バックアップ ZIP を書き出しました（${notes.length}件、${entries.length}ファイル）。`);
+      return blob;
+    } catch (e) {
+      console.error("[Text4pro] バックアップ ZIP の書き出しに失敗しました。", e);
+      event("errmsg", "バックアップできませんでした", e.message || String(e));
+      return null;
+    }
+  }
+
+  async function importBackupArrayBuffer(buffer) {
+    const entries = await unpackZipEntries(buffer);
+    let metaName = "";
+    for (const name of entries.keys()) {
+      if (/(^|\/)notes\.json$/i.test(name)) { metaName = name; break; }
+    }
+    if (!metaName) throw new Error("このZIPには notes.json が入っていません。Text4proのバックアップZIPを選んでください。");
+    let parsed;
+    try {
+      parsed = JSON.parse(new TextDecoder("utf-8").decode(entries.get(metaName)).replace(/^\uFEFF/, ""));
+    } catch (e) {
+      throw new Error("notes.json を読み込めませんでした。");
+    }
+    const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.notes) ? parsed.notes : null);
+    if (!list) throw new Error("バックアップの形式を認識できませんでした。");
+    let added = 0;
+    let updated = 0;
+    let skipped = 0;
+    for (const raw of list) {
+      if (!raw || typeof raw !== "object") { skipped++; continue; }
+      const id = raw.id != null && String(raw.id) !== "" ? String(raw.id) : (raw.uid ? String(raw.uid) : genId());
+      const uid = raw.uid ? String(raw.uid) : id;
+      const existing = notes.find(n => n.id === id) || notes.find(n => n.uid === uid) || null;
+      const cover = normalizeCover(raw.cover);
+      const data = {
+        id: existing ? existing.id : id,
+        uid: existing ? existing.uid : uid,
+        title: typeof raw.title === "string" ? raw.title : "",
+        content: typeof raw.content === "string" ? raw.content : "",
+        isDeleted: !!raw.isDeleted,
+        createdAt: Number(raw.createdAt) || Date.now(),
+        updatedAt: Number(raw.updatedAt) || Number(raw.createdAt) || Date.now()
+      };
+      if (existing) {
+        Object.assign(existing, data);
+        if (cover) existing.cover = cover; else delete existing.cover;
+        updated++;
+      } else {
+        if (cover) data.cover = cover;
+        notes.unshift(data);
+        added++;
+      }
+    }
+    saveNotes();
+    if (currentScreenName() === "main") renderNotes();
+    const parts = [];
+    if (added) parts.push(`${added}件追加`);
+    if (updated) parts.push(`${updated}件更新`);
+    if (skipped) parts.push(`${skipped}件スキップ`);
+    showSnackbar(`${list.length}件をインポートしました（${parts.length ? parts.join("・") : "0件"}）。`);
+    console.info(`[Text4pro] ZIP バックアップを読み込みました（追加${added}・更新${updated}・スキップ${skipped}）。`);
+    return { added, updated, skipped };
+  }
+
+  let backupFileInput = null;
+  function ensureBackupFileInput() {
+    if (backupFileInput) return backupFileInput;
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".zip,application/zip";
+    input.style.position = "fixed";
+    input.style.left = "-1000px";
+    input.style.top = "-1000px";
+    input.style.opacity = "0";
+    input.setAttribute("aria-hidden", "true");
+    input.tabIndex = -1;
+    input.addEventListener("change", () => {
+      const file = input.files && input.files[0];
+      input.value = "";
+      if (!file) return;
+      window.setTimeout(() => { importBackupFile(file); }, 0);
+    });
+    document.body.appendChild(input);
+    backupFileInput = input;
+    return input;
+  }
+
+  function openBackupPicker() {
+    const input = ensureBackupFileInput();
+    try { input.click(); } catch (e) { console.error("[Text4pro] ファイル選択を開けませんでした。", e); }
+  }
+
+  async function importBackupFile(file) {
+    try {
+      const buffer = await file.arrayBuffer();
+      await importBackupArrayBuffer(buffer);
+    } catch (e) {
+      console.error("[Text4pro] ZIP バックアップの読み込みに失敗しました。", e);
+      event("errmsg", "インポートできませんでした", e.message || String(e));
+    }
+  }
+
+  // ================= カバー画像（千万里背景） =================
+  // 保存するのは参照情報だけの軽量 JSON（localStorage・クラウド同期を圧迫しない）:
+  //   cover: { source: "images2", zip: "風景.zip", file: "桜1.webp" }
+  // 画像は千万里背景（https://search3958.github.io/project/images/2/）の
+  // 公開ファイルを表示時に読む（newtab/bgimg/zip/<テーマ>/<ファイル>）。
+  // 直接 URL が読めない端末では ZIP を取得して同じファイルを取り出す。
+  const COVER_BASE = "https://search3958.github.io/newtab/bgimg/zip/";
+  const COVER_INDEX_URL = `${COVER_BASE}index.txt`;
+  const COVER_SOURCE_URL = "https://search3958.github.io/project/images/2/";
+  const JSZIP_SRC = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
+  const COVER_FILES_KEY = "girog.coverFiles.v1";
+  const COVER_FILES_TTL = 30 * 86400000;
+
+  let activeCover = null; // 編集中のノートのカバー（保存で確定）
+  let coverCategories = null; // index.txt のテーマ一覧
+  let coverToken = 0; // 古い非同期結果を捨てるための世代番号
+  const coverFileUrls = new Map(); // ZIP フォールバックの object URL
+  const coverState = { loading: false, error: null, category: null, files: null, filesLoading: false, filesError: null };
+
+  function normalizeCover(raw) {
+    if (!raw || typeof raw !== "object") return undefined;
+    if (raw.source !== "images2") return undefined;
+    const zip = typeof raw.zip === "string" ? raw.zip.trim() : "";
+    const file = typeof raw.file === "string" ? raw.file.trim() : "";
+    if (!zip || !file) return undefined;
+    if (!/\.zip$/i.test(zip) || !/\.(webp|png)$/i.test(file)) return undefined;
+    if (/[\\/]/.test(zip) || /[\\/]/.test(file)) return undefined;
+    return { source: "images2", zip, file };
+  }
+  const coverCategoryName = zip => String(zip).replace(/\.zip$/i, "");
+  // ZIP 内の名前は NFD（ハ + ゙）のことがあるため、URL とラベルは NFC に揃える
+  // （公開フォルダのファイル名は NFC。NFD のまま要求すると 404 になる）
+  const coverLabel = file => String(file).normalize("NFC").replace(/\.[^./]+$/, "");
+  function coverFileUrl(zip, file) {
+    const dir = encodeURIComponent(coverCategoryName(zip).normalize("NFC"));
+    const name = encodeURIComponent(String(file).normalize("NFC"));
+    return `${COVER_BASE}${dir}/${name}`;
+  }
+  function currentScreenName() {
+    const rt = window.mosaicboard && window.mosaicboard.runtime;
+    return rt ? rt.currentScreen : null;
+  }
+
+  function loadScriptOnce(src) {
+    if (window.JSZip) return Promise.resolve(window.JSZip);
+    if (!loadScriptOnce.pending) {
+      loadScriptOnce.pending = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.async = true;
+        s.onload = () => (window.JSZip ? resolve(window.JSZip) : reject(new Error("画像の展開ライブラリを読み込めませんでした。")));
+        s.onerror = () => { loadScriptOnce.pending = null; reject(new Error("画像の展開ライブラリを読み込めませんでした。")); };
+        document.head.appendChild(s);
+      });
+    }
+    return loadScriptOnce.pending;
+  }
+
+  async function fetchArrayBuffer(url) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.arrayBuffer();
+  }
+
+  // 直接 URL が読めないときだけ ZIP から該当ファイルを取り出すフォールバック。
+  async function coverBlobUrl(cover) {
+    const key = `${cover.zip}|${cover.file}`;
+    if (coverFileUrls.has(key)) return coverFileUrls.get(key);
+    const JSZip = await loadScriptOnce(JSZIP_SRC);
+    const zip = await JSZip.loadAsync(await fetchArrayBuffer(`${COVER_BASE}${encodeURIComponent(cover.zip)}`));
+    let hit = null;
+    zip.forEach((path, entry) => {
+      if (hit || entry.dir) return;
+      if (path.split("/").pop() === cover.file) hit = entry;
+    });
+    if (!hit) throw new Error("画像が見つかりませんでした。");
+    const url = URL.createObjectURL(await hit.async("blob"));
+    coverFileUrls.set(key, url);
+    return url;
+  }
+
+  function applyCoverImage(img, cover) {
+    img.onerror = () => {
+      // 公開フォルダの URL が読めない場合は ZIP から同じファイルを取り出す。
+      img.onerror = () => img.classList.add("cover-img-failed");
+      coverBlobUrl(cover)
+        .then(url => { img.src = url; })
+        .catch(err => {
+          console.warn("[Text4pro] カバー画像を読み込めませんでした。", err);
+          img.classList.add("cover-img-failed");
+        });
+    };
+    img.src = coverFileUrl(cover.zip, cover.file);
+  }
+
+  // ===== index.txt（千万里背景と同じ形式: "風景.zip:桜1.webp"） =====
+  function parseCoverIndex(text) {
+    return String(text).replace(/^\uFEFF/, "").split(/\r?\n/)
+      .map(line => line.trim())
+      .filter(line => line && !line.startsWith("#") && line.includes(":"))
+      .map(line => {
+        const i = line.indexOf(":");
+        const zip = line.slice(0, i).trim();
+        const preview = line.slice(i + 1).trim();
+        const name = coverCategoryName(zip);
+        return {
+          name,
+          zip,
+          zipUrl: `${COVER_BASE}${encodeURIComponent(zip)}`,
+          previewUrl: `${COVER_BASE}${encodeURIComponent(name.normalize("NFC"))}/${encodeURIComponent(preview.normalize("NFC"))}`
+        };
+      });
+  }
+
+  async function loadCoverCategories(force = false) {
+    if (coverCategories && !force) return coverCategories;
+    const res = await fetch(COVER_INDEX_URL, { cache: "no-cache" });
+    if (!res.ok) throw new Error(`テーマ一覧の取得に失敗しました（HTTP ${res.status}）`);
+    const list = parseCoverIndex(await res.text());
+    if (!list.length) throw new Error("背景素材が見つかりませんでした。");
+    coverCategories = list;
+    return list;
+  }
+
+  function readCoverFileCache() {
+    try {
+      const raw = localStorage.getItem(COVER_FILES_KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (e) { return {}; }
+  }
+  function writeCoverFileCache(zip, files) {
+    try {
+      const all = readCoverFileCache();
+      all[zip] = { files, ts: Date.now() };
+      localStorage.setItem(COVER_FILES_KEY, JSON.stringify(all));
+    } catch (e) { /* 一覧をキャッシュできなくても動作に影響なし */ }
+  }
+
+  // テーマ内の画像名一覧。初回だけ ZIP を取得してファイル名を集め、以後は localStorage の一覧を使う。
+  // 千万里背景と同じく *_dark（ダーク版）を除くライト画像だけを並べる。
+  async function listCoverFiles(category, force = false) {
+    const cache = readCoverFileCache();
+    const hit = cache[category.zip];
+    if (!force && hit && Array.isArray(hit.files) && hit.files.length && Date.now() - (Number(hit.ts) || 0) < COVER_FILES_TTL) {
+      return hit.files;
+    }
+    const JSZip = await loadScriptOnce(JSZIP_SRC);
+    const zip = await JSZip.loadAsync(await fetchArrayBuffer(category.zipUrl));
+    const names = [];
+    zip.forEach((path, entry) => {
+      if (entry.dir) return;
+      const base = path.split("/").pop();
+      if (!base || base.startsWith(".") || path.startsWith("__MACOSX")) return;
+      if (!/\.(png|webp)$/i.test(base)) return;
+      if (base.includes("_dark")) return;
+      names.push(base);
+    });
+    const files = [...new Set(names)].sort((a, b) => a.localeCompare(b, "ja", { numeric: true }));
+    if (!files.length) throw new Error("画像が見つかりませんでした。");
+    writeCoverFileCache(category.zip, files);
+    return files;
+  }
+
+  // ===== DOM 部品 =====
+  function coverIcon(name) {
+    const span = document.createElement("span");
+    span.className = `mb-symbol mb-icon-${name}`;
+    span.setAttribute("aria-hidden", "true");
+    return span;
+  }
+  function coverSpinner() {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("class", "mb-progress-spinner");
+    svg.setAttribute("viewBox", "0 0 48 48");
+    svg.setAttribute("aria-hidden", "true");
+    ["mb-spinner-track", "mb-spinner-arc"].forEach(cls => {
+      const c = document.createElementNS(ns, "circle");
+      c.setAttribute("class", cls);
+      c.setAttribute("cx", "24");
+      c.setAttribute("cy", "24");
+      c.setAttribute("r", "16");
+      svg.appendChild(c);
+    });
+    return svg;
+  }
+  function coverStatusNode(text, spinner) {
+    const box = document.createElement("div");
+    box.className = "cover-status";
+    if (spinner) box.appendChild(coverSpinner());
+    const p = document.createElement("div");
+    p.className = "cover-status-text";
+    p.textContent = text;
+    box.appendChild(p);
+    return box;
+  }
+  function coverErrorNode(title, detail) {
+    const box = document.createElement("div");
+    box.className = "cover-status";
+    const p = document.createElement("div");
+    p.className = "cover-status-text";
+    p.textContent = detail ? `${title}（${detail}）` : title;
+    box.appendChild(p);
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "mb-button mb-button-tonal mb-size-s cover-retry";
+    retry.dataset.coverAct = "retry";
+    retry.appendChild(coverIcon("refresh"));
+    retry.appendChild(document.createTextNode("再試行"));
+    box.appendChild(retry);
+    return box;
+  }
+  function coverCreditNode() {
+    const p = document.createElement("p");
+    p.className = "cover-credit";
+    p.appendChild(document.createTextNode("背景素材："));
+    const a = document.createElement("a");
+    a.href = COVER_SOURCE_URL;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = "千万里背景（Sentaro）";
+    p.appendChild(a);
+    return p;
+  }
+
+  // ===== ピッカー（cover 画面） =====
+  function buildCoverCategoriesView() {
+    const pane = document.createElement("div");
+    pane.className = "cover-pane";
+    if (coverState.loading) {
+      pane.appendChild(coverStatusNode("テーマを読み込んでいます…", true));
+      return pane;
+    }
+    if (coverState.error) {
+      pane.appendChild(coverErrorNode("テーマを読み込めませんでした", coverState.error));
+      return pane;
+    }
+    const lead = document.createElement("div");
+    lead.className = "cover-lead";
+    const leadTitle = document.createElement("span");
+    leadTitle.className = "cover-lead-title";
+    leadTitle.textContent = "テーマから選ぶ";
+    const leadHint = document.createElement("span");
+    leadHint.className = "cover-lead-hint";
+    leadHint.textContent = "カバー画像に使う背景を選んでください";
+    lead.append(leadTitle, leadHint);
+    pane.appendChild(lead);
+
+    const grid = document.createElement("div");
+    grid.className = "cover-cat-grid";
+    (coverCategories || []).forEach(cat => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cover-cat-card";
+      btn.dataset.coverAct = "category";
+      btn.dataset.zip = cat.zip;
+      btn.setAttribute("aria-label", `${cat.name}の画像を表示`);
+      const thumb = document.createElement("span");
+      thumb.className = "cover-cat-thumb";
+      const img = document.createElement("img");
+      img.alt = "";
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.addEventListener("error", () => btn.classList.add("is-no-preview"));
+      img.src = cat.previewUrl;
+      thumb.appendChild(img);
+      const name = document.createElement("span");
+      name.className = "cover-cat-name";
+      name.textContent = cat.name;
+      btn.append(thumb, name);
+      grid.appendChild(btn);
+    });
+    pane.appendChild(grid);
+    pane.appendChild(coverCreditNode());
+    return pane;
+  }
+
+  function buildCoverImagesView(cat) {
+    const pane = document.createElement("div");
+    pane.className = "cover-pane";
+
+    const head = document.createElement("div");
+    head.className = "cover-cat-head";
+    const back = document.createElement("button");
+    back.type = "button";
+    back.className = "cover-back-chip";
+    back.dataset.coverAct = "backcats";
+    back.appendChild(coverIcon("back"));
+    const backText = document.createElement("span");
+    backText.textContent = "テーマ一覧";
+    back.appendChild(backText);
+    head.appendChild(back);
+
+    const title = document.createElement("span");
+    title.className = "cover-cat-title";
+    title.textContent = cat.name;
+    head.appendChild(title);
+
+    if (Array.isArray(coverState.files) && !coverState.filesLoading) {
+      const count = document.createElement("span");
+      count.className = "cover-cat-count";
+      count.textContent = `${coverState.files.length}枚`;
+      head.appendChild(count);
+    }
+    pane.appendChild(head);
+
+    if (coverState.filesLoading) {
+      pane.appendChild(coverStatusNode(`「${cat.name}」の画像を準備しています…`, true));
+      return pane;
+    }
+    if (coverState.filesError) {
+      pane.appendChild(coverErrorNode(`「${cat.name}」の画像を読み込めませんでした`, coverState.filesError));
+      return pane;
+    }
+
+    const grid = document.createElement("div");
+    grid.className = "cover-img-grid";
+    (coverState.files || []).forEach(file => {
+      const selected = !!activeCover && activeCover.zip === cat.zip && activeCover.file === file;
+      const tile = document.createElement("button");
+      tile.type = "button";
+      tile.className = `cover-tile${selected ? " is-selected" : ""}`;
+      tile.dataset.coverAct = "pick";
+      tile.dataset.zip = cat.zip;
+      tile.dataset.file = file;
+      tile.setAttribute("aria-label", `${coverLabel(file)}をカバー画像に設定`);
+      tile.setAttribute("aria-pressed", String(selected));
+
+      const box = document.createElement("span");
+      box.className = "cover-tile-img";
+      const img = document.createElement("img");
+      img.alt = "";
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.addEventListener("error", () => img.classList.add("cover-img-failed"));
+      img.src = coverFileUrl(cat.zip, file);
+      box.appendChild(img);
+
+      const label = document.createElement("span");
+      label.className = "cover-tile-name";
+      label.textContent = coverLabel(file);
+      tile.append(box, label);
+      if (selected) {
+        const check = document.createElement("span");
+        check.className = "cover-tile-check";
+        check.appendChild(coverIcon("done"));
+        tile.appendChild(check);
+      }
+      grid.appendChild(tile);
+    });
+    pane.appendChild(grid);
+    pane.appendChild(coverCreditNode());
+    return pane;
+  }
+
+  function renderCoverScreen({ top = false } = {}) {
+    const screen = currentScreenName();
+    if (screen !== "cover" && screen !== "coverImages") return;
+    const host = field("coverHost");
+    if (!host) return;
+    host.replaceChildren();
+    if (screen === "coverImages") {
+      if (coverState.category) host.appendChild(buildCoverImagesView(coverState.category));
+      else host.appendChild(coverStatusNode("画像を準備しています…", true));
+    } else {
+      host.appendChild(buildCoverCategoriesView());
+    }
+    if (top) {
+      const sc = field("coverScroll");
+      if (sc) sc.scrollTop = 0;
+    }
+  }
+
+  async function loadCoverIndexIntoState(force = false) {
+    coverState.loading = true;
+    coverState.error = null;
+    renderCoverScreen();
+    try {
+      await loadCoverCategories(force);
+    } catch (e) {
+      console.error("[Text4pro] 千万里背景のテーマ一覧を読み込めませんでした。", e);
+      coverState.error = e.message || String(e);
+    }
+    coverState.loading = false;
+    renderCoverScreen();
+  }
+
+  async function loadCoverImagesFor(cat, force = false) {
+    const token = ++coverToken;
+    coverState.files = null;
+    coverState.filesError = null;
+    coverState.filesLoading = true;
+    renderCoverScreen({ top: true });
+    try {
+      const files = await listCoverFiles(cat, force);
+      if (token !== coverToken) return;
+      coverState.files = files;
+      coverState.filesLoading = false;
+      renderCoverScreen();
+    } catch (e) {
+      if (token !== coverToken) return;
+      console.error("[Text4pro] カバー画像の一覧を取得できませんでした。", e);
+      coverState.filesLoading = false;
+      coverState.filesError = e.message || String(e);
+      renderCoverScreen();
+    }
+  }
+
+  // テーマ一覧（cover）→ 画像一覧（coverImages）は fullscreen 遷移で開く。
+  async function openCoverCategory(zipName, originEl, force = false) {
+    const cat = (coverCategories || []).find(c => c.zip === zipName);
+    if (!cat) return;
+    coverState.category = cat;
+    coverState.files = null;
+    coverState.filesError = null;
+    coverState.filesLoading = true;
+    coverToken++;
+    // 押したテーマカードを起点に、画面全体が右からスライドする fullscreen 遷移（420ms）
+    const shown = await showScreen("coverImages", originEl, "fullscreen");
+    if (!shown) {
+      coverState.category = null;
+      coverState.filesLoading = false;
+      return;
+    }
+    // 画面がマウントされていない（遷移中に戻った等）なら取得しない
+    if (currentScreenName() !== "coverImages") return;
+    await loadCoverImagesFor(cat, force);
+  }
+
+  function onCoverHostClick(ev) {
+    const host = ev.currentTarget;
+    const target = ev.target && ev.target.closest ? ev.target.closest("[data-cover-act]") : null;
+    if (!target || !host.contains(target)) return;
+    const act = target.dataset.coverAct;
+    if (act === "retry") {
+      if (currentScreenName() === "coverImages" && coverState.category) {
+        loadCoverImagesFor(coverState.category, true);
+      } else {
+        loadCoverIndexIntoState(true);
+      }
+    } else if (act === "category") {
+      openCoverCategory(target.dataset.zip, target, false);
+    } else if (act === "backcats") {
+      // 画像一覧 → テーマ一覧へ（fullscreen 遷移の逆再生）
+      if (currentScreenName() === "coverImages") leaveScreen();
+    } else if (act === "pick") {
+      pickCover(target.dataset.zip, target.dataset.file);
+    }
+  }
+
+  function initCoverScreen() {
+    coverToken++;
+    coverState.category = null;
+    coverState.files = null;
+    coverState.filesError = null;
+    coverState.filesLoading = false;
+    const host = field("coverHost");
+    if (host) host.onclick = onCoverHostClick;
+    if (coverCategories) {
+      coverState.error = null;
+      coverState.loading = false;
+      renderCoverScreen({ top: true });
+      return;
+    }
+    loadCoverIndexIntoState(false);
+  }
+
+  function initCoverImagesScreen() {
+    const host = field("coverHost");
+    if (host) host.onclick = onCoverHostClick;
+    if (coverState.category && !coverState.filesLoading && !coverState.files) {
+      loadCoverImagesFor(coverState.category, false);
+      return;
+    }
+    renderCoverScreen({ top: true });
+  }
+
+  function coverBack() {
+    // 画像一覧ならテーマ一覧へ、テーマ一覧なら編集画面へ戻る。
+    leaveScreen();
+  }
+
+  async function pickCover(zip, file) {
+    const cover = normalizeCover({ source: "images2", zip, file });
+    if (!cover) return;
+    activeCover = cover;
+    const rt = window.mosaicboard && window.mosaicboard.runtime;
+    const renderer = window.mosaicboard && window.mosaicboard.renderer;
+    // 画像一覧（coverImages）から編集画面へ一気に戻す。履歴に挟まるテーマ一覧（cover）の
+    // 1段を飛ばし、画像一覧が押したカバー追加／変更ボタンの矩形へ縮む smooth 遷移にする。
+    if (rt && currentScreenName() === "coverImages") {
+      if (Array.isArray(rt.history) && rt.history[rt.history.length - 1] === "cover") {
+        rt.history.pop();
+        if (Array.isArray(rt._historyEntries)) rt._historyEntries.pop();
+      }
+      if (renderer && Array.isArray(renderer._originStack) && renderer._originStack.length >= 2) {
+        renderer._originStack.splice(renderer._originStack.length - 2, 1);
+      }
+    }
+    // 編集画面へ戻る（onScreenMounted("editor") が editorCoverHost を描画する）
+    await leaveScreen();
+  }
+
+  // ===== 編集画面のカバー（未設定：追加ボタン／設定済み：ワイドバナー＋変更・削除） =====
+  function renderEditorCover() {
+    const host = field("editorCoverHost");
+    if (!host) return;
+    host.replaceChildren();
+    if (activeCover) {
+      const banner = document.createElement("div");
+      banner.className = "ed-cover";
+      const img = document.createElement("img");
+      img.className = "ed-cover-img";
+      img.alt = "";
+      banner.appendChild(img);
+      applyCoverImage(img, activeCover);
+
+      const actions = document.createElement("div");
+      actions.className = "ed-cover-actions";
+      const change = document.createElement("button");
+      change.type = "button";
+      change.className = "mb-button mb-size-xs ed-cover-btn";
+      change.appendChild(coverIcon("image"));
+      change.appendChild(document.createTextNode("変更"));
+      change.addEventListener("click", () => { showScreen("cover", change); });
+
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "mb-button mb-size-xs ed-cover-btn";
+      remove.appendChild(coverIcon("delete"));
+      remove.appendChild(document.createTextNode("削除"));
+      remove.addEventListener("click", () => { activeCover = null; renderEditorCover(); });
+
+      actions.append(change, remove);
+      banner.appendChild(actions);
+      host.appendChild(banner);
+    } else {
+      const add = document.createElement("button");
+      add.type = "button";
+      add.className = "ed-cover-add";
+      add.appendChild(coverIcon("image"));
+      add.appendChild(document.createTextNode("カバー画像を追加"));
+      add.addEventListener("click", () => { showScreen("cover", add); });
+      host.appendChild(add);
+    }
   }
 
   // ================= ゴミ箱 =================
   async function openTrashView() {
     // ゴミ箱ボタンの矩形から別ウィンドウ（trash 画面）が広がる。一覧はマウント時に描画する。
     await showScreen("trash", field("trashOpenBtn"));
-    console.info("[記録メモ] ゴミ箱を開きました。");
+    console.info("[Text4pro] ゴミ箱を開きました。");
   }
   async function closeTrashView() {
     await leaveScreen();
-    console.info("[記録メモ] ゴミ箱を閉じました。");
+    console.info("[Text4pro] ゴミ箱を閉じました。");
   }
   async function closeCloudView() {
     await leaveScreen();
-    console.info("[記録メモ] クラウド画面を閉じました。");
+    console.info("[Text4pro] クラウド画面を閉じました。");
   }
 
   function renderTrash() {
     const el = field("trashHost");
     if (!el) {
-      console.error('[記録メモ] ゴミ箱一覧 "trashHost" が見つかりません。');
+      console.error('[Text4pro] ゴミ箱一覧 "trashHost" が見つかりません。');
       return;
     }
     const deleted = notes.filter(n => n.isDeleted);
@@ -1289,7 +2923,7 @@
       item.className = "trash-item";
       item.innerHTML = `
         <div class="trash-text">
-          <div class="trash-title">${esc(note.title || "無題の記録メモ")}</div>
+          <div class="trash-title">${esc(note.title || "無題のメモ")}</div>
           <div class="trash-body">${esc(note.content)}</div>
         </div>
         <div class="trash-item-actions">
@@ -1299,7 +2933,7 @@
       const restoreButton = item.querySelector('[data-act="restore"]');
       const purgeButton = item.querySelector('[data-act="purge"]');
       if (!restoreButton || !purgeButton) {
-        console.error("[記録メモ] ゴミ箱の操作ボタンを作成できませんでした。", note.id);
+        console.error("[Text4pro] ゴミ箱の操作ボタンを作成できませんでした。", note.id);
         return;
       }
       restoreButton.onclick = () => {
@@ -1343,6 +2977,9 @@
       case "saveClose": closeEditor({ save: true }); break;
       case "trashNote": trashActiveNote(); break;
       case "download": downloadActive(); break;
+      case "copy": copyActive(); break;
+      case "backupExport": exportBackupZip(); break;
+      case "backupImport": openBackupPicker(); break;
       case "trashOpen": openTrashView(); break;
       case "trashClose": closeTrashView(); break;
       case "restoreAll": restoreAllNotes(); break;
@@ -1356,8 +2993,9 @@
       case "login": runLogin(); break;
       case "logout": runLogout(); break;
       case "undo": runUndo(); break;
+      case "coverBack": coverBack(); break;
       case "snackTimer": scheduleSnackHide(rest.split("|")[0]); break;
-      default: console.warn("[記録メモ] 不明なコマンド:", cmd); break;
+      default: console.warn("[Text4pro] 不明なコマンド:", cmd); break;
     }
   }
 
@@ -1368,7 +3006,7 @@
     var watcher = { handler: handler, node: null, last: "", install: null };
     function later(text) {
       window.setTimeout(function () {
-        try { handler(text); } catch (error) { console.error("[記録メモ] handler failed", error); }
+        try { handler(text); } catch (error) { console.error("[Text4pro] handler failed", error); }
       }, 0);
     }
     function deliver(text) {
@@ -1399,7 +3037,7 @@
           }
         });
       } catch (error) {
-        console.error("[記録メモ] could not watch " + id, error);
+        console.error("[Text4pro] could not watch " + id, error);
       }
       if (immediate && watcher.last) later(watcher.last);
     }
@@ -1422,11 +3060,11 @@
   function seedState() {
     try {
       const state = window.mosaicboard.runtime.state;
-      ["editorTitle", "editorBody", "editorStatus"].forEach(key => {
+      ["editorTitle", "editorStatus"].forEach(key => {
         if (!state.has(key)) state.define(key, "");
       });
     } catch (e) {
-      console.error("[記録メモ] 状態の初期化に失敗しました。", e);
+      console.error("[Text4pro] 状態の初期化に失敗しました。", e);
     }
   }
 
@@ -1448,6 +3086,9 @@
 
   function initEditorScreen() {
     const titleEl = field("editorTitle");
+    renderEditorCover();
+    const host = field("editorHost");
+    if (host) mountMdEditor(host, editorDraft);
     if (!titleEl) return;
     titleEl.addEventListener("input", ev => {
       const editorScroll = field("editorScroll");
@@ -1470,10 +3111,18 @@
   async function onScreenMounted(name) {
     event("screen", name);
     ensureWatchers();
+    if (name !== "editor") {
+      editorEl = null;
+      editorToolbar = null;
+    }
     if (name === "main") {
       initMainScreen();
     } else if (name === "editor") {
       initEditorScreen();
+    } else if (name === "cover") {
+      initCoverScreen();
+    } else if (name === "coverImages") {
+      initCoverImagesScreen();
     } else if (name === "trash") {
       renderTrash();
     } else if (name === "cloud") {
@@ -1498,16 +3147,25 @@
         const el = field(id);
         return !!(el && t && (el === t || el.contains(t)));
       };
-      if (inside("syncMenu") || inside("syncBtn") || inside("accMenu") || inside("accWrap")) return;
+      if (inside("backupMenu") || inside("backupBtn") || inside("accMenu") || inside("accWrap")) return;
       // カードは編集画面へ遷移する（Wren のメニュー状態は screen イベントでリセットされる）。
       const root = currentRoot();
       const cardEl = t && t.closest ? t.closest(".card") : null;
       if (cardEl && root && root.contains(cardEl)) return;
-      const menuOpen = ["syncMenu", "accMenu"].some(id => {
+      const menuOpen = ["backupMenu", "accMenu"].some(id => {
         const el = field(id);
         return !!(el && !el.hidden && el._girogShown);
       });
       if (menuOpen) event("closemenu");
+    });
+
+    // キャレットが移動したら、右の書式ツールバーのアクティブ表示とキャレット記憶を更新する。
+    document.addEventListener("selectionchange", () => {
+      if (!editorEl || currentScreenName() !== "editor") return;
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount || !editorEl.contains(sel.anchorNode)) return;
+      rememberMdCaret();
+      updateMdToolbarState();
     });
 
     // Escape：開いているダイアログ・メニュー・画面を閉じる（Wren が判断）
@@ -1519,7 +3177,7 @@
     saveNotes();
     watch("jobTicket", onTicket);
     onScreenMounted("main");
-    console.info("[記録メモ] 初期化が完了しました。");
+    console.info("[Text4pro] 初期化が完了しました。");
     return true;
   }
 
