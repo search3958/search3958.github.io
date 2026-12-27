@@ -16,6 +16,7 @@
   "account.logout": "ログアウト",
   "editor.title": "タイトル",
   "editor.body": "メモの内容を入力...",
+  "cover.pickerTitle": "カバー画像",
   "trash.title": "ゴミ箱",
   "trash.restoreAll": "全て復元",
   "trash.empty": "全て削除",

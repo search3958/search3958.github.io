@@ -166,6 +166,11 @@ class App {
   trashNote() { send("trashNote") }
   downloadNote() { send("download") }
 
+  // ---- cover picker ------------------------------------------------------------
+
+  // 戻るは page が判断する（画像一覧ならテーマ一覧へ、テーマ一覧なら編集画面へ）
+  coverBack() { send("coverBack") }
+
   // ---- trash -----------------------------------------------------------------
 
   openTrash() {
@@ -293,6 +298,8 @@ class App {
     }
     if (_screen == "editor") {
       editorBack()
+    } else if (_screen == "cover") {
+      coverBack()
     } else if (_screen == "trash") {
       closeTrash()
     } else if (_screen == "cloud") {

@@ -88,10 +88,12 @@
   #app-root .mb-window-content { padding: 0; background: var(--md-sys-color-surface); scroll-behavior: auto; }
   #app-root .mb-window-content:has(> [data-mb-id="page"] > [data-mb-id="editorBar"]),
   #app-root .mb-window-content:has(> [data-mb-id="page"] > [data-mb-id="trashBar"]),
-  #app-root .mb-window-content:has(> [data-mb-id="page"] > [data-mb-id="cloudBar"]) { overflow: hidden; }
+  #app-root .mb-window-content:has(> [data-mb-id="page"] > [data-mb-id="cloudBar"]),
+  #app-root .mb-window-content:has(> [data-mb-id="page"] > [data-mb-id="coverBar"]) { overflow: hidden; }
   #app-root [data-mb-id="page"]:has(> [data-mb-id="editorBar"]),
   #app-root [data-mb-id="page"]:has(> [data-mb-id="trashBar"]),
-  #app-root [data-mb-id="page"]:has(> [data-mb-id="cloudBar"]) {
+  #app-root [data-mb-id="page"]:has(> [data-mb-id="cloudBar"]),
+  #app-root [data-mb-id="page"]:has(> [data-mb-id="coverBar"]) {
     height: 100vh; height: 100dvh; min-height: 0; flex: 1 1 auto;
   }
   #app-root .mb-window-content > .mb-column[data-mb-id="page"] { max-width: none; width: 100%; margin: 0; }
@@ -224,6 +226,19 @@
     display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
   }
   .card-date { margin-top: auto; font-size: 13px; color: var(--md-sys-color-on-surface-variant); }
+  /* カバー付きカード：カード上部にカバー画像を端まで敷き、角丸クリップは .card に任せる */
+  .card.has-cover { padding: 0; gap: 0; }
+  .card-cover {
+    width: 100%; height: 132px; flex: 0 0 auto; overflow: hidden;
+    background: var(--md-sys-color-surface-container);
+  }
+  .card-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .card-content {
+    display: flex; flex-direction: column; gap: 10px; flex: 1 1 auto; min-height: 0; overflow: hidden;
+    padding: 16px 22px 20px;
+  }
+  .card.has-cover .card-body { -webkit-line-clamp: 2; }
+  .cover-img-failed { opacity: 0; }
   .empty { grid-column: 1 / -1; text-align: center; padding: 96px 16px; color: var(--md-sys-color-on-surface-variant); font-size: 16px; }
   .listing-ad { display: block; width: 100%; min-width: 0; margin: 4px auto; overflow: hidden; }
 
@@ -267,6 +282,45 @@
   #app-root [data-mb-id="editorStatus"] {
     display: block; margin-top: 20px; font-size: 13px !important;
     color: var(--md-sys-color-on-surface-variant);
+  }
+
+  /* 編集画面のカバー画像（未設定：追加ボタン／設定済み：ワイドバナー＋変更・削除） */
+  #app-root [data-mb-id="editorCoverHost"] { display: block; }
+  .ed-cover-add {
+    display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px;
+    margin: 0 0 18px; border: 0; border-radius: 20px; cursor: pointer;
+    background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface);
+    font-family: inherit; font-size: 13px; font-weight: 500; line-height: 1;
+    transition: background-color 160ms var(--mb-ease), transform 120ms var(--mb-ease);
+  }
+  .ed-cover-add:hover { background: var(--md-sys-color-surface-container-highest); }
+  .ed-cover-add:active { transform: scale(0.97); }
+  .ed-cover-add:focus-visible { outline: 3px solid var(--mb-primary-tint); outline-offset: 2px; }
+  .ed-cover-add .mb-symbol { font-size: 18px; color: var(--md-sys-color-on-surface-variant); }
+  .ed-cover {
+    position: relative; width: 100%; height: clamp(150px, 26vw, 260px);
+    margin: 0 0 28px; overflow: hidden;
+    border-radius: 32px; corner-shape: superellipse(1.5);
+    background: var(--md-sys-color-surface-container);
+  }
+  .ed-cover-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .ed-cover-actions {
+    position: absolute; top: 12px; right: 12px; display: flex; gap: 8px; align-items: center;
+  }
+  #app-root .ed-cover-btn {
+    background: rgba(255, 255, 255, 0.92); color: #1f1f1f;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    min-height: 36px; padding: 0 14px; font-size: 13px; font-weight: 500; gap: 6px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+    transition: background-color 160ms var(--mb-ease), transform 120ms var(--mb-ease);
+  }
+  #app-root .ed-cover-btn:hover { background: #ffffff; filter: none; }
+  #app-root .ed-cover-btn:active { background: #f1f3f4; transform: scale(0.97); }
+  #app-root .ed-cover-btn .mb-symbol { font-size: 18px; }
+  /* マウス端末ではバナーにホバー／フォーカスしたときだけ変更・削除を出す（タッチ端末は常時表示） */
+  @media (hover: hover) and (pointer: fine) {
+    .ed-cover-actions { opacity: 0; transition: opacity 180ms var(--mb-ease); }
+    .ed-cover:hover .ed-cover-actions, .ed-cover:focus-within .ed-cover-actions { opacity: 1; }
   }
   #app-root [data-mb-id="editorTitle"]::placeholder,
   #app-root [data-mb-id="editorBody"]::placeholder,
@@ -341,6 +395,95 @@
   #app-root .cloud-note-headline { font-size: 16px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #app-root .supporting { display: block; font-size: 12px; line-height: 1.5; color: var(--md-sys-color-on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+  /* ---------- カバー画像ピッカー（千万里背景・独立画面） ---------- */
+  #app-root [data-mb-id="coverBar"] {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap;
+    height: 72px; min-height: 72px; padding: 0 16px; flex: 0 0 auto;
+    border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    background: var(--md-sys-color-surface);
+  }
+  #app-root [data-mb-id="coverBar"] .mb-button { white-space: nowrap; flex: 0 0 auto; }
+  #app-root [data-mb-id="coverLeft"] { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; min-width: 0; }
+  #app-root [data-mb-id="coverHeading"] { font-size: 18px !important; font-weight: 500; white-space: nowrap; }
+  #app-root [data-mb-id="coverScroll"] {
+    flex: 1 1 auto; min-height: 0; overflow: auto; overflow-anchor: none; scroll-behavior: auto; gap: 0;
+  }
+  #app-root [data-mb-id="coverHost"] { display: block; width: min(1120px, calc(100% - 48px)); margin: 0 auto; padding: 28px 0 64px; }
+  .cover-pane { display: block; }
+  .cover-lead { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 18px; }
+  .cover-lead-title { font-size: 20px; font-weight: 500; line-height: 1.3; }
+  .cover-lead-hint { font-size: 13px; color: var(--md-sys-color-on-surface-variant); }
+  .cover-cat-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 16px;
+  }
+  .cover-cat-card {
+    display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden; cursor: pointer;
+    border: 1px solid var(--md-sys-color-outline-variant); border-radius: 24px; corner-shape: superellipse(1.5);
+    background: var(--theme-white, #fff); color: var(--md-sys-color-on-surface); text-align: left;
+    font-family: inherit;
+    transition: box-shadow 180ms var(--mb-ease), transform 160ms var(--mb-ease), border-color 160ms var(--mb-ease);
+  }
+  .cover-cat-card:hover { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.10); transform: translateY(-1px); }
+  .cover-cat-card:active { transform: scale(0.985); }
+  .cover-cat-card:focus-visible { outline: 3px solid var(--mb-primary-tint); outline-offset: 2px; }
+  .cover-cat-thumb {
+    display: block; width: 100%; aspect-ratio: 16 / 10; overflow: hidden;
+    background: var(--md-sys-color-surface-container);
+  }
+  .cover-cat-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 300ms var(--mb-ease); }
+  .cover-cat-card:hover .cover-cat-thumb img { transform: scale(1.04); }
+  .cover-cat-card.is-no-preview .cover-cat-thumb img { opacity: 0; }
+  .cover-cat-name { display: block; padding: 10px 14px 12px; font-size: 14px; font-weight: 500; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cover-cat-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 18px; }
+  .cover-back-chip {
+    display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px 0 8px; cursor: pointer;
+    border: 0; border-radius: 18px; background: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface); font-family: inherit; font-size: 13px; font-weight: 500; line-height: 1;
+    transition: background-color 160ms var(--mb-ease), transform 120ms var(--mb-ease);
+  }
+  .cover-back-chip:hover { background: var(--md-sys-color-surface-container-highest); }
+  .cover-back-chip:active { transform: scale(0.97); }
+  .cover-back-chip .mb-symbol { font-size: 18px; }
+  .cover-cat-title { font-size: 20px; font-weight: 500; line-height: 1.3; }
+  .cover-cat-count { font-size: 13px; color: var(--md-sys-color-on-surface-variant); }
+  .cover-img-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 14px;
+  }
+  .cover-tile {
+    position: relative; display: flex; flex-direction: column; padding: 0; overflow: hidden; cursor: pointer;
+    border: 1px solid var(--md-sys-color-outline-variant); border-radius: 18px; corner-shape: superellipse(1.5);
+    background: var(--theme-white, #fff); color: var(--md-sys-color-on-surface); text-align: left;
+    font-family: inherit;
+    transition: box-shadow 180ms var(--mb-ease), transform 160ms var(--mb-ease);
+  }
+  .cover-tile:hover { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12); transform: translateY(-1px); }
+  .cover-tile:active { transform: scale(0.985); }
+  .cover-tile:focus-visible { outline: 3px solid var(--mb-primary-tint); outline-offset: 2px; }
+  .cover-tile.is-selected { border-color: var(--md-sys-color-primary); box-shadow: 0 0 0 1px var(--md-sys-color-primary); }
+  .cover-tile-img {
+    display: block; width: 100%; aspect-ratio: 16 / 10; overflow: hidden;
+    background: var(--md-sys-color-surface-container);
+  }
+  .cover-tile-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .cover-tile-name { display: block; padding: 8px 12px 10px; font-size: 12px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cover-tile-check {
+    position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  }
+  .cover-tile-check .mb-symbol { font-size: 16px; }
+  .cover-status {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    padding: 72px 16px; color: var(--md-sys-color-on-surface-variant); font-size: 14px; text-align: center;
+  }
+  .cover-status .mb-progress-spinner { width: 40px; height: 40px; }
+  .cover-status-text { line-height: 1.6; max-width: 420px; word-break: break-word; }
+  .cover-retry { margin-top: 4px; }
+  .cover-credit { margin: 28px 0 0; padding-top: 14px; border-top: 1px solid var(--md-sys-color-outline-variant); font-size: 12px; color: var(--md-sys-color-on-surface-variant); }
+  .cover-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+  .cover-credit a:hover { color: var(--md-sys-color-on-surface); }
+
   /* ---------- スナックバー ---------- */
   #app-root [data-mb-id="snackbar"] {
     position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%);
@@ -363,7 +506,14 @@
     #app-root [data-mb-id="appTitle"] { display: none; }
     #app-root [data-mb-id="content"] { padding: 8px 14px 40px; }
     #app-root [data-mb-id="editorContent"] { width: calc(100% - 32px); padding-top: 32px; }
-    #app-root [data-mb-id="editorBar"], #app-root [data-mb-id="trashBar"] { padding: 0 8px; }
+    #app-root [data-mb-id="editorBar"], #app-root [data-mb-id="trashBar"], #app-root [data-mb-id="coverBar"] { padding: 0 8px; }
+    #app-root [data-mb-id="coverHost"] { width: calc(100% - 28px); padding: 18px 0 48px; }
+    .cover-cat-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+    .cover-img-grid { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 10px; }
+    .cover-cat-name { padding: 8px 10px 10px; font-size: 13px; }
+    .ed-cover { border-radius: 24px; height: clamp(140px, 40vw, 220px); margin-bottom: 22px; }
+    .ed-cover-actions { top: 10px; right: 10px; gap: 6px; }
+    #app-root .ed-cover-btn { min-height: 34px; padding: 0 12px; font-size: 12px; }
     #app-root [data-mb-id="rightActions"] { gap: 4px; }
     #app-root [data-mb-id="loggedArea"] { gap: 4px; }
     #app-root [data-mb-id="editorBody"] { height: 58vh; max-height: calc(100dvh - 160px); }
@@ -709,7 +859,9 @@
       content: typeof n.content === "string" ? n.content : "",
       isDeleted: !!n.isDeleted,
       createdAt: Number(n.createdAt) || Date.now(),
-      updatedAt: Number(n.updatedAt) || Number(n.createdAt) || Date.now()
+      updatedAt: Number(n.updatedAt) || Number(n.createdAt) || Date.now(),
+      // cover の無い既存ノートは従来どおりカバーなし（undefined は保存・同期で省略される）
+      cover: normalizeCover(n.cover)
     };
   });
 
@@ -847,7 +999,9 @@
     for (const n of notes) {
       updates[cloudKey(n.uid)] = JSON.stringify({
         uid: n.uid, title: n.title, content: n.content, isDeleted: n.isDeleted,
-        createdAt: n.createdAt, updatedAt: n.updatedAt
+        createdAt: n.createdAt, updatedAt: n.updatedAt,
+        // カバーは参照情報だけの軽量 JSON（未設定は null）。旧クライアントは無視する
+        cover: n.cover || null
       });
     }
     // このアプリの階層のうち、端末に無いものはクラウドから削除
@@ -1057,6 +1211,7 @@
     let updatedCount = 0;
     picked.forEach(n => {
       const existing = notes.find(note => note.uid === n.uid);
+      const cloudCover = normalizeCover(n.cover);
       const cloudNote = {
         id: existing ? existing.id : n.uid,
         uid: n.uid,
@@ -1066,6 +1221,9 @@
         createdAt: Number(n.createdAt) || Date.now(),
         updatedAt: Number(n.updatedAt) || Date.now()
       };
+      // cover キーが有るクラウドノートだけ反映（cover: null は削除、キー無しの旧データは端末側を維持）
+      if (cloudCover) cloudNote.cover = cloudCover;
+      else if (n && Object.prototype.hasOwnProperty.call(n, "cover")) cloudNote.cover = null;
       if (existing) {
         Object.assign(existing, cloudNote);
         updatedCount++;
@@ -1143,13 +1301,32 @@
     const adElements = [];
     list.forEach((note, index) => {
       const card = document.createElement("article");
-      card.className = "card";
+      const cover = normalizeCover(note.cover);
+      card.className = cover ? "card has-cover" : "card";
       card.tabIndex = 0;
-      card.innerHTML = `
+      const inner = `
         <div class="card-title">${esc(note.title || "無題の記録メモ")}</div>
         ${note.content ? `<div class="card-body">${esc(note.content)}</div>` : ""}
         <div class="card-date">${esc(formatDate(note))}</div>`;
-        card.addEventListener("click", () => openEditor(note.id, card));
+      if (cover) {
+        // カバー付きカード：上部にカバー画像、下にタイトル・本文・日付。
+        // 角丸（corner-shape: superellipse）のクリップは .card の overflow: hidden に任せる。
+        const media = document.createElement("div");
+        media.className = "card-cover";
+        const img = document.createElement("img");
+        img.alt = "";
+        img.loading = "lazy";
+        img.decoding = "async";
+        media.appendChild(img);
+        const body = document.createElement("div");
+        body.className = "card-content";
+        body.innerHTML = inner;
+        card.append(media, body);
+        applyCoverImage(img, cover);
+      } else {
+        card.innerHTML = inner;
+      }
+      card.addEventListener("click", () => openEditor(note.id, card));
       card.addEventListener("keydown", e => {
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openEditor(note.id, card); }
       });
@@ -1185,6 +1362,7 @@
       return;
     }
     activeId = id;
+    activeCover = normalizeCover(note.cover) || null;
     setState("editorTitle", note.title);
     setState("editorBody", note.content);
     setState("editorStatus", formatDate(note));
@@ -1201,6 +1379,8 @@
     }
     note.title = field("editorTitle").value.trim() || "無題の記録メモ";
     note.content = field("editorBody").value.trim();
+    if (activeCover) note.cover = activeCover;
+    else delete note.cover;
     note.updatedAt = Date.now();
     saveNotes();
     console.info(`[記録メモ] メモを保存しました（id=${note.id}）。`);
@@ -1252,6 +1432,512 @@
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     console.info("[記録メモ] テキストファイルのダウンロードを開始しました。");
+  }
+
+  // ================= カバー画像（千万里背景） =================
+  // 保存するのは参照情報だけの軽量 JSON（localStorage・クラウド同期を圧迫しない）:
+  //   cover: { source: "images2", zip: "風景.zip", file: "桜1.webp" }
+  // 画像は千万里背景（https://search3958.github.io/project/images/2/）の
+  // 公開ファイルを表示時に読む（newtab/bgimg/zip/<テーマ>/<ファイル>）。
+  // 直接 URL が読めない端末では ZIP を取得して同じファイルを取り出す。
+  const COVER_BASE = "https://search3958.github.io/newtab/bgimg/zip/";
+  const COVER_INDEX_URL = `${COVER_BASE}index.txt`;
+  const COVER_SOURCE_URL = "https://search3958.github.io/project/images/2/";
+  const JSZIP_SRC = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
+  const COVER_FILES_KEY = "girog.coverFiles.v1";
+  const COVER_FILES_TTL = 30 * 86400000;
+
+  let activeCover = null; // 編集中のノートのカバー（保存で確定）
+  let coverCategories = null; // index.txt のテーマ一覧
+  let coverToken = 0; // 古い非同期結果を捨てるための世代番号
+  const coverFileUrls = new Map(); // ZIP フォールバックの object URL
+  const coverState = { loading: false, error: null, category: null, files: null, filesLoading: false, filesError: null };
+
+  function normalizeCover(raw) {
+    if (!raw || typeof raw !== "object") return undefined;
+    if (raw.source !== "images2") return undefined;
+    const zip = typeof raw.zip === "string" ? raw.zip.trim() : "";
+    const file = typeof raw.file === "string" ? raw.file.trim() : "";
+    if (!zip || !file) return undefined;
+    if (!/\.zip$/i.test(zip) || !/\.(webp|png)$/i.test(file)) return undefined;
+    if (/[\\/]/.test(zip) || /[\\/]/.test(file)) return undefined;
+    return { source: "images2", zip, file };
+  }
+  const coverCategoryName = zip => String(zip).replace(/\.zip$/i, "");
+  // ZIP 内の名前は NFD（ハ + ゙）のことがあるため、URL とラベルは NFC に揃える
+  // （公開フォルダのファイル名は NFC。NFD のまま要求すると 404 になる）
+  const coverLabel = file => String(file).normalize("NFC").replace(/\.[^./]+$/, "");
+  function coverFileUrl(zip, file) {
+    const dir = encodeURIComponent(coverCategoryName(zip).normalize("NFC"));
+    const name = encodeURIComponent(String(file).normalize("NFC"));
+    return `${COVER_BASE}${dir}/${name}`;
+  }
+  function currentScreenName() {
+    const rt = window.mosaicboard && window.mosaicboard.runtime;
+    return rt ? rt.currentScreen : null;
+  }
+
+  function loadScriptOnce(src) {
+    if (window.JSZip) return Promise.resolve(window.JSZip);
+    if (!loadScriptOnce.pending) {
+      loadScriptOnce.pending = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.async = true;
+        s.onload = () => (window.JSZip ? resolve(window.JSZip) : reject(new Error("画像の展開ライブラリを読み込めませんでした。")));
+        s.onerror = () => { loadScriptOnce.pending = null; reject(new Error("画像の展開ライブラリを読み込めませんでした。")); };
+        document.head.appendChild(s);
+      });
+    }
+    return loadScriptOnce.pending;
+  }
+
+  async function fetchArrayBuffer(url) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.arrayBuffer();
+  }
+
+  // 直接 URL が読めないときだけ ZIP から該当ファイルを取り出すフォールバック。
+  async function coverBlobUrl(cover) {
+    const key = `${cover.zip}|${cover.file}`;
+    if (coverFileUrls.has(key)) return coverFileUrls.get(key);
+    const JSZip = await loadScriptOnce(JSZIP_SRC);
+    const zip = await JSZip.loadAsync(await fetchArrayBuffer(`${COVER_BASE}${encodeURIComponent(cover.zip)}`));
+    let hit = null;
+    zip.forEach((path, entry) => {
+      if (hit || entry.dir) return;
+      if (path.split("/").pop() === cover.file) hit = entry;
+    });
+    if (!hit) throw new Error("画像が見つかりませんでした。");
+    const url = URL.createObjectURL(await hit.async("blob"));
+    coverFileUrls.set(key, url);
+    return url;
+  }
+
+  function applyCoverImage(img, cover) {
+    img.onerror = () => {
+      // 公開フォルダの URL が読めない場合は ZIP から同じファイルを取り出す。
+      img.onerror = () => img.classList.add("cover-img-failed");
+      coverBlobUrl(cover)
+        .then(url => { img.src = url; })
+        .catch(err => {
+          console.warn("[記録メモ] カバー画像を読み込めませんでした。", err);
+          img.classList.add("cover-img-failed");
+        });
+    };
+    img.src = coverFileUrl(cover.zip, cover.file);
+  }
+
+  // ===== index.txt（千万里背景と同じ形式: "風景.zip:桜1.webp"） =====
+  function parseCoverIndex(text) {
+    return String(text).replace(/^\uFEFF/, "").split(/\r?\n/)
+      .map(line => line.trim())
+      .filter(line => line && !line.startsWith("#") && line.includes(":"))
+      .map(line => {
+        const i = line.indexOf(":");
+        const zip = line.slice(0, i).trim();
+        const preview = line.slice(i + 1).trim();
+        const name = coverCategoryName(zip);
+        return {
+          name,
+          zip,
+          zipUrl: `${COVER_BASE}${encodeURIComponent(zip)}`,
+          previewUrl: `${COVER_BASE}${encodeURIComponent(name.normalize("NFC"))}/${encodeURIComponent(preview.normalize("NFC"))}`
+        };
+      });
+  }
+
+  async function loadCoverCategories(force = false) {
+    if (coverCategories && !force) return coverCategories;
+    const res = await fetch(COVER_INDEX_URL, { cache: "no-cache" });
+    if (!res.ok) throw new Error(`テーマ一覧の取得に失敗しました（HTTP ${res.status}）`);
+    const list = parseCoverIndex(await res.text());
+    if (!list.length) throw new Error("背景素材が見つかりませんでした。");
+    coverCategories = list;
+    return list;
+  }
+
+  function readCoverFileCache() {
+    try {
+      const raw = localStorage.getItem(COVER_FILES_KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (e) { return {}; }
+  }
+  function writeCoverFileCache(zip, files) {
+    try {
+      const all = readCoverFileCache();
+      all[zip] = { files, ts: Date.now() };
+      localStorage.setItem(COVER_FILES_KEY, JSON.stringify(all));
+    } catch (e) { /* 一覧をキャッシュできなくても動作に影響なし */ }
+  }
+
+  // テーマ内の画像名一覧。初回だけ ZIP を取得してファイル名を集め、以後は localStorage の一覧を使う。
+  // 千万里背景と同じく *_dark（ダーク版）を除くライト画像だけを並べる。
+  async function listCoverFiles(category, force = false) {
+    const cache = readCoverFileCache();
+    const hit = cache[category.zip];
+    if (!force && hit && Array.isArray(hit.files) && hit.files.length && Date.now() - (Number(hit.ts) || 0) < COVER_FILES_TTL) {
+      return hit.files;
+    }
+    const JSZip = await loadScriptOnce(JSZIP_SRC);
+    const zip = await JSZip.loadAsync(await fetchArrayBuffer(category.zipUrl));
+    const names = [];
+    zip.forEach((path, entry) => {
+      if (entry.dir) return;
+      const base = path.split("/").pop();
+      if (!base || base.startsWith(".") || path.startsWith("__MACOSX")) return;
+      if (!/\.(png|webp)$/i.test(base)) return;
+      if (base.includes("_dark")) return;
+      names.push(base);
+    });
+    const files = [...new Set(names)].sort((a, b) => a.localeCompare(b, "ja", { numeric: true }));
+    if (!files.length) throw new Error("画像が見つかりませんでした。");
+    writeCoverFileCache(category.zip, files);
+    return files;
+  }
+
+  // ===== DOM 部品 =====
+  function coverIcon(name) {
+    const span = document.createElement("span");
+    span.className = `mb-symbol mb-icon-${name}`;
+    span.setAttribute("aria-hidden", "true");
+    return span;
+  }
+  function coverSpinner() {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("class", "mb-progress-spinner");
+    svg.setAttribute("viewBox", "0 0 48 48");
+    svg.setAttribute("aria-hidden", "true");
+    ["mb-spinner-track", "mb-spinner-arc"].forEach(cls => {
+      const c = document.createElementNS(ns, "circle");
+      c.setAttribute("class", cls);
+      c.setAttribute("cx", "24");
+      c.setAttribute("cy", "24");
+      c.setAttribute("r", "16");
+      svg.appendChild(c);
+    });
+    return svg;
+  }
+  function coverStatusNode(text, spinner) {
+    const box = document.createElement("div");
+    box.className = "cover-status";
+    if (spinner) box.appendChild(coverSpinner());
+    const p = document.createElement("div");
+    p.className = "cover-status-text";
+    p.textContent = text;
+    box.appendChild(p);
+    return box;
+  }
+  function coverErrorNode(title, detail) {
+    const box = document.createElement("div");
+    box.className = "cover-status";
+    const p = document.createElement("div");
+    p.className = "cover-status-text";
+    p.textContent = detail ? `${title}（${detail}）` : title;
+    box.appendChild(p);
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "mb-button mb-button-tonal mb-size-s cover-retry";
+    retry.dataset.coverAct = "retry";
+    retry.appendChild(coverIcon("refresh"));
+    retry.appendChild(document.createTextNode("再試行"));
+    box.appendChild(retry);
+    return box;
+  }
+  function coverCreditNode() {
+    const p = document.createElement("p");
+    p.className = "cover-credit";
+    p.appendChild(document.createTextNode("背景素材："));
+    const a = document.createElement("a");
+    a.href = COVER_SOURCE_URL;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = "千万里背景（Sentaro）";
+    p.appendChild(a);
+    return p;
+  }
+
+  // ===== ピッカー（cover 画面） =====
+  function buildCoverCategoriesView() {
+    const pane = document.createElement("div");
+    pane.className = "cover-pane";
+    if (coverState.loading) {
+      pane.appendChild(coverStatusNode("テーマを読み込んでいます…", true));
+      return pane;
+    }
+    if (coverState.error) {
+      pane.appendChild(coverErrorNode("テーマを読み込めませんでした", coverState.error));
+      return pane;
+    }
+    const lead = document.createElement("div");
+    lead.className = "cover-lead";
+    const leadTitle = document.createElement("span");
+    leadTitle.className = "cover-lead-title";
+    leadTitle.textContent = "テーマから選ぶ";
+    const leadHint = document.createElement("span");
+    leadHint.className = "cover-lead-hint";
+    leadHint.textContent = "カバー画像に使う背景を選んでください";
+    lead.append(leadTitle, leadHint);
+    pane.appendChild(lead);
+
+    const grid = document.createElement("div");
+    grid.className = "cover-cat-grid";
+    (coverCategories || []).forEach(cat => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cover-cat-card";
+      btn.dataset.coverAct = "category";
+      btn.dataset.zip = cat.zip;
+      btn.setAttribute("aria-label", `${cat.name}の画像を表示`);
+      const thumb = document.createElement("span");
+      thumb.className = "cover-cat-thumb";
+      const img = document.createElement("img");
+      img.alt = "";
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.addEventListener("error", () => btn.classList.add("is-no-preview"));
+      img.src = cat.previewUrl;
+      thumb.appendChild(img);
+      const name = document.createElement("span");
+      name.className = "cover-cat-name";
+      name.textContent = cat.name;
+      btn.append(thumb, name);
+      grid.appendChild(btn);
+    });
+    pane.appendChild(grid);
+    pane.appendChild(coverCreditNode());
+    return pane;
+  }
+
+  function buildCoverImagesView(cat) {
+    const pane = document.createElement("div");
+    pane.className = "cover-pane";
+
+    const head = document.createElement("div");
+    head.className = "cover-cat-head";
+    const back = document.createElement("button");
+    back.type = "button";
+    back.className = "cover-back-chip";
+    back.dataset.coverAct = "backcats";
+    back.appendChild(coverIcon("back"));
+    const backText = document.createElement("span");
+    backText.textContent = "テーマ一覧";
+    back.appendChild(backText);
+    head.appendChild(back);
+
+    const title = document.createElement("span");
+    title.className = "cover-cat-title";
+    title.textContent = cat.name;
+    head.appendChild(title);
+
+    if (Array.isArray(coverState.files) && !coverState.filesLoading) {
+      const count = document.createElement("span");
+      count.className = "cover-cat-count";
+      count.textContent = `${coverState.files.length}枚`;
+      head.appendChild(count);
+    }
+    pane.appendChild(head);
+
+    if (coverState.filesLoading) {
+      pane.appendChild(coverStatusNode(`「${cat.name}」の画像を準備しています…`, true));
+      return pane;
+    }
+    if (coverState.filesError) {
+      pane.appendChild(coverErrorNode(`「${cat.name}」の画像を読み込めませんでした`, coverState.filesError));
+      return pane;
+    }
+
+    const grid = document.createElement("div");
+    grid.className = "cover-img-grid";
+    (coverState.files || []).forEach(file => {
+      const selected = !!activeCover && activeCover.zip === cat.zip && activeCover.file === file;
+      const tile = document.createElement("button");
+      tile.type = "button";
+      tile.className = `cover-tile${selected ? " is-selected" : ""}`;
+      tile.dataset.coverAct = "pick";
+      tile.dataset.zip = cat.zip;
+      tile.dataset.file = file;
+      tile.setAttribute("aria-label", `${coverLabel(file)}をカバー画像に設定`);
+      tile.setAttribute("aria-pressed", String(selected));
+
+      const box = document.createElement("span");
+      box.className = "cover-tile-img";
+      const img = document.createElement("img");
+      img.alt = "";
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.addEventListener("error", () => img.classList.add("cover-img-failed"));
+      img.src = coverFileUrl(cat.zip, file);
+      box.appendChild(img);
+
+      const label = document.createElement("span");
+      label.className = "cover-tile-name";
+      label.textContent = coverLabel(file);
+      tile.append(box, label);
+      if (selected) {
+        const check = document.createElement("span");
+        check.className = "cover-tile-check";
+        check.appendChild(coverIcon("done"));
+        tile.appendChild(check);
+      }
+      grid.appendChild(tile);
+    });
+    pane.appendChild(grid);
+    pane.appendChild(coverCreditNode());
+    return pane;
+  }
+
+  function renderCoverScreen({ top = false } = {}) {
+    if (currentScreenName() !== "cover") return;
+    const host = field("coverHost");
+    if (!host) return;
+    host.replaceChildren();
+    host.appendChild(coverState.category ? buildCoverImagesView(coverState.category) : buildCoverCategoriesView());
+    if (top) {
+      const sc = field("coverScroll");
+      if (sc) sc.scrollTop = 0;
+    }
+  }
+
+  async function loadCoverIndexIntoState(force = false) {
+    coverState.loading = true;
+    coverState.error = null;
+    renderCoverScreen();
+    try {
+      await loadCoverCategories(force);
+    } catch (e) {
+      console.error("[記録メモ] 千万里背景のテーマ一覧を読み込めませんでした。", e);
+      coverState.error = e.message || String(e);
+    }
+    coverState.loading = false;
+    renderCoverScreen();
+  }
+
+  function showCoverCategories() {
+    coverToken++;
+    coverState.category = null;
+    coverState.files = null;
+    coverState.filesError = null;
+    coverState.filesLoading = false;
+    renderCoverScreen({ top: true });
+  }
+
+  async function openCoverCategory(zipName, force = false) {
+    const cat = (coverCategories || []).find(c => c.zip === zipName);
+    if (!cat) return;
+    const token = ++coverToken;
+    coverState.category = cat;
+    coverState.files = null;
+    coverState.filesError = null;
+    coverState.filesLoading = true;
+    renderCoverScreen({ top: true });
+    try {
+      const files = await listCoverFiles(cat, force);
+      if (token !== coverToken) return;
+      coverState.files = files;
+      coverState.filesLoading = false;
+      renderCoverScreen();
+    } catch (e) {
+      if (token !== coverToken) return;
+      console.error("[記録メモ] カバー画像の一覧を取得できませんでした。", e);
+      coverState.filesLoading = false;
+      coverState.filesError = e.message || String(e);
+      renderCoverScreen();
+    }
+  }
+
+  function onCoverHostClick(ev) {
+    const host = ev.currentTarget;
+    const target = ev.target && ev.target.closest ? ev.target.closest("[data-cover-act]") : null;
+    if (!target || !host.contains(target)) return;
+    const act = target.dataset.coverAct;
+    if (act === "retry") {
+      if (coverState.category) openCoverCategory(coverState.category.zip, true);
+      else loadCoverIndexIntoState(true);
+    } else if (act === "category") {
+      openCoverCategory(target.dataset.zip, false);
+    } else if (act === "backcats") {
+      showCoverCategories();
+    } else if (act === "pick") {
+      pickCover(target.dataset.zip, target.dataset.file);
+    }
+  }
+
+  function initCoverScreen() {
+    coverToken++;
+    coverState.category = null;
+    coverState.files = null;
+    coverState.filesError = null;
+    coverState.filesLoading = false;
+    const host = field("coverHost");
+    if (host) host.onclick = onCoverHostClick;
+    if (coverCategories) {
+      coverState.error = null;
+      coverState.loading = false;
+      renderCoverScreen({ top: true });
+      return;
+    }
+    loadCoverIndexIntoState(false);
+  }
+
+  function coverBack() {
+    if (coverState.category) { showCoverCategories(); return; }
+    leaveScreen();
+  }
+
+  async function pickCover(zip, file) {
+    const cover = normalizeCover({ source: "images2", zip, file });
+    if (!cover) return;
+    activeCover = cover;
+    // 編集画面へ戻る（onScreenMounted("editor") が editorCoverHost を描画する）
+    await leaveScreen();
+  }
+
+  // ===== 編集画面のカバー（未設定：追加ボタン／設定済み：ワイドバナー＋変更・削除） =====
+  function renderEditorCover() {
+    const host = field("editorCoverHost");
+    if (!host) return;
+    host.replaceChildren();
+    if (activeCover) {
+      const banner = document.createElement("div");
+      banner.className = "ed-cover";
+      const img = document.createElement("img");
+      img.className = "ed-cover-img";
+      img.alt = "";
+      banner.appendChild(img);
+      applyCoverImage(img, activeCover);
+
+      const actions = document.createElement("div");
+      actions.className = "ed-cover-actions";
+      const change = document.createElement("button");
+      change.type = "button";
+      change.className = "mb-button mb-size-xs ed-cover-btn";
+      change.appendChild(coverIcon("image"));
+      change.appendChild(document.createTextNode("変更"));
+      change.addEventListener("click", () => { showScreen("cover", change); });
+
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "mb-button mb-size-xs ed-cover-btn";
+      remove.appendChild(coverIcon("delete"));
+      remove.appendChild(document.createTextNode("削除"));
+      remove.addEventListener("click", () => { activeCover = null; renderEditorCover(); });
+
+      actions.append(change, remove);
+      banner.appendChild(actions);
+      host.appendChild(banner);
+    } else {
+      const add = document.createElement("button");
+      add.type = "button";
+      add.className = "ed-cover-add";
+      add.appendChild(coverIcon("image"));
+      add.appendChild(document.createTextNode("カバー画像を追加"));
+      add.addEventListener("click", () => { showScreen("cover", add); });
+      host.appendChild(add);
+    }
   }
 
   // ================= ゴミ箱 =================
@@ -1356,6 +2042,7 @@
       case "login": runLogin(); break;
       case "logout": runLogout(); break;
       case "undo": runUndo(); break;
+      case "coverBack": coverBack(); break;
       case "snackTimer": scheduleSnackHide(rest.split("|")[0]); break;
       default: console.warn("[記録メモ] 不明なコマンド:", cmd); break;
     }
@@ -1448,6 +2135,7 @@
 
   function initEditorScreen() {
     const titleEl = field("editorTitle");
+    renderEditorCover();
     if (!titleEl) return;
     titleEl.addEventListener("input", ev => {
       const editorScroll = field("editorScroll");
@@ -1474,6 +2162,8 @@
       initMainScreen();
     } else if (name === "editor") {
       initEditorScreen();
+    } else if (name === "cover") {
+      initCoverScreen();
     } else if (name === "trash") {
       renderTrash();
     } else if (name === "cloud") {
