@@ -314,10 +314,9 @@
   .md-toolbar {
     position: absolute; right: 14px; top: 50%;
     display: flex; flex-direction: column; gap: 4px; padding: 6px;
-    border-radius: 24px; z-index: 30;
-    background: color-mix(in srgb, var(--md-sys-color-surface-container-high) 88%, transparent);
-    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
-    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: 99px; z-index: 30;
+    background: color-mix(in srgb, var(--md-sys-color-surface-container-high) 50%, transparent);
+    -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
     box-shadow: 0 6px 22px rgba(0, 0, 0, 0.16);
     transform: translateY(-50%) translateX(14px);
     opacity: 0; visibility: hidden; pointer-events: none;
@@ -330,7 +329,7 @@
   }
   .md-toolbar-btn {
     display: flex; align-items: center; justify-content: center;
-    width: 48px; height: 42px; padding: 0; border: 0; border-radius: 14px;
+    width: 48px; height: 48px; padding: 0; border: 0; border-radius: 99px;
     background: transparent; color: var(--md-sys-color-on-surface);
     font-family: inherit; font-size: 14px; font-weight: 700; line-height: 1;
     letter-spacing: 0.01em; cursor: pointer;
@@ -564,10 +563,7 @@
     color: var(--md-sys-color-inverse-primary); font-size: 14px; font-weight: 600;
   }
   #app-root [data-mb-id="snackbarUndo"]:hover { background: rgba(255, 255, 255, 0.08); }
-  /* 右側の縦ツールバーと本文が重ならないよう、中幅では本文の右をあける */
-  @media (max-width: 1099px) {
-    #app-root [data-mb-id="editorContent"] { padding-right: 64px; }
-  }
+
 
   @media (max-width: 600px) {
     #app-root [data-mb-id="topbar"] { padding: 10px 10px; gap: 6px; }
@@ -577,7 +573,7 @@
     #app-root [data-mb-id="loginBtn"] { width: 40px; min-width: 40px; padding: 0; gap: 0; font-size: 0; }
     #app-root [data-mb-id="loginBtn"] .mb-symbol { font-size: 20px; }
     #app-root [data-mb-id="content"] { padding: 8px 14px 40px; }
-    #app-root [data-mb-id="editorContent"] { width: calc(100% - 32px); padding-top: 32px; padding-right: 44px; }
+    #app-root [data-mb-id="editorContent"] { width: calc(100% - 32px); padding-top: 32px; }
     #app-root [data-mb-id="editorBar"], #app-root [data-mb-id="trashBar"], #app-root [data-mb-id="coverBar"] { padding: 0 4px; gap: 4px; }
     #app-root [data-mb-id="coverHost"] { width: calc(100% - 28px); padding: 18px 0 48px; }
     .cover-cat-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
