@@ -340,20 +340,27 @@
         var l = links[i];
         if (l && isHttpUrl(l.click_url) && l.label) usable.push(l);
       }
-      if (usable.length === 0) { hideBox(el, 'invalid_creative', opts.fallback, apiBase, slot); return false; }
-      var titleHref = withClickKey(usable[0].click_url, viewId + '-l0');
-      var title = anchor(titleHref, 'adsvc-title', creative.title || '');
-      body.appendChild(title);
-      if (creative.text) body.appendChild(h('div', 'adsvc-text', creative.text));
-      var linksRow = h('div', 'adsvc-links');
-      for (var j = 0; j < usable.length; j += 1) {
-        var href = withClickKey(usable[j].click_url, viewId + '-l' + j);
-        var linkNode = anchor(href, 'adsvc-link', null);
-        linkNode.appendChild(h('span', '', usable[j].label));
-        linkNode.appendChild(h('span', 'adsvc-arrow', '↗'));
-        linksRow.appendChild(linkNode);
+      // v10 (2026-12-27): リンク1 は任意。リンクが無い広告は空のリンクボタンを出さず、
+      // タイトルもリンクにせず素のテキストで描画する（カード・アイコン・本文はそのまま）。
+      // アイコン画像のURLが無い場合は buildIcon() が頭文字のフォールバックだけを出す。
+      if (usable.length === 0) {
+        body.appendChild(h('span', 'adsvc-title', creative.title || ''));
+        if (creative.text) body.appendChild(h('div', 'adsvc-text', creative.text));
+      } else {
+        var titleHref = withClickKey(usable[0].click_url, viewId + '-l0');
+        var title = anchor(titleHref, 'adsvc-title', creative.title || '');
+        body.appendChild(title);
+        if (creative.text) body.appendChild(h('div', 'adsvc-text', creative.text));
+        var linksRow = h('div', 'adsvc-links');
+        for (var j = 0; j < usable.length; j += 1) {
+          var href = withClickKey(usable[j].click_url, viewId + '-l' + j);
+          var linkNode = anchor(href, 'adsvc-link', null);
+          linkNode.appendChild(h('span', '', usable[j].label));
+          linkNode.appendChild(h('span', 'adsvc-arrow', '↗'));
+          linksRow.appendChild(linkNode);
+        }
+        body.appendChild(linksRow);
       }
-      body.appendChild(linksRow);
       row.appendChild(body);
       wrap.appendChild(row);
       root.appendChild(wrap);

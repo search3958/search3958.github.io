@@ -1346,6 +1346,97 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
 .ad-admin-sub { font-size: 11px; color: var(--ad-ink-3); }
 
 /* ========================================================================== */
+/* v10 (2026-12-27): 全画面スピナー / 注文作成モーダル / 注文詳細スクリーン      */
+/* ========================================================================== */
+
+/* ---- full-screen loading spinner overlay (cobalt #1A73E8 ring, no shadows) - */
+.ad-spinner-overlay {
+  position: fixed; inset: 0; z-index: 3000;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(244, 245, 247, 0.78);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 140ms var(--ad-ease), visibility 0s linear 140ms;
+}
+.ad-spinner-overlay.is-on {
+  opacity: 1; visibility: visible; pointer-events: auto;
+  transition: opacity 140ms var(--ad-ease);
+}
+.ad-spinner { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.ad-spinner-ring {
+  width: 46px; height: 46px; box-sizing: border-box; border-radius: 50%;
+  border: 4px solid rgba(26, 115, 232, 0.18); border-top-color: #1A73E8;
+  animation: ad-spin 0.85s linear infinite;
+}
+.ad-spinner-text {
+  font-family: var(--ad-font); font-size: 13px; font-weight: 500;
+  color: var(--ad-ink-2); letter-spacing: 0.02em;
+}
+@keyframes ad-spin { to { transform: rotate(360deg); } }
+
+/* ---- order created modal (後で / 今すぐ決済) -------------------------------- */
+.ad-modal-overlay {
+  position: fixed; inset: 0; z-index: 3100;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px; box-sizing: border-box;
+  background: rgba(27, 28, 31, 0.36);
+  opacity: 0; transition: opacity 160ms var(--ad-ease);
+}
+.ad-modal-overlay.is-on { opacity: 1; }
+.ad-modal {
+  width: min(420px, 100%); box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 28px 28px 22px; border-radius: 26px; background: var(--ad-surface);
+  filter: var(--ad-drop-pop); font-family: var(--ad-font);
+}
+.ad-modal-title { margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -0.2px; color: var(--ad-ink); }
+.ad-modal-text { margin: 0; font-size: 14px; line-height: 1.6; color: var(--ad-ink-2); }
+.ad-modal-deadline { font-size: 12.5px; color: var(--ad-ink-3); font-variant-numeric: tabular-nums; }
+.ad-modal-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+
+/* ---- order detail screen (app/order.ui — mosaicboard fullscreen screen) ---- */
+#app-root [data-mb-id="orderScreen"] {
+  width: 100%; max-width: none; margin: 0; min-height: 100%;
+  display: flex; flex-direction: column; gap: 0 !important;
+  background: var(--ad-bg); box-sizing: border-box;
+}
+#app-root [data-mb-id="orderBar"] {
+  position: sticky; top: 0; z-index: 6; flex: 0 0 auto;
+  display: flex !important; flex-wrap: nowrap !important; align-items: center; gap: 14px;
+  width: 100%; min-height: 76px; padding: 14px 36px 8px; box-sizing: border-box;
+  background: var(--ad-bg);
+}
+#app-root .mb-button[data-mb-id="orderBackBtn"] {
+  flex: 0 0 44px; width: 44px !important; height: 44px !important; min-height: 44px !important;
+  padding: 0 !important; border-radius: 50% !important; background: transparent !important;
+  color: var(--ad-ink-2) !important; box-shadow: none !important; filter: none !important; clip-path: none !important;
+}
+#app-root .mb-button[data-mb-id="orderBackBtn"]:hover { background: rgba(0, 0, 0, 0.05) !important; filter: none !important; }
+#app-root .mb-button[data-mb-id="orderBackBtn"] .mb-symbol { font-size: 22px; }
+#app-root [data-mb-id="orderHeadHost"] { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+#app-root [data-mb-id="orderHeadActions"] { display: flex; align-items: center; flex: 0 1 auto; min-width: 0; }
+#app-root [data-mb-id="orderBody"] {
+  flex: 1 1 auto; display: flex; flex-direction: column; gap: 16px !important;
+  width: 100%; max-width: 1200px; margin: 0 auto; padding: 10px 36px 72px; box-sizing: border-box; min-width: 0;
+}
+#app-root [data-mb-id="orderDetailHost"] { display: flex; flex-direction: column; gap: 16px !important; width: 100%; min-width: 0; }
+.ad-order-head { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ad-order-heading {
+  margin: 0; font-size: 26px; font-weight: 500; letter-spacing: -0.3px; line-height: 1.25; color: var(--ad-ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ad-head-actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+#app-root .mb-button[data-mb-id="orderRefreshBtn"] {
+  flex: 0 0 auto; display: inline-flex !important; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; width: 52px !important; height: 50px !important; min-height: 50px !important; padding: 0 !important;
+  border: none; border-radius: 14px !important; background: transparent !important;
+  color: var(--ad-ink-2) !important; font-size: 11px !important; font-weight: 500;
+  box-shadow: none !important; filter: none !important; clip-path: none !important;
+}
+#app-root .mb-button[data-mb-id="orderRefreshBtn"] .mb-symbol { font-size: 19px; }
+#app-root .mb-button[data-mb-id="orderRefreshBtn"] .mb-label { font-size: 11px; line-height: 1; }
+#app-root .mb-button[data-mb-id="orderRefreshBtn"]:hover { background: rgba(52, 124, 244, 0.08) !important; color: var(--ad-accent) !important; filter: none !important; }
+
+/* ========================================================================== */
 /* Mobile (<= 860px): bottom navigation bar, single column, no overflow        */
 /* ========================================================================== */
 
@@ -1539,4 +1630,18 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
   /* a smooth-corner clip is recomputed from the box, so it must snap (same rule
      mosaicboard's own style.css uses for [data-mb-clip]). */
   [data-mb-clip] { transition-property: none !important; }
+}
+
+/* v10: 注文詳細スクリーンのモバイル表示（ヘッダーは2段組、横スクロールなし） */
+@media (max-width: 860px) {
+  #app-root [data-mb-id="orderBar"] { flex-wrap: wrap !important; min-height: 0; padding: 12px 14px 4px; gap: 8px; }
+  #app-root .mb-button[data-mb-id="orderBackBtn"] { order: 0; }
+  #app-root [data-mb-id="orderHeadHost"] { order: 1; flex: 1 1 0; }
+  #app-root [data-mb-id="orderRefreshBtn"] { order: 2; width: 44px !important; height: 44px !important; min-height: 44px !important; }
+  #app-root [data-mb-id="orderHeadActions"] { order: 3; flex: 1 1 100%; }
+  .ad-head-actions { justify-content: flex-start; }
+  .ad-order-heading { font-size: 20px; }
+  #app-root [data-mb-id="orderBody"] { padding: 8px 16px calc(40px + env(safe-area-inset-bottom)); }
+  .ad-modal { padding: 24px 20px 18px; border-radius: 22px; }
+  .ad-modal-actions .ad-btn { flex: 1 1 0; }
 }

@@ -1,0 +1,21 @@
+<window transition="fullscreen" back="false">
+  <column id="orderScreen" spacing="0">
+
+    <!-- Top bar: ← 戻る …… 注文タイトル / 注文ID・状態 …… 右上の操作 …… 更新 -->
+    <row id="orderBar" spacing="14">
+      <button id="orderBackBtn" variant="text" size="m" icon="back" on-click="closeOrder" width="44" height="44"/>
+      <column id="orderHeadHost" spacing="0"></column>
+      <column id="orderHeadActions" spacing="0"></column>
+      <button id="orderRefreshBtn" variant="text" size="s" icon="refresh" on-click="refreshOrder" width="48" height="44">更新</button>
+    </row>
+
+    <column id="orderBody" spacing="16">
+      <column id="orderDetailHost" spacing="16"></column>
+    </column>
+
+    <!-- Bridge fields (hidden by CSS) -->
+    <input id="jobTicket" bind="jobTicket"/>
+    <input id="pageEvent" bind="pageEvent" on-change="pageEventChanged"/>
+    <space height="24"/>
+  </column>
+</window>

@@ -54,7 +54,7 @@
             <row id="bannerTopRow" spacing="20">
               <column id="iconField" spacing="2">
                 <text id="iconLabel" size="12">@string/creative.icon</text>
-                <input id="iconUrl" placeholder="https://example.com/icon.png"/>
+                <input id="iconUrl" placeholder="（任意）https://example.com/icon.png"/>
               </column>
               <column id="titleField" spacing="2">
                 <text id="titleLabel" size="12">@string/creative.titleLabel</text>
@@ -68,11 +68,11 @@
             <row id="link1Row" spacing="20">
               <column id="link1LabelField" spacing="2">
                 <text id="link1LabelText" size="12">@string/creative.link1Label</text>
-                <input id="link1Label" placeholder="詳しく見る"/>
+                <input id="link1Label" placeholder="（任意）詳しく見る"/>
               </column>
               <column id="link1UrlField" spacing="2">
                 <text id="link1UrlText" size="12">@string/creative.link1Url</text>
-                <input id="link1Url" placeholder="https://example.com/"/>
+                <input id="link1Url" placeholder="（任意）https://example.com/"/>
               </column>
             </row>
             <row id="link2Row" spacing="20">
@@ -90,7 +90,7 @@
           <column id="saetabFields" spacing="14">
             <column id="saetabIconField" spacing="2">
               <text id="saetabIconLabel" size="12">@string/creative.icon</text>
-              <input id="saetabIconUrl" placeholder="https://example.com/icon.png"/>
+              <input id="saetabIconUrl" placeholder="（任意）https://example.com/icon.png"/>
             </column>
             <row id="saetabRow" spacing="20">
               <column id="saetabTitleField" spacing="2">

@@ -94,6 +94,9 @@ class App {
   createOrder() { send("createOrder") }
   applyCoupon() { send("applyCoupon") }
   refreshAll() { send("refreshAll") }
+  // v10: 注文詳細スクリーン (app/order.ui) の「戻る」「更新」
+  closeOrder() { send("closeOrder") }
+  refreshOrder() { send("refreshOrder") }
 
   // ---- messages from the page ------------------------------------------------
 
