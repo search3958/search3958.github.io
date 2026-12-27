@@ -1,0 +1,20 @@
+<window transition="fullscreen" back="false">
+  <column id="page" spacing="0">
+
+    <!-- ================= カバー画像ピッカー：画像一覧（fullscreen 遷移で開く） ================= -->
+    <row id="coverBar" spacing="8">
+      <row id="coverLeft" spacing="8">
+        <button id="coverBackBtn" variant="text" size="s" icon="back" on-click="coverBack"></button>
+        <text id="coverHeading" size="18">@string/cover.pickerTitle</text>
+      </row>
+    </row>
+
+    <column id="coverScroll" spacing="0">
+      <column id="coverHost" spacing="0"></column>
+    </column>
+
+    <!-- ブリッジ（Wren が隠す） -->
+    <input id="jobTicket" bind="jobTicket"/>
+    <input id="pageEvent" bind="pageEvent" on-change="pageEventChanged"/>
+  </column>
+</window>
