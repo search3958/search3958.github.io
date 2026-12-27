@@ -1444,8 +1444,13 @@
     if (!grid) return;
 
     const q = view.query;
-    const list = notes.filter(n => !n.isDeleted &&
-      (!q || `${n.title}\n${n.content}`.toLowerCase().includes(q)));
+    // 並び順は「最後に内容を変更した順」（updatedAt の新しい順）。
+    // 同じ時刻のときは元の配列順を保つ（Array.prototype.sort は安定）。
+    // 開いて見ただけでは updatedAt が進まないので、クリックしただけで上に来ることはない。
+    const stamp = n => Number(n.updatedAt || n.createdAt) || 0;
+    const list = notes
+      .filter(n => !n.isDeleted && (!q || `${n.title}\n${n.content}`.toLowerCase().includes(q)))
+      .sort((a, b) => stamp(b) - stamp(a));
 
     grid.innerHTML = "";
     if (!list.length) {
@@ -1529,15 +1534,39 @@
     console.info(`[Text4pro] 編集画面を開きました（id=${id}）。`);
   }
 
+  function sameCover(a, b) {
+    const ca = normalizeCover(a), cb = normalizeCover(b);
+    if (!ca && !cb) return true;
+    if (!ca || !cb) return false;
+    return ca.source === cb.source && ca.zip === cb.zip && ca.file === cb.file;
+  }
+
+  // 開いて見ただけ・戻る／保存を押しただけでは updatedAt を進めない。
+  // タイトル・本文・カバーのいずれかが実際に変わったときだけ「更新」扱いにして上に来る。
   function saveActive() {
     const note = findNote(activeId);
     if (!note) {
       console.error("[Text4pro] 保存対象のメモが見つかりません。");
       return false;
     }
-    note.title = field("editorTitle").value.trim() || "無題のメモ";
-    note.content = editorValue().trim();
-    if (activeCover) note.cover = activeCover;
+    const nextTitle = field("editorTitle").value.trim() || "無題のメモ";
+    const nextContent = editorValue().trim();
+    const nextCover = normalizeCover(activeCover) || null;
+
+    const prevTitle = String(note.title || "").trim() || "無題のメモ";
+    const prevContent = String(note.content || "").trim();
+    const titleChanged = nextTitle !== prevTitle;
+    const contentChanged = nextContent !== prevContent;
+    const coverChanged = !sameCover(note.cover, nextCover);
+
+    if (!titleChanged && !contentChanged && !coverChanged) {
+      console.info(`[Text4pro] 変更がないため updatedAt は更新しません（id=${note.id}）。`);
+      return false;
+    }
+
+    note.title = nextTitle;
+    note.content = nextContent;
+    if (nextCover) note.cover = nextCover;
     else delete note.cover;
     note.updatedAt = Date.now();
     saveNotes();
