@@ -33,6 +33,14 @@
               <text id="durationHint" size="11">@string/new.durationHint</text>
             </column>
           </row>
+          <column id="couponField" spacing="2">
+            <text id="couponLabel" size="12">@string/new.coupon</text>
+            <row id="couponRow" spacing="14">
+              <input id="couponInput" placeholder="@string/new.couponPlaceholder"/>
+              <button id="couponApplyBtn" variant="text" size="s" on-click="applyCoupon">@string/new.couponApply</button>
+            </row>
+            <column id="couponStatusHost" spacing="0"></column>
+          </column>
         </column>
 
         <!-- 2 広告の内容 -->

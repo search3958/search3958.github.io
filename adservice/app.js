@@ -89,7 +89,7 @@
     overviewOrderFailed: {},
     overviewModel: null,
     availModels: {},
-    newAd: { open: false, slotId: '', busy: false, draft: {} },
+    newAd: { open: false, slotId: '', busy: false, draft: {}, coupon: { applied: null, error: '', checking: false, seq: 0, timer: null } },
     orders: {
       loggedIn: false,
       accountId: '',
@@ -108,7 +108,7 @@
       authBusy: false,
       addBusy: false
     },
-    admin: { token: '', summary: null, campaigns: [], error: '', busy: false },
+    admin: { token: '', summary: null, campaigns: [], coupons: [], couponForm: { type: 'percent' }, error: '', busy: false },
     artichoke: null
   };
 
@@ -1670,6 +1670,11 @@
   }
 
   function paymentSummaryText(data) {
+    var order = data && data.order;
+    if ((!data || !data.payment) && order && order.coupon_code) {
+      // 100%-off coupon order: paid without Square
+      return Number(order.amount_jpy) === 0 ? 'クーポン適用（無料）' : 'クーポン適用（' + yen(order.amount_jpy) + '）';
+    }
     if (!data || !data.payment) return '未作成';
     var p = data.payment;
     return (PAYMENT_LABEL[p.status] || '確認中') + '（' + yen(p.amount_jpy) + (p.purpose === 'budget_topup' ? '・日額引き上げ' : '・前払い') + '）';
@@ -1709,6 +1714,7 @@
     }
     var title = orderTitle(o);
     var sub = [slotShort(o.slot_id), yen(o.daily_budget_yen) + '/日 × ' + num(o.duration_days) + '日', fmtShort(o.created_at)].join(' ・ ');
+    if (o.coupon_code) sub += ' ・ クーポン' + (Number(o.amount_jpy) === 0 ? '（無料）' : '');
     return '<button type="button" class="ad-order-card" data-order-open="' + esc(o.id) + '" data-order-source="' + esc(item.source) + '">' +
       iconBoxHtml(o.creative && o.creative.icon_url, title) +
       '<span class="ad-order-body">' +
@@ -1901,7 +1907,7 @@
 
     html += '<article class="ad-card ad-detail-card">' +
       '<div class="ad-stat-grid">' +
-        statTile('現在日額', esc(yen(order.daily_budget_yen)) + '<small>/日</small>', pending ? '次正時から ' + esc(yen(order.pending_daily_budget_yen)) + '/日' : '累計 ' + esc(yen(order.total_paid_jpy))) +
+        statTile('現在日額', esc(yen(order.daily_budget_yen)) + '<small>/日</small>', pending ? '次正時から ' + esc(yen(order.pending_daily_budget_yen)) + '/日' : (order.coupon_code && Number(order.amount_jpy) === 0 ? 'クーポンで無料' : '累計 ' + esc(yen(order.total_paid_jpy)))) +
         statTile('累計表示回数', esc(num(order.impressions_total)), 'クリック ' + esc(num(order.clicks_total))) +
         statTile('計算上シェア', esc(pct(computedCur, 2)), '平均 ' + esc(pct(computedAvg, 2))) +
         statTile('実際のシェア', esc(pct(t.actual_share, 2)), esc(num(t.hourly_impressions)) + ' ÷ 枠内総表示 ' + esc(num(t.slot_impressions_total))) +
@@ -1912,6 +1918,9 @@
         kv('終了日時', esc(order.ends_at ? fmtDateTime(order.ends_at) : '未定')) +
         kv('決済', esc(paymentSummaryText(detail)) +
           (detail.payment && detail.payment.paid_at ? ' ・ ' + esc(fmtDateTime(detail.payment.paid_at)) : '')) +
+        (order.coupon_code ? kv('クーポン', esc(order.coupon_code) +
+          (Number(order.discount_amount_jpy) ? '（−' + esc(yen(order.discount_amount_jpy)) + '）' : '') +
+          (order.original_amount_jpy ? ' ・ 通常 ' + esc(yen(order.original_amount_jpy)) : '')) : '') +
         (token ? kv('確認用コード', '<code class="ad-token">' + esc(token) + '</code>' + copyBtnHtml(token, '確認用コードをコピーしました')) : '') +
       '</dl>' +
       (order.creative ? '<div class="ad-detail-preview">' + creativePreviewHtml(order.creative) + '</div>' : '') +
@@ -2347,6 +2356,7 @@
     renderPreview();
     renderOrderQuote();
     updateSteps();
+    scheduleCouponRevalidate();
   }
 
   function orderQuoteState() {
@@ -2414,11 +2424,193 @@
         : '<p class="ad-quote-note is-muted">日額と日数を入力すると前払い合計を表示します</p>';
       return;
     }
+    var cs = couponState();
+    var eff = couponEffective(q);
+    if (eff) {
+      // Receipt breakdown when a coupon is applied: 小計 / クーポン割引 / お支払い合計
+      host.innerHTML = '<div class="ad-receipt">' +
+        '<div class="ad-sum-row"><dt>小計（通常料金）</dt><dd>' + esc(yen(eff.original_amount_jpy)) + '</dd></div>' +
+        '<div class="ad-sum-row is-discount"><dt>クーポン割引（' + esc(eff.code) + '）</dt><dd>−' + esc(yen(eff.discount_amount_jpy)) + '</dd></div>' +
+        '<div class="ad-receipt-rule" role="presentation"></div>' +
+        '<div class="ad-receipt-total' + (eff.is_free ? ' is-free' : '') + '"><span>お支払い合計（税込）</span><b>' + esc(yen(eff.final_amount_jpy)) + '</b></div>' +
+        '<span class="ad-quote-sub">' + esc(yen(q.daily)) + '/日 × ' + esc(num(q.days)) + '日</span>' +
+      '</div>';
+      return;
+    }
     host.innerHTML = '<div class="ad-quote">' +
       '<span class="ad-quote-label">前払い合計（税込）</span>' +
       '<b class="ad-quote-amount">' + esc(yen(q.total)) + '</b>' +
       '<span class="ad-quote-sub">' + esc(yen(q.daily)) + '/日 × ' + esc(num(q.days)) + '日</span>' +
     '</div>';
+  }
+
+  /* ---- coupon code (2026-12-27) -------------------------------------------
+   * クーポンコード入力欄: POST /v1/coupons/validate でサーバー判定（額・割引は
+   * 常に Worker 側の計算を表示）。適用中に枠・日額・日数が変わったら 500ms
+   * デバウンスで自動再確認し、表示の割引額・合計を最新に保つ。
+   * 100%OFF（final_amount_jpy === 0）のときは送信ボタンを「無料で掲載する」に
+   * 変え、注文作成後に Square の決済ページ発行をスキップする。 */
+
+  function couponState() {
+    if (!STATE.newAd.coupon) STATE.newAd.coupon = { applied: null, error: '', checking: false, seq: 0, timer: null };
+    return STATE.newAd.coupon;
+  }
+
+  function couponAppliedForQuote(q) {
+    var cs = couponState();
+    return !!(q && q.ok && cs.applied);
+  }
+
+  // Same formula as the Worker's computeDiscount — used only for the instant
+  // display right after a price edit, while the silent re-validate is in flight.
+  // The authoritative numbers from /v1/coupons/validate replace these at once.
+  function couponEstimate(applied, total) {
+    var v = Math.max(0, Math.floor(Number(applied.discount_value) || 0));
+    var discount = applied.discount_type === 'percent'
+      ? Math.floor((total * Math.min(100, v)) / 100)
+      : Math.min(total, v);
+    discount = Math.max(0, Math.min(total, discount));
+    return {
+      original_amount_jpy: total,
+      discount_amount_jpy: discount,
+      final_amount_jpy: total - discount,
+      is_free: total > 0 && total - discount === 0
+    };
+  }
+
+  function couponEffective(q) {
+    var cs = couponState();
+    var applied = cs.applied;
+    if (!q || !q.ok || !applied) return null;
+    if (applied.original_amount_jpy === q.total) {
+      return Object.assign({ code: applied.code, discount_type: applied.discount_type, discount_value: applied.discount_value, message: applied.message }, applied);
+    }
+    var est = couponEstimate(applied, q.total);
+    var message = est.is_free
+      ? '100%OFF — 無料'
+      : (applied.discount_type === 'percent'
+        ? applied.discount_value + '%OFF（−' + yen(est.discount_amount_jpy) + '）'
+        : yen(applied.discount_value) + 'OFF（−' + yen(est.discount_amount_jpy) + '）');
+    return Object.assign({ code: applied.code, discount_type: applied.discount_type, discount_value: applied.discount_value }, est, { message: message });
+  }
+
+  function updateCouponButton() {
+    var btn = field('couponApplyBtn');
+    if (!btn) return;
+    var applied = !!couponState().applied;
+    var label = btn.querySelector('.mb-label');
+    if (label) label.textContent = applied ? '解除' : '適用';
+    btn.classList.toggle('is-applied', applied);
+    btn.setAttribute('aria-label', applied ? 'クーポンを解除' : 'クーポンを適用');
+  }
+
+  function renderCouponStatus() {
+    var host = field('couponStatusHost');
+    var cs = couponState();
+    updateCouponButton();
+    if (!host) return;
+    if (cs.error) {
+      host.innerHTML = '<p class="ad-quote-note is-error">' + esc(cs.error) + '</p>';
+    } else if (cs.applied) {
+      var eff = couponEffective(orderQuoteState());
+      var msg = (eff && eff.message) || cs.applied.message || ('クーポン「' + cs.applied.code + '」適用中');
+      host.innerHTML = '<p class="ad-quote-note is-coupon">' + esc(msg) + '</p>';
+    } else {
+      host.innerHTML = '';
+    }
+  }
+
+  function validateCouponRequest(code, opts) {
+    opts = opts || {};
+    var cs = couponState();
+    var q = orderQuoteState();
+    var s = selectedSlot();
+    if (!s || !q.ok) {
+      cs.error = 'クーポンを適用する前に、広告の種類と日額・日数を正しく入力してください';
+      cs.applied = null;
+      renderCouponStatus();
+      renderOrderQuote();
+      updateSteps();
+      return Promise.resolve(false);
+    }
+    var seq = ++cs.seq;
+    cs.checking = true;
+    var body = { code: code, slot_id: s.id, daily_budget_yen: q.daily, days: q.days };
+    var auth = currentAuth();
+    if (auth) body.account = auth;
+    return api('/v1/coupons/validate', { method: 'POST', body: body }).then(function (res) {
+      if (seq !== cs.seq) return false; // a newer check superseded this one
+      cs.checking = false;
+      var json = res.json || {};
+      if (res.ok && json.valid === true) {
+        cs.applied = {
+          code: json.code,
+          discount_type: json.discount_type,
+          discount_value: json.discount_value,
+          original_amount_jpy: json.original_amount_jpy,
+          discount_amount_jpy: json.discount_amount_jpy,
+          final_amount_jpy: json.final_amount_jpy,
+          is_free: !!json.is_free,
+          message: json.message || ''
+        };
+        cs.error = '';
+        renderCouponStatus();
+        renderOrderQuote();
+        updateSteps();
+        if (!opts.silent) toast('クーポンを適用しました');
+        return true;
+      }
+      // A transient failure during a silent re-check keeps the applied coupon as-is.
+      if (opts.silent && (res.status === 0 || res.status === 429)) {
+        cs.error = res.status === 429
+          ? 'クーポンの再確認が集中しています。しばらくしてから再度お試しください'
+          : 'クーポンを再確認できませんでした（通信エラー）';
+        renderCouponStatus();
+        return false;
+      }
+      cs.applied = null;
+      if (json && typeof json.message === 'string' && json.message) cs.error = json.message;
+      else cs.error = errorMessage(res, 'クーポンを確認できませんでした');
+      renderCouponStatus();
+      renderOrderQuote();
+      updateSteps();
+      if (!opts.silent) toast(cs.error);
+      return false;
+    });
+  }
+
+  function scheduleCouponRevalidate() {
+    var cs = couponState();
+    if (!cs.applied) return;
+    if (cs.timer) window.clearTimeout(cs.timer);
+    cs.timer = window.setTimeout(function () {
+      cs.timer = null;
+      if (!cs.applied) return;
+      validateCouponRequest(cs.applied.code, { silent: true });
+    }, 500);
+  }
+
+  function applyCouponCommand() {
+    var cs = couponState();
+    if (cs.applied) {
+      // 解除: keep the typed code so it can be applied again in one tap
+      cs.applied = null;
+      cs.error = '';
+      cs.seq += 1;
+      if (cs.timer) { window.clearTimeout(cs.timer); cs.timer = null; }
+      renderCouponStatus();
+      renderOrderQuote();
+      updateSteps();
+      toast('クーポンを解除しました');
+      return;
+    }
+    var code = val('couponInput').trim();
+    if (!code) {
+      cs.error = 'クーポンコードを入力してください';
+      renderCouponStatus();
+      return;
+    }
+    validateCouponRequest(code, {});
   }
 
   function updateSteps() {
@@ -2451,6 +2643,11 @@
       var complete = !!(step1 && step2 && step3);
       submit.classList.toggle('is-incomplete', !complete);
       submit.setAttribute('aria-disabled', complete ? 'false' : 'true');
+      // 100%OFF coupon → the primary action becomes「無料で掲載する」
+      var eff = couponEffective(q);
+      var freeNow = !!(eff && Number(eff.final_amount_jpy) === 0);
+      var subLabel = submit.querySelector('.mb-label');
+      if (subLabel) subLabel.textContent = freeNow ? '無料で掲載する' : '決済へ進む';
     }
   }
 
@@ -2465,7 +2662,7 @@
 
   var NEW_FORM_FIELDS = ['dailyBudgetInput', 'durationInput', 'iconUrl', 'titleInput', 'textInput',
     'link1Label', 'link1Url', 'link2Label', 'link2Url', 'saetabIconUrl', 'saetabTitle', 'saetabUrl',
-    'advertiserName', 'advertiserEmail'];
+    'advertiserName', 'advertiserEmail', 'couponInput'];
 
   function mbRuntime() {
     try { return window.mosaicboard && window.mosaicboard.runtime ? window.mosaicboard.runtime : null; } catch (e) { return null; }
@@ -2492,16 +2689,20 @@
     renderSlotCards();
     renderPreview();
     renderOrderQuote();
+    renderCouponStatus();
     updateSteps();
+    scheduleCouponRevalidate();
   }
 
   function resetNewForm() {
     STATE.newAd.draft = {};
     STATE.newAd.busy = false;
+    STATE.newAd.coupon = { applied: null, error: '', checking: false, seq: 0, timer: null };
     NEW_FORM_FIELDS.forEach(function (id) {
       var node = field(id);
       if (node) node.value = '';
     });
+    renderCouponStatus();
   }
 
   // The 新規広告 screen was mounted (fresh DOM from mosaicboard).
@@ -2569,6 +2770,8 @@
       advertiser_email: val('advertiserEmail').trim(),
       creative: creative
     };
+    var cs = couponState();
+    if (cs.applied) body.coupon_code = cs.applied.code;
     var auth = currentAuth();
     if (auth) body.account = auth;
 
@@ -2590,6 +2793,18 @@
         after = api('/v1/account/orders/' + encodeURIComponent(order.id) + '/link', {
           method: 'POST', headers: { 'X-Order-Token': token }, body: { account: auth }
         }).then(function (lres) { linked = lres.ok; }).catch(function () { /* ignore */ });
+      }
+      // 100%OFF coupon: no Square checkout at all — the order is already paid/free.
+      var isFree = created.is_free === true || (!!created.coupon_code && Number(created.amount_jpy) === 0);
+      if (isFree) {
+        return after.then(function () {
+          STATE.newAd.busy = false;
+          toast('クーポンで無料掲載の注文を作成しました');
+          leaveNewScreen().then(function () {
+            resetNewForm();
+            gotoOrderAfterCreate(order.id, (STATE.orders.loggedIn && linked) ? 'account' : 'local');
+          });
+        });
       }
       return after.then(function () {
         return api('/v1/orders/' + encodeURIComponent(order.id) + '/checkout', {
@@ -2615,6 +2830,12 @@
   /* ======================================================================== */
 
   function adminHeaders() { return { 'Authorization': 'Bearer ' + STATE.admin.token }; }
+
+  function metricHtml(label, valueHtml, sub) {
+    return '<div class="ad-metric"><span class="ad-metric-label">' + esc(label) + '</span>' +
+      '<b class="ad-metric-value">' + valueHtml + '</b>' +
+      (sub ? '<span class="ad-metric-sub">' + sub + '</span>' : '') + '</div>';
+  }
 
   function renderAdmin() {
     var host = field('adminHost');
@@ -2675,7 +2896,83 @@
         '</tr>';
       }).join('') : '<tr><td colspan="5" class="ad-empty-cell">キャンペーンはありません</td></tr>') +
       '</tbody></table></div></div>';
+    html += adminCouponsHtml();
     host.innerHTML = html;
+  }
+
+  /* Admin coupon management (2026-12-27) — only inside ?admin=1 with a valid admin
+     token. Customers never see this section. */
+  function adminCouponsHtml() {
+    var coupons = STATE.admin.coupons || [];
+    var cf = STATE.admin.couponForm || { type: 'percent' };
+    var type = cf.type === 'fixed' ? 'fixed' : 'percent';
+    var form =
+      '<div class="ad-add-row ad-coupon-form">' +
+        '<input class="ad-underline-input" data-coupon-new-code placeholder="コード（例: SELF100）" autocomplete="off" spellcheck="false" value="' + esc(cf.code || '') + '"/>' +
+        '<div class="ad-seg" role="group" aria-label="割引の種類">' +
+          '<button type="button" class="ad-seg-btn' + (type === 'percent' ? ' is-on' : '') + '" data-coupon-new-type="percent">%OFF</button>' +
+          '<button type="button" class="ad-seg-btn' + (type === 'fixed' ? ' is-on' : '') + '" data-coupon-new-type="fixed">円引き</button>' +
+        '</div>' +
+        '<input class="ad-underline-input" data-coupon-new-value type="number" inputmode="numeric" min="1" step="1" placeholder="' + (type === 'fixed' ? '割引額（円）' : '割引率（%）') + '" value="' + esc(cf.value || '') + '"/>' +
+        '<input class="ad-underline-input" data-coupon-new-max type="number" inputmode="numeric" min="1" step="1" placeholder="回数上限（空=無制限）" value="' + esc(cf.max || '') + '"/>' +
+        '<button type="button" class="ad-btn is-filled" data-coupon-create="1"' + (STATE.admin.busy ? ' disabled' : '') + '>作成</button>' +
+      '</div>';
+    var rows = coupons.map(function (c) {
+      var discount = c.discount_type === 'percent'
+        ? esc(c.discount_value) + '%OFF'
+        : '¥' + esc(Number(c.discount_value || 0).toLocaleString('ja-JP')) + '引き';
+      var actions =
+        '<button type="button" class="ad-mini-btn" data-coupon-toggle="' + esc(c.code) + '" data-active="' + (c.active ? '0' : '1') + '">' + (c.active ? '無効化' : '有効化') + '</button>' +
+        '<button type="button" class="ad-mini-btn is-danger" data-coupon-delete="' + esc(c.code) + '">削除</button>';
+      return '<tr>' +
+        '<td><div class="ad-admin-name"><code>' + esc(c.code) + '</code></div>' + (c.note ? '<div class="ad-admin-sub">' + esc(c.note) + '</div>' : '') + '</td>' +
+        '<td>' + discount + '</td>' +
+        '<td class="num">' + esc(num(c.used_count)) + (c.max_uses !== null ? ' / ' + esc(num(c.max_uses)) : '') + '</td>' +
+        '<td>' + (c.expires_at ? esc(fmtDateTime(c.expires_at)) + (c.expired ? '（期限切れ）' : '') : '—') + '</td>' +
+        '<td>' + (c.allowed_user_id ? '<code>' + esc(c.allowed_user_id) + '</code>' : '誰でも') + '</td>' +
+        '<td><div class="ad-row-actions">' + (c.active ? '' : '<span class="ad-admin-sub">無効</span>') + actions + '</div></td>' +
+      '</tr>';
+    }).join('');
+    return '<div class="ad-card ad-table-card"><h2 class="ad-block-title">クーポン</h2>' + form +
+      '<div class="ad-table-wrap"><table class="ad-table"><thead><tr><th>コード</th><th>割引</th><th class="num">使用</th><th>期限</th><th>アカウント</th><th>操作</th></tr></thead><tbody>' +
+      (coupons.length ? rows : '<tr><td colspan="6" class="ad-empty-cell">クーポンはありません</td></tr>') +
+      '</tbody></table></div></div>';
+  }
+
+  function adminCreateCoupon() {
+    var cf = STATE.admin.couponForm || { type: 'percent' };
+    var code = String(cf.code || '').trim();
+    var value = String(cf.value || '').trim();
+    var max = String(cf.max || '').trim();
+    if (!code) { toast('クーポンコードを入力してください'); return; }
+    if (!value) { toast(cf.type === 'fixed' ? '割引額（円）を入力してください' : '割引率（%）を入力してください'); return; }
+    var body = { code: code, discount_type: cf.type === 'fixed' ? 'fixed' : 'percent', discount_value: Number(value) };
+    if (max) body.max_uses = Number(max);
+    STATE.admin.busy = true;
+    api('/v1/admin/coupons', { method: 'POST', headers: adminHeaders(), body: body }).then(function (res) {
+      STATE.admin.busy = false;
+      if (!res.ok) { toast(errorMessage(res, 'クーポンを作成できませんでした')); renderAdmin(); return; }
+      STATE.admin.couponForm = { type: cf.type === 'fixed' ? 'fixed' : 'percent' };
+      toast('クーポンを作成しました');
+      loadAdmin();
+    });
+  }
+
+  function adminCouponPatch(code, body, done) {
+    api('/v1/admin/coupons/' + encodeURIComponent(code), { method: 'PATCH', headers: adminHeaders(), body: body }).then(function (res) {
+      if (!res.ok) { toast(errorMessage(res, 'クーポンを更新できませんでした')); return; }
+      toast(done);
+      loadAdmin();
+    });
+  }
+
+  function adminCouponDelete(code) {
+    if (!window.confirm('クーポン「' + code + '」を削除しますか？')) return;
+    api('/v1/admin/coupons/' + encodeURIComponent(code), { method: 'DELETE', headers: adminHeaders() }).then(function (res) {
+      if (!res.ok) { toast(errorMessage(res, 'クーポンを削除できませんでした')); return; }
+      toast('クーポンを削除しました');
+      loadAdmin();
+    });
   }
 
   function loadAdmin() {
@@ -2683,15 +2980,17 @@
     STATE.admin.error = '';
     return Promise.all([
       api('/v1/admin/summary', { headers: adminHeaders() }),
-      api('/v1/admin/campaigns?limit=100', { headers: adminHeaders() })
+      api('/v1/admin/campaigns?limit=100', { headers: adminHeaders() }),
+      api('/v1/admin/coupons', { headers: adminHeaders() })
     ]).then(function (results) {
-      var sres = results[0], cres = results[1];
+      var sres = results[0], cres = results[1], jres = results[2];
       if (!sres.ok || !cres.ok) {
         STATE.admin.error = errorMessage(sres.ok ? cres : sres, '管理者トークンが正しくありません');
-        STATE.admin.summary = null; STATE.admin.campaigns = [];
+        STATE.admin.summary = null; STATE.admin.campaigns = []; STATE.admin.coupons = [];
       } else {
         STATE.admin.summary = sres.json;
         STATE.admin.campaigns = cres.json.campaigns || [];
+        STATE.admin.coupons = jres.ok ? (jres.json.coupons || []) : [];
       }
       renderAdmin();
     });
@@ -2765,6 +3064,7 @@
     updateDailyBudgetHint();
     renderPreview();
     renderOrderQuote();
+    renderCouponStatus();
     updateSteps();
   }
 
@@ -2825,6 +3125,13 @@
       STATE.orders.budget.checkoutUrl = '';
       return;
     }
+    if (target.hasAttribute && (target.hasAttribute('data-coupon-new-code') || target.hasAttribute('data-coupon-new-value') || target.hasAttribute('data-coupon-new-max'))) {
+      if (!STATE.admin.couponForm) STATE.admin.couponForm = { type: 'percent' };
+      if (target.hasAttribute('data-coupon-new-code')) STATE.admin.couponForm.code = String(target.value || '');
+      if (target.hasAttribute('data-coupon-new-value')) STATE.admin.couponForm.value = String(target.value || '');
+      if (target.hasAttribute('data-coupon-new-max')) STATE.admin.couponForm.max = String(target.value || '');
+      return;
+    }
     var holder = target.closest('[data-mb-id]');
     if (!holder) return;
     var id = holder.getAttribute('data-mb-id');
@@ -2834,6 +3141,21 @@
     }
     if (id === 'dailyBudgetInput' || id === 'durationInput') {
       renderPreview();
+      renderOrderQuote();
+      renderCouponStatus();
+      updateSteps();
+      scheduleCouponRevalidate();
+      return;
+    }
+    if (id === 'couponInput') {
+      var cs = couponState();
+      if (cs.applied && String(target.value || '').trim().toUpperCase() !== cs.applied.code) {
+        cs.applied = null; // code text edited → the applied quote no longer matches
+        cs.seq += 1;
+        if (cs.timer) { window.clearTimeout(cs.timer); cs.timer = null; }
+      }
+      cs.error = '';
+      renderCouponStatus();
       renderOrderQuote();
       updateSteps();
       return;
@@ -2932,11 +3254,28 @@
     }
     if (target.closest('[data-admin-refresh]')) { loadAdmin().then(function () { toast('更新しました'); }); return; }
     if (target.closest('[data-admin-disconnect]')) {
-      STATE.admin.token = ''; STATE.admin.summary = null; STATE.admin.campaigns = [];
+      STATE.admin.token = ''; STATE.admin.summary = null; STATE.admin.campaigns = []; STATE.admin.coupons = [];
       try { window.sessionStorage.removeItem('adservice.adminToken'); } catch (e) { /* ignore */ }
       renderAdmin();
       return;
     }
+    // ---- admin coupons ----
+    var cTypeBtn = target.closest('[data-coupon-new-type]');
+    if (cTypeBtn) {
+      if (!STATE.admin.couponForm) STATE.admin.couponForm = {};
+      STATE.admin.couponForm.type = cTypeBtn.getAttribute('data-coupon-new-type') === 'fixed' ? 'fixed' : 'percent';
+      renderAdmin();
+      return;
+    }
+    if (target.closest('[data-coupon-create]')) { adminCreateCoupon(); return; }
+    var cToggle = target.closest('[data-coupon-toggle]');
+    if (cToggle) {
+      var nextActive = cToggle.getAttribute('data-active') === '1';
+      adminCouponPatch(cToggle.getAttribute('data-coupon-toggle'), { active: nextActive }, nextActive ? 'クーポンを有効化しました' : 'クーポンを無効化しました');
+      return;
+    }
+    var cDelBtn = target.closest('[data-coupon-delete]');
+    if (cDelBtn) { adminCouponDelete(cDelBtn.getAttribute('data-coupon-delete')); return; }
     var adminBtn = target.closest('[data-admin-action]');
     if (adminBtn) {
       adminAction(adminBtn.getAttribute('data-admin-action'), adminBtn.getAttribute('data-id'), adminBtn.getAttribute('data-payment-id'));
@@ -2972,6 +3311,7 @@
     var command = parts[0];
     var arg = parts.length > 2 ? parts[1] : '';
     if (command === 'createOrder') createOrderCommand();
+    else if (command === 'applyCoupon') applyCouponCommand();
     else if (command === 'refreshAll') refreshAllData({ explicit: true });
     else if (command === 'tab') handleTab(arg);
   }
@@ -3022,6 +3362,11 @@
     document.addEventListener('change', onChangeCapture, true);
     document.addEventListener('click', onClickCapture, true);
     document.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && e.target && e.target.getAttribute && e.target.getAttribute('data-mb-id') === 'couponInput') {
+        e.preventDefault();
+        applyCouponCommand();
+        return;
+      }
       if ((e.key === 'Escape' || e.key === 'Esc') && STATE.newAd.open) leaveNewScreen();
     });
     window.addEventListener('resize', onResize);

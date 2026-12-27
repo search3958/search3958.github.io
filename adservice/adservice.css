@@ -889,6 +889,10 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
 .ad-seg-btn.is-on { background: var(--ad-surface); color: var(--ad-ink); }
 .ad-budget-row { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
 .ad-budget-row .ad-budget-input { flex: 1 1 160px; width: auto; }
+.ad-coupon-form { flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; }
+.ad-coupon-form .ad-underline-input { flex: 1 1 140px; width: auto; }
+.ad-coupon-form .ad-seg { align-self: flex-end; }
+.ad-coupon-form .ad-btn { flex: 0 0 auto; }
 .ad-quote-grid {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 16px;
   padding: 12px 14px; border-radius: 16px; background: var(--ad-surface);
@@ -1288,6 +1292,44 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
 .ad-quote-note { margin: 0; font-size: 12px; line-height: 1.5; }
 .ad-quote-note.is-muted { color: var(--ad-ink-3); }
 .ad-quote-note.is-error { color: var(--ad-error); }
+.ad-quote-note.is-coupon { color: var(--ad-accent-ink); font-weight: 500; }
+
+/* Coupon receipt breakdown (applied): 小計 / クーポン割引 / お支払い合計 */
+.ad-receipt { display: flex; flex-direction: column; gap: 8px; }
+.ad-sum-row.is-discount dd { color: var(--ad-accent-ink); }
+.ad-receipt-rule { height: 1px; background: var(--ad-line); margin: 2px 0; }
+.ad-receipt-total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.ad-receipt-total span { font-size: 11.5px; color: var(--ad-ink-3); font-weight: 500; white-space: nowrap; }
+.ad-receipt-total b { font-size: 28px; font-weight: 600; letter-spacing: -0.4px; color: var(--ad-ink); line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ad-receipt-total.is-free b { color: var(--ad-accent); }
+
+/* Coupon field in 新規広告 (2026-12-27): underline input + compact 適用/解除 text button */
+#app-root [data-mb-id="couponField"] { display: flex; flex-direction: column; gap: 2px !important; width: 100%; max-width: 440px; min-width: 0; }
+#app-root [data-mb-id="couponRow"] { display: flex !important; flex-wrap: nowrap !important; align-items: flex-end; gap: 12px !important; width: 100%; min-width: 0; }
+#app-root [data-mb-id="couponRow"] .mb-input { flex: 1 1 0; min-width: 0; width: auto; }
+#app-root .mb-button[data-mb-id="couponApplyBtn"] {
+  flex: 0 0 auto;
+  align-self: flex-end;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 14px !important;
+  border: none;
+  border-radius: 999px !important;
+  background: transparent !important;
+  color: var(--ad-accent) !important;
+  font-size: 13px !important;
+  font-weight: 500;
+  box-shadow: none !important;
+  filter: none !important;
+  clip-path: none !important;
+  transition: background-color 140ms var(--ad-ease), color 140ms var(--ad-ease);
+}
+#app-root .mb-button[data-mb-id="couponApplyBtn"]:hover { background: var(--ad-accent-soft) !important; filter: none !important; }
+#app-root .mb-button[data-mb-id="couponApplyBtn"].is-applied { color: var(--ad-ink-2) !important; }
+#app-root .mb-button[data-mb-id="couponApplyBtn"].is-applied:hover { background: var(--ad-fill) !important; }
+#app-root .mb-button[data-mb-id="couponApplyBtn"]:focus-visible { outline: 2px solid var(--ad-accent); outline-offset: 2px; }
+#app-root [data-mb-id="couponStatusHost"] { display: block; width: 100%; }
+#app-root [data-mb-id="couponStatusHost"]:empty { display: none; }
 
 /* ========================================================================== */
 /* 管理 (admin)                                                                */
@@ -1461,6 +1503,8 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
   #app-root [data-mb-id="advertiserRow"] { gap: 14px !important; }
   #app-root [data-mb-id="newScreen"] .mb-input { min-height: 42px !important; font-size: 16px; }
   #app-root [data-mb-id="newScreen"] .mb-textarea { font-size: 16px; }
+  #app-root [data-mb-id="couponField"] { max-width: 100%; }
+  #app-root .mb-button[data-mb-id="couponApplyBtn"] { height: 42px !important; min-height: 42px !important; padding: 0 12px !important; }
   .ad-slotpick { padding: 13px 12px 14px; border-radius: 18px; }
   .ad-slotpick-pill { height: 24px; padding: 0 10px; margin-bottom: 6px; }
   .ad-slotpick-name { font-size: 14px; }

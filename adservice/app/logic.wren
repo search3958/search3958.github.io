@@ -92,6 +92,7 @@ class App {
   }
 
   createOrder() { send("createOrder") }
+  applyCoupon() { send("applyCoupon") }
   refreshAll() { send("refreshAll") }
 
   // ---- messages from the page ------------------------------------------------
