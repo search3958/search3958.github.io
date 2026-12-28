@@ -259,7 +259,9 @@
     s.async = true;
     s.src = 'https://' + ADSENSE_SCRIPT_MARK + '?client=' + encodeURIComponent(client);
     s.crossOrigin = 'anonymous';
-    s.setAttribute('data-adservice-adsense', client);
+    // Note: no custom data-* attribute on the adsbygoogle.js tag — AdSense logs a
+    // console warning ("AdSense head tag doesn't support data-... attribute") for it.
+    // Duplicate detection uses the src match above instead.
     if (onError) s.addEventListener('error', onError);
     (document.head || document.documentElement).appendChild(s);
     return s;
