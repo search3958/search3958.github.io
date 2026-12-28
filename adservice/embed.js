@@ -1,5 +1,5 @@
 /*!
- * Sentaro Ad Service — embed SDK v1.0.0
+ * Sentaro Ad Service — embed SDK v1.1.0
  *
  * 使い方（2行をコピペするだけ）:
  *   <div class="adservice-box" data-ad-slot="banner"></div>
@@ -20,8 +20,12 @@
  *   data-adsense-client="ca-pub-..."  自社/AdSense枠が AdSense のときの client 上書き
  *
  * 抽選で自社/AdSense枠（ハウス枠）が選ばれた場合:
- *   - house_kind = "self"    → Sentaro 自社広告カードを .adservice-box 内に描画
- *   - house_kind = "adsense" → AdSense コンテナ（<ins class="adsbygoogle">）を描画
+ *   - house_kind = "self"    → Sentaro 自社広告カードを .adservice-box 内（Shadow DOM）に描画
+ *   - house_kind = "adsense" → AdSense コンテナ（<ins class="adsbygoogle">）を .adservice-box の
+ *                              light DOM に直接描画（AdSense は Shadow DOM 内の <ins> を広告として
+ *                              認識しないため）。AdSense が filled ならそのまま、unfilled・
+ *                              スクリプト読み込み失敗・応答なしのときは Sentaro 自社広告カードへ
+ *                              自動フォールバックする（adservice:fallback イベント）。
  *
  * 計測:
  *   - 2秒以上の完全表示（IntersectionObserver）で POST /v1/events/impression
@@ -36,10 +40,13 @@
 
   if (window.AdServiceEmbed && window.AdServiceEmbed.version) return;
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
   /* v8 security (2026-12-26): the SDK always calls the production Worker. */
   var API_BASE = 'https://adservice.takesen2278.workers.dev';
   var MIN_VISIBLE_FALLBACK_MS = 2000;
+  /* v11 (2026-12-29): how long to wait for AdSense to set data-ad-status on the <ins>. */
+  var ADSENSE_WAIT_MS = 12000;
+  var ADSENSE_SCRIPT_MARK = 'pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';
 
   var STYLE = [
     ':host { all: initial; display: block; }',
@@ -227,15 +234,35 @@
     return shadow;
   }
 
-  function loadAdsenseScript(client) {
-    var src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(client);
-    if (document.querySelector('script[data-adservice-adsense]')) return;
+  function findAdsenseScript() {
+    var scripts = document.getElementsByTagName('script');
+    for (var i = 0; i < scripts.length; i += 1) {
+      var src = scripts[i].getAttribute('src') || '';
+      if (src.indexOf(ADSENSE_SCRIPT_MARK) !== -1) return scripts[i];
+    }
+    return null;
+  }
+
+  // v11: load adsbygoogle.js once per page. Host pages on search3958.github.io
+  // already include it in <head>, so detect any existing adsbygoogle.js script
+  // (not only the one this SDK injected) and never append a duplicate.
+  function loadAdsenseScript(client, onError) {
+    var existing = findAdsenseScript();
+    if (existing) {
+      if (onError && !existing.__adsvcErrorBound) {
+        existing.__adsvcErrorBound = true;
+        existing.addEventListener('error', onError);
+      }
+      return existing;
+    }
     var s = document.createElement('script');
     s.async = true;
-    s.src = src;
+    s.src = 'https://' + ADSENSE_SCRIPT_MARK + '?client=' + encodeURIComponent(client);
     s.crossOrigin = 'anonymous';
     s.setAttribute('data-adservice-adsense', client);
+    if (onError) s.addEventListener('error', onError);
     (document.head || document.documentElement).appendChild(s);
+    return s;
   }
 
   function renderAdsense(el, ad, apiBase, slot, opts, viewId) {
@@ -246,36 +273,106 @@
       hideBox(el, 'invalid_creative', opts.fallback, apiBase, slot);
       return false;
     }
-    var shadow = ensureShadow(el);
-    shadow.innerHTML = '';
-    var style = document.createElement('style');
-    style.textContent = STYLE + '\n.adsvc-adsense { display: block; width: 100%; min-height: 60px; }';
-    shadow.appendChild(style);
-    var root = h('div', 'adsvc-root' + (resolveTheme(el) === 'dark' ? ' is-dark' : ''));
+    // v11 (2026-12-29): AdSense は Shadow DOM 内の <ins class="adsbygoogle"> を
+    // 広告として認識しない（adsbygoogle.js が document から ins.adsbygoogle を探し、
+    // 実寸も計測できないため）。AdSense 枠だけは Shadow DOM を使わず、.adservice-box の
+    // light DOM に <ins> を直接置く。ホストページの CSS に負けないよう指定はインラインで行う。
+    el.textContent = '';
+    el.style.setProperty('display', 'block');
+    el.style.setProperty('min-height', '60px');
     var ins = document.createElement('ins');
     ins.className = 'adsbygoogle adsvc-adsense';
     ins.style.display = 'block';
     ins.style.width = '100%';
+    ins.style.minHeight = '60px';
     ins.setAttribute('data-ad-client', client);
     ins.setAttribute('data-ad-slot', unitSlot);
     ins.setAttribute('data-ad-format', 'auto');
     ins.setAttribute('data-full-width-responsive', 'true');
-    root.appendChild(ins);
-    shadow.appendChild(root);
-    el.__adsvcRoot = root;
+    el.appendChild(ins);
+    el.__adsvcRoot = null;
     el.setAttribute('data-ad-status', 'served');
+    el.setAttribute('data-adsense-status', 'pending');
     el.removeAttribute('data-ad-embed-error');
+
+    var settled = false;
+    var waitTimer = null;
+    var observer = null;
+    function cleanupWatchers() {
+      if (waitTimer) { clearTimeout(waitTimer); waitTimer = null; }
+      if (observer) { try { observer.disconnect(); } catch (e) { /* ignore */ } observer = null; }
+    }
+    function onFilled() {
+      if (settled) return;
+      settled = true;
+      cleanupWatchers();
+      el.setAttribute('data-adsense-status', 'filled');
+      el.style.removeProperty('min-height');
+      emitBox(el, 'adservice:adsense', { slot: slot, campaign_id: ad.campaign_id, status: 'filled', adsense: { client: client, slot: unitSlot } });
+    }
+    // AdSense が unfilled / スクリプト失敗 / 無応答のときは <ins> を片付け、
+    // Sentaro 自社広告カード（creative は houseServedCreative の自社データ）へ
+    // 自動フォールバックする。空の枠や「広告」だけの空白を残さない。
+    function fallbackToHouse(reason) {
+      if (settled) return;
+      settled = true;
+      cleanupWatchers();
+      el.setAttribute('data-adsense-status', reason);
+      el.setAttribute('data-house-fallback', 'self');
+      try { if (ins.parentNode === el) el.removeChild(ins); } catch (e) { /* ignore */ }
+      el.style.removeProperty('min-height');
+      var creative = ad.creative;
+      if (!creative || typeof creative !== 'object') {
+        hideBox(el, 'invalid_creative', opts.fallback, apiBase, slot);
+        return;
+      }
+      var selfAd = {};
+      for (var key in ad) {
+        if (Object.prototype.hasOwnProperty.call(ad, key)) selfAd[key] = ad[key];
+      }
+      selfAd.house = true;
+      selfAd.house_kind = 'self';
+      renderAd(el, selfAd, apiBase, slot, opts, true);
+      emitBox(el, 'adservice:fallback', {
+        slot: slot, campaign_id: ad.campaign_id, reason: reason, type: creative.type || '', api: apiBase, view_id: viewId,
+      });
+    }
+    function checkAdsenseStatus() {
+      if (settled) return;
+      var status = ins.getAttribute('data-ad-status');
+      if (status === 'filled') onFilled();
+      else if (status === 'unfilled') fallbackToHouse('unfilled');
+    }
+    if (window.MutationObserver) {
+      try {
+        observer = new MutationObserver(checkAdsenseStatus);
+        observer.observe(ins, { attributes: true, attributeFilter: ['data-ad-status'] });
+      } catch (e) { observer = null; }
+    }
+    waitTimer = setTimeout(function () {
+      waitTimer = null;
+      if (settled) return;
+      var status = ins.getAttribute('data-ad-status');
+      if (status === 'filled') onFilled();
+      else if (status === 'unfilled') fallbackToHouse('unfilled');
+      else fallbackToHouse('timeout');
+    }, ADSENSE_WAIT_MS);
+
     try {
-      loadAdsenseScript(client);
+      loadAdsenseScript(client, function () { fallbackToHouse('script_error'); });
       (window.adsbygoogle = window.adsbygoogle || []).push({});
-    } catch (e) { /* AdSense script blocked: container stays empty */ }
+      setTimeout(checkAdsenseStatus, 0);
+    } catch (e) {
+      // adsbygoogle.js がブロックされ push が失敗した場合も自社カードへフォールバック
+      fallbackToHouse('push_error');
+    }
     emitBox(el, 'adservice:load', {
       slot: slot, campaign_id: ad.campaign_id, type: 'house_adsense', house: true, api: apiBase, view_id: viewId, adsense: { client: client, slot: unitSlot },
     });
     return true;
   }
 
-  function renderAd(el, ad, apiBase, slot, opts) {
+  function renderAd(el, ad, apiBase, slot, opts, suppressLoad) {
     var creative = ad && ad.creative;
     if (!creative || typeof creative !== 'object') {
       hideBox(el, 'invalid_creative', opts.fallback, apiBase, slot);
@@ -369,15 +466,17 @@
     shadow.appendChild(root);
     el.setAttribute('data-ad-status', 'served');
     el.removeAttribute('data-ad-embed-error');
-    emitBox(el, 'adservice:load', {
-      slot: slot,
-      campaign_id: ad.campaign_id,
-      plan_id: ad.plan_id,
-      type: type,
-      house: !!ad.house,
-      api: apiBase,
-      view_id: viewId,
-    });
+    if (!suppressLoad) {
+      emitBox(el, 'adservice:load', {
+        slot: slot,
+        campaign_id: ad.campaign_id,
+        plan_id: ad.plan_id,
+        type: type,
+        house: !!ad.house,
+        api: apiBase,
+        view_id: viewId,
+      });
+    }
 
     // ---- impression: fully visible for >= min_visible_ms (2s) ----------------
     var minVisible = Number(ad.impression && ad.impression.min_visible_ms) || MIN_VISIBLE_FALLBACK_MS;

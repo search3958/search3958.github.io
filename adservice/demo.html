@@ -253,6 +253,7 @@
     if (detail.visible_ms !== undefined) parts.push('visible_ms=' + detail.visible_ms);
     if (detail.counted !== undefined) parts.push('counted=' + detail.counted);
     if (detail.status) parts.push('status=' + detail.status);
+    if (detail.reason) parts.push('reason=' + detail.reason);
     if (detail.message) parts.push('message=' + detail.message);
     if (detail.href) parts.push('href=' + detail.href);
     return parts.join(' ');
@@ -284,10 +285,12 @@
       if (label === 'load') statusForBox(el, 'ok', '表示中 — ' + (detail.house ? '自社/AdSense枠' : ('campaign ' + (detail.campaign_id || ''))) + (detail.type ? ' (' + detail.type + ')' : ''));
       else if (label === 'empty') statusForBox(el, 'empty', '配信なし — ' + (detail.status || 'empty') + '（非表示）');
       else if (label === 'error') statusForBox(el, 'empty', '取得失敗 — ' + (detail.message || 'error'));
+      else if (label === 'adsense') statusForBox(el, 'ok', '表示中 — AdSense（filled）');
+      else if (label === 'fallback') statusForBox(el, 'ok', '表示中 — AdSense から自社広告へフォールバック（' + (detail.reason || 'unfilled') + '）');
     };
   }
 
-  ['load', 'impression', 'click', 'empty', 'error'].forEach(function (name) {
+  ['load', 'impression', 'click', 'empty', 'error', 'adsense', 'fallback'].forEach(function (name) {
     document.addEventListener('adservice:' + name, onEvent(name));
   });
 
