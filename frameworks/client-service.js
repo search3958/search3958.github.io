@@ -59,6 +59,23 @@
   // この例外は完全一致で判定し、他のドメインには適用しません。
   const ALLOWED_SAME_ORIGIN = "https://search3958.github.io";
 
+  // 2026-12-31: ceephi.com 系4オリジンは search3958.github.io と同一サイトの別ドメイン。
+  // ログイン（同一オリジンポップアップ）と Artichoke アカウント同期の保存先を「同一オリジン」として
+  // 扱う5オリジンのリスト（Artichoke Worker の ALLOWED_ORIGINS / 0F8 Worker の管理オリジンと同じ顔ぶれ）。
+  const SAME_SITE_ORIGINS = Object.freeze([
+    "https://search3958.github.io",
+    "https://ceephi.com",
+    "https://www.ceephi.com",
+    "https://mirror.ceephi.com",
+    "https://test.ceephi.com",
+  ]);
+  const SAME_SITE_CANONICAL_ORIGIN = "https://search3958.github.io";
+
+  function isSameSiteOrigin(origin) {
+    return SAME_SITE_ORIGINS.indexOf(String(origin || "").toLowerCase()) !== -1;
+  }
+
+
   // アカウント状態が変わった（ログイン・ログアウト・他オリジンでの失効同期）ことを画面へ知らせるイベント。
   const ACCOUNT_STATE_EVENT = "of8-account-state-changed";
 
@@ -311,7 +328,7 @@
     // その他のサイトでは、同一オリジンを引き続き拒否します。
     if (
       url.origin === origin &&
-      origin !== ALLOWED_SAME_ORIGIN
+      !isSameSiteOrigin(origin)
     ) {
       console.error("[0f8-client] login_popup_invalid_origin", {
         popupOrigin: url.origin,
@@ -328,7 +345,7 @@
       popupOrigin: url.origin,
       returnOrigin: origin,
       sameOriginAllowed: url.origin === origin,
-      allowlisted: origin === ALLOWED_SAME_ORIGIN,
+      allowlisted: isSameSiteOrigin(origin),
     });
 
     return url;
@@ -963,8 +980,14 @@
     });
   }
 
+  // 2026-12-31: Artichoke のアカウント同期データはサーバー上で domains/<origin> に
+  // オリジン別保存される。ceephi.com 系4オリジンは search3958.github.io と同一サイトなので、
+  // 同一オリジン扱いとして同じ保存先（canonical = domains/https://search3958.github.io）を共有する。
+  // 既存の search3958.github.io のデータはそのまま読め、移行は不要。未知のオリジンは従来どおり。
   function artDomainPath() {
-    return `domains/${getOrigin()}`;
+    const origin = getOrigin();
+    const key = isSameSiteOrigin(origin) ? SAME_SITE_CANONICAL_ORIGIN : origin;
+    return `domains/${key}`;
   }
 
   // Artichoke のデータ API は、series 側の内部ステータス（例: GET の 404 not_found）を
