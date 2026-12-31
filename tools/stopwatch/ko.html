@@ -99,8 +99,19 @@
   .controls .icon-btn:hover { background: var(--soft-hover); }
   .controls .icon-btn svg { width: 46%; height: 46%; }
   @media (max-width: 560px) {
-    /* the laps pill makes the row wider than a phone: let it wrap instead of clipping */
-    .controls { flex-wrap: wrap; row-gap: 10px; }
+    /* phones: tighten the row so start / reset / two icons stay on one line (the laps pill can wrap) */
+    .controls { gap: 8px; flex-wrap: wrap; row-gap: 10px; }
+    .pill { padding: 0 14px 0 7px; }
+    .pill-lap { padding: 0 14px 0 7px; }
+    .pill .key { width: 26px; height: 26px; border-radius: 9px; }
+    .controls .icon-btn { width: 44px; height: 44px; }
+  }
+  @media (max-width: 360px) {
+    .controls { gap: 6px; }
+    .pill { font-size: 15px; padding: 0 10px 0 5px; }
+    .pill-lap { padding: 0 10px 0 5px; }
+    .pill .key { width: 24px; height: 24px; }
+    .controls .icon-btn { width: 38px; height: 38px; }
   }
   .ico-exit { display: none; }
   html[data-fs="1"] .ico-exit { display: block; }
