@@ -42,6 +42,7 @@
     --panel: #FFFFFF; --panel-2: #F3F3F5; --hair: rgba(0,0,0,.08);
     --track: #E3E3E8; --knob: #FFFFFF; --switch-on: #111114; --knob-on: #FFFFFF;
     --scrim: rgba(0,0,0,.30); --shadow: 0 18px 50px rgba(0,0,0,.18);
+    --chrome-h: 56px;
   }
   html[data-dark="1"] {
     color-scheme: dark;
@@ -56,24 +57,32 @@
   body { font-family: var(--font); background: var(--bg); color: var(--fg); overflow: hidden; overscroll-behavior: none;
     -webkit-tap-highlight-color: transparent; transition: background-color .3s ease, color .3s ease; }
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; }
-  .stage { position: fixed; inset: 0; display: grid; place-items: center; }
-  .watch { position: relative; width: min(100vmin, 1080px); aspect-ratio: 1 / 1; --w: 400px; user-select: none; -webkit-user-select: none; }
-  .watch canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .readout { position: absolute; left: 50%; top: 40.6%; transform: translate(-50%, -50%); color: var(--fg);
-    font-size: calc(var(--w) * .072); font-weight: 500; letter-spacing: .05em; line-height: 1; opacity: .5;
-    font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
-  .hub { position: absolute; left: 50%; top: 50%; width: calc(var(--w) * .0972); height: calc(var(--w) * .0972);
-    transform: translate(-50%, -50%); display: grid; place-items: center; color: #221600; pointer-events: none; }
-  .hub svg { display: block; width: 64%; height: auto; }
-  .watch-tools { position: absolute; left: 50%; top: 68%; transform: translate(-50%, -50%); display: flex; align-items: center;
-    gap: calc(var(--w) * .014); }
-  .icon-btn { display: grid; place-items: center; border-radius: 50%; color: var(--fg); opacity: .42;
+  .stage { position: fixed; inset: 0; overflow: hidden; }
+  #face { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .readout { position: absolute; color: var(--fg); font-weight: 500; letter-spacing: .05em; line-height: 1;
+    opacity: .5; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
+  .readout.top { transform: translate(-50%, -50%); font-size: 34px; }
+  .hub { position: absolute; display: grid; place-items: center; color: #221600; pointer-events: none; transform: translate(-50%, -50%); }
+  .hub svg { display: block; width: 62%; height: auto; }
+  .chrome { position: absolute; left: 0; right: 0; bottom: 0; height: var(--chrome-h); z-index: 5;
+    display: flex; align-items: center; justify-content: space-between;
+    padding-left: clamp(16px, 2.4vw, 34px); padding-right: clamp(58px, 5.4vw, 74px); }
+  .chrome .date { font-size: clamp(13px, 1.5vmin, 17px); font-weight: 500; letter-spacing: .045em; opacity: .5;
+    line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .chrome .mid { left: 50%; top: 50%; transform: translate(-50%, -50%); display: none; }
+  .chrome .tools { display: flex; align-items: center; gap: clamp(4px, .8vw, 10px); }
+  .icon-btn { display: grid; place-items: center; border-radius: 50%; color: var(--fg); opacity: .5;
+    width: clamp(42px, 4.6vmin, 48px); height: clamp(42px, 4.6vmin, 48px);
     transition: opacity .18s ease, background-color .18s ease, transform .12s ease; }
   .icon-btn:hover { opacity: .95; background: rgba(127,127,127,.14); }
   .icon-btn:active { transform: scale(.94); }
   .icon-btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; opacity: .95; }
-  .watch-tools .icon-btn { width: clamp(34px, calc(var(--w) * .082), 62px); height: clamp(34px, calc(var(--w) * .082), 62px); }
-  .watch-tools .icon-btn svg { width: 46%; height: 46%; }
+  .icon-btn svg { width: 46%; height: 46%; }
+  html[data-layout="stack"] .chrome { height: calc(64px + env(safe-area-inset-bottom, 0px));
+    padding: 0 54px env(safe-area-inset-bottom, 0px) 18px; }
+  html[data-layout="stack"] .chrome .mid { display: block; font-size: clamp(15px, 4.4vw, 19px); letter-spacing: .06em; }
+  html[data-layout="stack"] .readout.top { display: none; }
+  html[data-layout="stack"] .icon-btn { width: 44px; height: 44px; }
   .ico-exit { display: none; }
   html[data-fs="1"] .ico-exit { display: block; }
   html[data-fs="1"] .ico-enter { display: none; }
@@ -140,11 +149,13 @@
 </head>
 <body>
 <main class="stage" id="stage">
-  <div class="watch" id="watch" role="img" aria-label="アナログ時計">
-    <canvas id="face"></canvas>
-    <div class="readout" id="readout" aria-hidden="true">--:--:--</div>
-    <div class="hub" aria-hidden="true"><svg class="naeace-mark" viewBox="26.75 11.9 12.5 10.2" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M28.6835 12C28.6835 13.1575 28.6861 13.9486 28.7501 14.5255C28.8149 15.1091 28.9265 15.2745 28.9853 15.3333C29.0441 15.392 29.2095 15.5036 29.7931 15.5685C30.37 15.6324 31.1612 15.6351 32.3187 15.6351V17.4548C31.2046 17.4548 30.2903 17.4573 29.589 17.3794C28.8948 17.3021 28.2071 17.1294 27.6982 16.6204C27.1892 16.1114 27.0164 15.4237 26.9392 14.7296C26.8612 14.0283 26.8637 13.114 26.8637 12H28.6835Z"/><path d="M35.5011 12C35.5011 13.1575 35.5037 13.9486 35.5677 14.5255C35.6325 15.1091 35.7441 15.2745 35.8029 15.3333C35.8617 15.392 36.027 15.5036 36.6107 15.5685C37.1876 15.6324 37.9787 15.6351 39.1362 15.6351V17.4548C38.0222 17.4548 37.1079 17.4573 36.4065 17.3794C35.7124 17.3021 35.0247 17.1294 34.5157 16.6204C34.0067 16.1114 33.834 15.4237 33.7567 14.7296C33.6788 14.0283 33.6813 13.114 33.6813 12H35.5011Z"/><path d="M37.2499 18.3072L38.7501 19.328C38.7082 19.3896 36.9279 21.9999 33.455 21.9999C29.982 21.9999 28.2017 19.3896 28.1598 19.328L29.66 18.3072V18.3027L29.6645 18.3116C29.6712 18.3209 29.6828 18.3382 29.7 18.3604C29.7356 18.4065 29.7941 18.4768 29.8731 18.5646C30.0327 18.742 30.2769 18.984 30.601 19.2259C31.2474 19.7083 32.1977 20.1802 33.455 20.1802C34.7122 20.1802 35.6625 19.7083 36.3089 19.2259C36.633 18.984 36.8772 18.742 37.0368 18.5646C37.1158 18.4768 37.1743 18.4065 37.2099 18.3604C37.2271 18.3382 37.2387 18.3209 37.2455 18.3116L37.2499 18.3027V18.3072Z"/></svg></div>
-    <div class="watch-tools">
+  <canvas id="face" role="img" aria-label="アナログ時計"></canvas>
+  <div class="readout top" id="readout" aria-hidden="true">--:--:--</div>
+  <div class="hub" aria-hidden="true"><svg class="naeace-mark" viewBox="26.75 11.9 12.5 10.2" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M28.6835 12C28.6835 13.1575 28.6861 13.9486 28.7501 14.5255C28.8149 15.1091 28.9265 15.2745 28.9853 15.3333C29.0441 15.392 29.2095 15.5036 29.7931 15.5685C30.37 15.6324 31.1612 15.6351 32.3187 15.6351V17.4548C31.2046 17.4548 30.2903 17.4573 29.589 17.3794C28.8948 17.3021 28.2071 17.1294 27.6982 16.6204C27.1892 16.1114 27.0164 15.4237 26.9392 14.7296C26.8612 14.0283 26.8637 13.114 26.8637 12H28.6835Z"/><path d="M35.5011 12C35.5011 13.1575 35.5037 13.9486 35.5677 14.5255C35.6325 15.1091 35.7441 15.2745 35.8029 15.3333C35.8617 15.392 36.027 15.5036 36.6107 15.5685C37.1876 15.6324 37.9787 15.6351 39.1362 15.6351V17.4548C38.0222 17.4548 37.1079 17.4573 36.4065 17.3794C35.7124 17.3021 35.0247 17.1294 34.5157 16.6204C34.0067 16.1114 33.834 15.4237 33.7567 14.7296C33.6788 14.0283 33.6813 13.114 33.6813 12H35.5011Z"/><path d="M37.2499 18.3072L38.7501 19.328C38.7082 19.3896 36.9279 21.9999 33.455 21.9999C29.982 21.9999 28.2017 19.3896 28.1598 19.328L29.66 18.3072V18.3027L29.6645 18.3116C29.6712 18.3209 29.6828 18.3382 29.7 18.3604C29.7356 18.4065 29.7941 18.4768 29.8731 18.5646C30.0327 18.742 30.2769 18.984 30.601 19.2259C31.2474 19.7083 32.1977 20.1802 33.455 20.1802C34.7122 20.1802 35.6625 19.7083 36.3089 19.2259C36.633 18.984 36.8772 18.742 37.0368 18.5646C37.1158 18.4768 37.1743 18.4065 37.2099 18.3604C37.2271 18.3382 37.2387 18.3209 37.2455 18.3116L37.2499 18.3027V18.3072Z"/></svg></div>
+  <div class="chrome" id="chrome">
+    <div class="date" id="adate" aria-hidden="true">----.--.--</div>
+    <div class="readout mid" id="readoutM" aria-hidden="true">--:--:--</div>
+    <div class="tools">
       <button type="button" class="icon-btn" id="btnSettings" data-act="settings" aria-label="{settings}" title="{settings}" aria-haspopup="dialog" aria-expanded="false" ><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
       <button type="button" class="icon-btn" data-act="fullscreen" aria-label="{fullscreen}" title="{fullscreen}" ><svg class="ico-enter" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg><svg class="ico-exit" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg></button>
     </div>
@@ -208,6 +219,7 @@
   var META = {"ja": {"title": "NaeAce アナログ時計｜文字盤と秒針のオンライン時計", "description": "ブラウザ内だけで動くシンプルなアナログ時計。Apple Watch風の文字盤に12・3・6・9の数字、分目盛り、太い時針・分針、オレンジの秒針。ライブのデジタル時刻表示、ダークモード、タイムゾーン、全画面表示に対応し、時刻はサーバーへ送信しません。", "keywords": "アナログ時計,オンライン時計,秒針,ダークモード,全画面,時計文字盤,NaeAce,無料ツール", "appName": "NaeAce アナログ時計"}};
   var STATIC_LANG = "ja";
   var FILE_LINKS = {"ja": "ja.html", "en": "en.html", "ko": "ko.html", "zh": "zh.html"};
+  var INTL = { 'ja': 'ja-JP', 'en': 'en-US', 'ko': 'ko-KR', 'ko-KP': 'ko-KP', 'zh-CN': 'zh-CN', 'zh-TW': 'zh-TW', 'zh': 'zh-CN' };
 
   var KEYS = { theme: 'naeace.aclock.theme', tz: 'naeace.aclock.tz', numbers: 'naeace.aclock.numbers', second: 'naeace.aclock.second' };
   var state = { theme: 'auto', tz: 'local', showNumbers: true, showSecond: true, dark: false };
@@ -286,14 +298,15 @@
     for (var r = 0; r < rows.length; r += 1) {
       rows[r].setAttribute('aria-checked', rows[r].getAttribute('data-lang') === code ? 'true' : 'false');
     }
-    var watchEl = document.querySelector('.watch');
-    if (watchEl && uiStrings.clockLabel) watchEl.setAttribute('aria-label', uiStrings.clockLabel);
+    var faceEl = $('face');
+    if (faceEl && uiStrings.clockLabel) faceEl.setAttribute('aria-label', uiStrings.clockLabel);
     var fsBtn = document.querySelector('[data-act="fullscreen"]');
     if (fsBtn) {
       var on = !!(document.fullscreenElement || document.webkitFullscreenElement);
       fsBtn.setAttribute('aria-label', on ? uiStrings.fullscreenExit : uiStrings.fullscreen);
       fsBtn.setAttribute('title', on ? uiStrings.fullscreenExit : uiStrings.fullscreen);
     }
+    lastReadout = ''; lastDate = '';
   }
   function chooseLang(code) {
     if (STATIC_LANG) return;
@@ -318,107 +331,184 @@
         h = Number(map.hour) % 24; m = Number(map.minute); s = Number(map.second);
       } catch (e) {}
     }
-    return { h: h, m: m, s: s, ms: now.getMilliseconds() };
+    return { h: h, m: m, s: s, ms: now.getMilliseconds(), now: now };
   }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
-
-  /* ---------- canvas face ---------- */
-  var canvas = $('face'), ctx = canvas.getContext('2d'), dpr = 1, cssSize = 0;
-  var readout = $('readout'), lastReadout = '';
-
-  function colors() {
-    if (state.dark) return { ink: '#F5F5F7', minor: '#5C5C61', second: '#FF9F0A', hubDot: '#8A4A00' };
-    return { ink: '#111114', minor: '#C9C9CE', second: '#FF9F0A', hubDot: '#B06200' };
+  function dateText(now) {
+    var locale = INTL[lang] || 'ja-JP';
+    var opts = { year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' };
+    if (state.tz && state.tz !== 'local') opts.timeZone = state.tz;
+    var list;
+    try { list = new Intl.DateTimeFormat(locale, opts).formatToParts(now); }
+    catch (e) { list = new Intl.DateTimeFormat(locale, { year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' }).formatToParts(now); }
+    var map = {};
+    for (var i = 0; i < list.length; i += 1) if (list[i].type !== 'literal') map[list[i].type] = list[i].value;
+    return (map.year || '----') + '.' + (map.month || '--') + '.' + (map.day || '--') + ' ' + (map.weekday || '');
   }
 
-  function resize() {
-    var w = canvas.clientWidth || 320;
-    if (w !== cssSize) {
-      cssSize = w;
-      dpr = Math.min(window.devicePixelRatio || 1, 3);
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(w * dpr);
-      document.querySelector('.watch').style.setProperty('--w', w + 'px');
+  /* ---------- canvas dial: every tick, 5-minute bar and 12/3/6/9 numeral follows the viewport rectangle
+     (same ray-to-rounded-rectangle geometry as namu/liquidglass-clock) ---------- */
+  var stage = $('stage'), canvas = $('face'), ctx = canvas.getContext('2d');
+  var chromeEl = $('chrome'), hubEl = document.querySelector('.hub');
+  var readoutTop = $('readout'), readoutBot = $('readoutM'), dateEl = $('adate');
+  var dpr = 1, cw = 0, chh = 0, G = null, layoutKey = '', lastReadout = '', lastDate = '';
+  var stackMq = window.matchMedia ? window.matchMedia('(max-aspect-ratio: 1/1) and (max-width: 1024px)') : null;
+
+  function colors() {
+    if (state.dark) return { ink: '#F5F5F7', minor: '#5C5C61', second: '#FF9F0A' };
+    return { ink: '#111114', minor: '#C9C9CE', second: '#FF9F0A' };
+  }
+
+  function outerAt(angle, hw, hh, rc) {
+    var dx = Math.sin(angle), dy = -Math.cos(angle);
+    var tx = dx !== 0 ? hw / Math.abs(dx) : 1e9;
+    var ty = dy !== 0 ? hh / Math.abs(dy) : 1e9;
+    var t = Math.min(tx, ty);
+    var px = dx * t, py = dy * t;
+    if (Math.abs(px) > hw - rc && Math.abs(py) > hh - rc) {
+      var ox = (dx >= 0 ? 1 : -1) * (hw - rc), oy = (dy >= 0 ? 1 : -1) * (hh - rc);
+      var b = dx * ox + dy * oy;
+      var c = ox * ox + oy * oy - rc * rc;
+      var disc = b * b - c;
+      var tt = b + Math.sqrt(Math.max(0, disc));
+      return { x: dx * tt, y: dy * tt, dist: tt, dx: dx, dy: dy };
     }
+    return { x: px, y: py, dist: t, dx: dx, dy: dy };
+  }
+
+  function layout(force) {
+    var vw = stage.clientWidth || window.innerWidth;
+    var vh = stage.clientHeight || window.innerHeight;
+    var stack = !!(stackMq && stackMq.matches);
+    var key = vw + 'x' + vh + (stack ? 's' : 'w');
+    if (!force && key === layoutKey) return;
+    layoutKey = key;
+    document.documentElement.setAttribute('data-layout', stack ? 'stack' : 'wide');
+    var chromeH = chromeEl.getBoundingClientRect().height;
+    var m = Math.max(10, Math.min(20, vw * 0.016));
+    var top = m;
+    var bottom = vh - chromeH - Math.max(4, m * 0.35);
+    var left = m, right = vw - m;
+    var cx = (left + right) / 2, cy = (top + bottom) / 2;
+    var hw = (right - left) / 2, hh = (bottom - top) / 2;
+    var R = Math.max(20, Math.min(hw, hh));
+    var majorLen = Math.max(30, Math.min(56, R * 0.155));
+    var g = {
+      vw: vw, vh: vh, cx: cx, cy: cy, hw: hw, hh: hh, R: R,
+      rc: Math.max(34, Math.min(108, R * 0.36)),
+      majorLen: majorLen, majorW: Math.max(4, majorLen * 0.135),
+      minorLen: majorLen * 0.30, minorW: Math.max(2, majorLen * 0.055),
+      numFont: Math.max(54, Math.min(96, R * 0.30)),
+      hubR: R * 0.105,
+      secInset: majorLen * 0.62
+    };
+    var wantDpr = Math.min(window.devicePixelRatio || 1, 3);
+    if (vw !== cw || vh !== chh || wantDpr !== dpr) {
+      cw = vw; chh = vh; dpr = wantDpr;
+      canvas.width = Math.round(vw * dpr);
+      canvas.height = Math.round(vh * dpr);
+    }
+    hubEl.style.left = cx + 'px'; hubEl.style.top = cy + 'px';
+    hubEl.style.width = (g.hubR * 2) + 'px'; hubEl.style.height = (g.hubR * 2) + 'px';
+    var rfs = Math.max(17, Math.min(40, R * 0.095));
+    readoutTop.style.left = cx + 'px';
+    readoutTop.style.top = (cy - g.hubR - rfs * 0.92) + 'px';
+    readoutTop.style.fontSize = rfs + 'px';
+    G = g;
   }
 
   function draw(t) {
-    resize();
-    var S = cssSize, c = S / 2, R = S / 2 - S * 0.004;
+    if (!G) return;
+    var g = G, col = colors();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, S, S);
-    var col = colors();
-    var i, a, hour;
-
-    /* 60 minute ticks — bolder, longer bars every 5 minutes */
+    ctx.clearRect(0, 0, g.vw, g.vh);
+    var i, a, p, hour;
     ctx.lineCap = 'round';
+    /* 60 ticks hugging the rectangle perimeter; 5-minute bars are longer and bolder */
     for (i = 0; i < 60; i += 1) {
       a = i * Math.PI / 30;
       var major = i % 5 === 0;
       hour = i / 5;
-      var skip = major && state.showNumbers && (hour % 3 === 0);   /* 12 / 3 / 6 / 9 carry a numeral */
-      if (skip) continue;
-      var r0 = major ? R * 0.792 : R * 0.852;
-      var r1 = R * 0.950;
+      if (major && state.showNumbers && hour % 3 === 0) continue;   /* 12 / 3 / 6 / 9 carry a numeral instead */
+      p = outerAt(a, g.hw, g.hh, g.rc);
+      var len = major ? g.majorLen : g.minorLen;
+      var wdt = major ? g.majorW : g.minorW;
       ctx.beginPath();
-      ctx.moveTo(c + Math.sin(a) * r0, c - Math.cos(a) * r0);
-      ctx.lineTo(c + Math.sin(a) * r1, c - Math.cos(a) * r1);
-      ctx.lineWidth = major ? R * 0.040 : R * 0.0105;
+      ctx.moveTo(g.cx + p.x - p.dx * len, g.cy + p.y - p.dy * len);
+      ctx.lineTo(g.cx + p.x - p.dx * (wdt * 0.5), g.cy + p.y - p.dy * (wdt * 0.5));
+      ctx.lineWidth = wdt;
       ctx.strokeStyle = major ? col.ink : col.minor;
       ctx.stroke();
     }
-
-    /* crisp 12 / 3 / 6 / 9 numerals */
+    /* 12 / 3 / 6 / 9 numerals pushed right up against the inner end of the tick marks */
     if (state.showNumbers) {
       ctx.fillStyle = col.ink;
       ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.font = '600 ' + Math.round(R * 0.250) + 'px "Google Sans Flex", "Google Sans", system-ui, -apple-system, sans-serif';
+      ctx.textBaseline = 'alphabetic';
+      ctx.font = '600 ' + Math.round(g.numFont) + 'px "Google Sans Flex", "Google Sans", system-ui, -apple-system, sans-serif';
+      var gap = Math.max(4, g.R * 0.014);
       var nums = [[12, 0], [3, 90], [6, 180], [9, 270]];
       for (i = 0; i < nums.length; i += 1) {
+        var txt = String(nums[i][0]);
         var ang = nums[i][1] * Math.PI / 180;
-        var nr = R * 0.662;
-        ctx.fillText(String(nums[i][0]), c + Math.sin(ang) * nr, c - Math.cos(ang) * nr + R * 0.012);
+        p = outerAt(ang, g.hw, g.hh, g.rc);
+        var mt = ctx.measureText(txt);
+        var asc = mt.actualBoundingBoxAscent || g.numFont * 0.72;
+        var desc = mt.actualBoundingBoxDescent || 0;
+        var leftB = (mt.actualBoundingBoxLeft !== undefined) ? mt.actualBoundingBoxLeft : mt.width / 2;
+        var rightB = (mt.actualBoundingBoxRight !== undefined) ? mt.actualBoundingBoxRight : mt.width / 2;
+        var halfH = (asc + desc) / 2;
+        var halfW = (leftB + rightB) / 2;
+        var vertical = (nums[i][1] === 0 || nums[i][1] === 180);
+        var off = g.majorLen + gap + (vertical ? halfH : halfW);
+        var tx = g.cx + p.x - p.dx * off;
+        var ty = g.cy + p.y - p.dy * off;
+        /* centre the ink box (not the advance box) on the target point */
+        ctx.fillText(txt, tx + (leftB - rightB) / 2, ty + (asc - desc) / 2);
       }
     }
 
-    /* hands — thick rounded hour & minute, sleek orange second */
+    /* hands: hour & minute start at the centre (no rear tail), the second hand reaches the dial edge */
     var sec = t.s + t.ms / 1000;
     var min = t.m + sec / 60;
     var hr = (t.h % 12) + min / 60;
-    function hand(angle, len, tail, width, color) {
+    function seg(angle, len, width, color) {
+      var dx = Math.sin(angle), dy = -Math.cos(angle);
       ctx.beginPath();
-      ctx.moveTo(c - Math.sin(angle) * tail * R, c + Math.cos(angle) * tail * R);
-      ctx.lineTo(c + Math.sin(angle) * len * R, c - Math.cos(angle) * len * R);
-      ctx.lineWidth = width * R;
+      ctx.moveTo(g.cx, g.cy);
+      ctx.lineTo(g.cx + dx * len, g.cy + dy * len);
+      ctx.lineWidth = width;
       ctx.lineCap = 'round';
       ctx.strokeStyle = color;
       ctx.stroke();
     }
-    hand(hr * Math.PI / 6, 0.500, 0.060, 0.082, col.ink);
-    hand(min * Math.PI / 30, 0.748, 0.080, 0.056, col.ink);
+    seg(hr * Math.PI / 6, g.R * 0.500, g.R * 0.082, col.ink);
+    seg(min * Math.PI / 30, g.R * 0.750, g.R * 0.056, col.ink);
     if (state.showSecond) {
       var sa = sec * Math.PI / 30;
-      ctx.beginPath();
-      ctx.moveTo(c - Math.sin(sa) * R * 0.210, c + Math.cos(sa) * R * 0.210);
-      ctx.lineTo(c + Math.sin(sa) * R * 0.826, c - Math.cos(sa) * R * 0.826);
-      ctx.lineWidth = Math.max(1.5, R * 0.019);
-      ctx.lineCap = 'round';
-      ctx.strokeStyle = col.second;
-      ctx.stroke();
+      var sp = outerAt(sa, Math.max(4, g.hw - g.secInset), Math.max(4, g.hh - g.secInset), Math.max(4, g.rc - g.secInset));
+      seg(sa, sp.dist, Math.max(2.5, g.R * 0.020), col.second);
     }
-    /* enlarged orange hub cap (the NaeAce emblem sits on top of it as an HTML overlay) */
+    /* opaque orange hub cap drawn ON TOP of every hand; the NaeAce emblem is the HTML overlay above the canvas.
+       hub radius (0.105R) is far bigger than the widest hand half-width (0.041R), so nothing can peek out. */
     ctx.beginPath();
-    ctx.arc(c, c, R * 0.098, 0, Math.PI * 2);
+    ctx.arc(g.cx, g.cy, g.hubR, 0, Math.PI * 2);
     ctx.fillStyle = col.second;
     ctx.fill();
   }
 
   function loop() {
+    layout(false);
     var t = parts();
     draw(t);
     var text = pad2(t.h) + ':' + pad2(t.m) + ':' + pad2(t.s);
-    if (text !== lastReadout) { lastReadout = text; readout.textContent = text; }
+    if (text !== lastReadout) {
+      lastReadout = text;
+      readoutTop.textContent = text;
+      readoutBot.textContent = text;
+      var dtxt = dateText(t.now);
+      if (dtxt !== lastDate) { lastDate = dtxt; if (dateEl) dateEl.textContent = dtxt; }
+    }
     window.requestAnimationFrame(loop);
   }
 
@@ -496,6 +586,7 @@
     }
     $('tz').addEventListener('change', function () {
       state.tz = this.value || 'local'; store(KEYS.tz, state.tz);
+      lastReadout = ''; lastDate = '';
     });
     $('showNumbers').addEventListener('change', function () { state.showNumbers = this.checked; store(KEYS.numbers, this.checked ? '1' : '0'); });
     $('showSecond').addEventListener('change', function () { state.showSecond = this.checked; store(KEYS.second, this.checked ? '1' : '0'); });
@@ -521,7 +612,9 @@
       if (mq.addEventListener) mq.addEventListener('change', function () { if (state.theme === 'auto') applyTheme(); });
       else if (mq.addListener) mq.addListener(function () { if (state.theme === 'auto') applyTheme(); });
     }
-    window.addEventListener('resize', resize);
+    window.addEventListener('resize', function () { layout(true); });
+    window.addEventListener('orientationchange', function () { window.setTimeout(function () { layout(true); }, 120); });
+    if (stackMq && stackMq.addEventListener) stackMq.addEventListener('change', function () { layout(true); });
   }
 
   /* ---------- boot ---------- */
@@ -531,8 +624,9 @@
   refreshControls();
   bind();
   onFsChange();
+  layout(true);
   window.requestAnimationFrame(loop);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { resize(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { layout(true); });
 })();
 
 </script>
