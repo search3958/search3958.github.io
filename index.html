@@ -116,6 +116,12 @@
     /* 2027年 新年の挨拶（既存カルーセルの先頭スライド。画像 366×151 = 2.42:1 がカードと同率） */
     .feature-card--news { background: #B00000; }
     .feature-card--news::before { background: linear-gradient(0deg, rgba(48,0,0,.52) 0%, rgba(60,0,0,.2) 32%, rgba(60,0,0,0) 62%); }
+    /* モバイルはカードが低いので、文字を少し小さく・下へ寄せてロゴとの重なりを抑える */
+    @media (max-width:699px) {
+      .feature-card--news .feature-card-content { left:18px; right:18px; bottom:14px; }
+      .feature-card--news h3 { font-size:16px; }
+      .feature-card--news p { font-size:10px; }
+    }
 
     .home-section { margin:0 0 28px; padding-inline:var(--page-gutter); }
     
