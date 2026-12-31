@@ -1228,6 +1228,13 @@ button.ad-order-card:focus-visible { outline: 2px solid var(--ad-accent); outlin
 .ad-slotpick:active { transform: scale(0.99); }
 .ad-slotpick:focus-visible { outline: 2px solid var(--ad-accent); outline-offset: -4px; }
 .ad-slotpick.is-soldout { opacity: 0.5; cursor: default; }
+/* 一時停止中の枠 (2026-12-31): 新規広告では選べない控えめなグレー表示（SaeTabリンク / NewTab） */
+.ad-slotpick.is-paused { opacity: 0.55; cursor: not-allowed; }
+.ad-slotpick.is-paused:hover { filter: var(--ad-drop-card); }
+.ad-slotpick.is-paused:active { transform: none; }
+.ad-slotpick.is-paused .ad-slotpick-pill-paused { background: #E7E8EC; color: #7A7F87; }
+.ad-slotpick.is-paused .ad-slotpick-name { color: var(--ad-ink-3); }
+.ad-slotpick.is-paused .ad-slotpick-price { color: var(--ad-ink-3); }
 .ad-slotpick-pill {
   display: inline-flex; align-items: center;
   height: 26px; padding: 0 12px; margin-bottom: 8px;

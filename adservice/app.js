@@ -27,6 +27,33 @@
   var DAY = 86400000;
   var JST = 9 * HOUR;
 
+  /* ──────────────────────────────────────────────────────────────────────
+   * 一時停止フラグ (2026-12-31)
+   * SaeTabリンク（NewTab）広告（slot: saetab_link）を「新規広告」の枠選択から
+   * 一時的に外す。再開するときはこの 1 行を false にするだけ。
+   * 既存の注文履歴・空き状況グラフ・配信API（/v1/serve?slot=saetab_link）・
+   * ハウス枠は一切変えず、新規作成の枠選択だけを止める（ガチガチのロックはしない）。
+   * ────────────────────────────────────────────────────────────────────── */
+  var SAETAB_LINK_TEMPORARILY_DISABLED = true;
+  var SAETAB_LINK_PAUSED_LABEL = '一時停止中';
+
+  function isSlotPaused(slotId) {
+    return SAETAB_LINK_TEMPORARILY_DISABLED && slotId === 'saetab_link';
+  }
+
+  function isSlotSelectable(s) {
+    return !!s && !!s.available && !isSlotPaused(s.id);
+  }
+
+  // 新規広告の既定枠: 選べる枠のうち共通バナー（banner）を優先する。
+  function defaultSelectableSlotId() {
+    var slots = (STATE.slots || []).filter(isSlotSelectable);
+    for (var i = 0; i < slots.length; i++) {
+      if (slots[i].id === 'banner') return slots[i].id;
+    }
+    return slots.length ? slots[0].id : '';
+  }
+
   var ADMIN_MODE = false;
   try { ADMIN_MODE = new URLSearchParams(window.location.search).get('admin') === '1'; } catch (e) { /* ignore */ }
   if (ADMIN_MODE && document.documentElement) document.documentElement.classList.add('ads-admin');
@@ -2575,7 +2602,7 @@
     if (!host) return;
     Array.prototype.forEach.call(host.querySelectorAll('[data-slot-pick]'), function (btn) {
       var id = btn.getAttribute('data-slot-pick');
-      var selected = id === STATE.newAd.slotId;
+      var selected = id === STATE.newAd.slotId && !isSlotPaused(id);
       // class toggle only (no innerHTML rebuild) so the pill/check/label CSS transitions run
       btn.classList.toggle('is-selected', selected);
       btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
@@ -2599,19 +2626,23 @@
     }
     host.setAttribute('data-slot-sig', sig);
     host.innerHTML = '<div class="ad-slotpick-grid">' + slots.map(function (s) {
-      var selected = s.id === STATE.newAd.slotId;
+      var paused = isSlotPaused(s.id);
+      var selected = s.id === STATE.newAd.slotId && !paused;
       var soldout = !s.available && s.remaining <= 0;
       var rule = ruleFor(s.id) || {};
       var min = rule.min_daily_yen !== undefined ? rule.min_daily_yen : (s.min_daily_yen || (s.id === 'saetab_link' ? 33 : 22));
       var max = rule.max_daily_yen !== undefined ? rule.max_daily_yen : (s.max_daily_yen || 8000);
-      return '<button type="button" class="ad-slotpick' + (selected ? ' is-selected' : '') + (soldout ? ' is-soldout' : '') + '" data-slot-pick="' + esc(s.id) + '" aria-pressed="' + (selected ? 'true' : 'false') + '"' + (soldout ? ' disabled' : '') + '>' +
-        '<span class="ad-slotpick-pill" aria-hidden="true">' +
-          '<span class="ad-slotpick-check">' + checkSvg() + '</span>' +
-          '<span class="ad-slotpick-pill-text">' +
-            '<span class="ad-slotpick-pill-on">選択中</span>' +
-            '<span class="ad-slotpick-pill-off">未選択</span>' +
-          '</span>' +
-        '</span>' +
+      var pill = paused
+        ? '<span class="ad-slotpick-pill ad-slotpick-pill-paused" aria-hidden="true">' + SAETAB_LINK_PAUSED_LABEL + '</span>'
+        : '<span class="ad-slotpick-pill" aria-hidden="true">' +
+            '<span class="ad-slotpick-check">' + checkSvg() + '</span>' +
+            '<span class="ad-slotpick-pill-text">' +
+              '<span class="ad-slotpick-pill-on">選択中</span>' +
+              '<span class="ad-slotpick-pill-off">未選択</span>' +
+            '</span>' +
+          '</span>';
+      return '<button type="button" class="ad-slotpick' + (selected ? ' is-selected' : '') + (soldout ? ' is-soldout' : '') + (paused ? ' is-paused' : '') + '" data-slot-pick="' + esc(s.id) + '" aria-pressed="' + (selected ? 'true' : 'false') + '"' + ((soldout || paused) ? ' disabled aria-disabled="true"' : '') + (paused ? ' title="SaeTabリンク（NewTab）広告は' + SAETAB_LINK_PAUSED_LABEL + 'です"' : '') + '>' +
+        pill +
         '<span class="ad-slotpick-name">' + esc(slotShort(s.id)) + '</span>' +
         '<span class="ad-slotpick-price">' + esc(yen(min)) + '〜' + esc(num(max)) + '/日</span>' +
       '</button>';
@@ -2621,6 +2652,7 @@
   function selectSlot(slotId) {
     var s = slotInfo(slotId);
     if (!s) return;
+    if (isSlotPaused(s.id)) { toast('この枠は現在' + SAETAB_LINK_PAUSED_LABEL + 'です'); return; }
     if (!s.available) { toast('この枠は現在満員です'); return; }
     STATE.newAd.slotId = s.id;
     syncSlotFieldVisibility();
@@ -2952,9 +2984,8 @@
     if (STATE.newAd.prefill) {
       // v10 「同じ内容の広告を作成」: 枠（slot_id）は未選択のままにする — ユーザーが選ぶ。
       STATE.newAd.slotId = '';
-    } else if (!selectedSlot()) {
-      var first = (STATE.slots || []).filter(function (s) { return s.available; })[0];
-      if (first) STATE.newAd.slotId = first.id;
+    } else if (!isSlotSelectable(selectedSlot())) {
+      STATE.newAd.slotId = defaultSelectableSlotId();
     }
     STATE.newAd.open = true;
     STATE.newAd.busy = false;
@@ -3382,13 +3413,12 @@
       STATE.slots = res.json.slots || [];
       STATE.rules = res.json.rules || STATE.rules;
       var still = slotInfo(STATE.newAd.slotId);
-      if (!still || !still.available) {
+      if (!isSlotSelectable(still)) {
         if (STATE.newAd.prefill && STATE.newAd.open) {
           // v10 「同じ内容の広告を作成」中: 枠は未選択のままにする（自動選択しない）
           STATE.newAd.slotId = '';
         } else {
-          var first = STATE.slots.filter(function (s) { return s.available; })[0];
-          STATE.newAd.slotId = first ? first.id : '';
+          STATE.newAd.slotId = defaultSelectableSlotId();
         }
       }
       syncSlotFieldVisibility();
