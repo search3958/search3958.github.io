@@ -13,7 +13,7 @@
   <meta id="og-description" property="og:description" content="Sentaroの最新ニュースをお届けします。">
   <meta id="og-url" property="og:url" content="https://search3958.github.io/i/sentaro/newsroom/article.html">
   <meta property="og:site_name" content="Sentaro">
-  <meta property="og:image" content="https://search3958.github.io/project/logos/3958logo_main.svg">
+  <meta id="og-image" property="og:image" content="https://search3958.github.io/project/logos/3958logo_main.svg">
   <meta id="og-locale" property="og:locale" content="ja_JP">
 
   <script>
@@ -119,6 +119,19 @@
       color: var(--muted);
     }
 
+    /* 記事のカバー画像（posts.yaml / フロントマターに image がある記事だけ表示） */
+    .article-cover {
+      margin: 0 0 22px;
+    }
+    .article-cover img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 28px;
+      corner-shape: superellipse(1.6);
+      background: var(--surface-soft);
+    }
+
     .fallback-note {
       margin: 0 0 20px;
       padding: 12px 16px;
@@ -197,6 +210,7 @@
         --type-caption: 13px;
       }
       .home-card { padding: 20px; }
+      .article-cover img { border-radius: 20px; }
       .support-banner { width: calc(100% - var(--page-gutter) - var(--page-gutter)); padding: 20px 18px; }
       .support-banner h2 { font-size: 22px; }
     }
@@ -409,6 +423,9 @@
           (entry && entry.date ? entry.date : "");
         var source = (typeof data.source === "string" && data.source.trim()) ||
           (entry && entry.source ? entry.source : "");
+        var image = (typeof data.image === "string" && data.image.trim()) ||
+          (entry && entry.image ? entry.image : "");
+        var safeImage = NR.safeUrl(image);
 
         document.getElementById("article-title").textContent = title;
         document.title = title + " | Sentaro";
@@ -420,6 +437,19 @@
           summaryNode.hidden = false;
         } else {
           summaryNode.hidden = true;
+        }
+        /* カバー画像は image がある記事だけ DOM に追加する（無い記事は従来と同じ DOM のまま） */
+        if (safeImage) {
+          var figure = document.createElement("figure");
+          figure.className = "article-cover";
+          figure.id = "article-cover";
+          var coverImg = document.createElement("img");
+          coverImg.id = "article-cover-img";
+          coverImg.src = safeImage;
+          coverImg.alt = title;
+          coverImg.decoding = "async";
+          figure.appendChild(coverImg);
+          summaryNode.parentNode.insertBefore(figure, summaryNode.nextSibling);
         }
 
         var dateNode = document.getElementById("article-date");
@@ -450,6 +480,13 @@
 
         var canonical = window.location.href.split("#")[0];
         setMeta(title + " | Sentaro", summary || ui.description, canonical);
+        if (safeImage) {
+          try {
+            document.getElementById("og-image").setAttribute("content", new URL(safeImage, window.location.href).href);
+          } catch (error) {
+            /* ignore */
+          }
+        }
 
         loading.hidden = true;
         article.hidden = false;

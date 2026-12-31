@@ -9,6 +9,7 @@
 # date は "YYYY-MM-DD"。一覧は新しい順（同じ日付はファイル内の順）に並ぶ。
 # sample: true を付けた記事には一覧と記事ページに「サンプル」の表示が出る。
 # hidden: true を付けると一覧から隠れる（記事ページ自体は開ける）。
+# image: "/imgs/xxx.svg" を付けると、一覧カードと記事ページにカバー画像が出る（任意。記事のフロントマターの image: でも指定できる）。
 
 languages:
   - ja
@@ -22,6 +23,7 @@ languages:
 posts:
   - slug: 2027-business-plan
     date: "2027-01-01"
+    image: "/imgs/20261231_ny2027_newsroom.svg"
     titles:
       ja: "功績と2027年の事業計画"
     summaries:

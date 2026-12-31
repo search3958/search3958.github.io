@@ -86,64 +86,24 @@
        3) 背景は 白 → FFFFFF/FFDEB6/FF8E74/E10000/AC0000 の放射グラデーションが
           早い段階だけ暖色で大きく出て、最後は E10000 → AC0000 の深紅に収束
        4) 2027 / 今年もよろしく / お願いいたします がブラー＋フェードで入る
-       合計 約3.5秒 */
-    .ny-hero { background: #AC0000; }
-    .ny-hero .ny-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-    .ny-hero .ny-layer { position: absolute; inset: 0; display: block; }
-    .ny-hero .ny-base {
-      background: radial-gradient(60% 90% at 50% -5%, #FF7A66 0%, #FF6151 22%, #FF4338 34%, #FF2F2B 39%, #FF1218 48%, #FE0000 53%, #FC0000 61%, #F50000 72%, #EA0000 80%, #E00000 88%, #D60000 94%, #CA0000 101%, #C20000 108%, #BC0000 116%, #B90000 126%);
-    }
-    .ny-hero .ny-mid {
-      background: radial-gradient(45% 75% at 50% -10%, #FFE9D1 0%, #FFDEB6 22%, #FED0A6 40%, #FFD5AA 58%, #FFC1A0 70%, #FFB28E 80%, #FE9376 90%, #FF8E73 100%, #FF6654 114%, #FE5A49 120%, #FF2726 132%, #F80000 140%, #F50002 150%);
-      opacity: 0;
-      animation: ny-mid 2.2s linear 1.0s both;
-    }
-    .ny-hero .ny-early {
-      background: radial-gradient(58% 118% at 50% -3%, #FFFFFF 0%, #FFFFFF 16%, #FEFEFE 20%, #FEF6ED 44%, #FFEFDF 47%, #FFEACF 54%, #FFE8CB 58%, #FFDEB6 62%, #FFD3A9 70%, #FFB693 78%, #FFA98B 82%, #FF9476 87%, #FE8A6E 94%, #FE745E 96%, #FE6E59 99%, #FE5647 102%, #FF3A32 108%, #FF2927 110%, #FC0000 118%, #E10000 130%, #AC0000 145%);
-      animation: ny-early 1.15s linear 1.0s both;
-    }
-    .ny-hero .ny-veil { background: #FFFFFF; animation: ny-veil .65s ease-out .25s both; }
-    @keyframes ny-veil { from { opacity: 1; } to { opacity: 0; } }
-    @keyframes ny-early { from { opacity: 1; } to { opacity: 0; } }
-    @keyframes ny-mid { 0% { opacity: 0; } 25% { opacity: 1; } 52% { opacity: 1; } 100% { opacity: 0; } }
-
-    .ny-hero .ny-cloud, .ny-hero .ny-logo { position: absolute; display: block; height: auto; pointer-events: none; user-select: none; -webkit-user-select: none; }
-    .ny-hero .ny-logo { z-index: 5; left: 50%; top: 142px; width: 80px; height: 80px; transform: translate(-50%, -50%); animation: ny-logo 2.4s linear .75s both; }
+       合計 約3.5秒。色・グラデーション半径・位置・ブラー・不透明度は
+       requestAnimationFrame で毎フレーム連続補間する（CSSキーフレームの段階表示はしない） */
+    .ny-hero { background: #FFFFFF; }
+    .ny-hero .ny-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: #FFFFFF; }
+    .ny-hero .ny-cloud, .ny-hero .ny-logo { position: absolute; display: block; height: auto; pointer-events: none; user-select: none; -webkit-user-select: none; transform: translate(-50%, -50%); will-change: transform, opacity, filter; }
+    .ny-hero .ny-logo { z-index: 5; left: 50%; top: 142px; width: 80px; height: 80px; }
     /* 左の雲はロゴより前面（z-index 6 > 5）、不透明 */
-    .ny-hero .ny-cloud--left { z-index: 6; left: calc(50% - 56px); top: 187px; width: 170px; transform: translate(-50%, -50%); animation: ny-cloud-left 1.7s cubic-bezier(.35,.05,.45,1) .30s both; }
+    .ny-hero .ny-cloud--left { z-index: 6; left: calc(50% - 56px); top: 187px; width: 170px; }
     /* 右の雲はロゴの背後・半透明 */
-    .ny-hero .ny-cloud--right { z-index: 3; left: calc(50% + 74px); top: 205px; width: 115px; opacity: .5; transform: translate(-50%, -50%); animation: ny-cloud-right 1.7s cubic-bezier(.35,.05,.45,1) .50s both; }
-    @keyframes ny-cloud-left {
-      0%   { transform: translate(-50%, -50%); filter: blur(0); opacity: 1; }
-      40%  { transform: translate(-50%, calc(-50% - 60px)); filter: blur(4px); opacity: .75; }
-      100% { transform: translate(-50%, calc(-50% - 170px)); filter: blur(16px); opacity: 0; }
-    }
-    @keyframes ny-cloud-right {
-      0%   { transform: translate(-50%, -50%); filter: blur(0); opacity: .5; }
-      36%  { transform: translate(-50%, calc(-50% - 52px)); filter: blur(4px); opacity: .38; }
-      100% { transform: translate(-50%, calc(-50% - 160px)); filter: blur(14px); opacity: 0; }
-    }
-    @keyframes ny-logo {
-      0%   { transform: translate(-50%, -50%); filter: blur(0); opacity: 1; }
-      13%  { transform: translate(-50%, calc(-50% - 38px)); filter: blur(.5px); opacity: 1; }
-      48%  { transform: translate(-50%, calc(-50% - 108px)); filter: blur(4.5px); opacity: .55; }
-      100% { transform: translate(-50%, calc(-50% - 210px)); filter: blur(9px); opacity: 0; }
-    }
+    .ny-hero .ny-cloud--right { z-index: 3; left: calc(50% + 74px); top: 205px; width: 115px; opacity: .5; }
 
     .ny-hero .ny-text { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; pointer-events: none; }
-    .ny-hero .ny-greeting { display: flex; flex-direction: column; align-items: center; margin: 0; padding-top: 6px; text-align: center; animation: ny-text 1.65s cubic-bezier(.25,.5,.35,1) 1.75s both; }
+    .ny-hero .ny-greeting { display: flex; flex-direction: column; align-items: center; margin: 0; padding-top: 6px; text-align: center; opacity: 0; will-change: transform, opacity, filter; }
     .ny-hero .ny-year { margin: 0 0 18px; font-size: 25px; line-height: 1; font-weight: 600; letter-spacing: .04em; color: #FFC9A0; }
     .ny-hero .ny-line { display: block; font-size: 29px; line-height: 1.34; font-weight: 700; letter-spacing: .01em; color: #FFFFFF; }
-    @keyframes ny-text {
-      0%   { opacity: 0; transform: translateY(118px); filter: blur(8px); }
-      18%  { opacity: .55; transform: translateY(104px); filter: blur(3px); }
-      45%  { opacity: .9; transform: translateY(52px); filter: blur(1.5px); }
-      100% { opacity: 1; transform: translateY(0); filter: blur(0); }
-    }
     @media (prefers-reduced-motion: reduce) {
-      .ny-hero .ny-veil, .ny-hero .ny-early, .ny-hero .ny-mid { animation: none; opacity: 0; }
-      .ny-hero .ny-logo, .ny-hero .ny-cloud { animation: none; opacity: 0; visibility: hidden; }
-      .ny-hero .ny-greeting { animation: none; opacity: 1; transform: none; filter: none; }
+      .ny-hero .ny-logo, .ny-hero .ny-cloud { display: none; }
+      .ny-hero .ny-greeting { opacity: 1; transform: none; filter: none; }
     }
 
     /* ヒーローの色を既存の固定ヘッダー（#fffb + backdrop-filter: blur(24px)）越しに
@@ -153,16 +113,9 @@
       body > header { background: color-mix(in srgb, Canvas 73%, transparent) !important; }
     }
 
-    /* 2027年 新年の挨拶（Newsroom記事へのリンクカード） */
-    .ny-news { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px; padding: 16px 16px 16px 32px; background: var(--surface); color: var(--ink); text-decoration: none; border-radius: 41px; corner-shape: superellipse(1.6); box-shadow: var(--box-shadow); }
-    .ny-news__label { margin: 0 0 6px; color: var(--muted); font-size: var(--type-secondary); line-height: 1.5; font-weight: 500; }
-    .ny-news__title { margin: 0; font-size: var(--type-section); line-height: 1.35; letter-spacing: -.02em; font-weight: 500; }
-    .ny-news__more { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; font-size: var(--type-caption); line-height: 1.4; font-weight: 600; }
-    .ny-news__image { display: block; width: clamp(240px, 30vw, 360px); height: auto; border-radius: 30px; corner-shape: superellipse(1.6); }
-    @media (max-width: 699px) {
-      .ny-news { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 20px; border-radius: 36px; }
-      .ny-news__image { width: 100%; border-radius: 24px; }
-    }
+    /* 2027年 新年の挨拶（既存カルーセルの先頭スライド。画像 366×151 = 2.42:1 がカードと同率） */
+    .feature-card--news { background: #B00000; }
+    .feature-card--news::before { background: linear-gradient(0deg, rgba(48,0,0,.52) 0%, rgba(60,0,0,.2) 32%, rgba(60,0,0,0) 62%); }
 
     .home-section { margin:0 0 28px; padding-inline:var(--page-gutter); }
     
@@ -264,12 +217,7 @@
 
 <body>
   <main class="intro-stage ny-hero" id="introStage" aria-label="2027年の新年のご挨拶">
-    <div class="ny-bg" aria-hidden="true">
-      <span class="ny-layer ny-base"></span>
-      <span class="ny-layer ny-mid"></span>
-      <span class="ny-layer ny-early"></span>
-      <span class="ny-layer ny-veil"></span>
-    </div>
+    <div class="ny-bg" id="nyBg" aria-hidden="true"></div>
     <img class="ny-cloud ny-cloud--right" src="./imgs/20261231_cloud.svg" alt="" aria-hidden="true" decoding="async">
     <img class="ny-logo" id="introLogo" src="https://search3958.github.io/project/logos/3958logo_main.svg" alt="Sentaro" decoding="async">
     <img class="ny-cloud ny-cloud--left" src="./imgs/20261231_cloud.svg" alt="" aria-hidden="true" decoding="async">
@@ -282,27 +230,191 @@
     </div>
   </main>
 
+  <script>
+    (() => {
+      "use strict";
+      /* 2027 お正月トップ演出（Frame 589）: 背景の放射グラデーションと雲・ロゴ・挨拶文を
+         requestAnimationFrame で毎フレーム（60fps）連続補間する。
+         段階的な CSS キーフレームをやめ、色・楕円半径・位置・ブラー・不透明度を
+         滑らかな曲線（端点で速度0の単調3次エルミート補間 / smootherstep）で動かす。 */
+      const hero = document.getElementById("introStage");
+      if (!hero) return;
+      const bg = document.getElementById("nyBg");
+      const cloudLeft = hero.querySelector(".ny-cloud--left");
+      const cloudRight = hero.querySelector(".ny-cloud--right");
+      const logo = hero.querySelector(".ny-logo");
+      const greeting = hero.querySelector(".ny-greeting");
+      if (!bg || !cloudLeft || !cloudRight || !logo || !greeting) return;
+
+      const DURATION = 3500;                    // 演出全体（ms）
+      const BG_TIMES = [0, 900, 1900, 2900];    // 背景キーフレーム時刻（ms）
+
+      // 背景キーフレーム: 白 → 暖色グロー(Frame2) → 遷移(Frame3) → 深紅(Frame4)
+      // stops は [楕円半径に対する % , "#RRGGBB"]。Frame 589 の各コマから実測して再構成。
+      const KEYFRAMES = [
+        { rx: 58, ry: 118, cy: -3, stops: [[0, "#FFFFFF"], [160, "#FFFFFF"]] },
+        { rx: 58, ry: 118, cy: -3, stops: [
+          [0, "#FFFFFF"], [30, "#FFFFFF"], [37, "#FFFAF4"], [40, "#FFF6ED"], [45, "#FFF0E0"],
+          [51, "#FFE9D1"], [57, "#FFE4C4"], [63, "#FFDFB4"], [69, "#FFD1A7"], [75, "#FFC29B"],
+          [81, "#FEB28E"], [87, "#FFA382"], [94, "#FF8A6F"], [99, "#FF6D59"], [105, "#FF4C3E"],
+          [112, "#FF1E20"], [120, "#FC0002"], [130, "#E10000"], [145, "#AC0000"], [160, "#AC0000"]
+        ] },
+        { rx: 45, ry: 75, cy: -10, stops: [
+          [0, "#FFEBD5"], [32, "#FFE2BE"], [42, "#FFDCB2"], [51, "#FFCEA5"], [61, "#FFC09A"],
+          [70, "#FFB28E"], [79, "#FFA382"], [89, "#FF9477"], [98, "#FF866B"], [107, "#FF6A56"],
+          [116, "#FF4C3E"], [122, "#FF3831"], [126, "#FF2525"], [132, "#FF0008"], [139, "#FC0000"],
+          [145, "#F90000"], [152, "#F60001"], [165, "#F60001"]
+        ] },
+        { rx: 60, ry: 90, cy: -5, stops: [
+          [0, "#FF7A66"], [22, "#FF6151"], [34, "#FF4338"], [39, "#FF2F2B"], [48, "#FF1218"],
+          [53, "#FE0000"], [61, "#FC0000"], [72, "#F50000"], [80, "#EA0000"], [88, "#E00000"],
+          [94, "#D60000"], [101, "#CA0000"], [108, "#C20000"], [116, "#BC0000"], [126, "#B90000"],
+          [165, "#B90000"]
+        ] }
+      ];
+      const SAMPLES = 33;                  // 5%刻みで 0〜160% をサンプリング
+      const GRAD_MAX = 160;
+      const POS = [];
+      for (let i = 0; i < SAMPLES; i += 1) POS.push(String(i * (GRAD_MAX / (SAMPLES - 1))) + "%");
+
+      const hexToRgb = (hex) => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+      const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+
+      function sampleStops(stops) {
+        const parsed = stops.map((s) => [s[0], hexToRgb(s[1])]);
+        const out = new Float64Array(SAMPLES * 3);
+        for (let i = 0; i < SAMPLES; i += 1) {
+          const p = i * (GRAD_MAX / (SAMPLES - 1));
+          let s = 0;
+          while (s < parsed.length - 2 && parsed[s + 1][0] < p) s += 1;
+          const a = parsed[s], b = parsed[s + 1];
+          const span = b[0] - a[0];
+          const t = span === 0 ? 0 : clamp((p - a[0]) / span, 0, 1);
+          for (let c = 0; c < 3; c += 1) out[i * 3 + c] = a[1][c] + (b[1][c] - a[1][c]) * t;
+        }
+        return out;
+      }
+
+      // ---- 背景: 4キーフレーム間を単調3次エルミート（PCHIP）で連続補間 ----
+      // 端点は速度0（静止から滑らかに加速し、最後は滑らかに収束）。オーバーシュートなし。
+      const CH = [];
+      function addChannel(values) {
+        const n = values.length, h = [], d = [];
+        for (let i = 0; i < n - 1; i += 1) { h.push(BG_TIMES[i + 1] - BG_TIMES[i]); d.push((values[i + 1] - values[i]) / h[i]); }
+        const m = new Array(n).fill(0);
+        for (let i = 1; i < n - 1; i += 1) {
+          if (d[i - 1] * d[i] > 0) {
+            const w1 = 2 * h[i] + h[i - 1], w2 = h[i] + 2 * h[i - 1];
+            m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i]);
+          }
+        }
+        CH.push({ v: values, m });
+      }
+      const sampled = KEYFRAMES.map((k) => sampleStops(k.stops));
+      for (let i = 0; i < SAMPLES * 3; i += 1) addChannel(sampled.map((s) => s[i]));
+      addChannel(KEYFRAMES.map((k) => k.rx));
+      addChannel(KEYFRAMES.map((k) => k.ry));
+      addChannel(KEYFRAMES.map((k) => k.cy));
+      const GEO = SAMPLES * 3;
+
+      function renderBg(t) {
+        let seg = 0;
+        while (seg < BG_TIMES.length - 2 && t > BG_TIMES[seg + 1]) seg += 1;
+        const h = BG_TIMES[seg + 1] - BG_TIMES[seg];
+        const x = clamp((t - BG_TIMES[seg]) / h, 0, 1);
+        const x2 = x * x, x3 = x2 * x;
+        const h00 = 2 * x3 - 3 * x2 + 1, h10 = x3 - 2 * x2 + x, h01 = -2 * x3 + 3 * x2, h11 = x3 - x2;
+        const val = (ch) => h00 * ch.v[seg] + h10 * h * ch.m[seg] + h01 * ch.v[seg + 1] + h11 * h * ch.m[seg + 1];
+        const stops = [];
+        for (let i = 0; i < SAMPLES; i += 1) {
+          const r = Math.round(clamp(val(CH[i * 3]), 0, 255));
+          const g = Math.round(clamp(val(CH[i * 3 + 1]), 0, 255));
+          const b = Math.round(clamp(val(CH[i * 3 + 2]), 0, 255));
+          stops.push("rgb(" + r + "," + g + "," + b + ") " + POS[i]);
+        }
+        const rx = val(CH[GEO]).toFixed(2), ry = val(CH[GEO + 1]).toFixed(2), cy = val(CH[GEO + 2]).toFixed(2);
+        bg.style.backgroundImage = "radial-gradient(" + rx + "% " + ry + "% at 50% " + cy + "%, " + stops.join(",") + ")";
+      }
+
+      // ---- 前景: smootherstep / smoothstep（両端で速度0）で連続的に動かす ----
+      const smooth = (a, b, x) => { const u = clamp((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
+      const smoother = (u) => { u = clamp(u, 0, 1); return u * u * u * (u * (u * 6 - 15) + 10); };
+      const blurCss = (px) => (px > 0.02 ? "blur(" + px.toFixed(2) + "px)" : "none");
+
+      function renderDrifter(el, t, cfg) {
+        const u = clamp((t - cfg.delay) / cfg.dur, 0, 1);
+        const up = cfg.rise * smoother(u);
+        const blur = cfg.blur * Math.pow(smooth(0.04, 0.94, u), 1.15);
+        const op = cfg.opacity * (1 - smooth(cfg.fadeFrom, 1, u));
+        el.style.transform = "translate(-50%, calc(-50% - " + up.toFixed(2) + "px))";
+        el.style.filter = blurCss(blur);
+        el.style.opacity = op.toFixed(4);
+        el.style.visibility = u >= 1 ? "hidden" : "visible";
+      }
+      // 左の雲（最初）→ 右の雲（2番目）→ ロゴ（最後）の順に退場。区間は重なり合う。
+      const CLOUD_L = { delay: 150, dur: 1650, rise: 172, blur: 16, opacity: 1, fadeFrom: 0.05 };
+      const CLOUD_R = { delay: 300, dur: 1650, rise: 162, blur: 14, opacity: 0.5, fadeFrom: 0.05 };
+      const LOGO = { delay: 400, dur: 2550, rise: 215, blur: 9, opacity: 1, fadeFrom: 0.22 };
+
+      function renderGreeting(t) {
+        const u = clamp((t - 1600) / 1900, 0, 1);
+        const y = 118 * (1 - smoother(u));
+        const blur = 8 * (1 - smooth(0, 0.72, u));
+        const op = smooth(0, 0.55, u);
+        greeting.style.transform = "translate3d(0," + y.toFixed(2) + "px,0)";
+        greeting.style.filter = blurCss(blur);
+        greeting.style.opacity = op.toFixed(4);
+      }
+
+      function render(t) {
+        const time = clamp(t, 0, DURATION);
+        renderBg(time);
+        renderDrifter(cloudLeft, time, CLOUD_L);
+        renderDrifter(cloudRight, time, CLOUD_R);
+        renderDrifter(logo, time, LOGO);
+        renderGreeting(time);
+      }
+
+      const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let raf = 0, stopped = false;
+      function finish() {
+        stopped = true;
+        render(DURATION);
+      }
+      if (reduce) {
+        finish();
+      } else {
+        render(0);
+        const start = performance.now();
+        const tick = (now) => {
+          if (stopped) return;
+          const t = now - start;
+          if (t >= DURATION) { finish(); return; }
+          render(t);
+          raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+      }
+      // 検証用: 指定時刻のフレームで停止して描画する
+      window.__nyHero = {
+        duration: DURATION,
+        freeze(t) { stopped = true; if (raf) cancelAnimationFrame(raf); render(t); }
+      };
+    })();
+  </script>
+
   <div class="home-content" id="homeContent">
-    <section class="home-section" aria-labelledby="nyNewsHeading">
-      <a class="ny-news scroll-reveal" href="./i/sentaro/newsroom/article.html?slug=2027-business-plan&amp;lang=ja">
-        <div class="ny-news__text">
-          <p class="ny-news__label">Sentaroから新年の挨拶</p>
-          <h2 class="ny-news__title" id="nyNewsHeading">功績と今年の事業計画</h2>
-          <span class="ny-news__more">記事を読む<span class="icon icon-continue" aria-hidden="true"></span></span>
-        </div>
-        <img class="ny-news__image" src="./imgs/20261231_ny2027_newsroom.svg" alt="2027年 新年の挨拶" width="291" height="151" decoding="async">
-      </a>
-    </section>
     <section class="home-section" aria-labelledby="featuredHeading">
       <div class="section-heading scroll-reveal"><div><h2 class="section-title" id="featuredHeading">利便性追求。</h2><p class="section-subtitle">常に進化しているSentaroの系列</p></div></div>
       <div class="feature-carousel" aria-label="注目のプロダクト">
         <div class="feature-track" id="featureTrack">
+  <a class="feature-card feature-card--news" href="./i/sentaro/newsroom/article.html?slug=2027-business-plan&amp;lang=ja" data-image="imgs/20261231_ny2027_newsroom.svg"><div class="feature-image-slot" aria-hidden="true"></div><div class="feature-card-content"><h3>功績と今年の事業計画</h3><p>Sentaroから新年の挨拶</p></div></a>
   <a class="feature-card" href="./i/saetab/" data-image="imgs/20261128_top_saetab.svg"><div class="feature-image-slot" aria-hidden="true"></div><div class="feature-card-content"><h3>SaeTab7</h3><p>理想の新しいタブ</p></div></a>
   <a class="feature-card" href="./i/red/ganghoa" data-image="imgs/20261128_top_ganghoa.webp"><div class="feature-image-slot" aria-hidden="true"></div><div class="feature-card-content"><h3>互いに強化</h3><p>SKとの相互強化同意内容</p></div></a>
   <a class="feature-card" href="https://play.google.com/store/apps/details?id=com.sentaro.yanlang" data-image="imgs/20261204_top_yanlang.svg"><div class="feature-image-slot" aria-hidden="true"></div><div class="feature-card-content"><h3>YanLang</h3><p>興味で導く言語学習</p></div></a>
   <a class="feature-card" href="https://search3958.github.io/baram/" data-image="imgs/20261128_top_baramcode.svg"><div class="feature-image-slot" aria-hidden="true"></div><div class="feature-card-content"><h3>Baram Code</h3><p>自由な開発体験</p></div></a>
 </div>
-        <div class="carousel-controls"><div class="carousel-dots" aria-label="スライド操作"><button class="carousel-arrow" type="button" data-slide="prev" aria-label="前へ"><span class="icon icon-back" aria-hidden="true"></span></button><button class="carousel-dot" type="button" data-index="0" aria-label="1枚目" aria-current="true"></button><button class="carousel-dot" type="button" data-index="1" aria-label="2枚目"></button><button class="carousel-dot" type="button" data-index="2" aria-label="3枚目"></button><button class="carousel-dot" type="button" data-index="3" aria-label="4枚目"></button><button class="carousel-arrow" type="button" data-slide="next" aria-label="次へ"><span class="icon icon-continue" aria-hidden="true"></span></button></div><button class="carousel-pause" id="carouselPause" type="button" aria-label="自動再生を一時停止"><span class="icon icon-pause" aria-hidden="true"></span></button></div></div>
+        <div class="carousel-controls"><div class="carousel-dots" aria-label="スライド操作"><button class="carousel-arrow" type="button" data-slide="prev" aria-label="前へ"><span class="icon icon-back" aria-hidden="true"></span></button><button class="carousel-dot" type="button" data-index="0" aria-label="1枚目" aria-current="true"></button><button class="carousel-dot" type="button" data-index="1" aria-label="2枚目"></button><button class="carousel-dot" type="button" data-index="2" aria-label="3枚目"></button><button class="carousel-dot" type="button" data-index="3" aria-label="4枚目"></button><button class="carousel-dot" type="button" data-index="4" aria-label="5枚目"></button><button class="carousel-arrow" type="button" data-slide="next" aria-label="次へ"><span class="icon icon-continue" aria-hidden="true"></span></button></div><button class="carousel-pause" id="carouselPause" type="button" aria-label="自動再生を一時停止"><span class="icon icon-pause" aria-hidden="true"></span></button></div></div>
     </section>
 
     <section class="home-section" aria-labelledby="seriesHeading">
