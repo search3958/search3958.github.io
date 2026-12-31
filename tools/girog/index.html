@@ -23,8 +23,6 @@
 <script src="/frameworks/favicon-splash.js"
         data-root="#app-root" data-bg="#F8F8F9" data-accent="#1A73E8" data-theme="auto"></script>
 
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6151036058675874"
-     crossorigin="anonymous"></script>
 
 <!-- フォントと既存のM3カラーテーマ -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1398,33 +1396,17 @@
     console.info(`[Text4pro] クラウドから${addedCount}件を追加、${updatedCount}件を更新しました。`);
   }
 
-  // ================= 一覧広告 =================
-  const ADSENSE_CLIENT = "ca-pub-6151036058675874";
-  const ADSENSE_SLOT = "3412126734";
-
+  // ================= 一覧広告 (AdService embed v1.1.0) =================
   function createListingAd() {
-    const ad = document.createElement("ins");
-    ad.className = "adsbygoogle listing-ad";
-    ad.style.display = "block";
-    ad.setAttribute("data-ad-client", ADSENSE_CLIENT);
-    ad.setAttribute("data-ad-slot", ADSENSE_SLOT);
-    ad.setAttribute("data-ad-format", "auto");
-    ad.setAttribute("style", "display:inline-block;width:260px;height:200px");
+    const ad = document.createElement("div");
+    ad.className = "adservice-box listing-ad";
+    ad.setAttribute("data-ad-slot", "banner");
+    ad.setAttribute("data-ad-surface", "text4pro");
     return ad;
   }
 
-  function requestListingAd(ad) {
-    if (!(ad instanceof HTMLElement) || !ad.isConnected) {
-      console.error("[Text4pro] 広告要素が一覧に配置されていません。");
-      return;
-    }
-    try {
-      // adsbygoogle.js は head で一度だけ読み込み、広告ごとに表示要求を追加する。
-      (window.adsbygoogle = window.adsbygoogle || []).push({});
-      console.info("[Text4pro] 一覧広告をリクエストしました。");
-    } catch (error) {
-      console.error("[Text4pro] 一覧広告のリクエストに失敗しました。", error);
-    }
+  function requestListingAd() {
+    /* embed.js の MutationObserver が .adservice-box を自動で描画する */
   }
 
   // ================= 一覧 =================
@@ -3223,5 +3205,6 @@
 </script>
 
 <script src="https://search3958.github.io/check.js"></script>
+<script src="/adservice/embed.js" defer></script>
 </body>
 </html>

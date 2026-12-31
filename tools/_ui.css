@@ -273,7 +273,7 @@ img,svg{max-width:100%}
   margin:0 0 8px;font-family:var(--mono);font-size:10px;letter-spacing:.16em;
   color:var(--muted);
 }
-.ui-ad .adsbygoogle{display:block;width:100%;min-height:100px}
+.ui-ad .adservice-box{display:block;width:100%}
 
 /* ---------- フッター ---------- */
 .ui-foot{margin-top:48px;border-top:1px solid var(--line)}
