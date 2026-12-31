@@ -602,6 +602,7 @@
           sample: post.sample === true,
           hidden: post.hidden === true,
           source: post.source == null ? "" : String(post.source).trim(),
+          image: post.image == null ? "" : String(post.image).trim(),
           titles: coerceLocalizedMap(post.titles),
           summaries: coerceLocalizedMap(post.summaries)
         };
@@ -630,7 +631,7 @@
 
   /**
    * `---` で囲んだ key: value を読む（入れ子・複数行は非対応）。
-   * posts.yaml から補える項目（title / date / summary / source / sample）だけを想定。
+   * posts.yaml から補える項目（title / date / summary / source / image / sample）だけを想定。
    */
   function parseFrontMatter(text) {
     var src = String(text == null ? "" : text)

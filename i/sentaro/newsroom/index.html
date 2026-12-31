@@ -129,6 +129,8 @@
     .home-card__logo { display:block; width:40px; height:40px; object-fit:contain; margin-bottom:8px; }
     .home-card__title { margin:0; font-size:14px; line-height:1; margin-top:12px; font-weight:bold; }
     .home-card__description { margin:0; color:var(--muted); font-size:9px; line-height:1.55; font-weight:500; }
+    /* 記事カバー画像（posts.yaml の image がある記事だけ。無い記事は従来どおり何も出さない） */
+    .news-card__cover { display:block; width:100%; height:auto; aspect-ratio:2.42 / 1; object-fit:cover; border-radius:24px; corner-shape:superellipse(1.6); margin:0 0 14px; background:var(--surface-soft); }
     
     .partner-section { margin-top:2px; }
     .split-grid { display:grid; gap:var(--layout-gap); min-width:0; }
@@ -249,6 +251,17 @@
             var card = document.createElement("a");
             card.className = "home-card home-card--about";
             card.href = "./article.html?slug=" + encodeURIComponent(post.slug) + "&lang=" + encodeURIComponent(lang);
+
+            if (post.image) {
+              var cover = document.createElement("img");
+              cover.className = "news-card__cover";
+              cover.src = post.image;
+              cover.alt = "";
+              cover.setAttribute("aria-hidden", "true");
+              cover.loading = "lazy";
+              cover.decoding = "async";
+              card.appendChild(cover);
+            }
 
             if (post.date) {
               var dateEl = document.createElement("p");

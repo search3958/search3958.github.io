@@ -42,7 +42,7 @@ if ("ResizeObserver" in window) {
 resizeObserver = new ResizeObserver(scheduleReveal);
 const content = document.getElementById("homeContent");
 if (content) resizeObserver.observe(content);
-else console.error("[Home] #homeContent が見つからないため、コンテンツサイズ監視を省略しました。");
+else console.info("[Home] #homeContent が見つからないため、コンテンツサイズ監視を省略しました。");
 }
 reducedMotion.addEventListener?.("change", scheduleReveal);
 window.addEventListener("load", scheduleReveal, { once:true });
