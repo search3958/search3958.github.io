@@ -20,6 +20,13 @@ languages:
   - ru
 
 posts:
+  - slug: 2027-business-plan
+    date: "2027-01-01"
+    titles:
+      ja: "功績と2027年の事業計画"
+    summaries:
+      ja: "2026年の功績と2027年の事業計画をお知らせします。ドメインを ceephi.com へ移行し、雑貨・インテリア小物の販売開始、組織体制とソフトウェア系列の再編を行います。"
+
   - slug: artichoke-development-group
     date: "2026-12-14"
     hidden: true
