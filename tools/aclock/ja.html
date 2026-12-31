@@ -57,19 +57,22 @@
     -webkit-tap-highlight-color: transparent; transition: background-color .3s ease, color .3s ease; }
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; }
   .stage { position: fixed; inset: 0; display: grid; place-items: center; }
-  .watch { position: relative; width: min(94vmin, 900px); aspect-ratio: 1 / 1; --w: 400px; user-select: none; -webkit-user-select: none; }
+  .watch { position: relative; width: min(100vmin, 1080px); aspect-ratio: 1 / 1; --w: 400px; user-select: none; -webkit-user-select: none; }
   .watch canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .readout { position: absolute; left: 50%; top: 28.5%; transform: translate(-50%, -50%); color: var(--fg);
-    font-size: calc(var(--w) * .068); font-weight: 500; letter-spacing: .05em; line-height: 1;
+  .readout { position: absolute; left: 50%; top: 40.6%; transform: translate(-50%, -50%); color: var(--fg);
+    font-size: calc(var(--w) * .072); font-weight: 500; letter-spacing: .05em; line-height: 1; opacity: .5;
     font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
-  .watch-tools { position: absolute; left: 50%; top: 67.5%; transform: translate(-50%, -50%); display: flex; align-items: center;
-    gap: calc(var(--w) * .012); }
+  .hub { position: absolute; left: 50%; top: 50%; width: calc(var(--w) * .0972); height: calc(var(--w) * .0972);
+    transform: translate(-50%, -50%); display: grid; place-items: center; color: #221600; pointer-events: none; }
+  .hub svg { display: block; width: 64%; height: auto; }
+  .watch-tools { position: absolute; left: 50%; top: 68%; transform: translate(-50%, -50%); display: flex; align-items: center;
+    gap: calc(var(--w) * .014); }
   .icon-btn { display: grid; place-items: center; border-radius: 50%; color: var(--fg); opacity: .42;
     transition: opacity .18s ease, background-color .18s ease, transform .12s ease; }
   .icon-btn:hover { opacity: .95; background: rgba(127,127,127,.14); }
   .icon-btn:active { transform: scale(.94); }
   .icon-btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; opacity: .95; }
-  .watch-tools .icon-btn { width: clamp(34px, calc(var(--w) * .076), 58px); height: clamp(34px, calc(var(--w) * .076), 58px); }
+  .watch-tools .icon-btn { width: clamp(34px, calc(var(--w) * .082), 62px); height: clamp(34px, calc(var(--w) * .082), 62px); }
   .watch-tools .icon-btn svg { width: 46%; height: 46%; }
   .ico-exit { display: none; }
   html[data-fs="1"] .ico-exit { display: block; }
@@ -140,6 +143,7 @@
   <div class="watch" id="watch" role="img" aria-label="アナログ時計">
     <canvas id="face"></canvas>
     <div class="readout" id="readout" aria-hidden="true">--:--:--</div>
+    <div class="hub" aria-hidden="true"><svg class="naeace-mark" viewBox="26.75 11.9 12.5 10.2" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M28.6835 12C28.6835 13.1575 28.6861 13.9486 28.7501 14.5255C28.8149 15.1091 28.9265 15.2745 28.9853 15.3333C29.0441 15.392 29.2095 15.5036 29.7931 15.5685C30.37 15.6324 31.1612 15.6351 32.3187 15.6351V17.4548C31.2046 17.4548 30.2903 17.4573 29.589 17.3794C28.8948 17.3021 28.2071 17.1294 27.6982 16.6204C27.1892 16.1114 27.0164 15.4237 26.9392 14.7296C26.8612 14.0283 26.8637 13.114 26.8637 12H28.6835Z"/><path d="M35.5011 12C35.5011 13.1575 35.5037 13.9486 35.5677 14.5255C35.6325 15.1091 35.7441 15.2745 35.8029 15.3333C35.8617 15.392 36.027 15.5036 36.6107 15.5685C37.1876 15.6324 37.9787 15.6351 39.1362 15.6351V17.4548C38.0222 17.4548 37.1079 17.4573 36.4065 17.3794C35.7124 17.3021 35.0247 17.1294 34.5157 16.6204C34.0067 16.1114 33.834 15.4237 33.7567 14.7296C33.6788 14.0283 33.6813 13.114 33.6813 12H35.5011Z"/><path d="M37.2499 18.3072L38.7501 19.328C38.7082 19.3896 36.9279 21.9999 33.455 21.9999C29.982 21.9999 28.2017 19.3896 28.1598 19.328L29.66 18.3072V18.3027L29.6645 18.3116C29.6712 18.3209 29.6828 18.3382 29.7 18.3604C29.7356 18.4065 29.7941 18.4768 29.8731 18.5646C30.0327 18.742 30.2769 18.984 30.601 19.2259C31.2474 19.7083 32.1977 20.1802 33.455 20.1802C34.7122 20.1802 35.6625 19.7083 36.3089 19.2259C36.633 18.984 36.8772 18.742 37.0368 18.5646C37.1158 18.4768 37.1743 18.4065 37.2099 18.3604C37.2271 18.3382 37.2387 18.3209 37.2455 18.3116L37.2499 18.3027V18.3072Z"/></svg></div>
     <div class="watch-tools">
       <button type="button" class="icon-btn" id="btnSettings" data-act="settings" aria-label="{settings}" title="{settings}" aria-haspopup="dialog" aria-expanded="false" ><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
       <button type="button" class="icon-btn" data-act="fullscreen" aria-label="{fullscreen}" title="{fullscreen}" ><svg class="ico-enter" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg><svg class="ico-exit" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg></button>
@@ -354,12 +358,12 @@
       hour = i / 5;
       var skip = major && state.showNumbers && (hour % 3 === 0);   /* 12 / 3 / 6 / 9 carry a numeral */
       if (skip) continue;
-      var r0 = major ? R * 0.800 : R * 0.862;
-      var r1 = R * 0.918;
+      var r0 = major ? R * 0.792 : R * 0.852;
+      var r1 = R * 0.950;
       ctx.beginPath();
       ctx.moveTo(c + Math.sin(a) * r0, c - Math.cos(a) * r0);
       ctx.lineTo(c + Math.sin(a) * r1, c - Math.cos(a) * r1);
-      ctx.lineWidth = major ? R * 0.032 : R * 0.0085;
+      ctx.lineWidth = major ? R * 0.040 : R * 0.0105;
       ctx.strokeStyle = major ? col.ink : col.minor;
       ctx.stroke();
     }
@@ -369,11 +373,11 @@
       ctx.fillStyle = col.ink;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = '600 ' + Math.round(R * 0.215) + 'px "Google Sans Flex", "Google Sans", system-ui, -apple-system, sans-serif';
+      ctx.font = '600 ' + Math.round(R * 0.250) + 'px "Google Sans Flex", "Google Sans", system-ui, -apple-system, sans-serif';
       var nums = [[12, 0], [3, 90], [6, 180], [9, 270]];
       for (i = 0; i < nums.length; i += 1) {
         var ang = nums[i][1] * Math.PI / 180;
-        var nr = R * 0.680;
+        var nr = R * 0.662;
         ctx.fillText(String(nums[i][0]), c + Math.sin(ang) * nr, c - Math.cos(ang) * nr + R * 0.012);
       }
     }
@@ -391,27 +395,23 @@
       ctx.strokeStyle = color;
       ctx.stroke();
     }
-    hand(hr * Math.PI / 6, 0.490, 0.060, 0.072, col.ink);
-    hand(min * Math.PI / 30, 0.730, 0.080, 0.050, col.ink);
+    hand(hr * Math.PI / 6, 0.500, 0.060, 0.082, col.ink);
+    hand(min * Math.PI / 30, 0.748, 0.080, 0.056, col.ink);
     if (state.showSecond) {
       var sa = sec * Math.PI / 30;
       ctx.beginPath();
-      ctx.moveTo(c - Math.sin(sa) * R * 0.200, c + Math.cos(sa) * R * 0.200);
-      ctx.lineTo(c + Math.sin(sa) * R * 0.810, c - Math.cos(sa) * R * 0.810);
-      ctx.lineWidth = Math.max(1.5, R * 0.017);
+      ctx.moveTo(c - Math.sin(sa) * R * 0.210, c + Math.cos(sa) * R * 0.210);
+      ctx.lineTo(c + Math.sin(sa) * R * 0.826, c - Math.cos(sa) * R * 0.826);
+      ctx.lineWidth = Math.max(1.5, R * 0.019);
       ctx.lineCap = 'round';
       ctx.strokeStyle = col.second;
       ctx.stroke();
-      /* orange hub cap */
-      ctx.beginPath();
-      ctx.arc(c, c, R * 0.060, 0, Math.PI * 2);
-      ctx.fillStyle = col.second;
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(c, c, R * 0.022, 0, Math.PI * 2);
-      ctx.fillStyle = col.hubDot;
-      ctx.fill();
     }
+    /* enlarged orange hub cap (the NaeAce emblem sits on top of it as an HTML overlay) */
+    ctx.beginPath();
+    ctx.arc(c, c, R * 0.098, 0, Math.PI * 2);
+    ctx.fillStyle = col.second;
+    ctx.fill();
   }
 
   function loop() {

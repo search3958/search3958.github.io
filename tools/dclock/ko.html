@@ -41,7 +41,7 @@
     --panel: #FFFFFF; --panel-2: #F3F3F5; --hair: rgba(0,0,0,.08);
     --track: #E3E3E8; --knob: #FFFFFF; --switch-on: #111114; --knob-on: #FFFFFF;
     --scrim: rgba(0,0,0,.30); --shadow: 0 18px 50px rgba(0,0,0,.18);
-    --fs: 300px; --lh: .78;
+    --fs: 300px; --lh: .78; --wdth: 56; --ys: 1; --logo-bg: rgba(17,17,20,.075);
   }
   *, *::before, *::after { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
@@ -54,11 +54,14 @@
     justify-content: space-between; gap: calc(var(--fs) * .06); overflow: hidden; }
   .clock { display: flex; align-items: center; gap: calc(var(--fs) * .055); flex: 0 0 auto; font-size: var(--fs);
     height: calc(var(--fs) * var(--lh)); line-height: var(--lh); white-space: nowrap;
-    font-variation-settings: 'wght' 760, 'wdth' 56, 'opsz' 144; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
-  .clock .num { display: block; }
+    font-variation-settings: 'wght' 760, 'wdth' var(--wdth, 56), 'opsz' 144; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .clock .num { display: block; transform: scaleY(var(--ys, 1)) translateY(.018em); transform-origin: 50% 50%; }
+  /* vertical NaeAce logo inside a soft capsule that follows the active ink colour */
   .logo { display: flex; align-items: center; justify-content: center; flex: none;
-    width: calc(var(--fs) * .088); height: calc(var(--fs) * .56); opacity: .6; }
-  .logo svg { display: block; flex: none; transform: rotate(90deg); width: calc(var(--fs) * .56); height: calc(var(--fs) * .086); }
+    width: calc(var(--fs) * .100); height: calc(var(--fs) * .60); border-radius: 999px;
+    background: var(--logo-bg); }
+  .logo svg { display: block; flex: none; transform: rotate(90deg); width: calc(var(--fs) * .50); height: calc(var(--fs) * .077);
+    opacity: .62; color: var(--fg); }
 
   .side { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; flex: none;
     height: calc(var(--fs) * var(--lh)); }
@@ -78,7 +81,7 @@
   html[data-fs="1"] .ico-exit { display: block; }
   html[data-fs="1"] .ico-enter { display: none; }
   .sec { font-size: calc(var(--fs) * .30); line-height: .78; font-weight: 760; position: relative; top: calc(var(--fs) * -.026);
-    font-variation-settings: 'wght' 760, 'wdth' 72, 'opsz' 144; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+    font-variation-settings: 'wght' 760, 'wdth' var(--wdth, 56), 'opsz' 144; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
   .sec.off { visibility: hidden; }
 
   /* portrait phone: date + tools on top, hours over minutes stacked huge, seconds bottom right */
@@ -86,8 +89,11 @@
     align-items: center; row-gap: calc(var(--fs) * .05); }
   .face[data-layout="stack"] .clock { grid-row: 2; grid-column: 1 / -1; justify-self: center; flex-direction: column;
     height: auto; gap: calc(var(--fs) * .028); line-height: var(--lh); }
-  .face[data-layout="stack"] .logo { width: calc(var(--fs) * .50); height: calc(var(--fs) * .085); }
-  .face[data-layout="stack"] .logo svg { transform: none; width: calc(var(--fs) * .50); height: calc(var(--fs) * .077); }
+  .face[data-layout="stack"] { padding-right: clamp(14px, 4vw, 22px); }
+  /* keep the seconds digits clear of the bottom-right check.js consent card while it is shown */
+  html:has(.RedCheck-consent-card) .face[data-layout="stack"] { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 190px); }
+  .face[data-layout="stack"] .logo { width: calc(var(--fs) * .56); height: calc(var(--fs) * .112); }
+  .face[data-layout="stack"] .logo svg { transform: none; width: calc(var(--fs) * .46); height: calc(var(--fs) * .071); }
   .face[data-layout="stack"] .side { display: contents; }
   .face[data-layout="stack"] .meta { grid-row: 1; grid-column: 1 / -1; flex-direction: row; align-items: flex-start;
     justify-content: space-between; width: 100%; gap: 12px; }
@@ -303,9 +309,11 @@
   }
   var THEME = {
     light: { fg: '#111114', fg2: 'rgba(17,17,20,.62)', panel: '#FFFFFF', panel2: '#F3F3F5', hair: 'rgba(0,0,0,.08)',
-      track: '#E3E3E8', knob: '#FFFFFF', switchOn: '#111114', knobOn: '#FFFFFF', scrim: 'rgba(0,0,0,.30)', shadow: '0 18px 50px rgba(0,0,0,.18)', fs: '0' },
+      track: '#E3E3E8', knob: '#FFFFFF', switchOn: '#111114', knobOn: '#FFFFFF', scrim: 'rgba(0,0,0,.30)', shadow: '0 18px 50px rgba(0,0,0,.18)', fs: '0',
+      logoBg: 'rgba(17,17,20,.075)' },
     dark: { fg: '#FFFFFF', fg2: 'rgba(255,255,255,.72)', panel: '#1C1C1E', panel2: '#2C2C2E', hair: 'rgba(255,255,255,.10)',
-      track: '#39393D', knob: '#FFFFFF', switchOn: '#F5F5F7', knobOn: '#1C1C1E', scrim: 'rgba(0,0,0,.55)', shadow: '0 18px 50px rgba(0,0,0,.65)', fs: '1' }
+      track: '#39393D', knob: '#FFFFFF', switchOn: '#F5F5F7', knobOn: '#1C1C1E', scrim: 'rgba(0,0,0,.55)', shadow: '0 18px 50px rgba(0,0,0,.65)', fs: '1',
+      logoBg: 'rgba(255,255,255,.14)' }
   };
   function applyBg(hex, fromPicker) {
     if (!/^#[0-9a-fA-F]{6}$/.test(hex || '')) hex = '#FFFFFF';
@@ -320,6 +328,7 @@
     root.setProperty('--track', t.track); root.setProperty('--knob', t.knob);
     root.setProperty('--switch-on', t.switchOn); root.setProperty('--knob-on', t.knobOn);
     root.setProperty('--scrim', t.scrim); root.setProperty('--shadow', t.shadow);
+    root.setProperty('--logo-bg', t.logoBg);
     document.documentElement.setAttribute('data-ink', dark ? 'dark' : 'light');
     var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', hex);
     var buttons = document.querySelectorAll('.swatch[data-color]');
@@ -449,12 +458,19 @@
   }
   var firstPass = true;
 
-  /* ---------- responsive fit (pure font scaling, no distortion) ---------- */
+  /* ---------- responsive fit: auto-tune wdth + size so the digits fill BOTH width and height ---------- */
   var face = $('face'), clock = $('clock'), side = $('side'), meta = $('meta'), sec = $('ss');
+  var W_MIN = 25, W_MAX = 151, YS_MAX = 1.8;
   function setLayout() {
-    var stack = window.matchMedia('(max-width: 640px) and (max-aspect-ratio: 1/1)').matches;
+    var stack = window.matchMedia('(max-aspect-ratio: 1/1) and (max-width: 1024px)').matches;
     var want = stack ? 'stack' : 'wide';
     if (face.getAttribute('data-layout') !== want) face.setAttribute('data-layout', want);
+  }
+  function setWdth(w) { face.style.setProperty('--wdth', String(w)); }
+  function totalW(stack) {
+    var w = clock.getBoundingClientRect().width;
+    if (!stack) w += side.getBoundingClientRect().width + 6;   /* .face gap = calc(var(--fs) * .06) */
+    return w;
   }
   function fit() {
     if (!face) return;
@@ -464,27 +480,50 @@
     var padT = parseFloat(cs.paddingTop) || 0, padB = parseFloat(cs.paddingBottom) || 0;
     var availW = Math.max(40, face.clientWidth - padL - padR);
     var availH = Math.max(40, face.clientHeight - padT - padB);
+    var stack = face.getAttribute('data-layout') === 'stack';
     face.style.setProperty('--fs', '100px');
-    var fs;
-    if (face.getAttribute('data-layout') === 'stack') {
-      var cw = clock.getBoundingClientRect().width, ch = clock.getBoundingClientRect().height;
-      var mw = meta.getBoundingClientRect().width, mh = meta.getBoundingClientRect().height;
-      var sw = sec ? sec.getBoundingClientRect().width : 0, sh = sec ? sec.getBoundingClientRect().height : 0;
-      var rgap = 100 * 0.05 * 2;    /* row-gap: calc(var(--fs) * .05) twice */
-      var hTotal = ch + mh + sh + rgap;
-      var wTotal = Math.max(cw, sw);
-      fs = Math.min(100 * availW / wTotal, 100 * availH / hTotal);
+    face.style.setProperty('--ys', '1');
+    setWdth(56);
+    var fsH;
+    if (stack) {
+      /* height at fs=100: meta row + clock column + seconds row + two row gaps (0.05em each) */
+      var hTot = clock.getBoundingClientRect().height + meta.getBoundingClientRect().height +
+                 sec.getBoundingClientRect().height + 10;
+      fsH = 100 * availH / hTot;
     } else {
-      var clockW = clock.getBoundingClientRect().width;
-      var sideW = side.getBoundingClientRect().width;
-      var gap = 100 * 0.06;
-      var totalW = clockW + gap + sideW;
-      var fsW = 100 * availW / totalW;
-      var fsH = 100 * availH / 0.78;
-      fs = Math.min(fsW, fsH);
-      if (!(fs > 0) || !isFinite(fs)) fs = 100;
+      fsH = availH / 0.78;   /* line-height .78 -> the digit box itself fills the height */
     }
+    setWdth(W_MIN); var tMin = totalW(stack);
+    setWdth(W_MAX); var tMax = totalW(stack);
+    var fsNarrow = 100 * availW / tMin;   /* largest fs that fits when wdth is at its narrowest */
+    var fs, wdth, ys = 1;
+    if (fsH <= fsNarrow) {
+      /* the height can be filled inside the wdth axis: widen the digits until they fill the width too */
+      fs = fsH;
+      var target = availW * 100 / fs;   /* wanted block width at fs=100 */
+      if (target >= tMax) {
+        wdth = W_MAX;
+      } else if (target <= tMin) {
+        wdth = W_MIN;
+      } else {
+        var lo = W_MIN, hi = W_MAX;
+        for (var i = 0; i < 10; i += 1) {
+          var mid = (lo + hi) / 2;
+          setWdth(mid);
+          if (totalW(stack) <= target) lo = mid; else hi = mid;
+        }
+        wdth = Math.round(lo);
+      }
+    } else {
+      /* even the narrowest setting overflows the width at height-fill: fit the width, then stretch
+         the digits vertically (scaleY) just enough to close the remaining height gap */
+      wdth = W_MIN;
+      fs = fsNarrow;
+      ys = Math.min(fsH / fs, YS_MAX);
+    }
+    setWdth(wdth);
     face.style.setProperty('--fs', fs.toFixed(2) + 'px');
+    face.style.setProperty('--ys', ys.toFixed(3));
   }
 
   /* ---------- settings ---------- */
@@ -594,6 +633,15 @@
     if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { fit(); });
   }
   window.setTimeout(fit, 900);
+  /* the consent card (check.js) can appear/disappear after load: re-fit so the seconds stay clear of it */
+  if (window.MutationObserver && document.body) {
+    var consentSeen = !!document.querySelector('.RedCheck-consent-card');
+    var mo = new MutationObserver(function () {
+      var now = !!document.querySelector('.RedCheck-consent-card');
+      if (now !== consentSeen) { consentSeen = now; fit(); }
+    });
+    mo.observe(document.body, { childList: true });
+  }
 })();
 
 </script>
