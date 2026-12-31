@@ -1,147 +1,540 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Stylish and High-Function Analog Clock Tool | Online Time, Timer, Stopwatch</title>
-
-<link rel="canonical" href="https://search3958.github.io/tools/aclock/en.html">
-
-<meta name="description" content="Simple, beautiful analog clock tool with Material Design. Supports full-screen display and theme color changes. Responsive design for PC and smartphone.">
-<meta name="keywords" content="analog clock, current time, online clock, timer, stopwatch, Material Design, high-function, simple, stylish, PC, smartphone, full screen, study, concentration, work, time display, clock, online-clock, customizable, analog-clock">
-<meta name="theme-color" content="#BE0000">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NaeAce Analog Clock | An online clock with numerals and a second hand</title>
+<meta name="description" content="A clean analog clock that runs entirely in your browser. An Apple Watch–inspired face with 12 / 3 / 6 / 9 numerals, minute ticks, bold hour and minute hands and an orange second hand. Live digital time, dark mode, time zones and full screen — the time is never sent to a server.">
+<meta name="keywords" content="analog clock,online clock,second hand,dark mode,full screen,watch face,NaeAce,free tool">
 <meta name="robots" content="index, follow">
-
+<link rel="canonical" href="https://search3958.github.io/tools/aclock/en.html">
+<link rel="alternate" hreflang="ja" href="https://search3958.github.io/tools/aclock/ja.html">
+<link rel="alternate" hreflang="en" href="https://search3958.github.io/tools/aclock/en.html">
+<link rel="alternate" hreflang="ko" href="https://search3958.github.io/tools/aclock/ko.html">
+<link rel="alternate" hreflang="zh" href="https://search3958.github.io/tools/aclock/zh.html">
+<link rel="alternate" hreflang="x-default" href="https://search3958.github.io/tools/aclock/ja.html">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Simple Analog Clock | Online Analog Clock">
-<meta property="og:description" content="Simple and beautiful analog clock tool. Theme color is customizable.">
-<meta property="og:site_name" content="Simple Analog Clock">
+<meta property="og:title" content="NaeAce Analog Clock | An online clock with numerals and a second hand">
+<meta property="og:description" content="A clean analog clock that runs entirely in your browser. An Apple Watch–inspired face with 12 / 3 / 6 / 9 numerals, minute ticks, bold hour and minute hands and an orange second hand. Live digital time, dark mode, time zones and full screen — the time is never sent to a server.">
 <meta property="og:url" content="https://search3958.github.io/tools/aclock/en.html">
+<meta property="og:site_name" content="NaeAce">
 <meta property="og:image" content="https://search3958.github.io/project/logos/3958logo_main.svg">
 <meta property="og:locale" content="en_US">
-<link rel="icon" href="https://search3958.github.io/project/logos/3958logo_main.svg">
-<link rel="stylesheet" href="https://search3958.github.io/frameworks/icons/icons.css">
-
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Simple Analog Clock">
-<meta name="twitter:description" content="Simple and beautiful analog clock tool. Supports full screen.">
+<meta name="twitter:title" content="NaeAce Analog Clock | An online clock with numerals and a second hand">
+<meta name="twitter:description" content="A clean analog clock that runs entirely in your browser. An Apple Watch–inspired face with 12 / 3 / 6 / 9 numerals, minute ticks, bold hour and minute hands and an orange second hand. Live digital time, dark mode, time zones and full screen — the time is never sent to a server.">
 <meta name="twitter:image" content="https://search3958.github.io/project/logos/3958logo_main.svg">
-
+<meta name="theme-color" content="#FFFFFF">
 <script type="application/ld+json">
-{
-"@type": "WebSite",
-"name": "Analog Clock",
-"url": "https://search3958.github.io/tools/aclock/index.html  ",
-"description": "Stylish and high-function online analog clock tool",
-"inLanguage": "en"
-}
+{"@context":"https://schema.org","@type":"WebApplication","name":"NaeAce Analog Clock","url":"https://search3958.github.io/tools/aclock/en.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":["ja","en","ko","zh"],"description":"A clean analog clock that runs entirely in your browser. An Apple Watch–inspired face with 12 / 3 / 6 / 9 numerals, minute ticks, bold hour and minute hands and an orange second hand. Live digital time, dark mode, time zones and full screen — the time is never sent to a server.","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"isPartOf":{"@type":"WebSite","name":"Ceephi","url":"https://search3958.github.io"}}
 </script>
+<link rel="icon" href="https://search3958.github.io/project/logos/3958logo_main.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wdth,wght@6..144,25..151,1..1000&display=swap" rel="stylesheet">
+<!-- Google tag (gtag.js) --><script async src="https://www.googletagmanager.com/gtag/js?id=G-7N56NHPY3C"></script><script>window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());gtag('config', 'G-7N56NHPY3C');</script>
 <style>
-:root{--primary:#BE0000;--background:#F4F4F4;--surface:#ffffff;--on-surface:#121212;--on-surface-variant:#454746;--outline:#747775;--radius-container:28px;--radius-button:20px;--radius-full:9999px;--font-base:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--background-light:#F4F4F4;--surface-light:#ffffff;--on-surface-light:#121212;--on-surface-variant-light:#454746;--outline-light:#747775;--background-dark:#121212;--surface-dark:#1F1F1F;--on-surface-dark:#E0E0E0;--on-surface-variant-dark:#A0A0A0;--outline-dark:#404040}.dark-mode{--background:var(--background-dark);--surface:var(--surface-dark);--on-surface:var(--on-surface-dark);--on-surface-variant:var(--on-surface-variant-dark);--outline:var(--outline-dark)}*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}body{font-family:var(--font-base);background-color:var(--background);color:var(--on-surface);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;overflow:hidden;transition:background-color 0.3s}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}button{cursor:pointer;border:none;background:none;font-family:inherit}.app-title{position:absolute;top:32px;left:32px;font-size:1.5rem;font-weight:700;color:var(--on-surface);z-index:10;display:flex;align-items:center}.clock-container{text-align:center;padding:1rem;width:100%;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;}.analog-clock{width:95vmin;height:95vmin;max-width:800px;max-height:800px;aspect-ratio:1/1;}.fab-container{position:absolute;top:24px;right:24px;display:flex;gap:12px;z-index:10}.fab{background-color:var(--surface);color:var(--on-surface);width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 8px rgba(0,0,0,0.05),0 1px 3px rgba(0,0,0,0.1);transition:transform 0.2s cubic-bezier(0.2,0.0,0,1.0),box-shadow 0.2s,background-color 0.3s,color 0.3s}.fab:hover{transform:scale(1.05);box-shadow:0 6px 12px rgba(0,0,0,0.08),0 2px 4px rgba(0,0,0,0.12)}.dark-mode .fab{box-shadow:0 4px 8px rgba(255,255,255,0.05),0 1px 3px rgba(255,255,255,0.1)}.dark-mode .fab:hover{box-shadow:0 6px 12px rgba(255,255,255,0.08),0 2px 4px rgba(255,255,255,0.12)}.fab:active{transform:scale(0.95)}.fab svg,.fab .icon{width:24px;height:24px;fill:currentColor}.close-btn .icon{width:24px;height:24px}.fullscreen-active body{transition:background-color 0s}.fullscreen-active .app-title{display:none}.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background-color:rgba(0,0,0,0.4);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.3s ease;z-index:100;padding:20px}.modal-overlay.active{opacity:1;pointer-events:auto}.modal-card{background-color:var(--surface);border-radius:var(--radius-container);padding:32px;width:100%;max-width:400px;box-shadow:0 20px 25px -5px rgba(0,0,0,0.1),0 10px 10px -5px rgba(0,0,0,0.04);transform:translateY(20px);transition:transform 0.3s cubic-bezier(0.2,0.0,0,1.0),background-color 0.3s,color 0.3s;display:flex;flex-direction:column;gap:24px}.modal-overlay.active .modal-card{transform:translateY(0)}.modal-header{display:flex;justify-content:space-between;align-items:center}.modal-title{font-size:1.5rem;font-weight:600;color:var(--on-surface)}.close-btn{padding:8px;border-radius:var(--radius-full);color:var(--on-surface-variant);transition:background-color 0.2s}.close-btn:hover{background-color:rgba(var(--on-surface-light),0.05)}.dark-mode .close-btn:hover{background-color:rgba(var(--on-surface-dark),0.05)}.menu-list{list-style:none;display:flex;flex-direction:column;gap:8px}.menu-link{display:flex;align-items:center;padding:16px 20px;text-decoration:none;color:var(--on-surface);background-color:var(--background);border-radius:var(--radius-button);font-weight:500;transition:background-color 0.2s}.menu-link:hover{background-color:#e0e0e0}.dark-mode .menu-link:hover{background-color:#333333}.setting-group{margin-bottom:24px}.setting-label{display:block;margin-bottom:12px;font-size:0.9rem;color:var(--on-surface-variant);font-weight:600}.color-options{display:flex;gap:16px;justify-content:center}.color-btn{width:48px;height:48px;border-radius:var(--radius-full);position:relative;transition:transform 0.2s}.color-btn:hover{transform:scale(1.1)}.color-btn[aria-selected="true"]::after{content:'';position:absolute;top:-4px;right:-4px;bottom:-4px;left:-4px;border:2px solid var(--on-surface);border-radius:inherit}.toggle-group{display:grid;grid-template-columns:1fr 1fr;gap:10px}.toggle-group{grid-template-columns:1fr}.toggle-btn{padding:12px;border:1px solid var(--outline);border-radius:var(--radius-button);font-size:0.9rem;color:var(--on-surface);background-color:var(--surface);transition:background-color 0.2s,border-color 0.2s,color 0.2s}.toggle-btn.active{background-color:var(--on-surface);color:var(--surface);border-color:var(--on-surface)}.switch-container{display:flex;align-items:center;justify-content:space-between;padding:12px 0}.switch-label{font-weight:500}.switch{position:relative;display:inline-block;width:48px;height:24px}.switch input{opacity:0;width:0;height:0}.slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:var(--outline);transition:.4s;border-radius:24px}.slider:before{position:absolute;content:"";height:18px;width:18px;left:3px;bottom:3px;background-color:var(--surface);transition:.4s;border-radius:50%}input:checked + .slider{background-color:var(--primary)}input:checked + .slider:before{transform:translateX(24px)}@media (max-width:600px){.app-title{display:none}.fab-container{top:16px;right:16px;gap:8px}.modal-card{padding:24px;border-radius:20px}.clock-container{padding:1rem}.analog-clock{width:90vw;height:90vw;max-width:90vh;max-height:90vh}}
-iframe,ins{
 
-    position: fixed;
-    bottom:0;
-    left:0;
-    width:100vw;
-    height:130px;max-height:130px!important;
-    background:#fff9;
-        }
+  :root {
+    --font: 'Google Sans Flex', 'Google Sans', 'Noto Sans JP', 'Noto Sans KR', 'Hiragino Sans', 'Yu Gothic UI', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --orange: #FF9F0A;
+    --bg: #FFFFFF; --fg: #111114; --fg-2: #6B6B70; --fg-3: #A8A8AD; --tick-minor: #C9C9CE;
+    --panel: #FFFFFF; --panel-2: #F3F3F5; --hair: rgba(0,0,0,.08);
+    --track: #E3E3E8; --knob: #FFFFFF; --switch-on: #111114; --knob-on: #FFFFFF;
+    --scrim: rgba(0,0,0,.30); --shadow: 0 18px 50px rgba(0,0,0,.18);
+  }
+  html[data-dark="1"] {
+    color-scheme: dark;
+    --bg: #000000; --fg: #F5F5F7; --fg-2: #A1A1A6; --fg-3: #5A5A5E; --tick-minor: #5C5C61;
+    --panel: #1C1C1E; --panel-2: #2C2C2E; --hair: rgba(255,255,255,.10);
+    --track: #39393D; --knob: #FFFFFF; --switch-on: #F5F5F7; --knob-on: #1C1C1E;
+    --scrim: rgba(0,0,0,.55); --shadow: 0 18px 50px rgba(0,0,0,.65);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--font); background: var(--bg); color: var(--fg); overflow: hidden; overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent; transition: background-color .3s ease, color .3s ease; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; }
+  .stage { position: fixed; inset: 0; display: grid; place-items: center; }
+  .watch { position: relative; width: min(94vmin, 900px); aspect-ratio: 1 / 1; --w: 400px; user-select: none; -webkit-user-select: none; }
+  .watch canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .readout { position: absolute; left: 50%; top: 28.5%; transform: translate(-50%, -50%); color: var(--fg);
+    font-size: calc(var(--w) * .068); font-weight: 500; letter-spacing: .05em; line-height: 1;
+    font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
+  .watch-tools { position: absolute; left: 50%; top: 67.5%; transform: translate(-50%, -50%); display: flex; align-items: center;
+    gap: calc(var(--w) * .012); }
+  .icon-btn { display: grid; place-items: center; border-radius: 50%; color: var(--fg); opacity: .42;
+    transition: opacity .18s ease, background-color .18s ease, transform .12s ease; }
+  .icon-btn:hover { opacity: .95; background: rgba(127,127,127,.14); }
+  .icon-btn:active { transform: scale(.94); }
+  .icon-btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; opacity: .95; }
+  .watch-tools .icon-btn { width: clamp(34px, calc(var(--w) * .076), 58px); height: clamp(34px, calc(var(--w) * .076), 58px); }
+  .watch-tools .icon-btn svg { width: 46%; height: 46%; }
+  .ico-exit { display: none; }
+  html[data-fs="1"] .ico-exit { display: block; }
+  html[data-fs="1"] .ico-enter { display: none; }
+
+  /* ---------- settings sheet ---------- */
+  .scrim { position: fixed; inset: 0; z-index: 40; background: var(--scrim); opacity: 0; pointer-events: none;
+    transition: opacity .28s ease; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+  .scrim.open { opacity: 1; pointer-events: auto; }
+  .sheet { position: fixed; top: 0; right: 0; bottom: 0; z-index: 50; width: min(392px, 100vw);
+    background: var(--panel); color: var(--fg); box-shadow: var(--shadow); display: flex; flex-direction: column;
+    transform: translateX(104%); visibility: hidden;
+    transition: transform .36s cubic-bezier(.22,.9,.26,1), visibility 0s linear .36s; }
+  .sheet.open { transform: none; visibility: visible; transition: transform .36s cubic-bezier(.22,.9,.26,1), visibility 0s; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 12px 4px 24px; flex: none; }
+  .sheet-title { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: .01em; line-height: 1.4; }
+  .sheet-body { flex: 1 1 auto; overflow-y: auto; padding: 12px 20px 30px; display: flex; flex-direction: column; gap: 20px;
+    -webkit-overflow-scrolling: touch; }
+  .gtitle { margin: 0 0 8px 4px; font-size: 12.5px; font-weight: 600; letter-spacing: .05em; color: var(--fg-2); }
+  .card { background: var(--panel-2); border-radius: 16px; padding: 4px 6px; }
+  .seg { display: flex; background: var(--panel-2); border-radius: 12px; padding: 3px; gap: 2px; }
+  .seg button { flex: 1 1 0; padding: 9px 4px; border-radius: 9px; font-size: 14px; font-weight: 500; color: var(--fg-2);
+    transition: background-color .15s ease, color .15s ease; white-space: nowrap; }
+  .seg button[aria-checked="true"] { background: var(--panel); color: var(--fg); font-weight: 600;
+    box-shadow: 0 1px 4px rgba(0,0,0,.14); }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 48px;
+    padding: 10px 12px; font-size: 15px; line-height: 1.35; }
+  .row + .row { border-top: 1px solid var(--hair); }
+  .row small { display: block; font-size: 12px; color: var(--fg-2); margin-top: 2px; }
+  .switch { position: relative; display: inline-flex; flex: none; width: 48px; height: 29px; }
+  .switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 2; }
+  .switch .track { width: 100%; height: 100%; border-radius: 999px; background: var(--track); position: relative;
+    transition: background-color .2s ease; }
+  .switch .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 23px; height: 23px; border-radius: 50%;
+    background: var(--knob); box-shadow: 0 1px 3px rgba(0,0,0,.28); transition: transform .22s cubic-bezier(.3,1.25,.5,1), background-color .2s ease; }
+  .switch input:checked + .track { background: var(--switch-on); }
+  .switch input:checked + .track::after { transform: translateX(19px); background: var(--knob-on); }
+  .switch input:focus-visible + .track { outline: 2px solid var(--fg); outline-offset: 2px; }
+  .select { width: 100%; -webkit-appearance: none; appearance: none; font: inherit; font-size: 15px; color: var(--fg);
+    background-color: var(--panel-2); border: 0; border-radius: 14px; padding: 13px 40px 13px 16px; cursor: pointer;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238E8E93'><path d='M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z'/></svg>");
+    background-repeat: no-repeat; background-position: right 14px center; background-size: 14px; }
+  .select:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  .lang-card { display: flex; flex-direction: column; }
+  .lang-row { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 12px 12px;
+    font-size: 15px; text-align: left; color: var(--fg); text-decoration: none; border-radius: 10px; min-height: 46px; }
+  .lang-row + .lang-row { border-top: 1px solid var(--hair); }
+  .lang-row .check { width: 18px; height: 18px; opacity: 0; flex: none; }
+  .lang-row[aria-checked="true"] { font-weight: 600; }
+  .lang-row[aria-checked="true"] .check { opacity: 1; }
+  .note { display: flex; gap: 9px; align-items: flex-start; margin: 0 2px; font-size: 12.5px; line-height: 1.6; color: var(--fg-2); }
+  .note svg { width: 15px; height: 15px; flex: none; margin-top: 3px; opacity: .8; }
+  .sheet .close { width: 42px; height: 42px; }
+  .sheet .close svg { width: 22px; height: 22px; }
+  @media (max-width: 640px) {
+    .sheet { top: auto; left: 0; right: 0; width: auto; max-height: 88vh; max-height: 88dvh; border-radius: 22px 22px 0 0;
+      transform: translateY(104%); transition: transform .36s cubic-bezier(.22,.9,.26,1), visibility 0s linear .36s; }
+    .sheet.open { transform: none; transition: transform .36s cubic-bezier(.22,.9,.26,1), visibility 0s; }
+    .sheet-head { padding: 16px 12px 2px 22px; }
+    .sheet-body { padding: 10px 16px 26px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .sheet, .scrim, .switch .track, .switch .track::after { transition: none; } }
+
 </style>
-
 </head>
-<!-- Google tag (gtag.js) --><script async src="https://www.googletagmanager.com/gtag/js?id=G-7N56NHPY3C"></script><script> window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-7N56NHPY3C');</script>
 <body>
-
-<h1 class="app-title">
-   
-<img class="logo-svg" width="48" height="30" src="https://search3958.github.io/project/logos/3958logo_main.svg">
-
-Analog Clock</h1>
-
-<nav class="fab-container">
-<button class="fab" onclick="toggleFullscreen()" aria-label="Toggle Fullscreen">
-<span class="icon icon-fullscreen"></span>
-</button>
-<button class="fab" onclick="openModal('menu-modal')" aria-label="Open Menu">
-<span class="icon icon-block-1"></span>
-</button>
-<button class="fab" onclick="openModal('settings-modal')" aria-label="Open Settings">
-<span class="icon icon-settings"></span>
-</button>
-</nav>
-
-<main class="clock-container">
-<canvas id="analog-clock" class="analog-clock"></canvas>
-
+<main class="stage" id="stage">
+  <div class="watch" id="watch" role="img" aria-label="Analog clock">
+    <canvas id="face"></canvas>
+    <div class="readout" id="readout" aria-hidden="true">--:--:--</div>
+    <div class="watch-tools">
+      <button type="button" class="icon-btn" id="btnSettings" data-act="settings" aria-label="{settings}" title="{settings}" aria-haspopup="dialog" aria-expanded="false" ><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
+      <button type="button" class="icon-btn" data-act="fullscreen" aria-label="{fullscreen}" title="{fullscreen}" ><svg class="ico-enter" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg><svg class="ico-exit" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg></button>
+    </div>
+  </div>
 </main>
+<div class="scrim" id="scrim"></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Settings" tabindex="-1">
+  <header class="sheet-head">
+    <h2 class="sheet-title" data-i18n="settings">Settings</h2>
+    <button type="button" class="icon-btn close" data-i18n-aria="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+  </header>
+  <div class="sheet-body">
+    <section>
+      <h3 class="gtitle" data-i18n="appearance">Appearance</h3>
+      <div class="seg" id="segTheme" role="radiogroup" data-i18n-aria="appearance" aria-label="Appearance">
+        <button type="button" role="radio" data-value="auto" aria-checked="true" data-i18n="auto">Auto</button>
+        <button type="button" role="radio" data-value="light" aria-checked="false" data-i18n="light">Light</button>
+        <button type="button" role="radio" data-value="dark" aria-checked="false" data-i18n="dark">Dark</button>
+      </div>
+    </section>
+    <section>
+      <h3 class="gtitle" data-i18n="timezone">Time zone</h3>
+      <select class="select" id="tz" aria-label="Time zone" data-i18n-aria="timezone">
+        <option value="local" data-i18n="tzLocal">Device time</option>
+<option value="Asia/Tokyo">Tokyo · UTC+9</option>
+<option value="Asia/Seoul">Seoul · UTC+9</option>
+<option value="Asia/Shanghai">Shanghai · UTC+8</option>
+<option value="Asia/Kolkata">Kolkata · UTC+5:30</option>
+<option value="Europe/London">London</option>
+<option value="Europe/Paris">Paris</option>
+<option value="America/New_York">New York</option>
+<option value="America/Los_Angeles">Los Angeles</option>
+<option value="UTC">UTC</option>
+      </select>
+    </section>
+    <section class="card">
+      <div class="row"><span data-i18n="showNumbers">Show numerals</span>
+        <label class="switch"><input type="checkbox" id="showNumbers" checked><span class="track"></span></label></div>
+      <div class="row"><span data-i18n="showSecond">Show second hand</span>
+        <label class="switch"><input type="checkbox" id="showSecond" checked><span class="track"></span></label></div>
+    </section>
+    <section>
+      <h3 class="gtitle" data-i18n="language">Language</h3>
+      <div class="card lang-card">
+        <a class="lang-row" data-lang="ja" href="ja.html" aria-checked="false"><span>日本語</span><svg class="check" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></a>
+<a class="lang-row" data-lang="en" href="en.html" aria-checked="false"><span>English</span><svg class="check" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></a>
+<a class="lang-row" data-lang="ko" href="ko.html" aria-checked="false"><span>한국어</span><svg class="check" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></a>
+<a class="lang-row" data-lang="zh" href="zh.html" aria-checked="false"><span>简体中文</span><svg class="check" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></a>
+      </div>
+    </section>
+    <p class="note"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm3 12c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg><span data-i18n="privacy">The time is read only on this device and is never sent to a server.</span></p>
+  </div>
+</aside>
+<script src="https://search3958.github.io/check.js"></script>
+<script>
 
-<div id="menu-modal" class="modal-overlay" onclick="closeModal(event, 'menu-modal')">
-<div class="modal-card">
-<div class="modal-header">
-<h2 class="modal-title">Menu</h2>
-<button class="close-btn" onclick="closeModal(null, 'menu-modal')" aria-label="Close">
-<span class="icon icon-close"></span>
-</button>
-</div>
-<ul class="menu-list">
-<li><a href="https://search3958.github.io/  " class="menu-link">About Me</a></li>
-<li><a href="https://search3958.github.io/tools/dclock/en.html  " class="menu-link">Digital Clock</a></li>
-<li><a href="https://search3958.github.io/tools/timer/en.html  " class="menu-link">Timer</a></li>
-<li><a href="https://search3958.github.io/tools/stopwatch/en.html  " class="menu-link">Stopwatch</a></li>
-<li><a href="https://search3958.github.io/tools/counter.html  " class="menu-link">Character Counter</a></li>
-</ul>
-</div>
-</div>
+(function () {
+  'use strict';
+  var LANGS = ["en"];
+  var I18N = {"en": {"settings": "Settings", "close": "Close", "appearance": "Appearance", "auto": "Auto", "light": "Light", "dark": "Dark", "timezone": "Time zone", "tzLocal": "Device time", "showNumbers": "Show numerals", "showSecond": "Show second hand", "language": "Language", "fullscreen": "Full screen", "fullscreenExit": "Exit full screen", "privacy": "The time is read only on this device and is never sent to a server.", "clockLabel": "Analog clock"}};
+  var META = {"en": {"title": "NaeAce Analog Clock | An online clock with numerals and a second hand", "description": "A clean analog clock that runs entirely in your browser. An Apple Watch–inspired face with 12 / 3 / 6 / 9 numerals, minute ticks, bold hour and minute hands and an orange second hand. Live digital time, dark mode, time zones and full screen — the time is never sent to a server.", "keywords": "analog clock,online clock,second hand,dark mode,full screen,watch face,NaeAce,free tool", "appName": "NaeAce Analog Clock"}};
+  var STATIC_LANG = "en";
+  var FILE_LINKS = {"ja": "ja.html", "en": "en.html", "ko": "ko.html", "zh": "zh.html"};
 
-<div id="settings-modal" class="modal-overlay" onclick="closeModal(event, 'settings-modal')">
-<div class="modal-card">
-<div class="modal-header">
-<h2 class="modal-title">Settings</h2>
-<button class="close-btn" onclick="closeModal(null, 'settings-modal')" aria-label="Close">
-<span class="icon icon-close"></span>
-</button>
-</div>
+  var KEYS = { theme: 'naeace.aclock.theme', tz: 'naeace.aclock.tz', numbers: 'naeace.aclock.numbers', second: 'naeace.aclock.second' };
+  var state = { theme: 'auto', tz: 'local', showNumbers: true, showSecond: true, dark: false };
+  var lang = 'ja';
+  var uiStrings = null;
 
-<div class="setting-group">
-<span class="setting-label">Display Theme</span>
-<div class="toggle-group">
-<button id="theme-auto" class="toggle-btn" onclick="setDarkMode('auto')">Match OS</button>
-<button id="theme-light" class="toggle-btn" onclick="setDarkMode('light')">Light Mode</button>
-<button id="theme-dark" class="toggle-btn" onclick="setDarkMode('dark')">Dark Mode</button>
-</div>
-</div>
+  function $(id) { return document.getElementById(id); }
+  function store(key, value) {
+    try {
+      if (value === undefined) return localStorage.getItem(key);
+      localStorage.setItem(key, value);
+    } catch (e) {}
+    return null;
+  }
+  function line(value) {
+    if (value === '1' || value === 'true') return true;
+    if (value === '0' || value === 'false') return false;
+    return null;
+  }
+  function canon(v) {
+    var s = String(v || '').trim().toLowerCase().replace(/_/g, '-');
+    if (!s) return '';
+    if (s === 'ko-kp') return 'ko-KP';
+    if (s.indexOf('ko') === 0) return 'ko';
+    if (s === 'zh-tw' || s.indexOf('zh-hk') === 0 || s.indexOf('zh-mo') === 0 || s.indexOf('zh-hant') >= 0) return 'zh-TW';
+    if (s === 'zh' || s.indexOf('zh') === 0) return 'zh-CN';
+    if (s.indexOf('ja') === 0) return 'ja';
+    if (s.indexOf('en') === 0) return 'en';
+    return '';
+  }
 
-<div class="setting-group">
-<span class="setting-label">Theme Color</span>
-<div class="color-options">
-<button class="color-btn" style="background-color: #BE0000;" onclick="setTheme('#BE0000')" aria-label="Red"></button>
-<button class="color-btn" style="background-color: #545657;" onclick="setTheme('#545657')" aria-label="Grey"></button>
-<button class="color-btn" style="background-color: #0025c9;" onclick="setTheme('#0025c9')" aria-label="Blue"></button>
-<button class="color-btn" style="background-color: #fcba03;" onclick="setTheme('#fcba03')" aria-label="Yellow"></button>
-</div>
-</div>
+  /* ---------- theme ---------- */
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function applyTheme() {
+    state.dark = state.theme === 'dark' || (state.theme === 'auto' && !!(mq && mq.matches));
+    document.documentElement.setAttribute('data-dark', state.dark ? '1' : '0');
+    var tc = document.querySelector('meta[name="theme-color"]');
+    if (tc) tc.setAttribute('content', state.dark ? '#000000' : '#FFFFFF');
+  }
 
-<div class="setting-group">
-<div class="switch-container">
-<span class="switch-label">Show Hour Numbers</span>
-<label class="switch">
-<input type="checkbox" id="show-numbers-switch" checked onchange="toggleNumbers(this.checked)">
-<span class="slider"></span>
-</label>
-</div>
-</div>
+  /* ---------- language ---------- */
+  function detectLang() {
+    if (STATIC_LANG) return STATIC_LANG;
+    var q = '';
+    try { q = new URLSearchParams(location.search).get('lang') || ''; } catch (e) {}
+    var picked = canon(q) || canon(store('selectedLang')) || 'ja';
+    if (LANGS.indexOf(picked) === -1) picked = 'ja';
+    return picked;
+  }
+  function applyLang(code) {
+    if (LANGS.indexOf(code) === -1) code = LANGS[0];
+    lang = code;
+    uiStrings = I18N[code];
+    document.documentElement.lang = code;
+    var m = META[code];
+    if (m) {
+      document.title = m.title;
+      var d = document.querySelector('meta[name="description"]'); if (d) d.setAttribute('content', m.description);
+      var k = document.querySelector('meta[name="keywords"]'); if (k) k.setAttribute('content', m.keywords);
+      var ot = document.querySelector('meta[property="og:title"]'); if (ot) ot.setAttribute('content', m.title);
+      var od = document.querySelector('meta[property="og:description"]'); if (od) od.setAttribute('content', m.description);
+      var tt = document.querySelector('meta[name="twitter:title"]'); if (tt) tt.setAttribute('content', m.title);
+      var td = document.querySelector('meta[name="twitter:description"]'); if (td) td.setAttribute('content', m.description);
+    }
+    var nodes = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < nodes.length; i += 1) {
+      var key = nodes[i].getAttribute('data-i18n');
+      if (uiStrings[key] !== undefined) nodes[i].textContent = uiStrings[key];
+    }
+    var arias = document.querySelectorAll('[data-i18n-aria]');
+    for (var j = 0; j < arias.length; j += 1) {
+      var ak = arias[j].getAttribute('data-i18n-aria');
+      if (uiStrings[ak] !== undefined) arias[j].setAttribute('aria-label', uiStrings[ak]);
+    }
+    var rows = document.querySelectorAll('.lang-row');
+    for (var r = 0; r < rows.length; r += 1) {
+      rows[r].setAttribute('aria-checked', rows[r].getAttribute('data-lang') === code ? 'true' : 'false');
+    }
+    var watchEl = document.querySelector('.watch');
+    if (watchEl && uiStrings.clockLabel) watchEl.setAttribute('aria-label', uiStrings.clockLabel);
+    var fsBtn = document.querySelector('[data-act="fullscreen"]');
+    if (fsBtn) {
+      var on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      fsBtn.setAttribute('aria-label', on ? uiStrings.fullscreenExit : uiStrings.fullscreen);
+      fsBtn.setAttribute('title', on ? uiStrings.fullscreenExit : uiStrings.fullscreen);
+    }
+  }
+  function chooseLang(code) {
+    if (STATIC_LANG) return;
+    applyLang(code);
+    store('selectedLang', code);
+    try {
+      var url = new URL(location.href);
+      url.searchParams.set('lang', code);
+      history.replaceState(null, '', url.toString());
+    } catch (e) {}
+  }
 
-</div>
-</div>
+  /* ---------- clock time ---------- */
+  function parts() {
+    var now = new Date();
+    var h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+    if (state.tz && state.tz !== 'local') {
+      try {
+        var list = new Intl.DateTimeFormat('en-GB', { timeZone: state.tz, hourCycle: 'h23', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(now);
+        var map = {};
+        for (var i = 0; i < list.length; i += 1) map[list[i].type] = list[i].value;
+        h = Number(map.hour) % 24; m = Number(map.minute); s = Number(map.second);
+      } catch (e) {}
+    }
+    return { h: h, m: m, s: s, ms: now.getMilliseconds() };
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
 
+  /* ---------- canvas face ---------- */
+  var canvas = $('face'), ctx = canvas.getContext('2d'), dpr = 1, cssSize = 0;
+  var readout = $('readout'), lastReadout = '';
 
+  function colors() {
+    if (state.dark) return { ink: '#F5F5F7', minor: '#5C5C61', second: '#FF9F0A', hubDot: '#8A4A00' };
+    return { ink: '#111114', minor: '#C9C9CE', second: '#FF9F0A', hubDot: '#B06200' };
+  }
 
+  function resize() {
+    var w = canvas.clientWidth || 320;
+    if (w !== cssSize) {
+      cssSize = w;
+      dpr = Math.min(window.devicePixelRatio || 1, 3);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(w * dpr);
+      document.querySelector('.watch').style.setProperty('--w', w + 'px');
+    }
+  }
 
-    
+  function draw(t) {
+    resize();
+    var S = cssSize, c = S / 2, R = S / 2 - S * 0.004;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, S, S);
+    var col = colors();
+    var i, a, hour;
 
-<script>const canvas = document.getElementById('analog-clock');const ctx = canvas.getContext('2d');let dateStr = '----/--/-- (---)';let lastDay = -1;const STORAGE_COLOR_KEY = 'clock_color';const STORAGE_DARK_MODE_KEY = 'clock_dark_mode';const STORAGE_SHOW_NUMBERS_KEY = 'aclock_show_numbers';const PREFERS_DARK_MEDIA_QUERY = window.matchMedia('(prefers-color-scheme:dark)');const root = document.documentElement;const rootStyle = root.style;const savedColor = localStorage.getItem(STORAGE_COLOR_KEY)|| '#BE0000';const savedDarkMode = localStorage.getItem(STORAGE_DARK_MODE_KEY)|| 'auto';let showNumbers =(localStorage.getItem(STORAGE_SHOW_NUMBERS_KEY)!== 'false');setTheme(savedColor,false);setDarkMode(savedDarkMode,false);document.getElementById('show-numbers-switch').checked = showNumbers;function drawClock(){const now = new Date();const W = canvas.width;const H = canvas.height;const CX = W / 2;const CY = H / 2;const radius = Math.min(CX,CY)* 0.9;const onSurface = getComputedStyle(root).getPropertyValue('--on-surface').trim();const primaryColor = getComputedStyle(root).getPropertyValue('--primary').trim();const surfaceColor = getComputedStyle(root).getPropertyValue('--surface').trim();const isDarkMode = root.classList.contains('dark-mode');ctx.fillStyle = getComputedStyle(root).getPropertyValue('--background').trim();ctx.fillRect(0,0,W,H);const indexColorPrimary = onSurface;const indexColorSecondary = isDarkMode ? 'rgba(255,255,255,0.3)':'rgba(0,0,0,0.15)';const INDEX_LINE_WIDTH = 12.5;const INDEX_LINE_CAP = 'round';ctx.lineCap = INDEX_LINE_CAP;for(let i = 0;i < 60;i++){const isHour = i % 5 === 0;const len = isHour ? radius * 0.08:radius * 0.04;const angle =(i * Math.PI / 30)-(Math.PI / 2);ctx.beginPath();ctx.lineWidth = INDEX_LINE_WIDTH;ctx.strokeStyle = isHour ? indexColorPrimary:indexColorSecondary;const startX = CX + Math.cos(angle)*(radius - len);const startY = CY + Math.sin(angle)*(radius - len);const endX = CX + Math.cos(angle)* radius;const endY = CY + Math.sin(angle)* radius;ctx.moveTo(startX,startY);ctx.lineTo(endX,endY);ctx.stroke();if(isHour && showNumbers){const hour =(i / 5)|| 12;const numRadius = radius * 0.8;const numX = CX + Math.cos(angle)* numRadius;const numY = CY + Math.sin(angle)* numRadius;ctx.fillStyle = onSurface;ctx.font = `bold ${radius * 0.15}px ${getComputedStyle(root).getPropertyValue('--font-base')}`;ctx.textAlign = 'center';ctx.textBaseline = 'middle';ctx.fillText(hour,numX,numY);}}const hours = now.getHours()% 12;const minutes = now.getMinutes();const seconds = now.getSeconds();const hourAngle =(hours + minutes / 60 + seconds / 3600)*(Math.PI / 6)-(Math.PI / 2);drawHand(CX,CY,hourAngle,radius * 0.5,W * 0.025,onSurface);const minuteAngle =(minutes + seconds / 60)*(Math.PI / 30)-(Math.PI / 2);drawHand(CX,CY,minuteAngle,radius * 0.75,W * 0.015,onSurface);const secondAngle =(seconds)*(Math.PI / 30)-(Math.PI / 2);drawHand(CX,CY,secondAngle,radius * 0.85,W * 0.005,primaryColor);if(lastDay !== now.getDate()){const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];dateStr = `${now.getFullYear()}/${String(now.getMonth()+ 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} (${days[now.getDay()]})`;lastDay = now.getDate();}const hoursStr = String(now.getHours()).padStart(2,'0');const minutesStr = String(now.getMinutes()).padStart(2,'0');const secondsStr = String(now.getSeconds()).padStart(2,'0');const digitalTimeStr = `${hoursStr}:${minutesStr}:${secondsStr}`;const digitalColor = isDarkMode ? 'rgba(255,255,255,0.3)':'rgba(0,0,0,0.4)';ctx.fillStyle = digitalColor;ctx.font = `500 ${radius * 0.08}px ${getComputedStyle(root).getPropertyValue('--font-base')}`;ctx.textAlign = 'center';ctx.textBaseline = 'middle';ctx.fillText(dateStr,CX,CY + radius * 0.35);ctx.font = `bold ${radius * 0.1}px ${getComputedStyle(root).getPropertyValue('--font-base')}`;ctx.fillText(digitalTimeStr,CX,CY + radius * 0.45);requestAnimationFrame(drawClock);}function drawHand(cx,cy,angle,length,width,color){ctx.beginPath();ctx.lineWidth = width;ctx.lineCap = 'round';ctx.strokeStyle = color;ctx.shadowColor = 'rgba(0,0,0,0.2)';ctx.shadowBlur = 5;const tailLength = length * 0.15;const startX = cx - Math.cos(angle)* tailLength;const startY = cy - Math.sin(angle)* tailLength;const endX = cx + Math.cos(angle)* length;const endY = cy + Math.sin(angle)* length;ctx.moveTo(startX,startY);ctx.lineTo(endX,endY);ctx.stroke();ctx.shadowColor = 'transparent';ctx.shadowBlur = 0;}function resizeCanvas(){const clockContainer = document.querySelector('.clock-container');const maxW = Math.min(clockContainer.clientWidth * 0.95,800);const maxH = Math.min(clockContainer.clientHeight * 0.95,800);const size = Math.min(maxW,maxH);canvas.width = size;canvas.height = size;}window.addEventListener('resize',resizeCanvas);resizeCanvas();drawClock();function toggleFullscreen(){const body = document.body;const isFullscreen = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;if(isFullscreen){if(document.exitFullscreen){document.exitFullscreen();}else if(document.mozCancelFullScreen){document.mozCancelFullScreen();}else if(document.webkitExitFullscreen){document.webkitExitFullscreen();}else if(document.msExitFullscreen){document.msExitFullscreen();}}else{if(body.requestFullscreen){body.requestFullscreen();}else if(body.mozRequestFullScreen){body.mozRequestFullScreen();}else if(body.webkitRequestFullscreen){body.webkitRequestFullscreen();}else if(body.msRequestFullscreen){body.msRequestFullscreen();}}}document.addEventListener('fullscreenchange',onFullscreenChange);document.addEventListener('webkitfullscreenchange',onFullscreenChange);document.addEventListener('mozfullscreenchange',onFullscreenChange);document.addEventListener('MSFullscreenChange',onFullscreenChange);function onFullscreenChange(){const isFullscreen = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;document.body.classList.toggle('fullscreen-active',isFullscreen);if(isFullscreen){root.classList.add('dark-mode');}else{const restoredMode = localStorage.getItem(STORAGE_DARK_MODE_KEY)|| 'auto';setDarkMode(restoredMode,false);}resizeCanvas();}function openModal(id){document.getElementById(id).classList.add('active');}function closeModal(event,id){if(!event || event.target.id === id || event.target.closest('.close-btn')){document.getElementById(id).classList.remove('active');}}PREFERS_DARK_MEDIA_QUERY.addEventListener('change',(event)=>{if(localStorage.getItem(STORAGE_DARK_MODE_KEY)=== 'auto'){applyDarkMode(event.matches);}});function setTheme(color,save = true){rootStyle.setProperty('--primary',color);document.querySelector('meta[name="theme-color"]').setAttribute('content',color);document.querySelectorAll('.color-btn').forEach(btn =>{btn.setAttribute('aria-selected','false');if(btn.getAttribute('style').includes(color)){btn.setAttribute('aria-selected','true');}});if(save)localStorage.setItem(STORAGE_COLOR_KEY,color);}function applyDarkMode(isDark){root.classList.toggle('dark-mode',isDark);}function setDarkMode(mode,save = true){let isDark = false;document.getElementById('theme-auto').classList.remove('active');document.getElementById('theme-light').classList.remove('active');document.getElementById('theme-dark').classList.remove('active');if(mode === 'auto'){isDark = PREFERS_DARK_MEDIA_QUERY.matches;document.getElementById('theme-auto').classList.add('active');}else if(mode === 'dark'){isDark = true;document.getElementById('theme-dark').classList.add('active');}else{isDark = false;document.getElementById('theme-light').classList.add('active');}applyDarkMode(isDark);if(save)localStorage.setItem(STORAGE_DARK_MODE_KEY,mode);}function toggleNumbers(checked){showNumbers = checked;localStorage.setItem(STORAGE_SHOW_NUMBERS_KEY,checked);}
+    /* 60 minute ticks — bolder, longer bars every 5 minutes */
+    ctx.lineCap = 'round';
+    for (i = 0; i < 60; i += 1) {
+      a = i * Math.PI / 30;
+      var major = i % 5 === 0;
+      hour = i / 5;
+      var skip = major && state.showNumbers && (hour % 3 === 0);   /* 12 / 3 / 6 / 9 carry a numeral */
+      if (skip) continue;
+      var r0 = major ? R * 0.800 : R * 0.862;
+      var r1 = R * 0.918;
+      ctx.beginPath();
+      ctx.moveTo(c + Math.sin(a) * r0, c - Math.cos(a) * r0);
+      ctx.lineTo(c + Math.sin(a) * r1, c - Math.cos(a) * r1);
+      ctx.lineWidth = major ? R * 0.032 : R * 0.0085;
+      ctx.strokeStyle = major ? col.ink : col.minor;
+      ctx.stroke();
+    }
+
+    /* crisp 12 / 3 / 6 / 9 numerals */
+    if (state.showNumbers) {
+      ctx.fillStyle = col.ink;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '600 ' + Math.round(R * 0.215) + 'px "Google Sans Flex", "Google Sans", system-ui, -apple-system, sans-serif';
+      var nums = [[12, 0], [3, 90], [6, 180], [9, 270]];
+      for (i = 0; i < nums.length; i += 1) {
+        var ang = nums[i][1] * Math.PI / 180;
+        var nr = R * 0.680;
+        ctx.fillText(String(nums[i][0]), c + Math.sin(ang) * nr, c - Math.cos(ang) * nr + R * 0.012);
+      }
+    }
+
+    /* hands — thick rounded hour & minute, sleek orange second */
+    var sec = t.s + t.ms / 1000;
+    var min = t.m + sec / 60;
+    var hr = (t.h % 12) + min / 60;
+    function hand(angle, len, tail, width, color) {
+      ctx.beginPath();
+      ctx.moveTo(c - Math.sin(angle) * tail * R, c + Math.cos(angle) * tail * R);
+      ctx.lineTo(c + Math.sin(angle) * len * R, c - Math.cos(angle) * len * R);
+      ctx.lineWidth = width * R;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = color;
+      ctx.stroke();
+    }
+    hand(hr * Math.PI / 6, 0.490, 0.060, 0.072, col.ink);
+    hand(min * Math.PI / 30, 0.730, 0.080, 0.050, col.ink);
+    if (state.showSecond) {
+      var sa = sec * Math.PI / 30;
+      ctx.beginPath();
+      ctx.moveTo(c - Math.sin(sa) * R * 0.200, c + Math.cos(sa) * R * 0.200);
+      ctx.lineTo(c + Math.sin(sa) * R * 0.810, c - Math.cos(sa) * R * 0.810);
+      ctx.lineWidth = Math.max(1.5, R * 0.017);
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = col.second;
+      ctx.stroke();
+      /* orange hub cap */
+      ctx.beginPath();
+      ctx.arc(c, c, R * 0.060, 0, Math.PI * 2);
+      ctx.fillStyle = col.second;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(c, c, R * 0.022, 0, Math.PI * 2);
+      ctx.fillStyle = col.hubDot;
+      ctx.fill();
+    }
+  }
+
+  function loop() {
+    var t = parts();
+    draw(t);
+    var text = pad2(t.h) + ':' + pad2(t.m) + ':' + pad2(t.s);
+    if (text !== lastReadout) { lastReadout = text; readout.textContent = text; }
+    window.requestAnimationFrame(loop);
+  }
+
+  /* ---------- settings ---------- */
+  var sheet = $('sheet'), scrim = $('scrim');
+
+  function openSheet() {
+    sheet.classList.add('open'); scrim.classList.add('open');
+    sheet.setAttribute('aria-hidden', 'false');
+    var opener = document.querySelector('[data-act="settings"]');
+    if (opener) opener.setAttribute('aria-expanded', 'true');
+    window.setTimeout(function () { var c = sheet.querySelector('.close'); if (c) c.focus(); }, 60);
+  }
+  function closeSheet() {
+    sheet.classList.remove('open'); scrim.classList.remove('open');
+    sheet.setAttribute('aria-hidden', 'true');
+    var opener = document.querySelector('[data-act="settings"]');
+    if (opener) { opener.setAttribute('aria-expanded', 'false'); opener.focus(); }
+  }
+  function toggleFullscreen() {
+    var d = document;
+    var el = d.documentElement;
+    var fsEl = d.fullscreenElement || d.webkitFullscreenElement;
+    if (fsEl) {
+      var exit = d.exitFullscreen || d.webkitExitFullscreen;
+      if (exit) exit.call(d);
+    } else {
+      var req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (req) {
+        var p = req.call(el);
+        if (p && p.catch) p.catch(function () {});
+      }
+    }
+  }
+  function onFsChange() {
+    var on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    document.documentElement.setAttribute('data-fs', on ? '1' : '0');
+    var btn = document.querySelector('[data-act="fullscreen"]');
+    if (btn && uiStrings) btn.setAttribute('aria-label', on ? uiStrings.fullscreenExit : uiStrings.fullscreen);
+  }
+  document.addEventListener('fullscreenchange', onFsChange);
+  document.addEventListener('webkitfullscreenchange', onFsChange);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && sheet.classList.contains('open')) { e.preventDefault(); closeSheet(); }
+  });
+
+  function refreshControls() {
+    var segs = document.querySelectorAll('#segTheme button');
+    for (var i = 0; i < segs.length; i += 1) segs[i].setAttribute('aria-checked', segs[i].getAttribute('data-value') === state.theme ? 'true' : 'false');
+    $('tz').value = state.tz;
+    $('showNumbers').checked = state.showNumbers;
+    $('showSecond').checked = state.showSecond;
+  }
+  function loadState() {
+    var th = store(KEYS.theme); if (th !== 'light' && th !== 'dark') th = 'auto';
+    state.theme = th;
+    var tz = store(KEYS.tz); if (!tz || tz === '') tz = 'local';
+    state.tz = tz;
+    var n = line(store(KEYS.numbers)); state.showNumbers = n === null ? true : n;
+    var s = line(store(KEYS.second)); state.showSecond = s === null ? true : s;
+  }
+  function bind() {
+    $('btnSettings').addEventListener('click', openSheet);
+    document.querySelector('.close').addEventListener('click', closeSheet);
+    scrim.addEventListener('click', closeSheet);
+    var fsBtn = document.querySelector('[data-act="fullscreen"]');
+    fsBtn.addEventListener('click', toggleFullscreen);
+    var segs = document.querySelectorAll('#segTheme button');
+    for (var i = 0; i < segs.length; i += 1) {
+      segs[i].addEventListener('click', function () {
+        state.theme = this.getAttribute('data-value');
+        store(KEYS.theme, state.theme);
+        applyTheme(); refreshControls();
+      });
+    }
+    $('tz').addEventListener('change', function () {
+      state.tz = this.value || 'local'; store(KEYS.tz, state.tz);
+    });
+    $('showNumbers').addEventListener('change', function () { state.showNumbers = this.checked; store(KEYS.numbers, this.checked ? '1' : '0'); });
+    $('showSecond').addEventListener('change', function () { state.showSecond = this.checked; store(KEYS.second, this.checked ? '1' : '0'); });
+    var rows = document.querySelectorAll('.lang-row');
+    for (var r = 0; r < rows.length; r += 1) {
+      rows[r].addEventListener('click', function (e) {
+        var code = this.getAttribute('data-lang');
+        if (STATIC_LANG || this.tagName === 'A') return;   /* per-file pages navigate */
+        e.preventDefault();
+        chooseLang(code);
+        closeSheet();
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'f' || e.key === 'F') {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        var tag = (e.target && e.target.tagName) || '';
+        if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || sheet.classList.contains('open')) return;
+        e.preventDefault(); toggleFullscreen();
+      }
+    });
+    if (mq) {
+      if (mq.addEventListener) mq.addEventListener('change', function () { if (state.theme === 'auto') applyTheme(); });
+      else if (mq.addListener) mq.addListener(function () { if (state.theme === 'auto') applyTheme(); });
+    }
+    window.addEventListener('resize', resize);
+  }
+
+  /* ---------- boot ---------- */
+  loadState();
+  applyTheme();
+  applyLang(detectLang());
+  refreshControls();
+  bind();
+  onFsChange();
+  window.requestAnimationFrame(loop);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { resize(); });
+})();
+
 </script>
-
-</body>  <script src="https://search3958.github.io/check.js"></script>
+</body>
 </html>

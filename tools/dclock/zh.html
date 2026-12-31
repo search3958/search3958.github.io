@@ -1,150 +1,601 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
+<!doctype html>
+<html lang="zh">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>时尚且高功能的数字时钟工具 | Online Time, Timer, Stopwatch</title>
-    
-    <link rel="canonical" href="https://search3958.github.io/tools/dclock/zh.html"> 
-    
-    <meta name="description" content="简约美观，采用 Material Design 的数字时钟工具。支持全屏显示、主题颜色更改和字体定制。PC和手机响应式设计。是学习、集中注意力或厨房计时器的理想在线时钟。">
-    <meta name="keywords" content="数字时钟, 当前时间, 在线时钟, 计时器, 秒表, Material Design, 高功能, 简约, 时尚, PC, 手机, 全屏, 考试, 专注, 学习, 工作, 时间显示, clock, online-clock, customizable">
-    <meta name="theme-color" content="#BE0000">
-    <meta name="robots" content="index, follow"> 
-    
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="Simple Digital Clock | 在线数字时钟">
-    <meta property="og:description" content="简约美观的数字时钟工具。可定制主题颜色和字体。">
-    <meta property="og:site_name" content="Simple Digital Clock">
-    <meta property="og:url" content="https://search3958.github.io/tools/dclock/zh.html">
-    <meta property="og:image" content="https://search3958.github.io/project/logos/3958logo_main.svg">
-    <meta property="og:locale" content="zh_CN">
-    <link rel="icon" href="https://search3958.github.io/project/logos/3958logo_main.svg">
-<link rel="stylesheet" href="https://search3958.github.io/frameworks/icons/icons.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NaeAce 数字时钟｜大而清晰的在线时钟</title>
+<meta name="description" content="完全在浏览器内运行的大号数字时钟。高瘦的 Google Sans Flex 大字、竖排在时与分之间的 NaeAce 标志、可选背景色（默认白色）、12/24 小时制、秒、日期、时区和全屏显示，时间不会发送到服务器。">
+<meta name="keywords" content="数字时钟,在线时钟,背景色,24小时,12小时,时区,全屏,Google Sans Flex,NaeAce,免费工具">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://search3958.github.io/tools/dclock/zh.html">
+<link rel="alternate" hreflang="ja" href="https://search3958.github.io/tools/dclock/ja.html">
+<link rel="alternate" hreflang="en" href="https://search3958.github.io/tools/dclock/en.html">
+<link rel="alternate" hreflang="ko" href="https://search3958.github.io/tools/dclock/ko.html">
+<link rel="alternate" hreflang="zh" href="https://search3958.github.io/tools/dclock/zh.html">
+<link rel="alternate" hreflang="x-default" href="https://search3958.github.io/tools/dclock/ja.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NaeAce 数字时钟｜大而清晰的在线时钟">
+<meta property="og:description" content="完全在浏览器内运行的大号数字时钟。高瘦的 Google Sans Flex 大字、竖排在时与分之间的 NaeAce 标志、可选背景色（默认白色）、12/24 小时制、秒、日期、时区和全屏显示，时间不会发送到服务器。">
+<meta property="og:url" content="https://search3958.github.io/tools/dclock/zh.html">
+<meta property="og:site_name" content="NaeAce">
+<meta property="og:image" content="https://search3958.github.io/project/logos/3958logo_main.svg">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NaeAce 数字时钟｜大而清晰的在线时钟">
+<meta name="twitter:description" content="完全在浏览器内运行的大号数字时钟。高瘦的 Google Sans Flex 大字、竖排在时与分之间的 NaeAce 标志、可选背景色（默认白色）、12/24 小时制、秒、日期、时区和全屏显示，时间不会发送到服务器。">
+<meta name="twitter:image" content="https://search3958.github.io/project/logos/3958logo_main.svg">
+<meta name="theme-color" content="#FFFFFF">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"NaeAce 数字时钟","url":"https://search3958.github.io/tools/dclock/zh.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":["ja","en","ko","zh"],"description":"完全在浏览器内运行的大号数字时钟。高瘦的 Google Sans Flex 大字、竖排在时与分之间的 NaeAce 标志、可选背景色（默认白色）、12/24 小时制、秒、日期、时区和全屏显示，时间不会发送到服务器。","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"isPartOf":{"@type":"WebSite","name":"Ceephi","url":"https://search3958.github.io"}}
+</script>
+<link rel="icon" href="https://search3958.github.io/project/logos/3958logo_main.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wdth,wght@6..144,25..151,1..1000&display=swap" rel="stylesheet">
+<!-- Google tag (gtag.js) --><script async src="https://www.googletagmanager.com/gtag/js?id=G-7N56NHPY3C"></script><script>window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());gtag('config', 'G-7N56NHPY3C');</script>
+<style>
 
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Simple Digital Clock">
-    <meta name="twitter:description" content="简约美观的数字时钟工具。支持全屏。">
-    <meta name="twitter:image" content="https://search3958.github.io/project/logos/3958logo_main.svg">
+  :root {
+    --font: 'Google Sans Flex', 'Google Sans', 'Noto Sans JP', 'Noto Sans KR', 'Hiragino Sans', 'Yu Gothic UI', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --bg: #FFFFFF; --fg: #111114; --fg-2: #6B6B70;
+    --panel: #FFFFFF; --panel-2: #F3F3F5; --hair: rgba(0,0,0,.08);
+    --track: #E3E3E8; --knob: #FFFFFF; --switch-on: #111114; --knob-on: #FFFFFF;
+    --scrim: rgba(0,0,0,.30); --shadow: 0 18px 50px rgba(0,0,0,.18);
+    --fs: 300px; --lh: .78;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--font); background-color: var(--bg); color: var(--fg); overflow: hidden; overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent; transition: background-color .35s ease, color .35s ease; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; }
 
-    <script type="application/ld+json">
-    {
-      "@type": "WebSite",
-      "name": "数字时钟",
-      "url": "https://search3958.github.io/tools/dclock/index.html",
-      "description": "时尚且高功能的在线数字时钟工具",
-      "inLanguage": "zh-CN"
-    }
-    </script>
-    <style>
-       :root{--primary:#BE0000;--background:#F4F4F4;--surface:#ffffff;--on-surface:#121212;--on-surface-variant:#454746;--outline:#747775;--radius-container:28px;--radius-button:20px;--radius-full:9999px;--font-base:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--font-clock:var(--font-base);--background-light:#F4F4F4;--surface-light:#ffffff;--on-surface-light:#121212;--on-surface-variant-light:#454746;--outline-light:#747775;--background-dark:#121212;--surface-dark:#1F1F1F;--on-surface-dark:#E0E0E0;--on-surface-variant-dark:#A0A0A0;--outline-dark:#404040}.dark-mode{--background:var(--background-dark);--surface:var(--surface-dark);--on-surface:var(--on-surface-dark);--on-surface-variant:var(--on-surface-variant-dark);--outline:var(--outline-dark)}.font-mono{--font-clock:ui-monospace,SFMono-Regular,SF Mono,Menlo,Consolas,Liberation Mono,monospace}*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}body{font-family:var(--font-base);background-color:var(--background);color:var(--on-surface);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;overflow:hidden;transition:background-color 0.3s}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}button{cursor:pointer;border:none;background:none;font-family:inherit}.app-title{position:absolute;top:32px;left:32px;font-size:1.5rem;font-weight:700;color:var(--on-surface);z-index:10;display:flex;align-items:center}.clock-container{text-align:center;padding:2rem;width:100%;max-width:800px}.date-display{font-size:1.5rem;font-weight:500;color:var(--on-surface-variant);margin-bottom:0.5rem;opacity:0.9}.time-display{font-family:var(--font-clock);font-size:clamp(3rem,15vw,10rem);font-weight:700;line-height:1;letter-spacing:-0.02em;display:flex;justify-content:center;align-items:baseline;gap:0.2em;font-feature-settings:"tnum";transition:font-family 0.3s}.time-hhmm{color:var(--on-surface)}.time-ss{color:var(--primary);font-size:0.5em}.fab-container{position:absolute;top:24px;right:24px;display:flex;gap:12px;z-index:10}.fab{background-color:var(--surface);color:var(--on-surface);width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 8px rgba(0,0,0,0.05),0 1px 3px rgba(0,0,0,0.1);transition:transform 0.2s cubic-bezier(0.2,0.0,0,1.0),box-shadow 0.2s,background-color 0.3s,color 0.3s}.fab:hover{transform:scale(1.05);box-shadow:0 6px 12px rgba(0,0,0,0.08),0 2px 4px rgba(0,0,0,0.12)}.dark-mode .fab{box-shadow:0 4px 8px rgba(255,255,255,0.05),0 1px 3px rgba(255,255,255,0.1)}.dark-mode .fab:hover{box-shadow:0 6px 12px rgba(255,255,255,0.08),0 2px 4px rgba(255,255,255,0.12)}.fab:active{transform:scale(0.95)}.fab svg,.fab .icon{width:24px;height:24px;fill:currentColor}.close-btn .icon{width:24px;height:24px}.fullscreen-active body{transition:background-color 0s}.fullscreen-active .app-title,.fullscreen-active .date-display{display:none}.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background-color:rgba(0,0,0,0.4);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.3s ease;z-index:100;padding:20px}.modal-overlay.active{opacity:1;pointer-events:auto}.modal-card{background-color:var(--surface);border-radius:var(--radius-container);padding:32px;width:100%;max-width:400px;box-shadow:0 20px 25px -5px rgba(0,0,0,0.1),0 10px 10px -5px rgba(0,0,0,0.04);transform:translateY(20px);transition:transform 0.3s cubic-bezier(0.2,0.0,0,1.0),background-color 0.3s,color 0.3s;display:flex;flex-direction:column;gap:24px}.modal-overlay.active .modal-card{transform:translateY(0)}.modal-header{display:flex;justify-content:space-between;align-items:center}.modal-title{font-size:1.5rem;font-weight:600;color:var(--on-surface)}.close-btn{padding:8px;border-radius:var(--radius-full);color:var(--on-surface-variant);transition:background-color 0.2s}.close-btn:hover{background-color:rgba(var(--on-surface-light),0.05)}.dark-mode .close-btn:hover{background-color:rgba(var(--on-surface-dark),0.05)}.menu-list{list-style:none;display:flex;flex-direction:column;gap:8px}.menu-link{display:flex;align-items:center;padding:16px 20px;text-decoration:none;color:var(--on-surface);background-color:var(--background);border-radius:var(--radius-button);font-weight:500;transition:background-color 0.2s}.menu-link:hover{background-color:#e0e0e0}.dark-mode .menu-link:hover{background-color:#333333}.setting-group{margin-bottom:24px}.setting-label{display:block;margin-bottom:12px;font-size:0.9rem;color:var(--on-surface-variant);font-weight:600}.color-options{display:flex;gap:16px;justify-content:center}.color-btn{width:48px;height:48px;border-radius:var(--radius-full);position:relative;transition:transform 0.2s}.color-btn:hover{transform:scale(1.1)}.color-btn[aria-selected="true"]::after{content:'';position:absolute;top:-4px;right:-4px;bottom:-4px;left:-4px;border:2px solid var(--on-surface);border-radius:inherit}.font-options,.toggle-group{display:grid;grid-template-columns:1fr 1fr;gap:10px}.toggle-group{grid-template-columns:1fr}.font-btn,.toggle-btn{padding:12px;border:1px solid var(--outline);border-radius:var(--radius-button);font-size:0.9rem;color:var(--on-surface);background-color:var(--surface);transition:background-color 0.2s,border-color 0.2s,color 0.2s}.font-btn.active,.toggle-btn.active{background-color:var(--on-surface);color:var(--surface);border-color:var(--on-surface)}.switch-container{display:flex;align-items:center;justify-content:space-between;padding:12px 0}.switch-label{font-weight:500}.switch{position:relative;display:inline-block;width:48px;height:24px}.switch input{opacity:0;width:0;height:0}.slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:var(--outline);transition:.4s;border-radius:24px}.slider:before{position:absolute;content:"";height:18px;width:18px;left:3px;bottom:3px;background-color:var(--surface);transition:.4s;border-radius:50%}input:checked + .slider{background-color:var(--primary)}input:checked + .slider:before{transform:translateX(24px)}@media (max-width:600px){.app-title{display:none}.fab-container{top:16px;right:16px;gap:8px}.modal-card{padding:24px;border-radius:20px}.time-display{flex-direction:column;align-items:center;font-size:18vw}.time-hhmm{font-size:1em;margin-bottom:-0.1em}.time-mm{font-size:1em;margin-bottom:-0.1em}.time-ss{font-size:0.4em;margin-top:0}}@media (max-width:600px) and (orientation:portrait){.fullscreen-active .clock-container{min-height:100vh;justify-content:center}}
-        iframe,ins{
+  .face { position: fixed; inset: 0; padding: clamp(12px, 2.6vmin, 34px); display: flex; align-items: center;
+    justify-content: space-between; gap: calc(var(--fs) * .06); overflow: hidden; }
+  .clock { display: flex; align-items: center; gap: calc(var(--fs) * .055); flex: 0 0 auto; font-size: var(--fs);
+    height: calc(var(--fs) * var(--lh)); line-height: var(--lh); white-space: nowrap;
+    font-variation-settings: 'wght' 760, 'wdth' 56, 'opsz' 144; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .clock .num { display: block; }
+  .logo { display: flex; align-items: center; justify-content: center; flex: none;
+    width: calc(var(--fs) * .088); height: calc(var(--fs) * .56); opacity: .6; }
+  .logo svg { display: block; flex: none; transform: rotate(90deg); width: calc(var(--fs) * .56); height: calc(var(--fs) * .086); }
 
-    position: fixed;
-    bottom:0;
-    left:0;
-    width:100vw;
-    height:130px;max-height:130px!important;
-    background:#fff9;
-        }
-    </style>
+  .side { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; flex: none;
+    height: calc(var(--fs) * var(--lh)); }
+  .meta { display: flex; flex-direction: column; align-items: flex-end; gap: calc(var(--fs) * .028); }
+  .date { font-size: calc(var(--fs) * .066); font-weight: 600; line-height: 1.16; text-align: right; letter-spacing: .012em;
+    font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .date span { display: block; }
+  .tools { display: flex; align-items: center; gap: calc(var(--fs) * .006); margin-right: calc(var(--fs) * -.014); }
+  .icon-btn { display: grid; place-items: center; border-radius: 50%; color: var(--fg); opacity: .55;
+    transition: opacity .18s ease, background-color .18s ease, transform .12s ease; }
+  .icon-btn:hover { opacity: 1; background: rgba(127,127,127,.16); }
+  .icon-btn:active { transform: scale(.94); }
+  .icon-btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; opacity: 1; }
+  .tools .icon-btn { width: calc(var(--fs) * .090); height: calc(var(--fs) * .090); }
+  .tools .icon-btn svg { width: 60%; height: 60%; }
+  .ico-exit { display: none; }
+  html[data-fs="1"] .ico-exit { display: block; }
+  html[data-fs="1"] .ico-enter { display: none; }
+  .sec { font-size: calc(var(--fs) * .30); line-height: .78; font-weight: 760; position: relative; top: calc(var(--fs) * -.026);
+    font-variation-settings: 'wght' 760, 'wdth' 72, 'opsz' 144; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .sec.off { visibility: hidden; }
 
+  /* portrait phone: date + tools on top, hours over minutes stacked huge, seconds bottom right */
+  .face[data-layout="stack"] { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr auto;
+    align-items: center; row-gap: calc(var(--fs) * .05); }
+  .face[data-layout="stack"] .clock { grid-row: 2; grid-column: 1 / -1; justify-self: center; flex-direction: column;
+    height: auto; gap: calc(var(--fs) * .028); line-height: var(--lh); }
+  .face[data-layout="stack"] .logo { width: calc(var(--fs) * .50); height: calc(var(--fs) * .085); }
+  .face[data-layout="stack"] .logo svg { transform: none; width: calc(var(--fs) * .50); height: calc(var(--fs) * .077); }
+  .face[data-layout="stack"] .side { display: contents; }
+  .face[data-layout="stack"] .meta { grid-row: 1; grid-column: 1 / -1; flex-direction: row; align-items: flex-start;
+    justify-content: space-between; width: 100%; gap: 12px; }
+  .face[data-layout="stack"] .date { text-align: left; }
+  .face[data-layout="stack"] .tools { margin-right: 0; }
+  .face[data-layout="stack"] .sec { grid-row: 3; grid-column: 2; align-self: end; }
+  .face[data-layout="stack"] .sec.off { visibility: hidden; }
+
+  /* ---------- colour swatches ---------- */
+  .swatches { display: flex; flex-wrap: wrap; gap: 14px; padding: 8px 6px 4px; }
+  .swatch { position: relative; width: 42px; height: 42px; border-radius: 50%; background: var(--c);
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); display: grid; place-items: center; flex: none;
+    transition: transform .15s ease, box-shadow .15s ease; }
+  .swatch:hover { transform: scale(1.07); }
+  .swatch svg { width: 20px; height: 20px; opacity: 0; transition: opacity .15s ease; }
+  .swatch[aria-pressed="true"] svg { opacity: 1; }
+  .swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4.5px var(--fg); }
+  .swatch-custom { background: conic-gradient(from 210deg, #FF5F6D, #FFC371, #FFE259, #6EE7B7, #38BDF8, #818CF8, #F472B6, #FF5F6D);
+    cursor: pointer; }
+  .swatch-custom .cc { position: absolute; inset: 8px; border-radius: 50%; background: var(--cc, #C7C7CC);
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.14); }
+  .swatch-custom .plus { position: relative; width: 16px; height: 16px; color: #fff; opacity: 1;
+    filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.55)); }
+  .swatch-custom input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;
+    border: 0; padding: 0; margin: 0; }
+
+  /* ---------- settings sheet ---------- */
+  .scrim { position: fixed; inset: 0; z-index: 40; background: var(--scrim); opacity: 0; pointer-events: none;
+    transition: opacity .28s ease; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+  .scrim.open { opacity: 1; pointer-events: auto; }
+  .sheet { position: fixed; top: 0; right: 0; bottom: 0; z-index: 50; width: min(392px, 100vw);
+    background: var(--panel); color: var(--fg); box-shadow: var(--shadow); display: flex; flex-direction: column;
+    transform: translateX(104%); visibility: hidden;
+    transition: transform .36s cubic-bezier(.22,.9,.26,1), visibility 0s linear .36s; }
+  .sheet.open { transform: none; visibility: visible; transition: transform .36s cubic-bezier(.22,.9,.26,1), visibility 0s; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 12px 4px 24px; flex: none; }
+  .sheet-title { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: .01em; line-height: 1.4; }
+  .sheet-body { flex: 1 1 auto; overflow-y: auto; padding: 12px 20px 30px; display: flex; flex-direction: column; gap: 20px;
+    -webkit-overflow-scrolling: touch; }
+  .gtitle { margin: 0 0 8px 4px; font-size: 12.5px; font-weight: 600; letter-spacing: .05em; color: var(--fg-2); }
+  .card { background: var(--panel-2); border-radius: 16px; padding: 4px 6px; }
+  .seg { display: flex; background: var(--panel-2); border-radius: 12px; padding: 3px; gap: 2px; }
+  .seg button { flex: 1 1 0; padding: 9px 4px; border-radius: 9px; font-size: 14px; font-weight: 500; color: var(--fg-2);
+    transition: background-color .15s ease, color .15s ease; white-space: nowrap; }
+  .seg button[aria-checked="true"] { background: var(--panel); color: var(--fg); font-weight: 600;
+    box-shadow: 0 1px 4px rgba(0,0,0,.14); }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 48px;
+    padding: 10px 12px; font-size: 15px; line-height: 1.35; }
+  .row + .row { border-top: 1px solid var(--hair); }
+  .row small { display: block; font-size: 12px; color: var(--fg-2); margin-top: 2px; }
+  .switch { position: relative; display: inline-flex; flex: none; width: 48px; height: 29px; }
+  .switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 2; }
+  .switch .track { width: 100%; height: 100%; border-radius: 999px; background: var(--track); position: relative;
+    transition: background-color .2s ease; }
+  .switch .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 23px; height: 23px; border-radius: 50%;
+    background: var(--knob); box-shadow: 0 1px 3px rgba(0,0,0,.28); transition: transform .22s cubic-bezier(.3,1.25,.5,1), background-color .2s ease; }
+  .switch input:checked + .track { background: var(--switch-on); }
+  .switch input:checked + .track::after { transform: translateX(19px); background: var(--knob-on); }
+  .switch input:focus-visible + .track { outline: 2px solid var(--fg); outline-offset: 2px; }
+  .select { width: 100%; -webkit-appearance: none; appearance: none; font: inherit; font-size: 15px; color: var(--fg);
+    background-color: var(--panel-2); border: 0; border-radius: 14px; padding: 13px 40px 13px 16px; cursor: pointer;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238E8E93'><path d='M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z'/></svg>");
+    background-repeat: no-repeat; background-position: right 14px center; background-size: 14px; }
+  .select:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  .lang-card { display: flex; flex-direction: column; }
+  .lang-row { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 12px 12px;
+    font-size: 15px; text-align: left; color: var(--fg); text-decoration: none; border-radius: 10px; min-height: 46px; }
+  .lang-row + .lang-row { border-top: 1px solid var(--hair); }
+  .lang-row .check { width: 18px; height: 18px; opacity: 0; flex: none; }
+  .lang-row[aria-checked="true"] { font-weight: 600; }
+  .lang-row[aria-checked="true"] .check { opacity: 1; }
+  .note { display: flex; gap: 9px; align-items: flex-start; margin: 0 2px; font-size: 12.5px; line-height: 1.6; color: var(--fg-2); }
+  .note svg { width: 15px; height: 15px; flex: none; margin-top: 3px; opacity: .8; }
+  .sheet .close { width: 42px; height: 42px; }
+  .sheet .close svg { width: 22px; height: 22px; }
+  @media (max-width: 640px) {
+    .sheet { top: auto; left: 0; right: 0; width: auto; max-height: 88vh; max-height: 88dvh; border-radius: 22px 22px 0 0;
+      transform: translateY(104%); transition: transform .36s cubic-bezier(.22,.9,.26,1), visibility 0s linear .36s; }
+    .sheet.open { transform: none; transition: transform .36s cubic-bezier(.22,.9,.26,1), visibility 0s; }
+    .sheet-head { padding: 16px 12px 2px 22px; }
+    .sheet-body { padding: 10px 16px 26px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .sheet, .scrim, .switch .track, .switch .track::after { transition: none; } }
+
+</style>
 </head>
-<!-- Google tag (gtag.js) --><script async src="https://www.googletagmanager.com/gtag/js?id=G-7N56NHPY3C"></script><script> window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-7N56NHPY3C');</script>
 <body>
-
-    <h1 class="app-title">
-      
-<img class="logo-svg" width="48" height="30" src="https://search3958.github.io/project/logos/3958logo_main.svg">
-
-数字时钟</h1>
-
-    <nav class="fab-container">
-        <button class="fab" onclick="toggleFullscreen()" aria-label="切换全屏显示">
-            <span class="icon icon-fullscreen"></span>
-        </button>
-        <button class="fab" onclick="openModal('menu-modal')" aria-label="打开菜单">
-            <span class="icon icon-block-1"></span>
-        </button>
-        <button class="fab" onclick="openModal('settings-modal')" aria-label="打开设置">
-            <span class="icon icon-settings"></span>
-        </button>
-    </nav>
-
-    <main class="clock-container">
-        <div id="date" class="date-display">加载中...</div>
-        <div class="time-display">
-            <span id="time-hh" class="time-hhmm">--</span>
-            <span id="time-mm" class="time-mm time-hhmm">--</span>
-            <span id="time-ss" class="time-ss">--</span>
-        </div>
-    </main>
-    
-
-
-    <div id="menu-modal" class="modal-overlay" onclick="closeModal(event, 'menu-modal')">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h2 class="modal-title">菜单</h2>
-                <button class="close-btn" onclick="closeModal(null, 'menu-modal')" aria-label="关闭">
-                    <span class="icon icon-close"></span>
-                </button>
-            </div>
-            <ul class="menu-list">
-                <li><a href="https://search3958.github.io/" class="menu-link">关于我</a></li>
-                <li><a href="https://search3958.github.io/tools/aclock/zh.html" class="menu-link">模拟时钟</a></li>
-                <li><a href="https://search3958.github.io/tools/timer/zh.html" class="menu-link">计时器</a></li>
-                <li><a href="https://search3958.github.io/tools/stopwatch/zh.html" class="menu-link">秒表</a></li>
-                <li><a href="https://search3958.github.io/tools/counter.html" class="menu-link">文字计数器</a></li>
-            </ul>
-        </div>
+<main class="face" id="face" data-layout="wide" role="img" aria-label="数字时钟">
+  <div class="clock" id="clock">
+    <span class="num" id="hh">9</span>
+    <span class="logo" id="logo" aria-hidden="true"><svg class="naeace-logo" viewBox="26.75 11.625 67.625 10.375" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M28.6835 12C28.6835 13.1575 28.6861 13.9486 28.7501 14.5255C28.8149 15.1091 28.9265 15.2745 28.9853 15.3333C29.0441 15.392 29.2095 15.5036 29.7931 15.5685C30.37 15.6324 31.1612 15.6351 32.3187 15.6351V17.4548C31.2046 17.4548 30.2903 17.4573 29.589 17.3794C28.8948 17.3021 28.2071 17.1294 27.6982 16.6204C27.1892 16.1114 27.0164 15.4237 26.9392 14.7296C26.8612 14.0283 26.8637 13.114 26.8637 12H28.6835Z"/><path d="M35.5011 12C35.5011 13.1575 35.5037 13.9486 35.5677 14.5255C35.6325 15.1091 35.7441 15.2745 35.8029 15.3333C35.8617 15.392 36.027 15.5036 36.6107 15.5685C37.1876 15.6324 37.9787 15.6351 39.1362 15.6351V17.4548C38.0222 17.4548 37.1079 17.4573 36.4065 17.3794C35.7124 17.3021 35.0247 17.1294 34.5157 16.6204C34.0067 16.1114 33.834 15.4237 33.7567 14.7296C33.6788 14.0283 33.6813 13.114 33.6813 12H35.5011Z"/><path d="M37.2499 18.3072L38.7501 19.328C38.7082 19.3896 36.9279 21.9999 33.455 21.9999C29.982 21.9999 28.2017 19.3896 28.1598 19.328L29.66 18.3072V18.3027L29.6645 18.3116C29.6712 18.3209 29.6828 18.3382 29.7 18.3604C29.7356 18.4065 29.7941 18.4768 29.8731 18.5646C30.0327 18.742 30.2769 18.984 30.601 19.2259C31.2474 19.7083 32.1977 20.1802 33.455 20.1802C34.7122 20.1802 35.6625 19.7083 36.3089 19.2259C36.633 18.984 36.8772 18.742 37.0368 18.5646C37.1158 18.4768 37.1743 18.4065 37.2099 18.3604C37.2271 18.3382 37.2387 18.3209 37.2455 18.3116L37.2499 18.3027V18.3072Z"/><path d="M48.1303 21.5V11.63H49.7403L55.0463 18.392H54.6683V11.63H56.6843V21.5H55.0883L49.7823 14.724H50.1463V21.5H48.1303ZM59.8333 21.654C59.3293 21.654 58.8766 21.556 58.4753 21.36C58.074 21.164 57.7613 20.898 57.5373 20.562C57.3133 20.226 57.2013 19.848 57.2013 19.428C57.2013 18.924 57.332 18.5273 57.5933 18.238C57.8546 17.9393 58.2793 17.7293 58.8673 17.608C59.4553 17.4773 60.2346 17.412 61.2053 17.412H61.9473V18.504H61.2193C60.8553 18.504 60.5473 18.518 60.2953 18.546C60.0526 18.574 59.852 18.6253 59.6933 18.7C59.5346 18.7653 59.418 18.8493 59.3433 18.952C59.278 19.0547 59.2453 19.1853 59.2453 19.344C59.2453 19.6053 59.334 19.82 59.5113 19.988C59.698 20.156 59.964 20.24 60.3093 20.24C60.58 20.24 60.818 20.1793 61.0233 20.058C61.238 19.9273 61.406 19.7547 61.5273 19.54C61.6486 19.316 61.7093 19.064 61.7093 18.784V17.174C61.7093 16.7633 61.616 16.474 61.4293 16.306C61.2426 16.1287 60.9253 16.04 60.4773 16.04C60.104 16.04 59.7073 16.1007 59.2873 16.222C58.8766 16.334 58.466 16.5067 58.0553 16.74L57.4813 15.326C57.724 15.158 58.018 15.0133 58.3633 14.892C58.718 14.7613 59.0866 14.6633 59.4693 14.598C59.852 14.5233 60.216 14.486 60.5613 14.486C61.28 14.486 61.868 14.5933 62.3253 14.808C62.792 15.0133 63.142 15.3353 63.3753 15.774C63.6086 16.2033 63.7253 16.7587 63.7253 17.44V21.5H61.7513V20.114H61.8493C61.7933 20.4313 61.672 20.7067 61.4853 20.94C61.308 21.164 61.0793 21.3413 60.7993 21.472C60.5193 21.5933 60.1973 21.654 59.8333 21.654ZM68.1723 21.654C67.3603 21.654 66.6603 21.5093 66.0723 21.22C65.4936 20.9213 65.0456 20.506 64.7283 19.974C64.4203 19.4327 64.2663 18.798 64.2663 18.07C64.2663 17.3607 64.4156 16.74 64.7143 16.208C65.0129 15.6667 65.4283 15.2467 65.9603 14.948C66.5016 14.64 67.1129 14.486 67.7943 14.486C68.4663 14.486 69.0449 14.6307 69.5303 14.92C70.0156 15.2 70.3889 15.6013 70.6503 16.124C70.9209 16.6467 71.0563 17.2673 71.0563 17.986V18.518H66.0023V17.426H69.5303L69.3063 17.622C69.3063 17.0527 69.1803 16.6233 68.9283 16.334C68.6856 16.0353 68.3356 15.886 67.8783 15.886C67.5329 15.886 67.2389 15.9653 66.9963 16.124C66.7536 16.2827 66.5669 16.5113 66.4363 16.81C66.3056 17.1087 66.2403 17.468 66.2403 17.888V18C66.2403 18.476 66.3103 18.868 66.4503 19.176C66.5996 19.4747 66.8189 19.6987 67.1083 19.848C67.4069 19.9973 67.7756 20.072 68.2143 20.072C68.5876 20.072 68.9656 20.016 69.3483 19.904C69.7309 19.792 70.0763 19.6193 70.3843 19.386L70.9443 20.8C70.5989 21.0613 70.1743 21.2713 69.6703 21.43C69.1756 21.5793 68.6763 21.654 68.1723 21.654ZM71.3339 21.5L75.8699 11.63H77.6199L82.1559 21.5H79.9719L78.7959 18.756L79.6639 19.358H73.8259L74.6939 18.756L73.5319 21.5H71.3339ZM76.7239 13.94L74.9319 18.21L74.5539 17.664H78.9359L78.5579 18.21L76.7519 13.94H76.7239ZM85.4045 21.654C84.6579 21.654 84.0045 21.5093 83.4445 21.22C82.8939 20.9213 82.4692 20.5013 82.1705 19.96C81.8719 19.4187 81.7225 18.7793 81.7225 18.042C81.7225 17.3047 81.8719 16.67 82.1705 16.138C82.4692 15.606 82.8939 15.2 83.4445 14.92C84.0045 14.6307 84.6579 14.486 85.4045 14.486C85.8525 14.486 86.2959 14.5513 86.7345 14.682C87.1825 14.8127 87.5465 14.9993 87.8265 15.242L87.2385 16.698C87.0145 16.5113 86.7532 16.3667 86.4545 16.264C86.1559 16.152 85.8759 16.096 85.6145 16.096C85.0639 16.096 84.6345 16.2687 84.3265 16.614C84.0279 16.95 83.8785 17.4307 83.8785 18.056C83.8785 18.672 84.0279 19.1573 84.3265 19.512C84.6345 19.8573 85.0639 20.03 85.6145 20.03C85.8759 20.03 86.1559 19.9787 86.4545 19.876C86.7532 19.7733 87.0145 19.624 87.2385 19.428L87.8265 20.884C87.5465 21.1173 87.1825 21.304 86.7345 21.444C86.2865 21.584 85.8432 21.654 85.4045 21.654ZM91.4774 21.654C90.6654 21.654 89.9654 21.5093 89.3774 21.22C88.7987 20.9213 88.3507 20.506 88.0334 19.974C87.7254 19.4327 87.5714 18.798 87.5714 18.07C87.5714 17.3607 87.7207 16.74 88.0194 16.208C88.318 15.6667 88.7334 15.2467 89.2654 14.948C89.8067 14.64 90.418 14.486 91.0994 14.486C91.7714 14.486 92.35 14.6307 92.8354 14.92C93.3207 15.2 93.694 15.6013 93.9554 16.124C94.226 16.6467 94.3614 17.2673 94.3614 17.986V18.518H89.3074V17.426H92.8354L92.6114 17.622C92.6114 17.0527 92.4854 16.6233 92.2334 16.334C91.9907 16.0353 91.6407 15.886 91.1834 15.886C90.838 15.886 90.544 15.9653 90.3014 16.124C90.0587 16.2827 89.872 16.5113 89.7414 16.81C89.6107 17.1087 89.5454 17.468 89.5454 17.888V18C89.5454 18.476 89.6154 18.868 89.7554 19.176C89.9047 19.4747 90.124 19.6987 90.4134 19.848C90.712 19.9973 91.0807 20.072 91.5194 20.072C91.8927 20.072 92.2707 20.016 92.6534 19.904C93.036 19.792 93.3814 19.6193 93.6894 19.386L94.2494 20.8C93.904 21.0613 93.4794 21.2713 92.9754 21.43C92.4807 21.5793 91.9814 21.654 91.4774 21.654Z"/></svg></span>
+    <span class="num" id="mm">41</span>
+  </div>
+  <div class="side" id="side">
+    <div class="meta" id="meta">
+      <div class="date" id="date"><span id="year">----</span><span id="md">--.--</span></div>
+      <div class="tools">
+        <button type="button" class="icon-btn" id="btnSettings" data-act="settings" aria-label="{settings}" title="{settings}" aria-haspopup="dialog" aria-expanded="false" ><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
+        <button type="button" class="icon-btn" data-act="fullscreen" aria-label="{fullscreen}" title="{fullscreen}" ><svg class="ico-enter" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg><svg class="ico-exit" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg></button>
+      </div>
     </div>
+    <div class="sec" id="ss" aria-hidden="true">--</div>
+  </div>
+</main>
+<div class="scrim" id="scrim"></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-hidden="true" aria-label="设置" tabindex="-1">
+  <header class="sheet-head">
+    <h2 class="sheet-title" data-i18n="settings">设置</h2>
+    <button type="button" class="icon-btn close" data-i18n-aria="close" aria-label="关闭"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+  </header>
+  <div class="sheet-body">
+    <section>
+      <h3 class="gtitle" data-i18n="background">背景色</h3>
+      <div class="swatches" id="swatches" role="group" data-i18n-aria="background" aria-label="背景色">
+        <button type="button" class="swatch" data-color="#FFFFFF" aria-pressed="false" data-i18n-aria="colorWhite" aria-label="白色" title="白色" style="--c:#FFFFFF;color:#111114"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></button>
+        <button type="button" class="swatch" data-color="#FFC61A" aria-pressed="false" data-i18n-aria="colorYellow" aria-label="黄色" title="黄色" style="--c:#FFC61A;color:#111114"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></button>
+        <button type="button" class="swatch" data-color="#141416" aria-pressed="false" data-i18n-aria="colorCharcoal" aria-label="炭黑" title="炭黑" style="--c:#141416;color:#FFFFFF"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></button>
+        <button type="button" class="swatch" data-color="#2563EB" aria-pressed="false" data-i18n-aria="colorBlue" aria-label="蓝色" title="蓝色" style="--c:#2563EB;color:#FFFFFF"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></button>
+        <button type="button" class="swatch" data-color="#2E9E5B" aria-pressed="false" data-i18n-aria="colorGreen" aria-label="绿色" title="绿色" style="--c:#2E9E5B;color:#111114"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></button>
+        <button type="button" class="swatch" data-color="#FF6A5C" aria-pressed="false" data-i18n-aria="colorCoral" aria-label="珊瑚" title="珊瑚" style="--c:#FF6A5C;color:#111114"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></button>
+        <label class="swatch swatch-custom" data-i18n-aria="colorCustom" aria-label="自定义" title="自定义">
+          <input type="color" id="customColor" value="#FFFFFF" data-i18n-aria="colorCustom" aria-label="自定义">
+          <span class="cc"></span>
+          <svg class="plus" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>
+        </label>
+      </div>
+    </section>
+    <section class="card">
+      <div class="row"><span data-i18n="format24">24 小时制</span>
+        <label class="switch"><input type="checkbox" id="format24" checked><span class="track"></span></label></div>
+      <div class="row"><span data-i18n="showSeconds">显示秒</span>
+        <label class="switch"><input type="checkbox" id="showSeconds" checked><span class="track"></span></label></div>
+    </section>
+    <section>
+      <h3 class="gtitle" data-i18n="timezone">时区</h3>
+      <select class="select" id="tz" data-i18n-aria="timezone" aria-label="时区">
+        <option value="local" data-i18n="tzLocal">本机时间</option>
+<option value="Asia/Tokyo">Tokyo · UTC+9</option>
+<option value="Asia/Seoul">Seoul · UTC+9</option>
+<option value="Asia/Shanghai">Shanghai · UTC+8</option>
+<option value="Asia/Kolkata">Kolkata · UTC+5:30</option>
+<option value="Europe/London">London</option>
+<option value="Europe/Paris">Paris</option>
+<option value="America/New_York">New York</option>
+<option value="America/Los_Angeles">Los Angeles</option>
+<option value="UTC">UTC</option>
+      </select>
+    </section>
+    <section>
+      <h3 class="gtitle" data-i18n="language">语言</h3>
+      <div class="card lang-card">
+        <a class="lang-row" data-lang="ja" href="ja.html" aria-checked="false"><span>日本語</span><svg class="check" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></a>
+<a class="lang-row" data-lang="en" href="en.html" aria-checked="false"><span>English</span><svg class="check" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></a>
+<a class="lang-row" data-lang="ko" href="ko.html" aria-checked="false"><span>한국어</span><svg class="check" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></a>
+<a class="lang-row" data-lang="zh" href="zh.html" aria-checked="false"><span>简体中文</span><svg class="check" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></a>
+      </div>
+    </section>
+    <p class="note"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm3 12c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg><span data-i18n="privacy">时间仅在本设备上读取，不会发送到服务器。</span></p>
+  </div>
+</aside>
+<script src="https://search3958.github.io/check.js"></script>
+<script>
 
-    <div id="settings-modal" class="modal-overlay" onclick="closeModal(event, 'settings-modal')">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h2 class="modal-title">设置</h2>
-                <button class="close-btn" onclick="closeModal(null, 'settings-modal')" aria-label="关闭">
-                    <span class="icon icon-close"></span>
-                </button>
-            </div>
-            
-            <div class="setting-group">
-                <span class="setting-label">显示主题</span>
-                <div class="toggle-group">
-                    <button id="theme-auto" class="toggle-btn" onclick="setDarkMode('auto')">匹配系统</button>
-                    <button id="theme-light" class="toggle-btn" onclick="setDarkMode('light')">浅色模式</button>
-                    <button id="theme-dark" class="toggle-btn" onclick="setDarkMode('dark')">深色模式</button>
-                </div>
-            </div>
+(function () {
+  'use strict';
+  var LANGS = ["zh"];
+  var I18N = {"zh": {"settings": "设置", "close": "关闭", "background": "背景色", "colorWhite": "白色", "colorYellow": "黄色", "colorCharcoal": "炭黑", "colorBlue": "蓝色", "colorGreen": "绿色", "colorCoral": "珊瑚", "colorCustom": "自定义", "format24": "24 小时制", "showSeconds": "显示秒", "timezone": "时区", "tzLocal": "本机时间", "language": "语言", "fullscreen": "全屏", "fullscreenExit": "退出全屏", "privacy": "时间仅在本设备上读取，不会发送到服务器。", "clockLabel": "数字时钟"}};
+  var META = {"zh": {"title": "NaeAce 数字时钟｜大而清晰的在线时钟", "description": "完全在浏览器内运行的大号数字时钟。高瘦的 Google Sans Flex 大字、竖排在时与分之间的 NaeAce 标志、可选背景色（默认白色）、12/24 小时制、秒、日期、时区和全屏显示，时间不会发送到服务器。", "keywords": "数字时钟,在线时钟,背景色,24小时,12小时,时区,全屏,Google Sans Flex,NaeAce,免费工具", "appName": "NaeAce 数字时钟"}};
+  var STATIC_LANG = "zh";
+  var FILE_LINKS = {"ja": "ja.html", "en": "en.html", "ko": "ko.html", "zh": "zh.html"};
+  var INTL = { 'ja': 'ja-JP', 'en': 'en-US', 'ko': 'ko-KR', 'ko-KP': 'ko-KP', 'zh-CN': 'zh-CN', 'zh-TW': 'zh-TW', 'zh': 'zh-CN' };
+  var KEYS = { bg: 'naeace.dclock.bg', fmt: 'naeace.dclock.format24', sec: 'naeace.dclock.seconds', tz: 'naeace.dclock.tz' };
 
-            <div class="setting-group">
-                <span class="setting-label">主题颜色</span>
-                <div class="color-options">
-                    <button class="color-btn" style="background-color: #BE0000;" onclick="setTheme('#BE0000')" aria-label="红色"></button>
-                    <button class="color-btn" style="background-color: #545657;" onclick="setTheme('#545657')" aria-label="灰色"></button>
-                    <button class="color-btn" style="background-color: #0025c9;" onclick="setTheme('#0025c9')" aria-label="蓝色"></button>
-                    <button class="color-btn" style="background-color: #fcba03;" onclick="setTheme('#fcba03')" aria-label="紫色"></button>
-                </div>
-            </div>
+  var state = { bg: '#FFFFFF', format24: true, showSeconds: true, tz: 'local' };
+  var lang = 'ja';
+  var uiStrings = null;
 
-            <div class="setting-group">
-                <span class="setting-label">时钟字体</span>
-                <div class="font-options">
-                    <button class="font-btn" id="font-mono" onclick="setFont('mono')">Monospace</button>
-                    <button class="font-btn" id="font-sans" onclick="setFont('sans')">Sans-Serif</button>
-                </div>
-            </div>
-        </div>
-    </div>
+  function $(id) { return document.getElementById(id); }
+  function store(key, value) {
+    try {
+      if (value === undefined) return localStorage.getItem(key);
+      localStorage.setItem(key, value);
+    } catch (e) {}
+    return null;
+  }
+  function line(value) {
+    if (value === '1' || value === 'true') return true;
+    if (value === '0' || value === 'false') return false;
+    return null;
+  }
+  function canon(v) {
+    var s = String(v || '').trim().toLowerCase().replace(/_/g, '-');
+    if (!s) return '';
+    if (s === 'ko-kp') return 'ko-KP';
+    if (s.indexOf('ko') === 0) return 'ko';
+    if (s === 'zh-tw' || s.indexOf('zh-hk') === 0 || s.indexOf('zh-mo') === 0 || s.indexOf('zh-hant') >= 0) return 'zh-TW';
+    if (s === 'zh' || s.indexOf('zh') === 0) return 'zh-CN';
+    if (s.indexOf('ja') === 0) return 'ja';
+    if (s.indexOf('en') === 0) return 'en';
+    return '';
+  }
 
+  /* ---------- background colour + auto contrast ---------- */
+  function rgb(hex) {
+    var h = String(hex || '').replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)];
+  }
+  function lin(v) { v = v / 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+  function luminance(hex) {
+    var c = rgb(hex);
+    return 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+  }
+  var THEME = {
+    light: { fg: '#111114', fg2: 'rgba(17,17,20,.62)', panel: '#FFFFFF', panel2: '#F3F3F5', hair: 'rgba(0,0,0,.08)',
+      track: '#E3E3E8', knob: '#FFFFFF', switchOn: '#111114', knobOn: '#FFFFFF', scrim: 'rgba(0,0,0,.30)', shadow: '0 18px 50px rgba(0,0,0,.18)', fs: '0' },
+    dark: { fg: '#FFFFFF', fg2: 'rgba(255,255,255,.72)', panel: '#1C1C1E', panel2: '#2C2C2E', hair: 'rgba(255,255,255,.10)',
+      track: '#39393D', knob: '#FFFFFF', switchOn: '#F5F5F7', knobOn: '#1C1C1E', scrim: 'rgba(0,0,0,.55)', shadow: '0 18px 50px rgba(0,0,0,.65)', fs: '1' }
+  };
+  function applyBg(hex, fromPicker) {
+    if (!/^#[0-9a-fA-F]{6}$/.test(hex || '')) hex = '#FFFFFF';
+    hex = hex.toUpperCase();
+    state.bg = hex;
+    var dark = luminance(hex) <= 0.179;
+    var t = dark ? THEME.dark : THEME.light;
+    var root = document.documentElement.style;
+    root.setProperty('--bg', hex);
+    root.setProperty('--fg', t.fg); root.setProperty('--fg-2', t.fg2);
+    root.setProperty('--panel', t.panel); root.setProperty('--panel-2', t.panel2); root.setProperty('--hair', t.hair);
+    root.setProperty('--track', t.track); root.setProperty('--knob', t.knob);
+    root.setProperty('--switch-on', t.switchOn); root.setProperty('--knob-on', t.knobOn);
+    root.setProperty('--scrim', t.scrim); root.setProperty('--shadow', t.shadow);
+    document.documentElement.setAttribute('data-ink', dark ? 'dark' : 'light');
+    var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', hex);
+    var buttons = document.querySelectorAll('.swatch[data-color]');
+    var matched = false;
+    for (var i = 0; i < buttons.length; i += 1) {
+      var on = buttons[i].getAttribute('data-color').toUpperCase() === hex;
+      buttons[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (on) matched = true;
+    }
+    var custom = document.querySelector('.swatch-custom');
+    if (custom) {
+      custom.setAttribute('aria-pressed', matched ? 'false' : 'true');
+      custom.style.setProperty('--cc', matched ? '#C7C7CC' : hex);
+    }
+    var picker = $('customColor');
+    if (picker && !fromPicker && matched) picker.value = hex.toLowerCase();
+    if (picker && fromPicker) picker.value = hex.toLowerCase();
+    if (!matched) store(KEYS.bg, hex);
+    else store(KEYS.bg, hex);
+  }
 
-    
+  /* ---------- language ---------- */
+  function detectLang() {
+    if (STATIC_LANG) return STATIC_LANG;
+    var q = '';
+    try { q = new URLSearchParams(location.search).get('lang') || ''; } catch (e) {}
+    var picked = canon(q) || canon(store('selectedLang')) || 'ja';
+    if (LANGS.indexOf(picked) === -1) picked = 'ja';
+    return picked;
+  }
+  function applyLang(code) {
+    if (LANGS.indexOf(code) === -1) code = LANGS[0];
+    lang = code;
+    uiStrings = I18N[code];
+    document.documentElement.lang = code;
+    var m = META[code];
+    if (m) {
+      document.title = m.title;
+      var d = document.querySelector('meta[name="description"]'); if (d) d.setAttribute('content', m.description);
+      var k = document.querySelector('meta[name="keywords"]'); if (k) k.setAttribute('content', m.keywords);
+      var ot = document.querySelector('meta[property="og:title"]'); if (ot) ot.setAttribute('content', m.title);
+      var od = document.querySelector('meta[property="og:description"]'); if (od) od.setAttribute('content', m.description);
+      var tt = document.querySelector('meta[name="twitter:title"]'); if (tt) tt.setAttribute('content', m.title);
+      var td = document.querySelector('meta[name="twitter:description"]'); if (td) td.setAttribute('content', m.description);
+    }
+    var nodes = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < nodes.length; i += 1) {
+      var key = nodes[i].getAttribute('data-i18n');
+      if (uiStrings[key] !== undefined) nodes[i].textContent = uiStrings[key];
+    }
+    var arias = document.querySelectorAll('[data-i18n-aria]');
+    for (var j = 0; j < arias.length; j += 1) {
+      var ak = arias[j].getAttribute('data-i18n-aria');
+      if (uiStrings[ak] !== undefined) {
+        arias[j].setAttribute('aria-label', uiStrings[ak]);
+        arias[j].setAttribute('title', uiStrings[ak]);
+      }
+    }
+    var rows = document.querySelectorAll('.lang-row');
+    for (var r = 0; r < rows.length; r += 1) rows[r].setAttribute('aria-checked', rows[r].getAttribute('data-lang') === code ? 'true' : 'false');
+    var face = $('face');
+    if (face && uiStrings.clockLabel) face.setAttribute('aria-label', uiStrings.clockLabel);
+    var fsBtn = document.querySelector('[data-act="fullscreen"]');
+    if (fsBtn) {
+      var on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      fsBtn.setAttribute('aria-label', on ? uiStrings.fullscreenExit : uiStrings.fullscreen);
+      fsBtn.setAttribute('title', on ? uiStrings.fullscreenExit : uiStrings.fullscreen);
+    }
+    lastSig = ''; lastH = ''; lastM = ''; lastS = ''; lastY = ''; lastD = '';
+    tick();
+    fit();
+  }
+  function chooseLang(code) {
+    if (STATIC_LANG) return;
+    applyLang(code);
+    store('selectedLang', code);
+    try {
+      var url = new URL(location.href);
+      url.searchParams.set('lang', code);
+      history.replaceState(null, '', url.toString());
+    } catch (e) {}
+  }
 
-    <script>
-        const hhEl = document.getElementById('time-hh');const mmEl = document.getElementById('time-mm');const ssEl = document.getElementById('time-ss');const dateEl = document.getElementById('date');function updateClock(){const now = new Date();const hours = String(now.getHours()).padStart(2,'0');const minutes = String(now.getMinutes()).padStart(2,'0');const seconds = String(now.getSeconds()).padStart(2,'0');ssEl.textContent = seconds;if(window.innerWidth <= 600){hhEl.textContent = hours;mmEl.textContent = minutes;}else{hhEl.textContent = `${hours}:`;mmEl.textContent = minutes;}if(dateEl.dataset.day !== String(now.getDate())){const dateStr = now.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' });dateEl.textContent = dateStr;dateEl.dataset.day = now.getDate();}}updateClock();setInterval(updateClock,1000);function toggleFullscreen(){const body = document.body;const isFullscreen = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;if(isFullscreen){if(document.exitFullscreen){document.exitFullscreen();}else if(document.mozCancelFullScreen){document.mozCancelFullScreen();}else if(document.webkitExitFullscreen){document.webkitExitFullscreen();}else if(document.msExitFullscreen){document.msExitFullscreen();}}else{if(body.requestFullscreen){body.requestFullscreen();}else if(body.mozRequestFullScreen){body.mozRequestFullScreen();}else if(body.webkitRequestFullscreen){body.webkitRequestFullscreen();}else if(body.msRequestFullscreen){body.msRequestFullscreen();}}}document.addEventListener('fullscreenchange',onFullscreenChange);document.addEventListener('webkitfullscreenchange',onFullscreenChange);document.addEventListener('mozfullscreenchange',onFullscreenChange);document.addEventListener('MSFullscreenChange',onFullscreenChange);function onFullscreenChange(){const isFullscreen = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;const root = document.documentElement;const STORAGE_DARK_MODE_KEY = 'clock_dark_mode';document.body.classList.toggle('fullscreen-active',isFullscreen);if(isFullscreen){root.classList.add('dark-mode');}else{const restoredMode = localStorage.getItem(STORAGE_DARK_MODE_KEY)|| 'auto';setDarkMode(restoredMode,false);}}function openModal(id){document.getElementById(id).classList.add('active');}function closeModal(event,id){if(!event || event.target.id === id || event.target.closest('.close-btn')){document.getElementById(id).classList.remove('active');}}const root = document.documentElement;const rootStyle = root.style;const PREFERS_DARK_MEDIA_QUERY = window.matchMedia('(prefers-color-scheme:dark)');const STORAGE_COLOR_KEY = 'clock_color';const STORAGE_FONT_KEY = 'clock_font';const STORAGE_DARK_MODE_KEY = 'clock_dark_mode';const FONT_MONO_CLASS = 'font-mono';const savedColor = localStorage.getItem(STORAGE_COLOR_KEY)|| '#BE0000';const savedFont = localStorage.getItem(STORAGE_FONT_KEY)|| 'sans';const savedDarkMode = localStorage.getItem(STORAGE_DARK_MODE_KEY)|| 'auto';setTheme(savedColor,false);setFont(savedFont,false);setDarkMode(savedDarkMode,false);PREFERS_DARK_MEDIA_QUERY.addEventListener('change',(event)=>{if(localStorage.getItem(STORAGE_DARK_MODE_KEY)=== 'auto'){applyDarkMode(event.matches);}});function setTheme(color,save = true){rootStyle.setProperty('--primary',color);document.querySelector('meta[name="theme-color"]').setAttribute('content',color);document.querySelectorAll('.color-btn').forEach(btn =>{btn.setAttribute('aria-selected','false');if(btn.getAttribute('style').includes(color)){btn.setAttribute('aria-selected','true');}});if(save)localStorage.setItem(STORAGE_COLOR_KEY,color);}function setFont(type,save = true){if(type === 'mono'){root.classList.add(FONT_MONO_CLASS);document.getElementById('font-mono').classList.add('active');document.getElementById('font-sans').classList.remove('active');}else{root.classList.remove(FONT_MONO_CLASS);document.getElementById('font-mono').classList.remove('active');document.getElementById('font-sans').classList.add('active');}if(save)localStorage.setItem(STORAGE_FONT_KEY,type);}function applyDarkMode(isDark){root.classList.toggle('dark-mode',isDark);}function setDarkMode(mode,save = true){let isDark = false;document.getElementById('theme-auto').classList.remove('active');document.getElementById('theme-light').classList.remove('active');document.getElementById('theme-dark').classList.remove('active');if(mode === 'auto'){isDark = PREFERS_DARK_MEDIA_QUERY.matches;document.getElementById('theme-auto').classList.add('active');}else if(mode === 'dark'){isDark = true;document.getElementById('theme-dark').classList.add('active');}else{isDark = false;document.getElementById('theme-light').classList.add('active');}applyDarkMode(isDark);if(save)localStorage.setItem(STORAGE_DARK_MODE_KEY,mode);}
+  /* ---------- time ---------- */
+  var lastH = '', lastM = '', lastS = '', lastY = '', lastD = '', lastSig = '';
+  var hh = $('hh'), mm = $('mm'), ss = $('ss'), elYear = $('year'), elMd = $('md');
 
-    </script>
-    
-</body>  <script src="https://search3958.github.io/check.js"></script>
+  function format(now) {
+    var locale = INTL[lang] || 'ja-JP';
+    var opts = { year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' };
+    if (state.tz && state.tz !== 'local') opts.timeZone = state.tz;
+    var parts;
+    try { parts = new Intl.DateTimeFormat(locale, opts).formatToParts(now); }
+    catch (e) { parts = new Intl.DateTimeFormat(locale, { year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(now); }
+    var map = {};
+    for (var i = 0; i < parts.length; i += 1) if (parts[i].type !== 'literal') map[parts[i].type] = parts[i].value;
+    var h24 = Number(map.hour) % 24;
+    var hourText = state.format24 ? String(h24) : String(h24 % 12 || 12);
+    var period = '';
+    if (!state.format24) {
+      try {
+        var po = { hour: 'numeric', hour12: true };
+        if (state.tz && state.tz !== 'local') po.timeZone = state.tz;
+        var pp = new Intl.DateTimeFormat(locale, po).formatToParts(now);
+        for (var j = 0; j < pp.length; j += 1) if (pp[j].type === 'dayPeriod') period = pp[j].value;
+      } catch (e) {}
+    }
+    return {
+      hour: hourText, minute: map.minute, second: map.second, year: map.year,
+      md: (period ? period + ' ' : '') + map.month + '.' + map.day + ' ' + map.weekday
+    };
+  }
+
+  function tick() {
+    var t = format(new Date());
+    var changed = false;
+    if (t.hour !== lastH) { lastH = t.hour; hh.textContent = t.hour; changed = true; }
+    if (t.minute !== lastM) { lastM = t.minute; mm.textContent = t.minute; changed = true; }
+    if (t.second !== lastS) { lastS = t.second; ss.textContent = t.second; changed = true; }
+    if (t.year !== lastY) { lastY = t.year; elYear.textContent = t.year; changed = true; }
+    if (t.md !== lastD) { lastD = t.md; elMd.textContent = t.md; changed = true; }
+    if (changed) {
+      var sig = t.hour.length + '|' + t.minute.length + '|' + (state.showSeconds ? t.second.length : 0);
+      if (sig !== lastSig || firstPass) { lastSig = sig; firstPass = false; fit(); }
+    }
+  }
+  var firstPass = true;
+
+  /* ---------- responsive fit (pure font scaling, no distortion) ---------- */
+  var face = $('face'), clock = $('clock'), side = $('side'), meta = $('meta'), sec = $('ss');
+  function setLayout() {
+    var stack = window.matchMedia('(max-width: 640px) and (max-aspect-ratio: 1/1)').matches;
+    var want = stack ? 'stack' : 'wide';
+    if (face.getAttribute('data-layout') !== want) face.setAttribute('data-layout', want);
+  }
+  function fit() {
+    if (!face) return;
+    setLayout();
+    var cs = getComputedStyle(face);
+    var padL = parseFloat(cs.paddingLeft) || 0, padR = parseFloat(cs.paddingRight) || 0;
+    var padT = parseFloat(cs.paddingTop) || 0, padB = parseFloat(cs.paddingBottom) || 0;
+    var availW = Math.max(40, face.clientWidth - padL - padR);
+    var availH = Math.max(40, face.clientHeight - padT - padB);
+    face.style.setProperty('--fs', '100px');
+    var fs;
+    if (face.getAttribute('data-layout') === 'stack') {
+      var cw = clock.getBoundingClientRect().width, ch = clock.getBoundingClientRect().height;
+      var mw = meta.getBoundingClientRect().width, mh = meta.getBoundingClientRect().height;
+      var sw = sec ? sec.getBoundingClientRect().width : 0, sh = sec ? sec.getBoundingClientRect().height : 0;
+      var rgap = 100 * 0.05 * 2;    /* row-gap: calc(var(--fs) * .05) twice */
+      var hTotal = ch + mh + sh + rgap;
+      var wTotal = Math.max(cw, sw);
+      fs = Math.min(100 * availW / wTotal, 100 * availH / hTotal);
+    } else {
+      var clockW = clock.getBoundingClientRect().width;
+      var sideW = side.getBoundingClientRect().width;
+      var gap = 100 * 0.06;
+      var totalW = clockW + gap + sideW;
+      var fsW = 100 * availW / totalW;
+      var fsH = 100 * availH / 0.78;
+      fs = Math.min(fsW, fsH);
+      if (!(fs > 0) || !isFinite(fs)) fs = 100;
+    }
+    face.style.setProperty('--fs', fs.toFixed(2) + 'px');
+  }
+
+  /* ---------- settings ---------- */
+  var sheet = $('sheet'), scrim = $('scrim');
+
+  function openSheet() {
+    sheet.classList.add('open'); scrim.classList.add('open');
+    sheet.setAttribute('aria-hidden', 'false');
+    var opener = document.querySelector('[data-act="settings"]');
+    if (opener) opener.setAttribute('aria-expanded', 'true');
+    window.setTimeout(function () { var c = sheet.querySelector('.close'); if (c) c.focus(); }, 60);
+  }
+  function closeSheet() {
+    sheet.classList.remove('open'); scrim.classList.remove('open');
+    sheet.setAttribute('aria-hidden', 'true');
+    var opener = document.querySelector('[data-act="settings"]');
+    if (opener) { opener.setAttribute('aria-expanded', 'false'); opener.focus(); }
+  }
+  function toggleFullscreen() {
+    var d = document;
+    var el = d.documentElement;
+    var fsEl = d.fullscreenElement || d.webkitFullscreenElement;
+    if (fsEl) {
+      var exit = d.exitFullscreen || d.webkitExitFullscreen;
+      if (exit) exit.call(d);
+    } else {
+      var req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (req) {
+        var p = req.call(el);
+        if (p && p.catch) p.catch(function () {});
+      }
+    }
+  }
+  function onFsChange() {
+    var on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    document.documentElement.setAttribute('data-fs', on ? '1' : '0');
+    var btn = document.querySelector('[data-act="fullscreen"]');
+    if (btn && uiStrings) btn.setAttribute('aria-label', on ? uiStrings.fullscreenExit : uiStrings.fullscreen);
+  }
+  document.addEventListener('fullscreenchange', onFsChange);
+  document.addEventListener('webkitfullscreenchange', onFsChange);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && sheet.classList.contains('open')) { e.preventDefault(); closeSheet(); }
+  });
+
+  function refreshControls() {
+    $('format24').checked = state.format24;
+    $('showSeconds').checked = state.showSeconds;
+    $('tz').value = state.tz;
+    sec.classList.toggle('off', !state.showSeconds);
+  }
+  function loadState() {
+    var bg = store(KEYS.bg); if (!/^#[0-9a-fA-F]{6}$/.test(bg || '')) bg = '#FFFFFF';
+    state.bg = bg;
+    var f = line(store(KEYS.fmt)); state.format24 = f === null ? true : f;
+    var s = line(store(KEYS.sec)); state.showSeconds = s === null ? true : s;
+    var tz = store(KEYS.tz); if (!tz) tz = 'local';
+    state.tz = tz;
+  }
+  function bind() {
+    $('btnSettings').addEventListener('click', openSheet);
+    document.querySelector('.close').addEventListener('click', closeSheet);
+    scrim.addEventListener('click', closeSheet);
+    document.querySelector('[data-act="fullscreen"]').addEventListener('click', toggleFullscreen);
+    var buttons = document.querySelectorAll('.swatch[data-color]');
+    for (var i = 0; i < buttons.length; i += 1) {
+      buttons[i].addEventListener('click', function () { applyBg(this.getAttribute('data-color')); });
+    }
+    $('customColor').addEventListener('input', function () { applyBg(this.value, true); });
+    $('format24').addEventListener('change', function () {
+      state.format24 = this.checked; store(KEYS.fmt, this.checked ? '1' : '0'); lastH = ''; tick(); fit();
+    });
+    $('showSeconds').addEventListener('change', function () {
+      state.showSeconds = this.checked; store(KEYS.sec, this.checked ? '1' : '0'); sec.classList.toggle('off', !state.showSeconds); fit();
+    });
+    $('tz').addEventListener('change', function () { state.tz = this.value || 'local'; store(KEYS.tz, state.tz); lastH = ''; lastM = ''; lastS = ''; lastY = ''; lastD = ''; tick(); });
+    var rows = document.querySelectorAll('.lang-row');
+    for (var r = 0; r < rows.length; r += 1) {
+      rows[r].addEventListener('click', function (e) {
+        if (STATIC_LANG || this.tagName === 'A') return;
+        e.preventDefault();
+        chooseLang(this.getAttribute('data-lang'));
+        closeSheet();
+      });
+    }
+    var resizeTimer = 0;
+    window.addEventListener('resize', function () { window.clearTimeout(resizeTimer); resizeTimer = window.setTimeout(function () { fit(); }, 60); });
+    window.addEventListener('orientationchange', function () { window.setTimeout(fit, 120); });
+    if (window.matchMedia) {
+      var mmq = window.matchMedia('(prefers-color-scheme: light)');
+      if (mmq.addEventListener) mmq.addEventListener('change', fit);
+    }
+  }
+
+  /* ---------- boot ---------- */
+  loadState();
+  applyLang(detectLang());
+  applyBg(state.bg);
+  refreshControls();
+  bind();
+  onFsChange();
+  fit();
+  tick();
+  window.setInterval(tick, 200);
+  if (document.fonts) {
+    if (document.fonts.ready) document.fonts.ready.then(function () { fit(); });
+    if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { fit(); });
+  }
+  window.setTimeout(fit, 900);
+})();
+
+</script>
+</body>
 </html>

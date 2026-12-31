@@ -1,1 +1,556 @@
-<meta http-equiv="refresh" content="0;url=https://search3958.github.io/tools/stopwatch/">
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NaeAce 秒表｜D 开始・R 重置的精密计时器</title>
+<meta name="description" content="完全在浏览器内运行的高精度秒表。1/100 秒大号清晰数字，D 键开始/暂停，R 键重置，L 键计次，支持深色模式和全屏显示，记录不会发送到服务器。">
+<meta name="keywords" content="秒表,计时器,计次,高精度,1/100秒,键盘快捷键,D键,R键,NaeAce,免费工具">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://search3958.github.io/tools/stopwatch/zh.html">
+<link rel="alternate" hreflang="ja" href="https://search3958.github.io/tools/stopwatch/index.html">
+<link rel="alternate" hreflang="en" href="https://search3958.github.io/tools/stopwatch/en.html">
+<link rel="alternate" hreflang="ko" href="https://search3958.github.io/tools/stopwatch/ko.html">
+<link rel="alternate" hreflang="zh" href="https://search3958.github.io/tools/stopwatch/zh.html">
+<link rel="alternate" hreflang="x-default" href="https://search3958.github.io/tools/stopwatch/index.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NaeAce 秒表｜D 开始・R 重置的精密计时器">
+<meta property="og:description" content="完全在浏览器内运行的高精度秒表。1/100 秒大号清晰数字，D 键开始/暂停，R 键重置，L 键计次，支持深色模式和全屏显示，记录不会发送到服务器。">
+<meta property="og:url" content="https://search3958.github.io/tools/stopwatch/zh.html">
+<meta property="og:site_name" content="NaeAce">
+<meta property="og:image" content="https://search3958.github.io/project/logos/3958logo_main.svg">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NaeAce 秒表｜D 开始・R 重置的精密计时器">
+<meta name="twitter:description" content="完全在浏览器内运行的高精度秒表。1/100 秒大号清晰数字，D 键开始/暂停，R 键重置，L 键计次，支持深色模式和全屏显示，记录不会发送到服务器。">
+<meta name="twitter:image" content="https://search3958.github.io/project/logos/3958logo_main.svg">
+<meta name="theme-color" content="#FFFFFF">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"NaeAce 秒表","url":"https://search3958.github.io/tools/stopwatch/zh.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":["ja","en","ko","zh"],"description":"完全在浏览器内运行的高精度秒表。1/100 秒大号清晰数字，D 键开始/暂停，R 键重置，L 键计次，支持深色模式和全屏显示，记录不会发送到服务器。","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"isPartOf":{"@type":"WebSite","name":"Ceephi","url":"https://search3958.github.io"}}
+</script>
+<link rel="icon" href="https://search3958.github.io/project/logos/3958logo_main.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wdth,wght@6..144,25..151,1..1000&display=swap" rel="stylesheet">
+<!-- Google tag (gtag.js) --><script async src="https://www.googletagmanager.com/gtag/js?id=G-7N56NHPY3C"></script><script>window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());gtag('config', 'G-7N56NHPY3C');</script>
+<style>
+
+  :root {
+    --font: 'Google Sans Flex', 'Google Sans', 'Noto Sans JP', 'Noto Sans KR', 'Hiragino Sans', 'Yu Gothic UI', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --amber: #FFC533; --amber-hover: #F6B81F;
+    --bg: #FFFFFF; --fg: #111114; --fg-2: #6B6B70;
+    --soft: #ECECEF; --soft-hover: #E2E2E6;
+    --panel: #FFFFFF; --panel-2: #F3F3F5; --hair: rgba(0,0,0,.08);
+    --track: #E3E3E8; --knob: #FFFFFF; --switch-on: #111114; --knob-on: #FFFFFF;
+    --scrim: rgba(0,0,0,.30); --shadow: 0 18px 50px rgba(0,0,0,.18);
+  }
+  html[data-dark="1"] {
+    color-scheme: dark;
+    --bg: #000000; --fg: #F5F5F7; --fg-2: #A1A1A6;
+    --soft: #2C2C2E; --soft-hover: #3A3A3C;
+    --panel: #1C1C1E; --panel-2: #2C2C2E; --hair: rgba(255,255,255,.10);
+    --track: #39393D; --knob: #FFFFFF; --switch-on: #F5F5F7; --knob-on: #1C1C1E;
+    --scrim: rgba(0,0,0,.55); --shadow: 0 18px 50px rgba(0,0,0,.65);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--font); background: var(--bg); color: var(--fg); overflow: hidden; overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent; transition: background-color .3s ease, color .3s ease; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; }
+
+  .sw { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px 16px; overflow: hidden; }
+  .display { display: flex; align-items: baseline; justify-content: center; white-space: nowrap; line-height: 1;
+    font-size: clamp(54px, 13.6vw, 196px); font-weight: 700; letter-spacing: .005em;
+    font-variation-settings: 'wght' 700, 'wdth' 88, 'opsz' 144; font-variant-numeric: tabular-nums; user-select: none; -webkit-user-select: none; }
+  .display .cs { font-size: .64em; font-weight: 650; font-variation-settings: 'wght' 650, 'wdth' 88, 'opsz' 144; margin-left: .03em; }
+  .brand { margin-top: clamp(10px, 1.8vh, 20px); color: var(--fg); opacity: .34; }
+  .brand svg { display: block; width: clamp(88px, 9vw, 122px); height: auto; }
+  html[data-dark="1"] .brand { opacity: .42; }
+
+  .controls { margin-top: clamp(22px, 4.2vh, 44px); display: flex; align-items: center; justify-content: center;
+    gap: clamp(8px, 1.3vw, 14px); flex-wrap: nowrap; }
+  .pill { display: inline-flex; align-items: center; gap: .55em; height: clamp(46px, 6.4vh, 60px);
+    padding: 0 clamp(16px, 2vw, 26px) 0 clamp(7px, .8vw, 10px); border-radius: 999px;
+    font-size: clamp(15px, 1.45vw, 19px); font-weight: 600; letter-spacing: .02em; white-space: nowrap;
+    transition: transform .12s ease, background-color .18s ease; }
+  .pill:active { transform: scale(.965); }
+  .pill:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+  .pill .key { display: inline-grid; place-items: center; width: clamp(26px, 2.3vw, 32px); height: clamp(26px, 2.3vw, 32px);
+    border-radius: 9px; font-size: .70em; font-weight: 700; line-height: 1; flex: none; }
+  .pill-primary { background: var(--amber); color: #1A1600; }
+  .pill-primary:hover { background: var(--amber-hover); }
+  .pill-primary .key { border: 1.6px solid rgba(26,22,0,.55); }
+  .pill-soft { background: var(--soft); color: var(--fg); }
+  .pill-soft:hover { background: var(--soft-hover); }
+  .pill-soft .key { border: 1.6px solid var(--fg-2); color: var(--fg-2); }
+  .pill-lap { padding: 0 clamp(16px, 2vw, 26px) 0 clamp(7px, .8vw, 10px); }
+  .pill[hidden] { display: none; }
+  .icon-btn { display: grid; place-items: center; border-radius: 50%; color: var(--fg); opacity: .5;
+    width: clamp(38px, 3.4vw, 46px); height: clamp(38px, 3.4vw, 46px);
+    transition: opacity .18s ease, background-color .18s ease, transform .12s ease; }
+  .icon-btn:hover { opacity: 1; background: rgba(127,127,127,.14); }
+  .icon-btn:active { transform: scale(.94); }
+  .icon-btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; opacity: 1; }
+  .icon-btn svg { width: 52%; height: 52%; }
+  .ico-exit { display: none; }
+  html[data-fs="1"] .ico-exit { display: block; }
+  html[data-fs="1"] .ico-enter { display: none; }
+
+  .laps { width: min(560px, 92vw); margin-top: clamp(14px, 2.4vh, 26px); max-height: 26vh; overflow-y: auto;
+    opacity: 0; transition: opacity .25s ease; }
+  .laps.show { opacity: 1; }
+  .lap-row { display: flex; align-items: baseline; gap: 14px; padding: 10px 8px; border-top: 1px solid var(--hair);
+    font-size: clamp(14px, 1.35vw, 17px); font-variant-numeric: tabular-nums; }
+  .lap-row .n { width: 3.2em; color: var(--fg-2); font-size: .86em; font-weight: 600; }
+  .lap-row .lap { flex: 1 1 auto; font-weight: 600; }
+  .lap-row .total { color: var(--fg-2); }
+  .laps-empty { padding: 10px 8px; border-top: 1px solid var(--hair); color: var(--fg-2); font-size: clamp(13px, 1.2vw, 15px); }
+  .kbd-hint { margin: 0 4px; font-size: 13px; line-height: 1.55; color: var(--fg-2); font-variant-numeric: tabular-nums; }
+
+  /* ---------- settings sheet ---------- */
+  .scrim { position: fixed; inset: 0; z-index: 40; background: var(--scrim); opacity: 0; pointer-events: none;
+    transition: opacity .28s ease; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+  .scrim.open { opacity: 1; pointer-events: auto; }
+  .sheet { position: fixed; top: 0; right: 0; bottom: 0; z-index: 50; width: min(392px, 100vw);
+    background: var(--panel); color: var(--fg); box-shadow: var(--shadow); display: flex; flex-direction: column;
+    transform: translateX(104%); visibility: hidden;
+    transition: transform .36s cubic-bezier(.22,.9,.26,1), visibility 0s linear .36s; }
+  .sheet.open { transform: none; visibility: visible; transition: transform .36s cubic-bezier(.22,.9,.26,1), visibility 0s; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 12px 4px 24px; flex: none; }
+  .sheet-title { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: .01em; line-height: 1.4; }
+  .sheet-body { flex: 1 1 auto; overflow-y: auto; padding: 12px 20px 30px; display: flex; flex-direction: column; gap: 20px;
+    -webkit-overflow-scrolling: touch; }
+  .gtitle { margin: 0 0 8px 4px; font-size: 12.5px; font-weight: 600; letter-spacing: .05em; color: var(--fg-2); }
+  .card { background: var(--panel-2); border-radius: 16px; padding: 4px 6px; }
+  .seg { display: flex; background: var(--panel-2); border-radius: 12px; padding: 3px; gap: 2px; }
+  .seg button { flex: 1 1 0; padding: 9px 4px; border-radius: 9px; font-size: 14px; font-weight: 500; color: var(--fg-2);
+    transition: background-color .15s ease, color .15s ease; white-space: nowrap; }
+  .seg button[aria-checked="true"] { background: var(--panel); color: var(--fg); font-weight: 600;
+    box-shadow: 0 1px 4px rgba(0,0,0,.14); }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 48px;
+    padding: 10px 12px; font-size: 15px; line-height: 1.35; }
+  .row + .row { border-top: 1px solid var(--hair); }
+  .row small { display: block; font-size: 12px; color: var(--fg-2); margin-top: 2px; }
+  .switch { position: relative; display: inline-flex; flex: none; width: 48px; height: 29px; }
+  .switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 2; }
+  .switch .track { width: 100%; height: 100%; border-radius: 999px; background: var(--track); position: relative;
+    transition: background-color .2s ease; }
+  .switch .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 23px; height: 23px; border-radius: 50%;
+    background: var(--knob); box-shadow: 0 1px 3px rgba(0,0,0,.28); transition: transform .22s cubic-bezier(.3,1.25,.5,1), background-color .2s ease; }
+  .switch input:checked + .track { background: var(--switch-on); }
+  .switch input:checked + .track::after { transform: translateX(19px); background: var(--knob-on); }
+  .switch input:focus-visible + .track { outline: 2px solid var(--fg); outline-offset: 2px; }
+  .select { width: 100%; -webkit-appearance: none; appearance: none; font: inherit; font-size: 15px; color: var(--fg);
+    background-color: var(--panel-2); border: 0; border-radius: 14px; padding: 13px 40px 13px 16px; cursor: pointer;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238E8E93'><path d='M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z'/></svg>");
+    background-repeat: no-repeat; background-position: right 14px center; background-size: 14px; }
+  .select:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  .lang-card { display: flex; flex-direction: column; }
+  .lang-row { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 12px 12px;
+    font-size: 15px; text-align: left; color: var(--fg); text-decoration: none; border-radius: 10px; min-height: 46px; }
+  .lang-row + .lang-row { border-top: 1px solid var(--hair); }
+  .lang-row .check { width: 18px; height: 18px; opacity: 0; flex: none; }
+  .lang-row[aria-checked="true"] { font-weight: 600; }
+  .lang-row[aria-checked="true"] .check { opacity: 1; }
+  .note { display: flex; gap: 9px; align-items: flex-start; margin: 0 2px; font-size: 12.5px; line-height: 1.6; color: var(--fg-2); }
+  .note svg { width: 15px; height: 15px; flex: none; margin-top: 3px; opacity: .8; }
+  .sheet .close { width: 42px; height: 42px; }
+  .sheet .close svg { width: 22px; height: 22px; }
+  @media (max-width: 640px) {
+    .sheet { top: auto; left: 0; right: 0; width: auto; max-height: 88vh; max-height: 88dvh; border-radius: 22px 22px 0 0;
+      transform: translateY(104%); transition: transform .36s cubic-bezier(.22,.9,.26,1), visibility 0s linear .36s; }
+    .sheet.open { transform: none; transition: transform .36s cubic-bezier(.22,.9,.26,1), visibility 0s; }
+    .sheet-head { padding: 16px 12px 2px 22px; }
+    .sheet-body { padding: 10px 16px 26px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .sheet, .scrim, .switch .track, .switch .track::after { transition: none; } }
+
+</style>
+</head>
+<body>
+<main class="sw" id="sw">
+  <div class="display" id="display" role="timer" aria-label="秒表">
+    <span id="tmain">00:00</span><span class="cs" id="tcs">.00</span>
+  </div>
+  <div class="brand" aria-hidden="true"><svg class="naeace-logo" viewBox="26.75 11.625 67.625 10.375" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M28.6835 12C28.6835 13.1575 28.6861 13.9486 28.7501 14.5255C28.8149 15.1091 28.9265 15.2745 28.9853 15.3333C29.0441 15.392 29.2095 15.5036 29.7931 15.5685C30.37 15.6324 31.1612 15.6351 32.3187 15.6351V17.4548C31.2046 17.4548 30.2903 17.4573 29.589 17.3794C28.8948 17.3021 28.2071 17.1294 27.6982 16.6204C27.1892 16.1114 27.0164 15.4237 26.9392 14.7296C26.8612 14.0283 26.8637 13.114 26.8637 12H28.6835Z"/><path d="M35.5011 12C35.5011 13.1575 35.5037 13.9486 35.5677 14.5255C35.6325 15.1091 35.7441 15.2745 35.8029 15.3333C35.8617 15.392 36.027 15.5036 36.6107 15.5685C37.1876 15.6324 37.9787 15.6351 39.1362 15.6351V17.4548C38.0222 17.4548 37.1079 17.4573 36.4065 17.3794C35.7124 17.3021 35.0247 17.1294 34.5157 16.6204C34.0067 16.1114 33.834 15.4237 33.7567 14.7296C33.6788 14.0283 33.6813 13.114 33.6813 12H35.5011Z"/><path d="M37.2499 18.3072L38.7501 19.328C38.7082 19.3896 36.9279 21.9999 33.455 21.9999C29.982 21.9999 28.2017 19.3896 28.1598 19.328L29.66 18.3072V18.3027L29.6645 18.3116C29.6712 18.3209 29.6828 18.3382 29.7 18.3604C29.7356 18.4065 29.7941 18.4768 29.8731 18.5646C30.0327 18.742 30.2769 18.984 30.601 19.2259C31.2474 19.7083 32.1977 20.1802 33.455 20.1802C34.7122 20.1802 35.6625 19.7083 36.3089 19.2259C36.633 18.984 36.8772 18.742 37.0368 18.5646C37.1158 18.4768 37.1743 18.4065 37.2099 18.3604C37.2271 18.3382 37.2387 18.3209 37.2455 18.3116L37.2499 18.3027V18.3072Z"/><path d="M48.1303 21.5V11.63H49.7403L55.0463 18.392H54.6683V11.63H56.6843V21.5H55.0883L49.7823 14.724H50.1463V21.5H48.1303ZM59.8333 21.654C59.3293 21.654 58.8766 21.556 58.4753 21.36C58.074 21.164 57.7613 20.898 57.5373 20.562C57.3133 20.226 57.2013 19.848 57.2013 19.428C57.2013 18.924 57.332 18.5273 57.5933 18.238C57.8546 17.9393 58.2793 17.7293 58.8673 17.608C59.4553 17.4773 60.2346 17.412 61.2053 17.412H61.9473V18.504H61.2193C60.8553 18.504 60.5473 18.518 60.2953 18.546C60.0526 18.574 59.852 18.6253 59.6933 18.7C59.5346 18.7653 59.418 18.8493 59.3433 18.952C59.278 19.0547 59.2453 19.1853 59.2453 19.344C59.2453 19.6053 59.334 19.82 59.5113 19.988C59.698 20.156 59.964 20.24 60.3093 20.24C60.58 20.24 60.818 20.1793 61.0233 20.058C61.238 19.9273 61.406 19.7547 61.5273 19.54C61.6486 19.316 61.7093 19.064 61.7093 18.784V17.174C61.7093 16.7633 61.616 16.474 61.4293 16.306C61.2426 16.1287 60.9253 16.04 60.4773 16.04C60.104 16.04 59.7073 16.1007 59.2873 16.222C58.8766 16.334 58.466 16.5067 58.0553 16.74L57.4813 15.326C57.724 15.158 58.018 15.0133 58.3633 14.892C58.718 14.7613 59.0866 14.6633 59.4693 14.598C59.852 14.5233 60.216 14.486 60.5613 14.486C61.28 14.486 61.868 14.5933 62.3253 14.808C62.792 15.0133 63.142 15.3353 63.3753 15.774C63.6086 16.2033 63.7253 16.7587 63.7253 17.44V21.5H61.7513V20.114H61.8493C61.7933 20.4313 61.672 20.7067 61.4853 20.94C61.308 21.164 61.0793 21.3413 60.7993 21.472C60.5193 21.5933 60.1973 21.654 59.8333 21.654ZM68.1723 21.654C67.3603 21.654 66.6603 21.5093 66.0723 21.22C65.4936 20.9213 65.0456 20.506 64.7283 19.974C64.4203 19.4327 64.2663 18.798 64.2663 18.07C64.2663 17.3607 64.4156 16.74 64.7143 16.208C65.0129 15.6667 65.4283 15.2467 65.9603 14.948C66.5016 14.64 67.1129 14.486 67.7943 14.486C68.4663 14.486 69.0449 14.6307 69.5303 14.92C70.0156 15.2 70.3889 15.6013 70.6503 16.124C70.9209 16.6467 71.0563 17.2673 71.0563 17.986V18.518H66.0023V17.426H69.5303L69.3063 17.622C69.3063 17.0527 69.1803 16.6233 68.9283 16.334C68.6856 16.0353 68.3356 15.886 67.8783 15.886C67.5329 15.886 67.2389 15.9653 66.9963 16.124C66.7536 16.2827 66.5669 16.5113 66.4363 16.81C66.3056 17.1087 66.2403 17.468 66.2403 17.888V18C66.2403 18.476 66.3103 18.868 66.4503 19.176C66.5996 19.4747 66.8189 19.6987 67.1083 19.848C67.4069 19.9973 67.7756 20.072 68.2143 20.072C68.5876 20.072 68.9656 20.016 69.3483 19.904C69.7309 19.792 70.0763 19.6193 70.3843 19.386L70.9443 20.8C70.5989 21.0613 70.1743 21.2713 69.6703 21.43C69.1756 21.5793 68.6763 21.654 68.1723 21.654ZM71.3339 21.5L75.8699 11.63H77.6199L82.1559 21.5H79.9719L78.7959 18.756L79.6639 19.358H73.8259L74.6939 18.756L73.5319 21.5H71.3339ZM76.7239 13.94L74.9319 18.21L74.5539 17.664H78.9359L78.5579 18.21L76.7519 13.94H76.7239ZM85.4045 21.654C84.6579 21.654 84.0045 21.5093 83.4445 21.22C82.8939 20.9213 82.4692 20.5013 82.1705 19.96C81.8719 19.4187 81.7225 18.7793 81.7225 18.042C81.7225 17.3047 81.8719 16.67 82.1705 16.138C82.4692 15.606 82.8939 15.2 83.4445 14.92C84.0045 14.6307 84.6579 14.486 85.4045 14.486C85.8525 14.486 86.2959 14.5513 86.7345 14.682C87.1825 14.8127 87.5465 14.9993 87.8265 15.242L87.2385 16.698C87.0145 16.5113 86.7532 16.3667 86.4545 16.264C86.1559 16.152 85.8759 16.096 85.6145 16.096C85.0639 16.096 84.6345 16.2687 84.3265 16.614C84.0279 16.95 83.8785 17.4307 83.8785 18.056C83.8785 18.672 84.0279 19.1573 84.3265 19.512C84.6345 19.8573 85.0639 20.03 85.6145 20.03C85.8759 20.03 86.1559 19.9787 86.4545 19.876C86.7532 19.7733 87.0145 19.624 87.2385 19.428L87.8265 20.884C87.5465 21.1173 87.1825 21.304 86.7345 21.444C86.2865 21.584 85.8432 21.654 85.4045 21.654ZM91.4774 21.654C90.6654 21.654 89.9654 21.5093 89.3774 21.22C88.7987 20.9213 88.3507 20.506 88.0334 19.974C87.7254 19.4327 87.5714 18.798 87.5714 18.07C87.5714 17.3607 87.7207 16.74 88.0194 16.208C88.318 15.6667 88.7334 15.2467 89.2654 14.948C89.8067 14.64 90.418 14.486 91.0994 14.486C91.7714 14.486 92.35 14.6307 92.8354 14.92C93.3207 15.2 93.694 15.6013 93.9554 16.124C94.226 16.6467 94.3614 17.2673 94.3614 17.986V18.518H89.3074V17.426H92.8354L92.6114 17.622C92.6114 17.0527 92.4854 16.6233 92.2334 16.334C91.9907 16.0353 91.6407 15.886 91.1834 15.886C90.838 15.886 90.544 15.9653 90.3014 16.124C90.0587 16.2827 89.872 16.5113 89.7414 16.81C89.6107 17.1087 89.5454 17.468 89.5454 17.888V18C89.5454 18.476 89.6154 18.868 89.7554 19.176C89.9047 19.4747 90.124 19.6987 90.4134 19.848C90.712 19.9973 91.0807 20.072 91.5194 20.072C91.8927 20.072 92.2707 20.016 92.6534 19.904C93.036 19.792 93.3814 19.6193 93.6894 19.386L94.2494 20.8C93.904 21.0613 93.4794 21.2713 92.9754 21.43C92.4807 21.5793 91.9814 21.654 91.4774 21.654Z"/></svg></div>
+  <div class="controls" id="controls">
+    <button type="button" class="pill pill-primary" id="btnToggle" data-state="idle">
+      <span class="key" aria-hidden="true">D</span><span id="toggleLabel">开始</span>
+    </button>
+    <button type="button" class="pill pill-soft" id="btnReset">
+      <span class="key" aria-hidden="true">R</span><span data-i18n="reset">重置</span>
+    </button>
+    <button type="button" class="pill pill-soft pill-lap" id="btnLap" hidden>
+      <span class="key" aria-hidden="true">L</span><span data-i18n="lapButton">计次</span>
+    </button>
+    <button type="button" class="icon-btn" id="btnSettings" data-act="settings" aria-label="{settings}" title="{settings}" aria-haspopup="dialog" aria-expanded="false" ><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
+    <button type="button" class="icon-btn" data-act="fullscreen" aria-label="{fullscreen}" title="{fullscreen}" ><svg class="ico-enter" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg><svg class="ico-exit" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg></button>
+  </div>
+  <div class="laps" id="laps" hidden aria-live="polite"></div>
+</main>
+<div class="scrim" id="scrim"></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-hidden="true" aria-label="设置" tabindex="-1">
+  <header class="sheet-head">
+    <h2 class="sheet-title" data-i18n="settings">设置</h2>
+    <button type="button" class="icon-btn close" data-i18n-aria="close" aria-label="关闭"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+  </header>
+  <div class="sheet-body">
+    <section>
+      <h3 class="gtitle" data-i18n="appearance">外观</h3>
+      <div class="seg" id="segTheme" role="radiogroup" data-i18n-aria="appearance" aria-label="外观">
+        <button type="button" role="radio" data-value="auto" aria-checked="true" data-i18n="auto">自动</button>
+        <button type="button" role="radio" data-value="light" aria-checked="false" data-i18n="light">浅色</button>
+        <button type="button" role="radio" data-value="dark" aria-checked="false" data-i18n="dark">深色</button>
+      </div>
+    </section>
+    <section class="card">
+      <div class="row"><span><span data-i18n="laps">计次功能</span><small data-i18n="lapsHelp">按 L 键记录计次</small></span>
+        <label class="switch"><input type="checkbox" id="lapsOn"><span class="track"></span></label></div>
+    </section>
+    <section>
+      <h3 class="gtitle" data-i18n="keysTitle">键盘</h3>
+      <div class="card">
+        <div class="row"><span class="kbd-hint" data-i18n="keysHint">D 开始/暂停 · R 重置 · L 计次</span></div>
+      </div>
+    </section>
+    <section>
+      <h3 class="gtitle" data-i18n="language">语言</h3>
+      <div class="card lang-card">
+        <a class="lang-row" data-lang="ja" href="index.html" aria-checked="false"><span>日本語</span><svg class="check" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></a>
+<a class="lang-row" data-lang="en" href="en.html" aria-checked="false"><span>English</span><svg class="check" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></a>
+<a class="lang-row" data-lang="ko" href="ko.html" aria-checked="false"><span>한국어</span><svg class="check" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></a>
+<a class="lang-row" data-lang="zh" href="zh.html" aria-checked="false"><span>简体中文</span><svg class="check" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></a>
+      </div>
+    </section>
+    <p class="note"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm3 12c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg><span data-i18n="privacy">计时仅在此浏览器中进行，记录不会发送到服务器。</span></p>
+  </div>
+</aside>
+<script src="https://search3958.github.io/check.js"></script>
+<script>
+
+(function () {
+  'use strict';
+  var LANGS = ["zh"];
+  var I18N = {"zh": {"settings": "设置", "close": "关闭", "appearance": "外观", "auto": "自动", "light": "浅色", "dark": "深色", "start": "开始", "pause": "暂停", "resume": "继续", "reset": "重置", "lapButton": "计次", "laps": "计次功能", "lapsHelp": "按 L 键记录计次", "lap": "计次", "keysTitle": "键盘", "keysHint": "D 开始/暂停 · R 重置 · L 计次", "language": "语言", "fullscreen": "全屏", "fullscreenExit": "退出全屏", "privacy": "计时仅在此浏览器中进行，记录不会发送到服务器。", "timerLabel": "秒表"}};
+  var META = {"zh": {"title": "NaeAce 秒表｜D 开始・R 重置的精密计时器", "description": "完全在浏览器内运行的高精度秒表。1/100 秒大号清晰数字，D 键开始/暂停，R 键重置，L 键计次，支持深色模式和全屏显示，记录不会发送到服务器。", "keywords": "秒表,计时器,计次,高精度,1/100秒,键盘快捷键,D键,R键,NaeAce,免费工具", "appName": "NaeAce 秒表"}};
+  var STATIC_LANG = "zh";
+  var FILE_LINKS = {"ja": "index.html", "en": "en.html", "ko": "ko.html", "zh": "zh.html"};
+  var KEYS = { theme: 'naeace.sw.theme', laps: 'naeace.sw.laps' };
+
+  var state = { theme: 'auto', dark: false, laps: false };
+  var lang = 'ja';
+  var uiStrings = null;
+
+  function $(id) { return document.getElementById(id); }
+  function store(key, value) {
+    try {
+      if (value === undefined) return localStorage.getItem(key);
+      localStorage.setItem(key, value);
+    } catch (e) {}
+    return null;
+  }
+  function line(value) {
+    if (value === '1' || value === 'true') return true;
+    if (value === '0' || value === 'false') return false;
+    return null;
+  }
+  function canon(v) {
+    var s = String(v || '').trim().toLowerCase().replace(/_/g, '-');
+    if (!s) return '';
+    if (s === 'ko-kp') return 'ko-KP';
+    if (s.indexOf('ko') === 0) return 'ko';
+    if (s === 'zh-tw' || s.indexOf('zh-hk') === 0 || s.indexOf('zh-mo') === 0 || s.indexOf('zh-hant') >= 0) return 'zh-TW';
+    if (s === 'zh' || s.indexOf('zh') === 0) return 'zh-CN';
+    if (s.indexOf('ja') === 0) return 'ja';
+    if (s.indexOf('en') === 0) return 'en';
+    return '';
+  }
+
+  /* ---------- theme ---------- */
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function applyTheme() {
+    state.dark = state.theme === 'dark' || (state.theme === 'auto' && !!(mq && mq.matches));
+    document.documentElement.setAttribute('data-dark', state.dark ? '1' : '0');
+    var tc = document.querySelector('meta[name="theme-color"]');
+    if (tc) tc.setAttribute('content', state.dark ? '#000000' : '#FFFFFF');
+  }
+
+  /* ---------- language ---------- */
+  function detectLang() {
+    if (STATIC_LANG) return STATIC_LANG;
+    var q = '';
+    try { q = new URLSearchParams(location.search).get('lang') || ''; } catch (e) {}
+    var picked = canon(q) || canon(store('selectedLang')) || 'ja';
+    if (LANGS.indexOf(picked) === -1) picked = 'ja';
+    return picked;
+  }
+  function applyLang(code) {
+    if (LANGS.indexOf(code) === -1) code = LANGS[0];
+    lang = code;
+    uiStrings = I18N[code];
+    document.documentElement.lang = code;
+    var m = META[code];
+    if (m) {
+      document.title = m.title;
+      var d = document.querySelector('meta[name="description"]'); if (d) d.setAttribute('content', m.description);
+      var k = document.querySelector('meta[name="keywords"]'); if (k) k.setAttribute('content', m.keywords);
+      var ot = document.querySelector('meta[property="og:title"]'); if (ot) ot.setAttribute('content', m.title);
+      var od = document.querySelector('meta[property="og:description"]'); if (od) od.setAttribute('content', m.description);
+      var tt = document.querySelector('meta[name="twitter:title"]'); if (tt) tt.setAttribute('content', m.title);
+      var td = document.querySelector('meta[name="twitter:description"]'); if (td) td.setAttribute('content', m.description);
+    }
+    var nodes = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < nodes.length; i += 1) {
+      var key = nodes[i].getAttribute('data-i18n');
+      if (uiStrings[key] !== undefined) nodes[i].textContent = uiStrings[key];
+    }
+    var arias = document.querySelectorAll('[data-i18n-aria]');
+    for (var j = 0; j < arias.length; j += 1) {
+      var ak = arias[j].getAttribute('data-i18n-aria');
+      if (uiStrings[ak] !== undefined) {
+        arias[j].setAttribute('aria-label', uiStrings[ak]);
+        arias[j].setAttribute('title', uiStrings[ak]);
+      }
+    }
+    var rows = document.querySelectorAll('.lang-row');
+    for (var r = 0; r < rows.length; r += 1) rows[r].setAttribute('aria-checked', rows[r].getAttribute('data-lang') === code ? 'true' : 'false');
+    var dl = document.querySelector('.display');
+    if (dl && uiStrings.timerLabel) dl.setAttribute('aria-label', uiStrings.timerLabel);
+    var fsBtn = document.querySelector('[data-act="fullscreen"]');
+    if (fsBtn) {
+      var on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      fsBtn.setAttribute('aria-label', on ? uiStrings.fullscreenExit : uiStrings.fullscreen);
+      fsBtn.setAttribute('title', on ? uiStrings.fullscreenExit : uiStrings.fullscreen);
+    }
+    refreshLabel();
+    renderLaps();
+  }
+  function chooseLang(code) {
+    if (STATIC_LANG) return;
+    applyLang(code);
+    store('selectedLang', code);
+    try {
+      var url = new URL(location.href);
+      url.searchParams.set('lang', code);
+      history.replaceState(null, '', url.toString());
+    } catch (e) {}
+  }
+
+  /* ---------- timing ---------- */
+  var timer = { running: false, startAt: 0, accumulated: 0, lastLapTotal: 0, laps: [], raf: 0 };
+  var tmain = $('tmain'), tcs = $('tcs'), btnToggle = $('btnToggle'), btnReset = $('btnReset'), btnLap = $('btnLap');
+  var toggleLabel = $('toggleLabel');
+
+  function elapsed(now) {
+    return timer.accumulated + (timer.running ? (now || performance.now()) - timer.startAt : 0);
+  }
+  function pad(v, w) { var s = String(v); while (s.length < w) s = '0' + s; return s; }
+  function format(ms) {
+    if (!(ms > 0)) ms = 0;
+    var cs = Math.floor(ms / 10);
+    var cc = cs % 100;
+    var total = Math.floor(cs / 100);
+    var s = total % 60;
+    var m = Math.floor(total / 60) % 60;
+    var h = Math.floor(total / 3600);
+    return { main: (h > 0 ? h + ':' : '') + pad(m, 2) + ':' + pad(s, 2), cs: '.' + pad(cc, 2) };
+  }
+  function renderDigits(now) {
+    var p = format(elapsed(now));
+    if (tmain.textContent !== p.main) tmain.textContent = p.main;
+    if (tcs.textContent !== p.cs) tcs.textContent = p.cs;
+  }
+  function hasTime() { return timer.running || timer.accumulated > 0 || elapsed() > 0; }
+  function refreshLabel() {
+    if (!uiStrings) return;
+    var key = timer.running ? 'pause' : (timer.accumulated > 0 ? 'resume' : 'start');
+    var text = uiStrings[key] || uiStrings.start;
+    if (toggleLabel.textContent !== text) toggleLabel.textContent = text;
+    btnToggle.setAttribute('data-state', timer.running ? 'running' : (timer.accumulated > 0 ? 'paused' : 'idle'));
+  }
+  function loop() {
+    if (!timer.running) { timer.raf = 0; return; }
+    renderDigits(performance.now());
+    timer.raf = window.requestAnimationFrame(loop);
+  }
+  function toggle() {
+    if (timer.running) {
+      timer.accumulated = elapsed();
+      timer.running = false;
+      if (timer.raf) { window.cancelAnimationFrame(timer.raf); timer.raf = 0; }
+      renderDigits();
+    } else {
+      timer.startAt = performance.now();
+      timer.running = true;
+      if (!timer.raf) timer.raf = window.requestAnimationFrame(loop);
+    }
+    refreshLabel();
+    renderLaps();
+  }
+  function addLap() {
+    if (!timer.running) return;
+    var total = elapsed();
+    if (total <= 0) return;
+    timer.laps.push({ n: timer.laps.length + 1, lap: total - timer.lastLapTotal, total: total });
+    timer.lastLapTotal = total;
+    renderLaps();
+    var box = $('laps');
+    box.scrollTop = 0;
+  }
+  function resetAll() {
+    timer.running = false;
+    if (timer.raf) { window.cancelAnimationFrame(timer.raf); timer.raf = 0; }
+    timer.accumulated = 0; timer.startAt = 0; timer.lastLapTotal = 0; timer.laps = [];
+    renderDigits();
+    refreshLabel();
+    renderLaps();
+  }
+  function renderLaps() {
+    var box = $('laps');
+    if (!box) return;
+    if (!state.laps) { box.hidden = true; box.innerHTML = ''; box.classList.remove('show'); return; }
+    box.hidden = false;
+    var html = '';
+    if (timer.laps.length === 0) {
+      html = '<div class="laps-empty">' + (uiStrings ? uiStrings.lapsHelp : '') + '</div>';
+      box.innerHTML = html;
+      window.requestAnimationFrame(function () { box.classList.add('show'); });
+      return;
+    }
+    for (var i = timer.laps.length - 1; i >= 0; i -= 1) {
+      var l = timer.laps[i];
+      var lp = format(l.lap), tp = format(l.total);
+      html += '<div class="lap-row"><span class="n">#' + l.n + '</span><span class="lap">' + lp.main + lp.cs +
+        '</span><span class="total">' + tp.main + tp.cs + '</span></div>';
+    }
+    box.innerHTML = html;
+    box.classList.add('show');
+  }
+
+  /* ---------- settings ---------- */
+  var sheet = $('sheet'), scrim = $('scrim');
+
+  function openSheet() {
+    sheet.classList.add('open'); scrim.classList.add('open');
+    sheet.setAttribute('aria-hidden', 'false');
+    var opener = document.querySelector('[data-act="settings"]');
+    if (opener) opener.setAttribute('aria-expanded', 'true');
+    window.setTimeout(function () { var c = sheet.querySelector('.close'); if (c) c.focus(); }, 60);
+  }
+  function closeSheet() {
+    sheet.classList.remove('open'); scrim.classList.remove('open');
+    sheet.setAttribute('aria-hidden', 'true');
+    var opener = document.querySelector('[data-act="settings"]');
+    if (opener) { opener.setAttribute('aria-expanded', 'false'); opener.focus(); }
+  }
+  function toggleFullscreen() {
+    var d = document;
+    var el = d.documentElement;
+    var fsEl = d.fullscreenElement || d.webkitFullscreenElement;
+    if (fsEl) {
+      var exit = d.exitFullscreen || d.webkitExitFullscreen;
+      if (exit) exit.call(d);
+    } else {
+      var req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (req) {
+        var p = req.call(el);
+        if (p && p.catch) p.catch(function () {});
+      }
+    }
+  }
+  function onFsChange() {
+    var on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    document.documentElement.setAttribute('data-fs', on ? '1' : '0');
+    var btn = document.querySelector('[data-act="fullscreen"]');
+    if (btn && uiStrings) btn.setAttribute('aria-label', on ? uiStrings.fullscreenExit : uiStrings.fullscreen);
+  }
+  document.addEventListener('fullscreenchange', onFsChange);
+  document.addEventListener('webkitfullscreenchange', onFsChange);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && sheet.classList.contains('open')) { e.preventDefault(); closeSheet(); }
+  });
+
+  function refreshControls() {
+    var segs = document.querySelectorAll('#segTheme button');
+    for (var i = 0; i < segs.length; i += 1) segs[i].setAttribute('aria-checked', segs[i].getAttribute('data-value') === state.theme ? 'true' : 'false');
+    $('lapsOn').checked = state.laps;
+    btnLap.hidden = !state.laps;
+  }
+  function loadState() {
+    var th = store(KEYS.theme); if (th !== 'light' && th !== 'dark') th = 'auto';
+    state.theme = th;
+    state.laps = line(store(KEYS.laps)) === true;
+  }
+  function keyTargetOk(e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return false;
+    if (sheet.classList.contains('open')) return false;
+    var el = e.target;
+    var tag = (el && el.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return false;
+    return true;
+  }
+  function bind() {
+    $('btnSettings').addEventListener('click', openSheet);
+    document.querySelector('.close').addEventListener('click', closeSheet);
+    scrim.addEventListener('click', closeSheet);
+    document.querySelector('[data-act="fullscreen"]').addEventListener('click', toggleFullscreen);
+    btnToggle.addEventListener('click', toggle);
+    btnReset.addEventListener('click', resetAll);
+    btnLap.addEventListener('click', addLap);
+    var segs = document.querySelectorAll('#segTheme button');
+    for (var i = 0; i < segs.length; i += 1) {
+      segs[i].addEventListener('click', function () {
+        state.theme = this.getAttribute('data-value');
+        store(KEYS.theme, state.theme);
+        applyTheme(); refreshControls();
+      });
+    }
+    $('lapsOn').addEventListener('change', function () {
+      state.laps = this.checked; store(KEYS.laps, this.checked ? '1' : '0'); refreshControls(); renderLaps();
+    });
+    var rows = document.querySelectorAll('.lang-row');
+    for (var r = 0; r < rows.length; r += 1) {
+      rows[r].addEventListener('click', function (e) {
+        if (STATIC_LANG || this.tagName === 'A') return;
+        e.preventDefault();
+        chooseLang(this.getAttribute('data-lang'));
+        closeSheet();
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (!keyTargetOk(e)) return;
+      var k = e.key;
+      var handled = false;
+      if (k === 'd' || k === 'D' || e.code === 'Space' || k === ' ') { toggle(); handled = true; }
+      else if (k === 'r' || k === 'R') { resetAll(); handled = true; }
+      else if (k === 'l' || k === 'L') { if (state.laps) { addLap(); handled = true; } }
+      else if (k === 'f' || k === 'F') { toggleFullscreen(); handled = true; }
+      if (handled) {
+        e.preventDefault();
+        if (document.activeElement && document.activeElement.tagName === 'BUTTON' && document.activeElement !== btnToggle && document.activeElement !== btnReset && document.activeElement !== btnLap) document.activeElement.blur();
+      }
+    });
+    if (mq) {
+      if (mq.addEventListener) mq.addEventListener('change', function () { if (state.theme === 'auto') applyTheme(); });
+      else if (mq.addListener) mq.addListener(function () { if (state.theme === 'auto') applyTheme(); });
+    }
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) renderDigits(); });
+  }
+
+  /* ---------- boot ---------- */
+  loadState();
+  applyTheme();
+  applyLang(detectLang());
+  refreshControls();
+  bind();
+  onFsChange();
+  renderDigits();
+  refreshLabel();
+  renderLaps();
+})();
+
+</script>
+</body>
+</html>
