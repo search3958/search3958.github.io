@@ -11,6 +11,15 @@ import { styles as typescaleStyles } from "@material/web/typography/md-typescale
   const LEGACY_SIGNATURE_COOKIE = "of8_access_signature";
   const DATA_KEY_STORAGE = "__of8_data_access_key_v2__";
   const MANAGEMENT_ORIGIN = "https://search3958.github.io";
+  // 2026-12-31: ceephi.com 系4オリジンは search3958.github.io と同一サイト（同一オリジン扱い）。
+  // 0F8 Worker 側 assertManagementOrigin と同じ5オリジンを管理オリジンとして許可する。
+  const MANAGEMENT_ORIGINS = Object.freeze([
+    "https://search3958.github.io",
+    "https://ceephi.com",
+    "https://www.ceephi.com",
+    "https://mirror.ceephi.com",
+    "https://test.ceephi.com",
+  ]);
   const LOGIN_URL = "https://search3958.github.io/support/accounts/account-login.html";
   const GREETING_UPDATE_INTERVAL_MS = 60 * 1000;
   const LOGIN_STATE_STORAGE = "__of8_dashboard_login_state_v2__";
@@ -165,7 +174,7 @@ import { styles as typescaleStyles } from "@material/web/typography/md-typescale
   }
 
   function isManagementOrigin() {
-    return location.origin.toLowerCase() === MANAGEMENT_ORIGIN;
+    return MANAGEMENT_ORIGINS.includes(location.origin.toLowerCase());
   }
 
   function clearSession() {
@@ -613,7 +622,8 @@ import { styles as typescaleStyles } from "@material/web/typography/md-typescale
         deleteButton.disabled = true;
         try {
           if (artichokeOnly) {
-            if (row.domain !== location.origin) throw new Error("このドメインは Artichoke の保存先からは削除できません。");
+            // 2026-12-31: ceephi.com 系は search3958.github.io と同じ保存先を共有（同一オリジン扱い）
+            if (!MANAGEMENT_ORIGINS.includes(String(row.domain || "").toLowerCase())) throw new Error("このドメインは Artichoke の保存先からは削除できません。");
             if (!window.OF8Account || typeof window.OF8Account.clear !== "function") throw new Error("ログイン情報を読み込めませんでした。");
             await window.OF8Account.clear();
           } else {
@@ -744,7 +754,7 @@ import { styles as typescaleStyles } from "@material/web/typography/md-typescale
 
     // 管理サイトだけはログイン画面と同じオリジンでも許可します。
     // それ以外のオリジンで同一オリジンになった場合は従来どおり拒否します。
-    if (popupUrl.origin === returnOrigin && returnOrigin !== MANAGEMENT_ORIGIN) {
+    if (popupUrl.origin === returnOrigin && !isManagementOrigin()) {
       console.error("[0f8-dashboard] login_popup_invalid_origin", {
         popupOrigin: popupUrl.origin,
         returnOrigin,
@@ -757,7 +767,7 @@ import { styles as typescaleStyles } from "@material/web/typography/md-typescale
       origin: returnOrigin,
       popupOrigin: popupUrl.origin,
       sameOriginAllowed: popupUrl.origin === returnOrigin,
-      managementOriginAllowlisted: returnOrigin === MANAGEMENT_ORIGIN,
+      managementOriginAllowlisted: isManagementOrigin(),
     });
 
     const features = "popup=yes,width=460,height=720";
