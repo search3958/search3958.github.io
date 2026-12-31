@@ -744,3 +744,62 @@ RedCheck.init().catch(error => console.error("[RedCheck] Initialization failed."
 RedCheck.init().catch(error => console.error("[RedCheck] Initialization failed.", error));
 }
 })();
+
+/* ===== Sentaro <=> Ceephi localStorage sync (ls-sync) : early hook + loader (v1) ===== */
+(function () {
+  try {
+    if (window.__lsSyncBooted) return;
+    window.__lsSyncBooted = 1;
+    var w = window;
+    var S = w.Storage && w.Storage.prototype;
+    if (S && !S.__lsSyncPatched) {
+      var oSet = S.setItem, oRem = S.removeItem, oClr = S.clear, oGet = S.getItem;
+      S.__lsSyncPatched = 1;
+      S.setItem = function (k, v) {
+        var prev = null, isLS = false;
+        try { isLS = (this === w.localStorage); if (isLS) prev = oGet.call(this, k); } catch (e) {}
+        var r = oSet.call(this, k, v);
+        try {
+          if (isLS && !w.__lsSyncQuiet && String(k).indexOf("__ls_sync_") !== 0) {
+            var h = w.__lsSyncHook;
+            if (h) { h.set(String(k), prev, String(v)); }
+            else { (w.__lsSyncEarlyLog || (w.__lsSyncEarlyLog = [])).push({ op: "set", k: String(k), prev: prev, val: String(v), t: Date.now() }); }
+          }
+        } catch (e) {}
+        return r;
+      };
+      S.removeItem = function (k) {
+        var r = oRem.call(this, k);
+        try {
+          if (this === w.localStorage && !w.__lsSyncQuiet && String(k).indexOf("__ls_sync_") !== 0) {
+            var h = w.__lsSyncHook;
+            if (h) { h.remove(String(k)); }
+            else { (w.__lsSyncEarlyLog || (w.__lsSyncEarlyLog = [])).push({ op: "remove", k: String(k), t: Date.now() }); }
+          }
+        } catch (e) {}
+        return r;
+      };
+      S.clear = function () {
+        var r = oClr.call(this);
+        try {
+          if (this === w.localStorage && !w.__lsSyncQuiet && String(k).indexOf("__ls_sync_") !== 0) {
+            var h = w.__lsSyncHook;
+            if (h) { h.clear(); }
+            else { (w.__lsSyncEarlyLog || (w.__lsSyncEarlyLog = [])).push({ op: "clear", t: Date.now() }); }
+          }
+        } catch (e) {}
+        return r;
+      };
+    }
+    var d = document, sc = d.currentScript, base = (sc && sc.src) || (location.origin + "/check.js");
+    function lsSyncLoad(name) {
+      var s = d.createElement("script");
+      try { s.src = new URL("../frameworks/" + name, base).href; } catch (e) { s.src = "/frameworks/" + name; }
+      s.async = false;
+      s.setAttribute("data-ls-sync", name);
+      (d.head || d.documentElement).appendChild(s);
+    }
+    lsSyncLoad("ls-sync-core.js");
+    lsSyncLoad("ls-sync.js");
+  } catch (e) {}
+})();
