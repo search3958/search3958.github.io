@@ -17,7 +17,6 @@ import { styles as typescaleStyles } from "@material/web/typography/md-typescale
     "https://search3958.github.io",
     "https://ceephi.com",
     "https://www.ceephi.com",
-    "https://mirror.ceephi.com",
     "https://test.ceephi.com",
   ]);
   const LOGIN_URL = "https://search3958.github.io/support/accounts/account-login.html";

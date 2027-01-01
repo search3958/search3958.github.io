@@ -39,7 +39,7 @@
   /* ---- 相手 (ペア) オリジン ---- */
   function peerFor(origin) {
     if (origin === 'https://search3958.github.io') return 'https://test.ceephi.com';
-    if (origin === 'https://test.ceephi.com' || origin === 'https://mirror.ceephi.com' ||
+    if (origin === 'https://test.ceephi.com' ||
         origin === 'https://ceephi.com' || origin === 'https://www.ceephi.com') {
       return 'https://search3958.github.io';
     }

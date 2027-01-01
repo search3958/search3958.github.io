@@ -66,7 +66,6 @@
     "https://search3958.github.io",
     "https://ceephi.com",
     "https://www.ceephi.com",
-    "https://mirror.ceephi.com",
     "https://test.ceephi.com",
   ]);
   const SAME_SITE_CANONICAL_ORIGIN = "https://search3958.github.io";

@@ -30,8 +30,7 @@
     'https://search3958.github.io',
     'https://ceephi.com',
     'https://www.ceephi.com',
-    'https://test.ceephi.com',
-    'https://mirror.ceephi.com'
+    'https://test.ceephi.com'
   ];
 
   function isAllowedOrigin(origin, opts) {
