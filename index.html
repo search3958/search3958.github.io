@@ -103,6 +103,11 @@
     .ny-hero .ny-greeting { display: flex; flex-direction: column; align-items: center; margin: 0; padding-top: 6px; text-align: center; opacity: 0; will-change: transform, opacity, filter; }
     .ny-hero .ny-year { margin: 0 0 18px; font-size: 25px; line-height: 1; font-weight: 600; letter-spacing: .04em; color: #FFC9A0; }
     .ny-hero .ny-line { display: block; font-size: 29px; line-height: 1.34; font-weight: 700; letter-spacing: .01em; color: #FFFFFF; }
+    /* 英語（ラテン文字）の挨拶は1行が長いため、狭い画面では行幅に収まるよう文字サイズを調整する。
+       日本語（29px）と中国語・韓国語はそのまま。 */
+    @media (max-width: 699px) {
+      html[lang="en"] .ny-hero .ny-line { font-size: clamp(18px, 6.4vw, 29px); }
+    }
     @media (prefers-reduced-motion: reduce) {
       .ny-hero .ny-logo, .ny-hero .ny-cloud { display: none; }
       .ny-hero .ny-greeting { opacity: 1; transform: none; filter: none; }

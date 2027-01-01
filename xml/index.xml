@@ -33,6 +33,8 @@
 <text key="i22_1">サポートが必要ですか？</text>
 <text key="i22_2">ご遠慮なくお問い合わせください</text>
 <text key="i24">問い合わせる</text>
+<text key="ny2027_1">今年もよろしく</text>
+<text key="ny2027_2">お願いいたします</text>
 </lang>
 
 <lang id="en">
@@ -68,6 +70,8 @@
 <text key="i22_1">Need support?</text>
 <text key="i22_2">Please feel free to contact us</text>
 <text key="i24">Contact Us</text>
+<text key="ny2027_1">Happy New Year!</text>
+<text key="ny2027_2">Here's to another great year</text>
 </lang>
 
 <lang id="zh-CN">
@@ -103,6 +107,8 @@
 <text key="i22_1">需要支持吗？</text>
 <text key="i22_2">欢迎随时与我们联系</text>
 <text key="i24">联系我们</text>
+<text key="ny2027_1">新年快乐</text>
+<text key="ny2027_2">今年也请多多关照</text>
 </lang>
 
 <lang id="zh-TW">
@@ -138,6 +144,8 @@
 <text key="i22_1">需要支援嗎？</text>
 <text key="i22_2">歡迎隨時與我們聯絡</text>
 <text key="i24">聯絡我們</text>
+<text key="ny2027_1">新年快樂</text>
+<text key="ny2027_2">今年也請多多指教</text>
 </lang>
 
 <lang id="ko">
@@ -173,6 +181,8 @@
 <text key="i22_1">지원이 필요하신가요?</text>
 <text key="i22_2">편하게 문의해 주세요</text>
 <text key="i24">문의하기</text>
+<text key="ny2027_1">새해 복 많이 받으세요</text>
+<text key="ny2027_2">올해도 잘 부탁드립니다</text>
 </lang>
 
 <lang id="ko-KP">
@@ -208,5 +218,7 @@
 <text key="i22_1">지원이 필요합니까?</text>
 <text key="i22_2">편하게 문의하십시오</text>
 <text key="i24">문의하기</text>
+<text key="ny2027_1">새해 복 많이 받으십시오</text>
+<text key="ny2027_2">올해도 잘 부탁드립니다</text>
 </lang>
 </dictionary>
