@@ -391,7 +391,8 @@
   }
 
   var MIGRATE_PILL_CSS = [
-    '#ls-sync-migrate-pill{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:2147482000;display:flex;align-items:center;gap:2px;max-width:calc(100vw - 32px);box-sizing:border-box;padding:4px;border-radius:999px;background:rgba(255,255,255,.94);color:#101512;border:1px solid rgba(20,40,30,.12);box-shadow:0 6px 24px rgba(0,0,0,.16);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-family:"M PLUS 3","Hiragino Sans","Noto Sans JP",system-ui,-apple-system,sans-serif;font-size:13px;font-weight:400;line-height:1.2;letter-spacing:0;text-align:left;text-transform:none}',
+    '#ls-sync-migrate-pill{position:fixed;right:16px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:2147482000;display:flex;align-items:center;gap:2px;max-width:calc(100vw - 32px);box-sizing:border-box;padding:4px;border-radius:999px;background:rgba(255,255,255,.94);color:#101512;border:1px solid rgba(20,40,30,.12);box-shadow:0 6px 24px rgba(0,0,0,.16);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-family:"M PLUS 3","Hiragino Sans","Noto Sans JP",system-ui,-apple-system,sans-serif;font-size:13px;font-weight:400;line-height:1.2;letter-spacing:0;text-align:left;text-transform:none}',
+    '#ls-sync-migrate-pill[hidden]{display:none!important}',
     '#ls-sync-migrate-pill .ls-sync-migrate-pill-go{appearance:none;-webkit-appearance:none;border:0;margin:0;padding:9px 14px;min-height:0;border-radius:999px;background:#008d55;color:#fff;font:inherit;font-weight:600;line-height:1.2;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '#ls-sync-migrate-pill .ls-sync-migrate-pill-go:hover{background:#007a49}',
     '#ls-sync-migrate-pill .ls-sync-migrate-pill-close{appearance:none;-webkit-appearance:none;border:0;margin:0;padding:0;width:30px;height:30px;flex:0 0 30px;border-radius:50%;background:transparent;color:#55605a;font:inherit;font-size:18px;font-weight:400;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}',
@@ -399,6 +400,23 @@
     '#ls-sync-migrate-pill button:focus-visible{outline:2px solid #008d55;outline-offset:2px}',
     '@media (prefers-color-scheme:dark){#ls-sync-migrate-pill{background:rgba(28,28,28,.94);color:#f2f5f3;border-color:rgba(255,255,255,.14);box-shadow:0 6px 24px rgba(0,0,0,.5)}#ls-sync-migrate-pill .ls-sync-migrate-pill-go{background:#2fb57e;color:#04160d}#ls-sync-migrate-pill .ls-sync-migrate-pill-go:hover{background:#3cc48c}#ls-sync-migrate-pill .ls-sync-migrate-pill-close{color:#c6cec9}#ls-sync-migrate-pill .ls-sync-migrate-pill-close:hover{background:rgba(255,255,255,.1)}}'
   ].join('\n');
+
+  /* 同意カード (.RedCheck-consent-card) が画面に出ている間は、重なって邪魔にならないよう隠す。
+     同意カードが答えられて消えたら自動で表示する。 */
+  function watchRedCheckConsent(el) {
+    function sync() {
+      try {
+        var card = document.querySelector('.RedCheck-consent-card');
+        el.hidden = !!card;
+      } catch (e) {}
+    }
+    sync();
+    try {
+      var mo = new MutationObserver(sync);
+      mo.observe(document.documentElement || document.body, { childList: true, subtree: true });
+    } catch (e) {}
+    try { setTimeout(sync, 700); setTimeout(sync, 2000); setTimeout(sync, 4000); } catch (e) {}
+  }
 
   /* search3958.github.io: 小さな移行ボタン (× で __ls_sync_migrate_dismissed に記憶) */
   function mountMigratePill() {
@@ -435,10 +453,12 @@
     wrap.appendChild(go);
     wrap.appendChild(close);
     (document.body || document.documentElement).appendChild(wrap);
+    watchRedCheckConsent(wrap);
   }
 
   var MIGRATE_PROMPT_CSS = [
-    '#ls-sync-migrate-prompt{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:2147482000;width:min(360px,calc(100vw - 32px));box-sizing:border-box;margin:0;padding:0;font-family:"M PLUS 3","Hiragino Sans","Noto Sans JP",system-ui,-apple-system,sans-serif;font-size:13px;font-weight:400;line-height:1.6;letter-spacing:0;text-align:left;text-transform:none;color:#101512;animation:ls-sync-migrate-in .22s ease-out both}',
+    '#ls-sync-migrate-prompt{position:fixed;right:16px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:2147482000;width:min(360px,calc(100vw - 32px));box-sizing:border-box;margin:0;padding:0;font-family:"M PLUS 3","Hiragino Sans","Noto Sans JP",system-ui,-apple-system,sans-serif;font-size:13px;font-weight:400;line-height:1.6;letter-spacing:0;text-align:left;text-transform:none;color:#101512;animation:ls-sync-migrate-in .22s ease-out both}',
+    '#ls-sync-migrate-prompt[hidden]{display:none!important}',
     '#ls-sync-migrate-prompt .ls-sync-migrate-prompt-card{box-sizing:border-box;padding:18px 18px 16px;border-radius:24px;background:#fff;border:1px solid rgba(20,40,30,.08);box-shadow:0 14px 48px rgba(0,0,0,.18)}',
     '#ls-sync-migrate-prompt .ls-sync-migrate-prompt-title{margin:0 0 8px;padding:0;font-size:16px;font-weight:700;line-height:1.45;letter-spacing:-.01em;color:#101512}',
     '#ls-sync-migrate-prompt .ls-sync-migrate-prompt-title code,#ls-sync-migrate-prompt .ls-sync-migrate-prompt-text code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;font-weight:500;padding:1px 5px;border-radius:6px;background:rgba(0,141,85,.08);color:#006f43;overflow-wrap:anywhere}',
@@ -450,7 +470,7 @@
     '#ls-sync-migrate-prompt .ls-sync-migrate-prompt-start{background:#008d55;color:#fff}',
     '#ls-sync-migrate-prompt .ls-sync-migrate-prompt-start:hover{background:#007a49}',
     '#ls-sync-migrate-prompt button:focus-visible{outline:2px solid #008d55;outline-offset:2px}',
-    '@media (max-width:520px){#ls-sync-migrate-prompt{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:auto}}',
+    '@media (max-width:520px){#ls-sync-migrate-prompt{left:10px;right:10px;bottom:calc(96px + env(safe-area-inset-bottom,0px));width:auto}}',
     '@media (prefers-color-scheme:dark){#ls-sync-migrate-prompt{color:#f2f5f3}#ls-sync-migrate-prompt .ls-sync-migrate-prompt-card{background:#1c1c1c;border-color:rgba(255,255,255,.12);box-shadow:0 14px 48px rgba(0,0,0,.5)}#ls-sync-migrate-prompt .ls-sync-migrate-prompt-title{color:#f2f5f3}#ls-sync-migrate-prompt .ls-sync-migrate-prompt-text{color:#b9c2bd}#ls-sync-migrate-prompt .ls-sync-migrate-prompt-title code,#ls-sync-migrate-prompt .ls-sync-migrate-prompt-text code{background:rgba(47,181,126,.16);color:#7fe0b4}#ls-sync-migrate-prompt .ls-sync-migrate-prompt-later{background:#2a2f2c;color:#e4e9e6;border-color:rgba(255,255,255,.1)}#ls-sync-migrate-prompt .ls-sync-migrate-prompt-later:hover{background:#343a36}#ls-sync-migrate-prompt .ls-sync-migrate-prompt-start{background:#2fb57e;color:#04160d}#ls-sync-migrate-prompt .ls-sync-migrate-prompt-start:hover{background:#3cc48c}#ls-sync-migrate-prompt button:focus-visible{outline-color:#2fb57e}}',
     '@media (prefers-reduced-motion:reduce){#ls-sync-migrate-prompt{animation:none}}',
     '@keyframes ls-sync-migrate-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}'
@@ -523,6 +543,7 @@
     card.appendChild(actions);
     wrap.appendChild(card);
     (document.body || document.documentElement).appendChild(wrap);
+    watchRedCheckConsent(wrap);
   }
 
   function mountMigrationUi() {
