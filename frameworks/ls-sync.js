@@ -312,9 +312,11 @@
    *
    * third-party storage partitioning では隠し iframe の ls-sync が相手オリジンの
    * 本物の localStorage に届かないため、ユーザー操作を起点にした同一タブの
-   * トップレベル遷移だけで移す:
+   * トップレベル遷移だけで移す (2クリック):
    *   - ceephi.com: 初回だけ同意ポップアップ
-   *       → 「移行する」で https://search3958.github.io/migrate-send.html へ
+   *       → 「続行 →」で https://ceephi.com/migrate.html?return=<現在のパス> へ
+   *   - ceephi.com/migrate.html (mosaicboard v5): 内容を確認して「はじめる →」
+   *       → https://search3958.github.io/migrate-send.html?return=<パス> へ
    *       (relay が旧ドメインの localStorage を集めて ceephi.com/migrate.html へ戻す)
    *   - search3958.github.io 側には移行 UI を出さない (入口は ceephi.com のみ)
    * データは window.name (同一タブ内) だけで運び、URL やサーバーには載せない。
@@ -322,6 +324,7 @@
    * ===================================================================== */
   var MIGRATE = {
     CEEPHI_ORIGIN: 'https://ceephi.com',
+    MIGRATE_PAGE: 'https://ceephi.com/migrate.html',
     RELAY: 'https://search3958.github.io/migrate-send.html',
     MIGRATED_KEY: '__ls_sync_migrated_v1',
     PROMPTED_KEY: '__ls_sync_migrate_prompted'
@@ -367,22 +370,16 @@
     '#ls-sync-migrate-prompt button{appearance:none;-webkit-appearance:none;box-sizing:border-box;margin:0;min-height:36px;padding:0 16px;border-radius:999px;font:inherit;font-size:13px;font-weight:600;line-height:1;cursor:pointer;border:1px solid transparent;white-space:nowrap}',
     '#ls-sync-migrate-prompt .ls-sync-migrate-prompt-later{background:#eef1ef;color:#33403a;border-color:rgba(20,40,30,.08)}',
     '#ls-sync-migrate-prompt .ls-sync-migrate-prompt-later:hover{background:#e2e7e4}',
-    '#ls-sync-migrate-prompt .ls-sync-migrate-prompt-start{background:#008d55;color:#fff}',
-    '#ls-sync-migrate-prompt .ls-sync-migrate-prompt-start:hover{background:#007a49}',
-    '#ls-sync-migrate-prompt button:focus-visible{outline:2px solid #008d55;outline-offset:2px}',
+    '#ls-sync-migrate-prompt .ls-sync-migrate-prompt-start{background:#449966;color:#fff}',
+    '#ls-sync-migrate-prompt .ls-sync-migrate-prompt-start:hover{background:#3C875A}',
+    '#ls-sync-migrate-prompt button:focus-visible{outline:2px solid #449966;outline-offset:2px}',
     '@media (max-width:520px){#ls-sync-migrate-prompt{left:10px;right:10px;bottom:calc(96px + env(safe-area-inset-bottom,0px));width:auto}}',
     '@media (prefers-color-scheme:dark){#ls-sync-migrate-prompt{color:#f2f5f3}#ls-sync-migrate-prompt .ls-sync-migrate-prompt-card{background:#1c1c1c;border-color:rgba(255,255,255,.12);box-shadow:0 14px 48px rgba(0,0,0,.5)}#ls-sync-migrate-prompt .ls-sync-migrate-prompt-title{color:#f2f5f3}#ls-sync-migrate-prompt .ls-sync-migrate-prompt-text{color:#b9c2bd}#ls-sync-migrate-prompt .ls-sync-migrate-prompt-title code,#ls-sync-migrate-prompt .ls-sync-migrate-prompt-text code{background:rgba(47,181,126,.16);color:#7fe0b4}#ls-sync-migrate-prompt .ls-sync-migrate-prompt-later{background:#2a2f2c;color:#e4e9e6;border-color:rgba(255,255,255,.1)}#ls-sync-migrate-prompt .ls-sync-migrate-prompt-later:hover{background:#343a36}#ls-sync-migrate-prompt .ls-sync-migrate-prompt-start{background:#2fb57e;color:#04160d}#ls-sync-migrate-prompt .ls-sync-migrate-prompt-start:hover{background:#3cc48c}#ls-sync-migrate-prompt button:focus-visible{outline-color:#2fb57e}}',
     '@media (prefers-reduced-motion:reduce){#ls-sync-migrate-prompt{animation:none}}',
     '@keyframes ls-sync-migrate-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}'
   ].join('\n');
 
-  function migrateCodeEl(tag, text) {
-    var c = document.createElement(tag);
-    c.textContent = text;
-    return c;
-  }
-
-  /* ceephi.com: 初回だけ「以前 search3958.github.io をご利用でしたか？」の同意ポップアップ */
+  /* ceephi.com: 初回だけ「データを引き継げます。」の 2クリック同意ポップアップ */
   function mountMigratePrompt() {
     if (ORIGIN !== MIGRATE.CEEPHI_ORIGIN) return;
     if (migrateFlag(MIGRATE.MIGRATED_KEY) || migrateFlag(MIGRATE.PROMPTED_KEY)) return;
@@ -404,41 +401,31 @@
     var title = document.createElement('p');
     title.id = 'ls-sync-migrate-prompt-title';
     title.className = 'ls-sync-migrate-prompt-title';
-    title.appendChild(document.createTextNode('以前 '));
-    title.appendChild(migrateCodeEl('code', 'search3958.github.io'));
-    title.appendChild(document.createTextNode(' をご利用でしたか？'));
+    title.textContent = 'データを引き継げます。';
     var text = document.createElement('p');
     text.id = 'ls-sync-migrate-prompt-text';
     text.className = 'ls-sync-migrate-prompt-text';
-    text.appendChild(document.createTextNode('設定やメモ（'));
-    text.appendChild(migrateCodeEl('code', 'localStorage'));
-    text.appendChild(document.createTextNode('）を '));
-    text.appendChild(migrateCodeEl('code', 'ceephi.com'));
-    text.appendChild(document.createTextNode(' に引き継げます。競合する場合は旧ドメイン（'));
-    text.appendChild(migrateCodeEl('code', 'search3958.github.io'));
-    text.appendChild(document.createTextNode('）の設定を優先します。'));
-    text.appendChild(migrateCodeEl('code', 'ceephi.com'));
-    text.appendChild(document.createTextNode(' にしかない設定は残ります。データはこの端末の中だけで移動し、サーバーには送信されません。'));
+    text.textContent = '新しいceephi.comドメインに引き継ぐことができます。2クリックですぐに完了します。';
     var actions = document.createElement('div');
     actions.className = 'ls-sync-migrate-prompt-actions';
     var later = document.createElement('button');
     later.type = 'button';
     later.id = 'ls-sync-migrate-later';
     later.className = 'ls-sync-migrate-prompt-later';
-    later.textContent = 'あとで';
+    later.textContent = '後で';
     var start = document.createElement('button');
     start.type = 'button';
     start.id = 'ls-sync-migrate-start';
     start.className = 'ls-sync-migrate-prompt-start';
-    start.textContent = '移行する';
+    start.textContent = '続行 →';
     later.addEventListener('click', function () {
       migrateSetFlag(MIGRATE.PROMPTED_KEY);
       if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
     });
     start.addEventListener('click', function () {
-      // relay (search3958.github.io/migrate-send.html) で旧ドメインの localStorage を集め、
-      // ceephi.com/migrate.html へ戻す。同一タブ・トップレベル遷移のみ。
-      window.location.assign(MIGRATE.RELAY + '?return=' + encodeURIComponent(migrateReturnPath()));
+      // 1回目のクリック: ceephi.com/migrate.html (mosaicboard v5) へ。
+      // 現在のパスを return で渡し、移行完了後に元のページへ戻れるようにする。
+      window.location.assign(MIGRATE.MIGRATE_PAGE + '?return=' + encodeURIComponent(migrateReturnPath()));
     });
     actions.appendChild(later);
     actions.appendChild(start);
