@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>設定を移行しています… | search3958.github.io</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <style>
+    @font-face {
+      font-family: "M PLUS 3";
+      src: url("/frameworks/fonts/MPLUS3.woff2") format("woff2");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+    :root {
+      color-scheme: light dark;
+      --page-bg: #f4f6f5;
+      --surface: #fff;
+      --ink: #101512;
+      --muted: #6c7671;
+      --line: rgba(20, 40, 30, .08);
+      --deep-green: #008d55;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: var(--page-bg);
+      color: var(--ink);
+      font-family: "M PLUS 3", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+      line-height: 1.6;
+    }
+    main {
+      width: min(100%, 480px);
+      padding: 40px 32px 36px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--surface);
+      text-align: center;
+    }
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--deep-green);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .02em;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -.02em;
+    }
+    p.text {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    p.err {
+      margin: 18px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    p.err[hidden] { display: none; }
+    a { color: var(--deep-green); font-weight: 600; }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --page-bg: #101211;
+        --surface: #1a1d1b;
+        --ink: #f2f5f3;
+        --muted: #9aa6a0;
+        --line: rgba(255, 255, 255, .1);
+        --deep-green: #2fb57e;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main data-state="relaying">
+    <p class="eyebrow">search3958.github.io</p>
+    <h1>設定を移行しています…</h1>
+    <p class="text">この端末の設定を ceephi.com へ引き継いでいます。そのままお待ちください。</p>
+    <p class="err" id="relay-error" hidden>自動で移動できない場合は <a href="https://ceephi.com/migrate.html">ceephi.com/migrate.html</a> を開いてください。</p>
+  </main>
+
+  <script src="/frameworks/ls-sync-core.js"></script>
+  <script>
+  /*!
+   * migrate-send.html — ceephi.com からの設定移行 relay (search3958.github.io 側)
+   *
+   * ・ceephi.com の同意ポップアップ「移行する」→ このページ → https://ceephi.com/migrate.html
+   * ・このオリジンの localStorage から許可キーだけを集め (ls-sync-core の isDeniedKey:
+   *   __ls_sync_* / artichoke* / token / secret / password / ext:* などは除外)、
+   *   window.name に JSON で載せて同一タブ・トップレベルで受け側へ戻す。
+   * ・URL やサーバーにデータは載せない。許可キーが 0 件でも records:{} で必ず戻す。
+   */
+  (function () {
+    'use strict';
+    var HANDOFF = 'sentaro-ls-migrate-v1';
+    var RECEIVER = 'https://ceephi.com/migrate.html';
+    var MAX_NAME_CHARS = 1500000;
+    var core = window.LSSyncCore;
+
+    /* ?return=... は ceephi.com 上の元ページ (pathname+search)。安全な相対パスだけ通す */
+    function safeReturnPath() {
+      var p = '';
+      try { p = new URLSearchParams(location.search).get('return') || ''; } catch (e) { p = ''; }
+      if (typeof p !== 'string' || p.length === 0 || p.length > 512) return '/newtab/';
+      if (p.charAt(0) !== '/' || p.charAt(1) === '/' || p.charAt(1) === '\\') return '/newtab/';
+      if (/[\\\u0000-\u001f\u007f<>"'`\s]/.test(p)) return '/newtab/';
+      return p;
+    }
+
+    var storage = null;
+    try { storage = window.localStorage; } catch (e) { storage = null; }
+
+    var records = {}, skipped = 0, hadConsent = false;
+    if (storage && core) {
+      try { hadConsent = storage.getItem('termsAccepted') === 'true'; } catch (e) { hadConsent = false; }
+      var n = 0;
+      try { n = storage.length | 0; } catch (e) { n = 0; }
+      for (var i = 0; i < n; i++) {
+        var k = null;
+        try { k = storage.key(i); } catch (e) { k = null; }
+        if (typeof k !== 'string' || k === '') continue;
+        if (k === '__proto__' || k === 'constructor' || k === 'prototype') { skipped++; continue; }
+        if (core.isDeniedKey(k)) { skipped++; continue; }
+        var v = null;
+        try { v = storage.getItem(k); } catch (e) { v = null; }
+        if (typeof v === 'string') records[k] = v; else skipped++;
+      }
+    }
+
+    var payload = {
+      handoff: HANDOFF,
+      from: location.origin,
+      at: Date.now(),
+      returnPath: safeReturnPath(),
+      hadConsent: hadConsent,
+      records: records,
+      skipped: skipped
+    };
+    var json = null;
+    try { json = JSON.stringify(payload); } catch (e) { json = null; }
+    if (!json || json.length > MAX_NAME_CHARS) {
+      // window.name に載らない大きさ: 設定は運ばず「大きすぎた」とだけ伝える (元データは触らない)
+      payload.records = {};
+      payload.error = 'too-large';
+      try { json = JSON.stringify(payload); } catch (e2) { json = null; }
+    }
+
+    var ok = false;
+    if (json) {
+      try {
+        window.name = json;
+        ok = (window.name === json);
+      } catch (e) { ok = false; }
+    }
+    if (ok) {
+      window.location.replace(RECEIVER);
+    } else {
+      try { window.name = ''; } catch (e) {}
+      var err = document.getElementById('relay-error');
+      if (err) err.hidden = false;
+    }
+  })();
+  </script>
+</body>
+</html>
