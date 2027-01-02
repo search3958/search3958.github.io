@@ -414,7 +414,11 @@
     text.appendChild(migrateCodeEl('code', 'localStorage'));
     text.appendChild(document.createTextNode('）を '));
     text.appendChild(migrateCodeEl('code', 'ceephi.com'));
-    text.appendChild(document.createTextNode(' に引き継げます。データはこの端末の中だけで移動し、サーバーには送信されません。'));
+    text.appendChild(document.createTextNode(' に引き継げます。競合する場合は旧ドメイン（'));
+    text.appendChild(migrateCodeEl('code', 'search3958.github.io'));
+    text.appendChild(document.createTextNode('）の設定を優先します。'));
+    text.appendChild(migrateCodeEl('code', 'ceephi.com'));
+    text.appendChild(document.createTextNode(' にしかない設定は残ります。データはこの端末の中だけで移動し、サーバーには送信されません。'));
     var actions = document.createElement('div');
     actions.className = 'ls-sync-migrate-prompt-actions';
     var later = document.createElement('button');
