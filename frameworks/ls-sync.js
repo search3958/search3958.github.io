@@ -313,24 +313,18 @@
    * third-party storage partitioning では隠し iframe の ls-sync が相手オリジンの
    * 本物の localStorage に届かないため、ユーザー操作を起点にした同一タブの
    * トップレベル遷移だけで移す:
-   *   - search3958.github.io: 小さな「ceephi.com へ設定を移行」ボタン
-   *       → window.name に載せて https://ceephi.com/migrate.html へ
    *   - ceephi.com: 初回だけ同意ポップアップ
    *       → 「移行する」で https://search3958.github.io/migrate-send.html へ
    *       (relay が旧ドメインの localStorage を集めて ceephi.com/migrate.html へ戻す)
+   *   - search3958.github.io 側には移行 UI を出さない (入口は ceephi.com のみ)
    * データは window.name (同一タブ内) だけで運び、URL やサーバーには載せない。
    * フラグは __ls_sync_* なので isDeniedKey により同期・移行の対象外。
    * ===================================================================== */
   var MIGRATE = {
-    HANDOFF: 'sentaro-ls-migrate-v1',
-    GH_ORIGIN: 'https://search3958.github.io',
     CEEPHI_ORIGIN: 'https://ceephi.com',
-    RECEIVER: 'https://ceephi.com/migrate.html',
     RELAY: 'https://search3958.github.io/migrate-send.html',
     MIGRATED_KEY: '__ls_sync_migrated_v1',
-    PROMPTED_KEY: '__ls_sync_migrate_prompted',
-    DISMISSED_KEY: '__ls_sync_migrate_dismissed',
-    MAX_NAME_CHARS: 1500000
+    PROMPTED_KEY: '__ls_sync_migrate_prompted'
   };
 
   function migrateFlag(key) {
@@ -340,66 +334,10 @@
     try { storage.setItem(key, '1'); return true; } catch (e) { return false; }
   }
 
-  /* localStorage の許可キーだけを集める (isDeniedKey: __ls_sync_* / artichoke* / token / secret / ext:* 等は除外) */
-  function collectMigrateRecords() {
-    var records = {}, skipped = 0, n = 0;
-    try { n = storage.length | 0; } catch (e) { return { records: records, skipped: 0 }; }
-    for (var i = 0; i < n; i++) {
-      var k = null;
-      try { k = storage.key(i); } catch (e) { k = null; }
-      if (typeof k !== 'string' || k === '') continue;
-      if (k === '__proto__' || k === 'constructor' || k === 'prototype') { skipped++; continue; }
-      if (core.isDeniedKey(k)) { skipped++; continue; }
-      var v = null;
-      try { v = storage.getItem(k); } catch (e) { v = null; }
-      if (typeof v === 'string') records[k] = v; else skipped++;
-    }
-    return { records: records, skipped: skipped };
-  }
-
   /* pathname+search をそのまま次ページへ渡す (検証は受け側で行う) */
   function migrateReturnPath() {
     try { return String(location.pathname + location.search); } catch (e) { return '/'; }
   }
-
-  function handoffToReceiver(returnPath) {
-    var got = collectMigrateRecords();
-    var payload = {
-      handoff: MIGRATE.HANDOFF,
-      from: ORIGIN,
-      at: Date.now(),
-      returnPath: typeof returnPath === 'string' ? returnPath : '',
-      hadConsent: (function () { try { return storage.getItem('termsAccepted') === 'true'; } catch (e) { return false; } })(),
-      records: got.records,
-      skipped: got.skipped
-    };
-    var json = null;
-    try { json = JSON.stringify(payload); } catch (e) { json = null; }
-    if (!json || json.length > MIGRATE.MAX_NAME_CHARS) {
-      // window.name に載らない大きさのときは、設定を空にして「大きすぎた」ことだけ伝える (元データは触らない)
-      payload.records = {};
-      payload.error = 'too-large';
-      try { json = JSON.stringify(payload); } catch (e2) { json = null; }
-    }
-    if (!json) return false;
-    try {
-      window.name = json;
-      if (window.name !== json) return false;
-    } catch (e) { return false; }
-    window.location.assign(MIGRATE.RECEIVER);
-    return true;
-  }
-
-  var MIGRATE_PILL_CSS = [
-    '#ls-sync-migrate-pill{position:fixed;right:16px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:2147482000;display:flex;align-items:center;gap:2px;max-width:calc(100vw - 32px);box-sizing:border-box;padding:4px;border-radius:999px;background:rgba(255,255,255,.94);color:#101512;border:1px solid rgba(20,40,30,.12);box-shadow:0 6px 24px rgba(0,0,0,.16);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-family:"M PLUS 3","Hiragino Sans","Noto Sans JP",system-ui,-apple-system,sans-serif;font-size:13px;font-weight:400;line-height:1.2;letter-spacing:0;text-align:left;text-transform:none}',
-    '#ls-sync-migrate-pill[hidden]{display:none!important}',
-    '#ls-sync-migrate-pill .ls-sync-migrate-pill-go{appearance:none;-webkit-appearance:none;border:0;margin:0;padding:9px 14px;min-height:0;border-radius:999px;background:#008d55;color:#fff;font:inherit;font-weight:600;line-height:1.2;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '#ls-sync-migrate-pill .ls-sync-migrate-pill-go:hover{background:#007a49}',
-    '#ls-sync-migrate-pill .ls-sync-migrate-pill-close{appearance:none;-webkit-appearance:none;border:0;margin:0;padding:0;width:30px;height:30px;flex:0 0 30px;border-radius:50%;background:transparent;color:#55605a;font:inherit;font-size:18px;font-weight:400;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}',
-    '#ls-sync-migrate-pill .ls-sync-migrate-pill-close:hover{background:rgba(0,0,0,.07)}',
-    '#ls-sync-migrate-pill button:focus-visible{outline:2px solid #008d55;outline-offset:2px}',
-    '@media (prefers-color-scheme:dark){#ls-sync-migrate-pill{background:rgba(28,28,28,.94);color:#f2f5f3;border-color:rgba(255,255,255,.14);box-shadow:0 6px 24px rgba(0,0,0,.5)}#ls-sync-migrate-pill .ls-sync-migrate-pill-go{background:#2fb57e;color:#04160d}#ls-sync-migrate-pill .ls-sync-migrate-pill-go:hover{background:#3cc48c}#ls-sync-migrate-pill .ls-sync-migrate-pill-close{color:#c6cec9}#ls-sync-migrate-pill .ls-sync-migrate-pill-close:hover{background:rgba(255,255,255,.1)}}'
-  ].join('\n');
 
   /* 同意カード (.RedCheck-consent-card) が画面に出ている間は、重なって邪魔にならないよう隠す。
      同意カードが答えられて消えたら自動で表示する。 */
@@ -416,44 +354,6 @@
       mo.observe(document.documentElement || document.body, { childList: true, subtree: true });
     } catch (e) {}
     try { setTimeout(sync, 700); setTimeout(sync, 2000); setTimeout(sync, 4000); } catch (e) {}
-  }
-
-  /* search3958.github.io: 小さな移行ボタン (× で __ls_sync_migrate_dismissed に記憶) */
-  function mountMigratePill() {
-    if (ORIGIN !== MIGRATE.GH_ORIGIN) return;
-    if (migrateFlag(MIGRATE.DISMISSED_KEY)) return;
-    if (document.getElementById('ls-sync-migrate-pill')) return;
-    var style = document.createElement('style');
-    style.id = 'ls-sync-migrate-pill-style';
-    style.textContent = MIGRATE_PILL_CSS;
-    (document.head || document.documentElement).appendChild(style);
-    var wrap = document.createElement('div');
-    wrap.id = 'ls-sync-migrate-pill';
-    wrap.setAttribute('role', 'region');
-    wrap.setAttribute('aria-label', 'ceephi.com への設定移行');
-    wrap.setAttribute('data-ls-sync-migrate-pill', '1');
-    var go = document.createElement('button');
-    go.type = 'button';
-    go.id = 'ls-sync-migrate-pill-go';
-    go.className = 'ls-sync-migrate-pill-go';
-    go.textContent = 'ceephi.com へ設定を移行';
-    var close = document.createElement('button');
-    close.type = 'button';
-    close.id = 'ls-sync-migrate-pill-close';
-    close.className = 'ls-sync-migrate-pill-close';
-    close.setAttribute('aria-label', '閉じる');
-    close.textContent = '×';
-    go.addEventListener('click', function () {
-      if (!handoffToReceiver(migrateReturnPath())) go.textContent = '移行できませんでした';
-    });
-    close.addEventListener('click', function () {
-      migrateSetFlag(MIGRATE.DISMISSED_KEY);
-      if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
-    });
-    wrap.appendChild(go);
-    wrap.appendChild(close);
-    (document.body || document.documentElement).appendChild(wrap);
-    watchRedCheckConsent(wrap);
   }
 
   var MIGRATE_PROMPT_CSS = [
@@ -547,7 +447,6 @@
   }
 
   function mountMigrationUi() {
-    try { mountMigratePill(); } catch (e) {}
     try { mountMigratePrompt(); } catch (e) {}
   }
   if (document.readyState === 'loading') {
